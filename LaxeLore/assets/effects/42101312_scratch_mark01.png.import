@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bdnpml0q1jdru"
+path="res://.godot/imported/42101312_scratch_mark01.png-8a46737fbdea2eecc419b9f209ebacdb.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "dc5d01d216f77075c1ef109723593984"
+}
+
+[deps]
+
+source_file="res://assets/effects/42101312_scratch_mark01.png"
+dest_files=["res://.godot/imported/42101312_scratch_mark01.png-8a46737fbdea2eecc419b9f209ebacdb.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

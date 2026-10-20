@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bhcjxfrtwndm8"
+path="res://.godot/imported/42134914_stun02.png-22a821c858827e6322dba1a2de4bca64.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "2a41c53f0919e2ec85a4e9df6f2600eb"
+}
+
+[deps]
+
+source_file="res://assets/effects/42134914_stun02.png"
+dest_files=["res://.godot/imported/42134914_stun02.png-22a821c858827e6322dba1a2de4bca64.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

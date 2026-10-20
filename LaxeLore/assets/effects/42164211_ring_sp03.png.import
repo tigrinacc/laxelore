@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://xnbr3ojiuora"
+path="res://.godot/imported/42164211_ring_sp03.png-c2f443ba1d9f3cd1f0c57f6eaf095f75.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "9440efaf16fc1ca6708bd8f3856362b1"
+}
+
+[deps]
+
+source_file="res://assets/effects/42164211_ring_sp03.png"
+dest_files=["res://.godot/imported/42164211_ring_sp03.png-c2f443ba1d9f3cd1f0c57f6eaf095f75.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

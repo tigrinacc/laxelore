@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cmhifvsaerky8"
+path="res://.godot/imported/42124611_firess02.png-35e4d27685dfd4304755613a765d0234.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "4fd70dcc4fd303301374f37886e8f192"
+}
+
+[deps]
+
+source_file="res://assets/effects/42124611_firess02.png"
+dest_files=["res://.godot/imported/42124611_firess02.png-35e4d27685dfd4304755613a765d0234.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

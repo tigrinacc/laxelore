@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://jgiokjty1d8i"
+path="res://.godot/imported/42108210_magic_square_mg_02.png-0e0c2bc037800117fdb08e6c814cec5b.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "f4557c6179829c05836dd1f7c97eb932"
+}
+
+[deps]
+
+source_file="res://assets/effects/42108210_magic_square_mg_02.png"
+dest_files=["res://.godot/imported/42108210_magic_square_mg_02.png-0e0c2bc037800117fdb08e6c814cec5b.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
