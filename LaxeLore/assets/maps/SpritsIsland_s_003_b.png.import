@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://d1bsp74l0b7x0"
+path="res://.godot/imported/SpritsIsland_s_003_b.png-3ace85125ff8d691a51cf3ca0b0abd3b.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "31bcba3926657ce88196dcf577151730"
+}
+
+[deps]
+
+source_file="res://assets/maps/SpritsIsland_s_003_b.png"
+dest_files=["res://.godot/imported/SpritsIsland_s_003_b.png-3ace85125ff8d691a51cf3ca0b0abd3b.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
