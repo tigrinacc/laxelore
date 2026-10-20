@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://drcv013acqcso"
+path="res://.godot/imported/30312951_ev3_sky_evening.png-a2c43b5babf0c8719e3c1f8ab14ec91e.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "3d9f28b3bd80fb727cf7dec2819a90fc"
+}
+
+[deps]
+
+source_file="res://assets/sky/30312951_ev3_sky_evening.png"
+dest_files=["res://.godot/imported/30312951_ev3_sky_evening.png-a2c43b5babf0c8719e3c1f8ab14ec91e.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
