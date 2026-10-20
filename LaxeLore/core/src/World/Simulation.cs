@@ -101,6 +101,10 @@ namespace LaxeLore.Core.World
     {
         public NpcDef Def;
         public float SpeechT;
+        /// <summary>Patrulha: pontos (x, z) em metros, índice do próximo e pausa em cada ponto.</summary>
+        public List<(float x, float z)> Path;
+        public int PathIndex;
+        public float PathWait;
         public override string Name => Def.Name;
     }
 
@@ -1097,12 +1101,51 @@ namespace LaxeLore.Core.World
                 Facing = (float)(pl.Angle * Math.PI / 180.0),
                 SpeechT = 5f + (float)Rng.NextDouble() * 20f,
             };
+            if (pl.Path != null)
+            {
+                n.Path = pl.Path.Select(pt => Grid.CellCenter(pt[0], pt[1])).ToList();
+                n.PathIndex = 1;
+            }
             Add(n);
             n.Play(def.Animations.Count > 0 ? def.Animations[0] : "", true);
         }
 
+        public const float NpcWalkSpeed = 1.4f, NpcPathPause = 3f;
+
+        static string NpcWalkAnim(NpcDef d) => d.Animations.FirstOrDefault(a => a.EndsWith("11")) ?? "";
+
+        void TickNpcPatrol(NpcEntity n, float dt)
+        {
+            if (n.Path == null || n.Path.Count < 2) return;
+            string idle = n.Def.Animations.Count > 0 ? n.Def.Animations[0] : "";
+            // para quando o jogador chega perto (para conversar)
+            if (Player != null && n.Dist(Player) < 3.5f)
+            {
+                if (n.Anim != idle) n.Play(idle, true);
+                n.Facing = (float)Math.Atan2(Player.X - n.X, Player.Z - n.Z);
+                return;
+            }
+            if (n.PathWait > 0) { n.PathWait -= dt; return; }
+            var (tx, tz) = n.Path[n.PathIndex];
+            float dx = tx - n.X, dz = tz - n.Z, d = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (d < 0.2f)
+            {
+                n.PathIndex = (n.PathIndex + 1) % n.Path.Count;
+                n.PathWait = NpcPathPause;
+                n.Play(idle, true);
+                return;
+            }
+            string walk = NpcWalkAnim(n.Def);
+            if (walk != "" && n.Anim != walk) n.Play(walk, true);
+            float step = Math.Min(d, NpcWalkSpeed * dt);
+            n.X += dx / d * step; n.Z += dz / d * step;
+            n.Y = Grid.HeightAt(n.X, n.Z);
+            n.Facing = (float)Math.Atan2(dx, dz);
+        }
+
         void TickNpc(NpcEntity n, float dt)
         {
+            TickNpcPatrol(n, dt);
             n.SpeechT -= dt;
             if (n.SpeechT > 0) return;
             n.SpeechT = 20f + (float)Rng.NextDouble() * 25f;

@@ -8,3 +8,8 @@ screenshots/
 # Python
 __pycache__/
 *.pyc
+# texturas que o Godot extrai dos .glb na importação (são recriadas sozinhas)
+LaxeLore/assets/maps/*.png
+LaxeLore/assets/monsters/*.png
+LaxeLore/assets/npcs/*.png
+LaxeLore/assets/sky/*.png

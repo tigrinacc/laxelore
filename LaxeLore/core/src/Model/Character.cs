@@ -31,7 +31,10 @@ namespace LaxeLore.Core.Model
         public List<string> Inventory = new List<string>();
         public Dictionary<int, int> Skills = new Dictionary<int, int>();   // skill id -> nível aprendido
         public string[] Hotbar = new string[HotbarSize];                            // "skill:111" | "item:71111"
-        public int MapId = 40007;
+        public int MapId = 40001;
+        /// <summary>Versão do mundo do save: 2008 = mapas do cliente v1.0.337. Saves de 2007 voltam ao início.</summary>
+        public const int WorldVersion = 2008;
+        public int World = WorldVersion;
         /// <summary>Cor do cabelo 1..9 (texturas 121g1t0c do original).</summary>
         public int HairColor = 1;
         public float X, Z;
@@ -200,8 +203,8 @@ namespace LaxeLore.Core.Model
         /// <summary>Camada de skill mais alta que o estágio de classe libera: 1 (base) → 2, 2 → 3, 3 → 4, 4 e 5 → 5.</summary>
         public static int MaxSkillTier(int classTier) => Math.Min(5, Math.Max(1, classTier) + 1);
 
-        /// <summary>Nível mínimo do personagem para cada camada de skill (ESTIMATIVA, igual à evolução que a libera).</summary>
-        public static int TierLevel(int tier) => tier <= 1 ? 1 : (tier == 2 ? 10 : (tier - 1) * 10);
+        /// <summary>Nível mínimo do personagem para cada camada de skill: igual à evolução que a libera (20/40/60).</summary>
+        public static int TierLevel(int tier) => tier <= 1 ? 1 : (tier == 2 ? 10 : (tier - 2) * 20);
 
         // --------------------------------------------------------------- evolução de classe
         public int ClassTier(GameDb db) => Class(db)?.Tier ?? 1;
@@ -295,7 +298,7 @@ namespace LaxeLore.Core.Model
                 ["inventory"] = Inventory.Select(x => (object)x).ToList(),
                 ["skills"] = Skills.ToDictionary(k => k.Key.ToString(), v => (object)v.Value),
                 ["hotbar"] = Hotbar.Select(x => (object)(x ?? "")).ToList(),
-                ["map"] = MapId, ["x"] = X, ["z"] = Z, ["hp"] = Hp, ["mp"] = Mp,
+                ["map"] = MapId, ["x"] = X, ["z"] = Z, ["hp"] = Hp, ["mp"] = Mp, ["world"] = World,
             };
         }
 
@@ -306,8 +309,9 @@ namespace LaxeLore.Core.Model
                 Name = J.Str(o, "name"), Gender = J.Str(o, "gender", "woman"), Face = J.Str(o, "face"), Hair = J.Str(o, "hair"), HairColor = J.Int(o, "hair_color", 1),
                 ClassId = J.Int(o, "class", 1), Level = J.Int(o, "level", 1), Exp = (long)J.Num(o, "exp"),
                 Gold = (long)J.Num(o, "gold"), Points = J.Int(o, "points"), Attrs = J.Ints(o, "attrs").ToArray(),
-                Inventory = J.Strs(o, "inventory"), MapId = J.Int(o, "map", 40007),
+                Inventory = J.Strs(o, "inventory"), MapId = J.Int(o, "map", 40001),
                 X = (float)J.Num(o, "x"), Z = (float)J.Num(o, "z"), Hp = (float)J.Num(o, "hp", -1), Mp = (float)J.Num(o, "mp", -1),
+                World = J.Int(o, "world", 2007),
             };
             var eq = J.Obj(o, "equip");
             if (eq != null) foreach (var kv in eq) c.Equip[kv.Key] = (string)kv.Value;
@@ -334,7 +338,7 @@ namespace LaxeLore.Core.Model
             var cls = Class(db);
             if (Attrs == null || Attrs.Length < 5) { Attrs = (int[])cls.Attrs.Clone(); ch = true; }
             if (Level < 1) { Level = 1; ch = true; }
-            if (!db.Maps.ContainsKey(MapId)) { MapId = cls.StartMap; X = 0; Z = 0; ch = true; }
+            if (World < WorldVersion || !db.Maps.ContainsKey(MapId)) { MapId = cls.StartMap; X = 0; Z = 0; World = WorldVersion; ch = true; }
             if (float.IsNaN(X) || float.IsNaN(Z) || (X == 0 && Z == 0))
             {
                 X = cls.StartX + 0.5f; Z = -(cls.StartY + 0.5f); ch = true;

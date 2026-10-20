@@ -32,13 +32,13 @@ static class Program
         Check(db.Skills.Count > 140, $"skills {db.Skills.Count}");
         Check(db.Npcs.Count >= 30, $"NPCs {db.Npcs.Count}");
         Check(db.Npcs.Values.All(n => !string.IsNullOrEmpty(n.Model) && fs.Exists($"assets/npcs/{n.Model}.glb")), "todo NPC tem modelo exportado");
-        Check(db.Maps.Count == 3 && db.Ports.Count == 3, $"mapas {db.Maps.Count}, portos {db.Ports.Count}");
+        Check(db.Maps.Count == 6 && db.Ports.Count == 6, $"mapas {db.Maps.Count}, portos {db.Ports.Count}");
         Check(db.Genders["man"].Faces.Count == 5 && db.Genders["woman"].Hairs.Count >= 6, "rostos e cabelos dos dois gêneros");
 
         Console.WriteLine("== criação");
         var c = Character.Create(db, "Teste", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
         Check(c.Equip.ContainsKey("weapon") && c.Attrs.SequenceEqual(db.Classes[1].Attrs), "Fighter nasce com arma e atributos da tabela");
-        Check(c.MapId == 40007, "começa na Sprits Island (40007)");
+        Check(c.MapId == 40001, "começa na Ilha dos Espíritos (40001)");
         var json = Json.Write(c.ToJson());
         var c2 = Character.FromJson(Json.Parse(json));
         Check(c2.Name == "Teste" && c2.Equip["weapon"] == c.Equip["weapon"], "salvar/carregar personagem");
@@ -114,12 +114,15 @@ static class Program
 
         // viagem
         sim.Events.Clear();
-        Check(sim.CmdTravel(50102) == "" && c.MapId == 40002, "capitão leva ao Wind Forest");
+        Check(sim.CmdTravel(50102) == "" && c.MapId == 40002, "capitão leva à Floresta Canção do Vento");
 
         // armazém (o personagem "c" agora está no Wind Forest, sem NPC de armazém)
         {
-            var isl = db.Maps[40007];
-            var sim2 = new Simulation(db, isl, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpritsIsland.grid"))), 7);
+            var isl = db.Maps[40001];
+            // armazém: o primeiro mapa que tem um NPC de armazém (na Ilha dos Espíritos de 2008 não há)
+            var whMap = db.Maps.Values.First(mm => mm.Npcs.Any(pl => db.Npcs.TryGetValue(pl.Npc, out var nd) && nd.Role == "warehouse"));
+            var sim2 = new Simulation(db, whMap, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{whMap.Folder}.grid"))), 7);
+            var islGrid = TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpiritIsland.grid")));
             var wc = Character.Create(db, "Armazem", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
             wc.Gold = 1000;
             sim2.AddPlayer(wc);
@@ -136,13 +139,13 @@ static class Program
             Check(back.Gold == 500 && back.Items.Count == 1, "armazém salvo e carregado");
             Check(sim2.CmdTakeOut(0) == "" && wc.Inventory.Count == invBefore && sim2.Storage.Items.Count == 0, "retirou o item");
             // minimapa: imagem existe e a conversão ida-e-volta bate
-            foreach (var mp in db.Maps.Values)
+            foreach (var mp in db.Maps.Values.Where(mm => mm.MinimapBounds != null))
             {
                 var (u, v) = mp.MinimapUV(300, -400);
                 var (x2, z2) = mp.MinimapWorld(u, v);
                 Check(mp.MinimapImage != "" && File.Exists(Path.Combine(root, mp.MinimapImage)) && Math.Abs(x2 - 300) < 0.01 && Math.Abs(z2 + 400) < 0.01, $"minimapa de {mp.Name}");
             }
-            var (pu, pv) = isl.MinimapUV(isl.Port != null ? sim2.Grid.CellCenter(isl.Port.ArrivalX, isl.Port.ArrivalY).x : 0, isl.Port != null ? sim2.Grid.CellCenter(isl.Port.ArrivalX, isl.Port.ArrivalY).z : 0);
+            var (pu, pv) = isl.MinimapUV(isl.Port != null ? islGrid.CellCenter(isl.Port.ArrivalX, isl.Port.ArrivalY).x : 0, isl.Port != null ? islGrid.CellCenter(isl.Port.ArrivalX, isl.Port.ArrivalY).z : 0);
             Check(pu > 0.8f && pv > 0.4f && pv < 0.65f, $"porto da ilha cai na borda direita do minimapa ({pu:0.00}, {pv:0.00})");
         }
 
@@ -175,7 +178,7 @@ static class Program
 
         // pulo: sobe ~1 m, avança e aterrissa no chão
         {
-            var js = new Simulation(db, db.Maps[40007], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpritsIsland.grid"))), 5);
+            var js = new Simulation(db, db.Maps[40001], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpiritIsland.grid"))), 5);
             var jc = Character.Create(db, "Pulo", "woman", 2, db.Genders["woman"].Faces[0], db.Genders["woman"].Hairs[0]);
             js.AddPlayer(jc);
             var jp = js.Player;
@@ -201,9 +204,12 @@ static class Program
             Check(pc.Promote(db) == "" && pc.ClassId == 9 && pc.Points == pts + Character.PromotePoints, $"nível 20: Fighter → {pc.Class(db).Name}");
             Check(t2before == 0 && pc.AvailableSkills(db).Any(s => s.Tier == 3), "evolução libera a camada 3 de skills");
             Check(pc.Promote(db) != "", "não evolui duas vezes no mesmo nível");
-            pc.Level = 50;
+            pc.Level = 79;
             while (pc.Promote(db) == "") { }
-            Check(pc.ClassId == 33 && pc.NextClass(db) == null, $"nível 50: último estágio {pc.Class(db).Name}");
+            Check(pc.ClassId == 25, $"nível 79: para no 4º estágio ({pc.Class(db).Name})");
+            pc.Level = 80;
+            while (pc.Promote(db) == "") { }
+            Check(pc.ClassId == 33 && pc.NextClass(db) == null, $"nível 80: último estágio {pc.Class(db).Name}");
             Check(pc.AvailableSkills(db).Any(s => s.Tier == 5), "último estágio tem a camada 5");
             var reloaded = Character.FromJson(Json.Parse(Json.Write(pc.ToJson())));
             Check(reloaded.ClassId == 33 && !reloaded.Repair(db), "classe evoluída sobrevive ao save");
@@ -232,7 +238,7 @@ static class Program
             var g = db.Genders["man"];
             var fc = Character.Create(db, "FullSim", "man", cid, g.Faces[0], g.Hairs[0]);
             FullCharacter.Apply(db, fc);
-            var fsim = new Simulation(db, db.Maps[40007], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpritsIsland.grid"))), 9);
+            var fsim = new Simulation(db, db.Maps[40001], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpiritIsland.grid"))), 9);
             fsim.AddPlayer(fc);
             var fp = fsim.Player;
             int nCasts = 0; string err = "";
@@ -250,6 +256,19 @@ static class Program
             }
             catch (Exception e) { err = e.GetType().Name + ": " + e.Message; }
             Check(err == "", $"{fc.Class(db).Name}: {nCasts} skills das camadas 3-5 usadas {err}");
+        }
+
+
+        Console.WriteLine("== patrulha de NPC (Mioden)");
+        {
+            var md = db.Maps[40006];
+            var ms = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 11);
+            var pat = ms.Entities.Values.OfType<NpcEntity>().First(n => n.Path != null);
+            float px0 = pat.X, pz0 = pat.Z;
+            for (int i = 0; i < 60 * 8; i++) ms.Tick(1 / 60f);
+            float pd = (float)Math.Sqrt((pat.X - px0) * (pat.X - px0) + (pat.Z - pz0) * (pat.Z - pz0));
+            Check(pd > 2 && ms.Grid.Walkable(pat.X, pat.Z), $"{pat.Def.Name} {pat.Def.Title} patrulhou {pd:0.0} m");
+            Check(ms.Entities.Values.OfType<NpcEntity>().Count(n => n.Path != null) >= 40, $"{ms.Entities.Values.OfType<NpcEntity>().Count(n => n.Path != null)} NPCs com patrulha");
         }
 
         // save de versão antiga (rosto/cabelo/itens/mapa que não existem mais) é consertado

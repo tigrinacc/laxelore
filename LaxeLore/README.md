@@ -10,15 +10,16 @@
   - **Entrada**: login → escolha de servidor → **seleção de personagem no cenário 3D original** (acampamento do Intro, até 5 personagens nas posições originais) → **criação de personagem** na tenda original (tribo, 8 classes, gênero, rosto, cabelo, **cor do cabelo (9)**, 5 pontos livres de atributo, descrição da classe) → **tela de carregamento** original.
   - **No jogo**: retrato com o rosto do personagem, HP e MP; janela do alvo; barra de atalhos com 10 espaços (1..0); menu; barra de EXP; minimapa original; chat com abas; **conversa com NPC no estilo original** (faixa de diálogo embaixo); sistema (Esc); informações e skills (C/K); inventário (I) com 3 abas e prévia 3D; loja; armazém (3 abas de 45); mestre de skills; mapa da região (M); **mapa de portos** para o navio; ajuda (guia original).
   - **Arrastar e soltar**: itens entre inventário, equipamento, loja e armazém; skills e poções para a barra de atalhos.
-- **Mapa inicial original: Sprits Island** e, de navio com o capitão Spankle, **Wind Forest** e **Sprits Valley**.
-- **32 NPCs** nos lugares originais, com modelos e animações originais, nomes e títulos, falas traduzidas.
+- **Mundo do cliente de dez/2008 (v1.0.337)**: começa na **Ilha dos Espíritos**; de navio com o capitão Spankle vai à **Floresta Canção do Vento**, **Floresta Canção do Crepúsculo** e à cidade de **Mioden**. As ilhas "malignas" (**Ilha dos Espíritos Malignos** e **Floresta Canção da Tempestade**) também estão no capitão (rota PROJETO: o cliente não tem porto para elas).
+- **172 NPCs** nos lugares e ângulos originais (Mioden tem 105, com guardas que patrulham), **146 tipos de monstro** e 4.866 monstros nos mapas. Só os monstros a menos de 70 m ganham modelo 3D (o jogo original também só desenhava os de perto).
+- Montado por `tools/build_2008.py` (toolkit) a partir do cliente de 2008. Itens, skills, quests e interface ainda são os de 2007 enquanto a migração continua (`docs/FALTANDO.md`).
 - **Lojas**, **armazém da conta** (todos os seus personagens usam o mesmo; `user://warehouse.json`), **mestres de skills**.
 - **Skills** das 8 classes (camadas 1 e 2), equipamento visível, drops, poções, efeitos, fórmulas.
 - **Músicas e sons originais** (`assets/sound`, mapa em `data/sounds.json`, gerado por `tools/build_sounds.py`): música da entrada e de cada mapa (troca suave), golpes por tipo de arma (acerto, crítico, bloqueio, erro), gritos/dor/morte do personagem (voz masculina e feminina), sons de cada monstro (ataque, dano, morte), skills com som próprio, passos, cliques e sons de interface (subir de nível, pegar item, viagem). Volumes (geral, música, efeitos, vozes) nas opções (**O**), salvos em `user://audio.json`. O papel exato de alguns sons de interface é uma estimativa.
-- **Evolução de classe**: cada uma das 8 classes tem 4 evoluções (Fighter → Mercenary → Berserker → Warrior → Warlord, Knight → Templar → Paladin → Royalguard → Champion...). Fale com o mestre de skills da sua classe: **Evoluir para...** nos níveis **20, 30, 40 e 50**. Cada evolução dá +5 pontos de atributo e libera a próxima camada de skills (camada 3 no 2º estágio, 4 no 3º, 5 no 4º). Os níveis são estimativa: no original a evolução era por quests em Ricarten/Pilai, mapas que não vieram no instalador. As skills das camadas 3 a 5 sem ícone no cliente original ganham um ícone gerado (dourado, violeta, vermelho).
+- **Evolução de classe**: cada uma das 8 classes tem 4 evoluções (Fighter → Mercenary → Berserker → Warrior → Warlord, Knight → Templar → Paladin → Royal Guard → Champion...). Fale com o mestre de skills da sua classe: **Evoluir para...** nos níveis **20, 40, 60 e 80** (tabela `Promotion` do cliente 2008). Cada evolução dá +5 pontos de atributo e libera a próxima camada de skills (camada 3 no 2º estágio, 4 no 3º, 5 no 4º). No original a 1ª evolução era por quest com o mestre em Mioden; a quest ainda não está no jogo. As skills das camadas 3 a 5 sem ícone no cliente original ganham um ícone gerado (dourado, violeta, vermelho).
 - **CRIAR PERSONAGEM FULL** (tela de criação, para testes): a classe escolhida já no último estágio, nível 100, 2 bilhões de ouro, todas as skills no máximo, atributos distribuídos no perfil da classe, o melhor equipamento que tem arte no jogo e poções. Itens de nível mais alto que só existem na tabela (Sword1_11, Bow20, Armor_20...) não têm ícone nem modelo e ficam de fora.
 - **Descrições originais**: as skills mostram a descrição e os efeitos de cada nível do `Skill_SubInfo` do cliente (traduzidos), com o valor do nível atual e do próximo. Os itens mostram todos os campos do `ITEM_S`: acerto, ataque mágico, absorção, HP/MP adicional, evasão, crítico, velocidade, limite de peso e resistências. Esses campos agora valem no combate (`docs/FORMULAS.md`).
-- **O que falta no instalador** (mapas, NPCs, quests, monstros, itens) e onde procurar: `docs/FALTANDO.md`.
+- **O que falta** (andamento da migração para 2008 e o que nem o cliente de 2008 traz): `docs/FALTANDO.md`.
 - **Chão e navio**: a altura do chão foi recalculada a partir do terreno 3D (o personagem não afunda mais) e o convés do navio tem saída para o porto em todos os mapas.
 
 ## Controles
@@ -42,11 +43,12 @@ Veja `docs/ARQUITETURA.md`. Resumo:
 - Núcleo (sem engine): `dotnet run --project core/tests -- .`
 - Skills de todas as classes (animação e efeito): `godot --headless -s tests/SkillAnimTest.cs`
 - Evolução e personagem full (capturas): `xvfb-run godot --rendering-driver vulkan -s tests/PromoteShot.cs`
-- Cliente: `godot --headless -s tests/ClientTest.cs` (cria personagem, conversa, compra, aprende skills, armazém, luta, viaja)
+- Cliente: `godot --headless -s tests/ClientTest.cs` (cria personagem, luta na Ilha dos Espíritos, viaja para Mioden, compra, aprende skills, armazém)
+- Mapas (capturas): `xvfb-run godot --rendering-driver vulkan -s tests/MapTour.cs [-- 40001 40006]` · um ponto: `tests/Spot.cs -- mapa x y [dist incl giro nome]`
 - Telas de entrada (com capturas): `xvfb-run godot --rendering-driver opengl3 -s tests/FrontShot.cs`
 - Interface do jogo (capturas): `xvfb-run godot --rendering-driver opengl3 -s tests/HudShot.cs`
 
 ## Ainda não
-Quests (as 144 do jogo usam NPCs de Ricarten e Pilai, mapas que não vieram no instalador — a lista está em `data/quests.json`), grupo/clã/amigos (janela de comunidade), troca entre jogadores, aging, rede (o servidor vai usar o mesmo núcleo).
+Itens, skills, quests (182), coleta, criação e refinamento do cliente de 2008 (próximas etapas da migração), grupo/clã/amigos (janela de comunidade), troca entre jogadores, aging, rede (o servidor vai usar o mesmo núcleo).
 
 Modelos, texturas e a arte da interface são da Triglow: servem para o protótipo e precisam ser trocados antes de publicar.

@@ -11,7 +11,8 @@ namespace LaxeLore.Tests
         async void Run()
         {
             await ToSignal(this, SceneTree.SignalName.ProcessFrame);
-            foreach (var folder in new[] { "SpritsIsland", "WindForest", "SpritsValley" })
+            var only = OS.GetCmdlineUserArgs();
+            foreach (var folder in Game.I.Db.Maps.Values.OrderBy(m => m.Id).Select(m => m.Folder).Where(f => only.Length == 0 || only.Contains(f)))
             {
                 var grid = TerrainGrid.Load(FileAccess.GetFileAsBytes($"res://assets/maps/{folder}.grid"));
                 var map = GD.Load<PackedScene>($"res://assets/maps/{folder}.glb").Instantiate<Node3D>();

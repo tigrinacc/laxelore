@@ -3,501 +3,501 @@
   {
    "level": 1,
    "total": 0,
-   "to_next": 140
+   "to_next": 160
   },
   {
    "level": 2,
-   "total": 140,
-   "to_next": 168
+   "total": 160,
+   "to_next": 288
   },
   {
    "level": 3,
-   "total": 308,
-   "to_next": 370
+   "total": 448,
+   "to_next": 504
   },
   {
    "level": 4,
-   "total": 678,
-   "to_next": 542
+   "total": 952,
+   "to_next": 891
   },
   {
    "level": 5,
-   "total": 1220,
-   "to_next": 854
+   "total": 1843,
+   "to_next": 1369
   },
   {
    "level": 6,
-   "total": 2074,
-   "to_next": 1244
+   "total": 3212,
+   "to_next": 2142
   },
   {
    "level": 7,
-   "total": 3318,
-   "to_next": 1991
+   "total": 5354,
+   "to_next": 3408
   },
   {
    "level": 8,
-   "total": 5309,
-   "to_next": 2654
+   "total": 8762,
+   "to_next": 5346
   },
   {
    "level": 9,
-   "total": 7963,
-   "to_next": 3981
+   "total": 14108,
+   "to_next": 8280
   },
   {
    "level": 10,
-   "total": 11944,
-   "to_next": 4777
+   "total": 22388,
+   "to_next": 9966
   },
   {
    "level": 11,
-   "total": 16721,
-   "to_next": 7524
+   "total": 32354,
+   "to_next": 12118
   },
   {
    "level": 12,
-   "total": 24245,
-   "to_next": 8486
+   "total": 44472,
+   "to_next": 14560
   },
   {
    "level": 13,
-   "total": 32731,
-   "to_next": 12110
+   "total": 59032,
+   "to_next": 17400
   },
   {
    "level": 14,
-   "total": 44841,
-   "to_next": 14797
+   "total": 76432,
+   "to_next": 20680
   },
   {
    "level": 15,
-   "total": 59638,
-   "to_next": 19084
+   "total": 97112,
+   "to_next": 25806
   },
   {
    "level": 16,
-   "total": 78722,
-   "to_next": 22042
+   "total": 122918,
+   "to_next": 31610
   },
   {
    "level": 17,
-   "total": 100764,
-   "to_next": 26199
+   "total": 154528,
+   "to_next": 38628
   },
   {
    "level": 18,
-   "total": 126963,
-   "to_next": 29836
+   "total": 193156,
+   "to_next": 46986
   },
   {
    "level": 19,
-   "total": 156799,
-   "to_next": 32928
+   "total": 240142,
+   "to_next": 57070
   },
   {
    "level": 20,
-   "total": 189727,
-   "to_next": 36048
+   "total": 297212,
+   "to_next": 72760
   },
   {
    "level": 21,
-   "total": 225775,
-   "to_next": 38382
+   "total": 369972,
+   "to_next": 92584
   },
   {
    "level": 22,
-   "total": 264157,
-   "to_next": 42265
+   "total": 462556,
+   "to_next": 118455
   },
   {
    "level": 23,
-   "total": 306422,
-   "to_next": 47495
+   "total": 581011,
+   "to_next": 151164
   },
   {
    "level": 24,
-   "total": 353917,
-   "to_next": 51318
+   "total": 732175,
+   "to_next": 195030
   },
   {
    "level": 25,
-   "total": 405235,
-   "to_next": 54706
+   "total": 927205,
+   "to_next": 224900
   },
   {
    "level": 26,
-   "total": 459941,
-   "to_next": 66691
+   "total": 1152105,
+   "to_next": 261690
   },
   {
    "level": 27,
-   "total": 526632,
-   "to_next": 71095
+   "total": 1413795,
+   "to_next": 303589
   },
   {
    "level": 28,
-   "total": 597727,
-   "to_next": 80693
+   "total": 1717384,
+   "to_next": 351190
   },
   {
    "level": 29,
-   "total": 678420,
-   "to_next": 91586
+   "total": 2068574,
+   "to_next": 407242
   },
   {
    "level": 30,
-   "total": 770006,
-   "to_next": 111651
+   "total": 2475816,
+   "to_next": 515958
   },
   {
    "level": 31,
-   "total": 881657,
-   "to_next": 132248
+   "total": 2991774,
+   "to_next": 651882
   },
   {
    "level": 32,
-   "total": 1013905,
-   "to_next": 152086
+   "total": 3643656,
+   "to_next": 821500
   },
   {
    "level": 33,
-   "total": 1165991,
-   "to_next": 174898
+   "total": 4465156,
+   "to_next": 1033066
   },
   {
    "level": 34,
-   "total": 1340889,
-   "to_next": 210519
+   "total": 5498222,
+   "to_next": 1296294
   },
   {
    "level": 35,
-   "total": 1551408,
-   "to_next": 255982
+   "total": 6794516,
+   "to_next": 1420562
   },
   {
    "level": 36,
-   "total": 1807390,
-   "to_next": 301834
+   "total": 8215078,
+   "to_next": 1548855
   },
   {
    "level": 37,
-   "total": 2109224,
-   "to_next": 352240
+   "total": 9763933,
+   "to_next": 1686300
   },
   {
    "level": 38,
-   "total": 2461464,
-   "to_next": 411064
+   "total": 11450233,
+   "to_next": 1827864
   },
   {
    "level": 39,
-   "total": 2872528,
-   "to_next": 479712
+   "total": 13278097,
+   "to_next": 1979480
   },
   {
    "level": 40,
-   "total": 3352240,
-   "to_next": 559824
+   "total": 15257577,
+   "to_next": 2029776
   },
   {
    "level": 41,
-   "total": 3912064,
-   "to_next": 653315
+   "total": 17287353,
+   "to_next": 2080168
   },
   {
    "level": 42,
-   "total": 4565379,
-   "to_next": 716764
+   "total": 19367521,
+   "to_next": 2142762
   },
   {
    "level": 43,
-   "total": 5282143,
-   "to_next": 781757
+   "total": 21510283,
+   "to_next": 2211535
   },
   {
    "level": 44,
-   "total": 6063900,
-   "to_next": 842882
+   "total": 23721818,
+   "to_next": 2280440
   },
   {
    "level": 45,
-   "total": 6906782,
-   "to_next": 890975
+   "total": 26002258,
+   "to_next": 2429694
   },
   {
    "level": 46,
-   "total": 7797757,
-   "to_next": 1005911
+   "total": 28431952,
+   "to_next": 2592499
   },
   {
    "level": 47,
-   "total": 8803668,
-   "to_next": 1135673
+   "total": 31024451,
+   "to_next": 2769250
   },
   {
    "level": 48,
-   "total": 9939341,
-   "to_next": 1232478
+   "total": 33793701,
+   "to_next": 2954359
   },
   {
    "level": 49,
-   "total": 11171819,
-   "to_next": 1329446
+   "total": 36748060,
+   "to_next": 3155123
   },
   {
    "level": 50,
-   "total": 12501265,
-   "to_next": 1487650
+   "total": 39903183,
+   "to_next": 3339822
   },
   {
    "level": 51,
-   "total": 13988915,
-   "to_next": 1594736
+   "total": 43243005,
+   "to_next": 3530730
   },
   {
    "level": 52,
-   "total": 15583651,
-   "to_next": 1698618
+   "total": 46773735,
+   "to_next": 3728000
   },
   {
    "level": 53,
-   "total": 17282269,
-   "to_next": 1866485
+   "total": 50501735,
+   "to_next": 3931785
   },
   {
    "level": 54,
-   "total": 19148754,
-   "to_next": 2068065
+   "total": 54433520,
+   "to_next": 4142238
   },
   {
    "level": 55,
-   "total": 21216819,
-   "to_next": 2291416
+   "total": 58575758,
+   "to_next": 4270200
   },
   {
    "level": 56,
-   "total": 23508235,
-   "to_next": 2538889
+   "total": 62845958,
+   "to_next": 4390615
   },
   {
    "level": 57,
-   "total": 26047124,
-   "to_next": 2813090
+   "total": 67236573,
+   "to_next": 4511240
   },
   {
    "level": 58,
-   "total": 28860214,
-   "to_next": 3116903
+   "total": 71747813,
+   "to_next": 4616505
   },
   {
    "level": 59,
-   "total": 31977117,
-   "to_next": 3485506
+   "total": 76364318,
+   "to_next": 4714160
   },
   {
    "level": 60,
-   "total": 35462623,
-   "to_next": 3829963
+   "total": 81078478,
+   "to_next": 4823280
   },
   {
    "level": 61,
-   "total": 39292586,
-   "to_next": 4282892
+   "total": 85901758,
+   "to_next": 4933863
   },
   {
    "level": 62,
-   "total": 43575478,
-   "to_next": 4749727
+   "total": 90835621,
+   "to_next": 5053212
   },
   {
    "level": 63,
-   "total": 48325205,
-   "to_next": 5267448
+   "total": 95888833,
+   "to_next": 5189391
   },
   {
    "level": 64,
-   "total": 53592653,
-   "to_next": 5841599
+   "total": 101078224,
+   "to_next": 5334648
   },
   {
    "level": 65,
-   "total": 59434252,
-   "to_next": 6478334
+   "total": 106412872,
+   "to_next": 5634125
   },
   {
    "level": 66,
-   "total": 65912586,
-   "to_next": 7184472
+   "total": 112046997,
+   "to_next": 5955113
   },
   {
    "level": 67,
-   "total": 73097058,
-   "to_next": 7309706
+   "total": 118002110,
+   "to_next": 6299450
   },
   {
    "level": 68,
-   "total": 80406764,
-   "to_next": 8040676
+   "total": 124301560,
+   "to_next": 6676598
   },
   {
    "level": 69,
-   "total": 88447440,
-   "to_next": 8844744
+   "total": 130978158,
+   "to_next": 7070820
   },
   {
    "level": 70,
-   "total": 97292184,
-   "to_next": 15372165
+   "total": 138048978,
+   "to_next": 7310586
   },
   {
    "level": 71,
-   "total": 112664349,
-   "to_next": 17800967
+   "total": 145359564,
+   "to_next": 7552376
   },
   {
    "level": 72,
-   "total": 130465316,
-   "to_next": 20613520
+   "total": 152911940,
+   "to_next": 7796190
   },
   {
    "level": 73,
-   "total": 151078836,
-   "to_next": 23870457
+   "total": 160708130,
+   "to_next": 8042028
   },
   {
    "level": 74,
-   "total": 174949293,
-   "to_next": 27641989
+   "total": 168750158,
+   "to_next": 8281278
   },
   {
    "level": 75,
-   "total": 202591282,
-   "to_next": 32009423
+   "total": 177031436,
+   "to_next": 8564520
   },
   {
    "level": 76,
-   "total": 234600705,
-   "to_next": 37066912
+   "total": 185595956,
+   "to_next": 8833275
   },
   {
    "level": 77,
-   "total": 271667617,
-   "to_next": 42923484
+   "total": 194429231,
+   "to_next": 9106572
   },
   {
    "level": 78,
-   "total": 314591101,
-   "to_next": 49705394
+   "total": 203535803,
+   "to_next": 9354864
   },
   {
    "level": 79,
-   "total": 364296495,
-   "to_next": 57558846
+   "total": 212890667,
+   "to_next": 9597258
   },
   {
    "level": 80,
-   "total": 421855341,
-   "to_next": 66653144
+   "total": 222487925,
+   "to_next": 9774640
   },
   {
    "level": 81,
-   "total": 488508485,
-   "to_next": 77184341
+   "total": 232262565,
+   "to_next": 9954285
   },
   {
    "level": 82,
-   "total": 565692826,
-   "to_next": 89379467
+   "total": 242216850,
+   "to_next": 10155460
   },
   {
    "level": 83,
-   "total": 655072293,
-   "to_next": 103501422
+   "total": 252372310,
+   "to_next": 10378465
   },
   {
    "level": 84,
-   "total": 758573715,
-   "to_next": 119854647
+   "total": 262750775,
+   "to_next": 10623600
   },
   {
    "level": 85,
-   "total": 878428362,
-   "to_next": 138791681
+   "total": 273374375,
+   "to_next": 11054559
   },
   {
    "level": 86,
-   "total": 1017220043,
-   "to_next": 160720767
+   "total": 284428934,
+   "to_next": 11509041
   },
   {
    "level": 87,
-   "total": 1177940810,
-   "to_next": 186114648
+   "total": 295937975,
+   "to_next": 11998773
   },
   {
    "level": 88,
-   "total": 1364055458,
-   "to_next": 215520763
+   "total": 307936748,
+   "to_next": 12525315
   },
   {
    "level": 89,
-   "total": 1579576221,
-   "to_next": 249573043
+   "total": 320462063,
+   "to_next": 13068884
   },
   {
    "level": 90,
-   "total": 1829149264,
-   "to_next": 289005584
+   "total": 333530947,
+   "to_next": 13386382
   },
   {
    "level": 91,
-   "total": 2118154848,
-   "to_next": 334668466
+   "total": 346917329,
+   "to_next": 13704474
   },
   {
    "level": 92,
-   "total": 2452823314,
-   "to_next": 387546084
+   "total": 360621803,
+   "to_next": 14023160
   },
   {
    "level": 93,
-   "total": 2840369398,
-   "to_next": 448778365
+   "total": 374644963,
+   "to_next": 14342440
   },
   {
    "level": 94,
-   "total": 3289147763,
-   "to_next": 470348131
+   "total": 388987403,
+   "to_next": 14650983
   },
   {
    "level": 95,
-   "total": 3759495894,
-   "to_next": 537607913
+   "total": 403638386,
+   "to_next": 15232126
   },
   {
    "level": 96,
-   "total": 4297103807,
-   "to_next": 614485845
+   "total": 418870512,
+   "to_next": 15819496
   },
   {
    "level": 97,
-   "total": 4911589652,
-   "to_next": 702357321
+   "total": 434690008,
+   "to_next": 16387349
   },
   {
    "level": 98,
-   "total": 5613946973,
-   "to_next": 802794418
+   "total": 451077357,
+   "to_next": 16959729
   },
   {
    "level": 99,
-   "total": 6416741391,
-   "to_next": 917594019
+   "total": 468037086,
+   "to_next": 17523708
   },
   {
    "level": 100,
-   "total": 7334335410,
+   "total": 485560794,
    "to_next": 0
   }
  ],

@@ -221,6 +221,7 @@ namespace LaxeLore
             ReadMovementKeys();
             Sim.Tick(dt);
             DrainEvents();
+            CullMonsters(dt);
             SoundSteps(dt);
             foreach (var kv in views)
             {
@@ -264,6 +265,7 @@ namespace LaxeLore
                     case EvType.Spawned: CreateView(ev.Entity); break;
                     case EvType.Removed:
                         if (views.TryGetValue(ev.Entity, out var rv)) { rv.QueueFree(); views.Remove(ev.Entity); blobs.Remove(ev.Entity); }
+                        farMonsters.Remove(ev.Entity);
                         if (selected?.Id == ev.Entity) Select(null);
                         break;
                     case EvType.Message: Hud?.Log(ev.Text); break;
@@ -300,9 +302,35 @@ namespace LaxeLore
             if (inv && Hud != null) Hud.RefreshInventory();
         }
 
+        /// <summary>
+        /// Os mapas de 2008 têm até ~1000 monstros. O jogo original só desenhava os que estavam perto;
+        /// aqui o monstro só ganha modelo a menos de ViewIn metros do jogador e o perde além de ViewOut.
+        /// A simulação continua rodando todos.
+        /// </summary>
+        public const float ViewIn = 70f, ViewOut = 90f;
+        readonly HashSet<int> farMonsters = new HashSet<int>();
+        float cullT;
+
+        void CullMonsters(float dt)
+        {
+            cullT += dt;
+            if (cullT < 0.25f || Sim.Player == null) return;
+            cullT = 0;
+            var p = Sim.Player;
+            foreach (var id in farMonsters.ToList())
+                if (Sim.Entities.TryGetValue(id, out var e)) { if (e.Dist(p) < ViewIn) { farMonsters.Remove(id); CreateView(id); } }
+                else farMonsters.Remove(id);
+            foreach (var kv in views.ToList())
+                if (Sim.Entities.TryGetValue(kv.Key, out var e) && e is MonsterEntity && e.Dist(p) > ViewOut && selected?.Id != kv.Key)
+                {
+                    kv.Value.QueueFree(); views.Remove(kv.Key); blobs.Remove(kv.Key); farMonsters.Add(kv.Key);
+                }
+        }
+
         void CreateView(int id)
         {
             var e = Sim.Entities[id];
+            if (e is MonsterEntity && Sim.Player != null && e.Dist(Sim.Player) > ViewIn) { farMonsters.Add(id); return; }
             Node3D v;
             switch (e)
             {
@@ -496,7 +524,7 @@ namespace LaxeLore
         }
 
         /// <summary>Falas originais estão em coreano: usa a tradução de data/texts_pt.json quando existe.</summary>
-        public string Translate(string ko) => Db.Text("ko:" + ko, ko);
+        public string Translate(string ko) => Db.Text("ko:" + ko, ko).Replace("<USERNAME>", Game.I?.Current?.Name ?? "viajante");
 
         public string Greeting(NpcDef d)
         {

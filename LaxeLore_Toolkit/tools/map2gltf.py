@@ -77,13 +77,30 @@ def read_qmo(path):
 
 
 def read_mon(path):
+    """.MON: u16 versão, u16 mapa, u16 n | n registros de 22 bytes:
+    u8 flag, u16 x1, y1, x2, y2 (células), u32 id (monstro, ou NPC quando x1==x2), u32 quantidade,
+    u16 respawn (s), u8 ?, u8 n_pontos, u8 ? — seguidos de n_pontos × (u8, u32 x, u32 y) de patrulha
+    (cliente 2008; no de 2007 n_pontos é sempre 0)."""
     b = open(path, "rb").read()
     ver, map_id, n = struct.unpack_from("<HHH", b, 0)
     out = []
+    o = 6
     for k in range(n):
-        flag, x1, y1, x2, y2, mid, cnt, resp, _ = struct.unpack_from("<BHHHHIIIB", b, 6 + k * 22)
-        out.append({"flag": flag, "x1": x1, "y1": y1, "x2": x2, "y2": y2,
-                    "monster_id": mid, "count": cnt, "respawn": resp})
+        if o + 22 > len(b):
+            break
+        flag, x1, y1, x2, y2, mid, cnt, resp = struct.unpack_from("<BHHHHIIH", b, o)
+        npts = b[o + 20]
+        o += 22
+        pts = []
+        for _ in range(npts):
+            _, px, py = struct.unpack_from("<BII", b, o)
+            pts.append([px, py])
+            o += 9
+        rec = {"flag": flag, "x1": x1, "y1": y1, "x2": x2, "y2": y2,
+               "monster_id": mid, "count": cnt, "respawn": resp}
+        if pts:
+            rec["path"] = pts
+        out.append(rec)
     return out
 
 
@@ -171,7 +188,7 @@ def build(game_root, map_name, out, scale=0.04, objects=True, limit=None):
         report["height_range_units"] = (lo, hi)
         cell = pcc["cell"]
         npcs = g.add("nodes", {"name": "NPCs", "children": []})
-        g.j["nodes"][world]["children"].append(npcs)
+        g.j["nodes"][world].setdefault("children", []).append(npcs)
         for n in pcc["npcs"]:
             x, y = n["x"] * cell, n["y"] * cell
             z = float(hgt[min(n["y"], hgt.shape[0] - 1), min(n["x"], hgt.shape[1] - 1)])
@@ -183,7 +200,7 @@ def build(game_root, map_name, out, scale=0.04, objects=True, limit=None):
     mon_path = next((os.path.join(map_dir, f) for f in os.listdir(map_dir) if f.lower().endswith(".mon")), None) if map_dir else None
     if mon_path and pcc:
         spawns = g.add("nodes", {"name": "MonsterSpawns", "children": []})
-        g.j["nodes"][world]["children"].append(spawns)
+        g.j["nodes"][world].setdefault("children", []).append(spawns)
         cell = pcc["cell"]
         hgt = pcc["height"]
         for k, m in enumerate(read_mon(mon_path)):
@@ -204,7 +221,7 @@ def build(game_root, map_name, out, scale=0.04, objects=True, limit=None):
             places = places[:limit]
         protos_holder = g.add("nodes", {"name": "_prototypes"})   # not in scene
         objs = g.add("nodes", {"name": "Objects", "children": []})
-        g.j["nodes"][world]["children"].append(objs)
+        g.j["nodes"][world].setdefault("children", []).append(objs)
         protos, missing = {}, set()
         for p in places:
             mid = p["model"]

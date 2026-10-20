@@ -44,12 +44,10 @@ namespace LaxeLore.Core.Data
         public int NextId => Id + 8;
 
         /// <summary>
-        /// ESTIMATIVA (o original evoluía por quests em Ricarten/Pilai, mapas ausentes): nível mínimo de cada
-        /// estágio. Os monstros e itens do instalador vão até o nível ~38 e os itens sobem um "tier" a cada
-        /// ~7 níveis; as skills mudam de faixa de preço por camada (500, 2000, 6000, 8000, 10000).
-        /// Estágio 2 libera a camada 3 de skills, 3 libera a 4, 4 libera a 5; o 5 é o título final.
+        /// ORIGINAL (tabela Promotion do cliente 2008): níveis 20, 40, 60 e 80 para os estágios 2 a 5.
+        /// A 1ª evolução é por quest com o mestre de skills da classe em Mioden (NPCs 41211..41218).
         /// </summary>
-        public static int PromoteLevel(int tier) => tier <= 1 ? 1 : tier * 10;
+        public static int PromoteLevel(int tier) => tier <= 1 ? 1 : (tier - 1) * 20;
     }
 
     public sealed class MonsterDef
@@ -107,6 +105,8 @@ namespace LaxeLore.Core.Data
     {
         public int Npc, CellX, CellY;
         public float Angle;
+        /// <summary>Patrulha (cliente 2008, .MON): células por onde o NPC anda, ida e volta.</summary>
+        public List<int[]> Path;
     }
 
     public sealed class PortDef
@@ -126,6 +126,8 @@ namespace LaxeLore.Core.Data
     {
         public int Id;
         public string Folder, Name;
+        /// <summary>Música do mapa (tabela Map do cliente 2008, BGM/<id>.mp3).</summary>
+        public int Bgm;
         public List<NpcPlacement> Npcs = new List<NpcPlacement>();
         public PortDef Port;
         public List<SpawnDef> Spawns = new List<SpawnDef>();
@@ -148,6 +150,7 @@ namespace LaxeLore.Core.Data
         public (float x, float z) MinimapWorld(float u, float v)
         {
             var b = MinimapBounds;
+            if (b == null) return (0, 0);
             return (b[0] + u * (b[2] - b[0]), -(b[3] - v * (b[3] - b[1])));
         }
     }
@@ -248,7 +251,7 @@ namespace LaxeLore.Core.Data
                 {
                     Id = int.Parse(kv.Key), Name = J.Str(o, "name"), Tribe = J.Str(o, "tribe"),
                     Attrs = J.Ints(o, "attrs").ToArray(), PointsPerLevel = J.Int(o, "points_per_level", 5),
-                    StartMap = J.Int(o, "start_map", 40007),
+                    StartMap = J.Int(o, "start_map", 40001),
                     StartX = cell.Count > 0 ? cell[0] : 181, StartY = cell.Count > 1 ? cell[1] : 507,
                 };
             }
@@ -364,11 +367,14 @@ namespace LaxeLore.Core.Data
             foreach (var kv in J.Obj(root, "maps"))
             {
                 var o = kv.Value;
-                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name") };
+                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name"), Bgm = J.Int(o, "bgm") };
                 foreach (var p in J.Arr(o, "npcs"))
                 {
                     var c = J.Ints(p, "cell");
-                    m.Npcs.Add(new NpcPlacement { Npc = J.Int(p, "npc"), CellX = c[0], CellY = c[1], Angle = (float)J.Num(p, "angle") });
+                    var pl = new NpcPlacement { Npc = J.Int(p, "npc"), CellX = c[0], CellY = c[1], Angle = (float)J.Num(p, "angle") };
+                    var path = J.Arr(p, "path");
+                    if (path != null && path.Count > 1) pl.Path = path.Select(pt => J.IntsOf(pt).ToArray()).Where(a => a.Length == 2).ToList();
+                    m.Npcs.Add(pl);
                 }
                 m.Port = Ports.Values.FirstOrDefault(p => p.Map == m.Id);
                 string sp = $"data/{m.Folder}_spawns.json";

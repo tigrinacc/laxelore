@@ -7,7 +7,7 @@
   "34004": "res://assets/sound/bgm/34004.mp3",
   "34005": "res://assets/sound/bgm/34005.mp3",
   "34006": "res://assets/sound/bgm/34006.mp3",
-  "34007": "res://assets/sound/bgm/34006.mp3",
+  "34007": "res://assets/sound/bgm/34007.mp3",
   "34008": "res://assets/sound/bgm/34008.mp3",
   "34009": "res://assets/sound/bgm/34009.mp3",
   "34010": "res://assets/sound/bgm/34010.mp3",
@@ -523,19 +523,22 @@
   "m769": "res://assets/sound/monster/whitefang/fang_attack1.ogg",
   "m773": "res://assets/sound/monster/whitefang/fang_wound1.ogg",
   "m774": "res://assets/sound/monster/whitefang/fang_wound2.ogg",
-  "m770": "res://assets/sound/monster/whitefang/fang_death1.ogg"
+  "m770": "res://assets/sound/monster/whitefang/fang_death1.ogg",
+  "34904": "res://assets/sound/bgm/34904.mp3",
+  "34907": "res://assets/sound/bgm/34907.mp3",
+  "34909": "res://assets/sound/bgm/34909.mp3",
+  "34902": "res://assets/sound/bgm/34902.mp3",
+  "34906": "res://assets/sound/bgm/34906.mp3",
+  "34908": "res://assets/sound/bgm/34908.mp3",
+  "34905": "res://assets/sound/bgm/34905.mp3",
+  "34903": "res://assets/sound/bgm/34903.mp3",
+  "34910": "res://assets/sound/bgm/34910.mp3",
+  "34901": "res://assets/sound/bgm/34901.mp3",
+  "34099": "res://assets/sound/bgm/34099.mp3"
  },
  "bgm": {
   "front": 32901,
-  "maps": {
-   "40001": 34001,
-   "40002": 34009,
-   "40003": 34005,
-   "40004": 34010,
-   "40005": 34011,
-   "40006": 34012,
-   "40007": 34031
-  }
+  "maps": {}
  },
  "ui": {
   "click": "17001",

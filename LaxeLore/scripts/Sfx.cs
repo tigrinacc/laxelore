@@ -129,6 +129,7 @@ namespace LaxeLore
         {
             var maps = J.Obj(J.Obj(root, "bgm"), "maps");
             int id = J.Int(maps, mapId.ToString());
+            if (id <= 0 && Game.I?.Db?.Maps.TryGetValue(mapId, out var md) == true) id = md.Bgm;
             if (id > 0) PlayMusic(id);
         }
 

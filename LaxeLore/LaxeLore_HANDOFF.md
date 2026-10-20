@@ -2,7 +2,7 @@
 
 Este documento descreve o projeto inteiro para quem vai continuar o trabalho, numa conta do Claude ou não: o que já existe, como abrir, como o código está organizado, como os dados foram tirados do jogo original e o que falta.
 
-Versão atual: **Protótipo 2.7** (outubro de 2026).
+Versão atual: **Protótipo 3.0** (outubro de 2026) — primeira versão com o mundo do cliente de dez/2008.
 
 ---
 
@@ -10,7 +10,10 @@ Versão atual: **Protótipo 2.7** (outubro de 2026).
 
 O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançado. Ele é o antecessor do Priston Tale 2, feito em Gamebryo pela Yedang/Triglow (e-motion).
 
-- **O que sobreviveu:** só o instalador do cliente, `Laxelore.exe` (382 MB, `PTGameD.exe` de 2007-03-05).
+- **O que sobreviveu:** dois clientes. O instalador `Laxelore.exe` (382 MB, `PTGameD.exe` de 2007-03-05) e,
+  desde a 3.0, o **cliente v1.0.337 de dez/2008** (`PTGameR.exe`, 843 MB), guardado na Release `v1` do repositório
+  privado `tigrinacc/laxelore-big`. O de 2008 é a base nova: 15 mapas na tabela, 180 monstros, 220 NPCs,
+  1.936 itens, 182 quests, criação, refinamento e a tabela oficial de evolução.
 - **O que se perdeu:** o servidor nunca foi achado. Tudo o que ele fazia (combate, drops, evolução de classe, regras de quest) é recriado aqui e vem marcado como **PROJETO** no código e na documentação.
 
 **Objetivo:** um jogo jogável e moderno com a arte e os dados originais. Ele roda hoje no **Godot 4.4.1 .NET** e tem um núcleo em **C# puro** que vai ser reaproveitado no servidor e numa futura migração para a **Unity**.
@@ -20,6 +23,7 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
 ### Preferências do dono do projeto
 - Conversa em **português do Brasil**. Fuso America/Sao_Paulo.
 - Entrega sempre o **projeto completo em .zip**, com uma única pasta `LaxeLore/` na raiz, mais o toolkit em outro .zip.
+- O projeto também está no GitHub, no repositório privado `tigrinacc/laxelore` (pastas `LaxeLore/` e `LaxeLore_Toolkit/`), compartilhado com o sócio.
 - No PC dele o projeto fica em `C:\Users\Pichau\Desktop\LaxeLore`.
 - Gosta de saber o que veio do jogo original e o que é estimativa.
 
@@ -28,7 +32,7 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
 ## 2. Como abrir e jogar
 
 1. Instale o **.NET SDK 8** e o **Godot 4.4.1 .NET** (a edição ".NET", não a padrão).
-2. No Godot: Importar → `LaxeLore/project.godot`. A primeira importação leva alguns minutos (são cerca de 550 sons, 200 modelos e 3 mapas).
+2. No Godot: Importar → `LaxeLore/project.godot`. A primeira importação leva de 15 a 30 minutos (cerca de 550 sons, 450 modelos e 6 mapas grandes).
 3. Clique em **Build** (martelo) e depois em **F5**.
 
 **Fluxo:**
@@ -37,7 +41,7 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
 3. Seleção de personagem no cenário 3D original.
 4. Criação de personagem, que tem também o botão **CRIAR PERSONAGEM FULL**.
 5. Carregamento.
-6. Sprits Island.
+6. Ilha dos Espíritos (perto do capitão da guarda Schatten Yager).
 
 ### Controles
 
@@ -67,12 +71,15 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
   - telas de entrada, HUD, inventário com 3 abas e prévia 3D, ficha, skills, loja, armazém da conta, mestre de skills, mapa da região e minimapa;
   - chat com abas, sistema, ajuda e caixas de mensagem;
   - arrastar e soltar entre janelas.
-- **Mapas:** 3 mapas originais (Sprits Island, Wind Forest, Sprits Valley), com céu e luz por hora do dia.
+- **Mapas (cliente 2008):** Ilha dos Espíritos, Floresta Canção do Vento, Floresta Canção do Crepúsculo, Mioden
+  (cidade), Ilha dos Espíritos Malignos e Floresta Canção da Tempestade, com céu, luz por hora do dia, minimapa e música.
   - A grade de chão foi re-assada a partir do terreno 3D.
-  - Viagem de navio entre os portos.
-- **NPCs:** 32 NPCs nos lugares originais, com falas traduzidas, lojas, armazém, mestres de skill e capitão.
+  - Viagem de navio entre os portos (tabela `PORTAL`; as duas ilhas malignas são rota PROJETO).
+- **NPCs:** 172 NPCs nos lugares e ângulos originais, com lojas, armazém, mestres de skill, capitães e guardas que
+  patrulham (rotas do `.MON`). Falas da tabela `Speech` traduzidas.
+- **Monstros:** 146 tipos, 4.866 monstros. Só os que estão a menos de 70 m do jogador ganham modelo 3D.
 - **Personagens:** 8 classes × 2 gêneros, com rosto, cabelo, 9 cores de cabelo e equipamento visível.
-- **Evolução de classe:** 4 estágios por classe, nos níveis 20/30/40/50 (ESTIMATIVA), no mestre de skills da própria classe.
+- **Evolução de classe:** 4 estágios por classe, nos níveis 20/40/60/80 (ORIGINAL, tabela `Promotion` de 2008), no mestre de skills da própria classe.
   - Cada estágio libera a próxima camada de skills e dá +5 pontos.
 - **Skills:** 152 skills, com animação, efeito, som, buffs, cura, magias e golpes em área.
   - Descrição e efeitos por nível vêm do `Skill_SubInfo` original, traduzidos.
@@ -128,7 +135,8 @@ LaxeLore/
 | `nif2gltf.py`, `nifload.py`, `textures.py` | conversor NIF/KF → glTF (aceita a versão inventada 90.0.0.4 e texturas em NiPixelData; nomes `Arquivo#textura.bmp` resolvidos) |
 | `convert_all.py` | conversão em lote (monstros, NPCs, peças, itens, mapas, texturas) |
 | `map2gltf.py`, `build_godot_assets.py` | mapa completo (terreno + objetos + spawns) e `.grid` de chão |
-| `build_world.py` | personagens, NPCs, mundo, portos, minimapas, skills (`data/world.json`, `npcs.json`, `skills.json`...) |
+| `build_2008.py` + `names_2008_pt.py` | **mundo do cliente 2008**: mapas, grade, céus, ambiente, monstros, NPCs, portos, minimapas, falas, coletáveis, curva de EXP (`data/world.json`, `npcs.json`, `monsters.json`, `<Pasta>_spawns.json`...) |
+| `build_world.py` | (cliente 2007) personagens, NPCs, mundo, portos, minimapas, skills (`skills.json`...) |
 | `fill_skill_anims.py` | empresta animações para as skills que não têm no cliente (camadas 3–5) |
 | `build_items.py` / `patch_item_stats.py` | itens (stats do ITEM_S + modelos/ícones), classes, animações do jogador, efeitos |
 | `build_skill_texts.py` + `skill_texts_pt.py` | descrição e efeitos por nível das skills (Skill_SubInfo) traduzidos |
@@ -137,9 +145,9 @@ LaxeLore/
 | `build_sounds.py` | músicas e sons (wav → ogg) + `data/sounds.json` |
 | `object_collision.py`, `fix_grid.py`, `ground_offset.py` | bloqueio por objetos, saída do navio, bordas do chão |
 
-**Ordem para regerar tudo:**
-1. `build_godot_assets.py` (um mapa por vez)
-2. `build_world.py`
+**Ordem para regerar tudo** (`<2007>` = pasta do instalador de 2007; `<2008>` = pasta `LaxeLore-Big` do cliente de 2008):
+1. `build_world.py <2007>` (personagens, skills) — os mapas de 2007 não são mais usados
+2. `build_2008.py <2008> <projeto>` (mundo inteiro; ~25 min)
 3. `fill_skill_anims.py`
 4. `build_items.py`
 5. `build_skill_texts.py`
@@ -168,8 +176,17 @@ O detalhe completo está em `FORMATS.md` e `RE_REPORT.md`, nas notas do projeto.
 |---|---|
 | `.PCC` | grade do terreno (altura e bloqueio) |
 | `.QMO` | objetos do cenário |
-| `.MON` | zonas de monstros |
-| `.cfg` | luz, névoa e BGM |
+| `.MON` | zonas de monstros, NPCs (x1 = x2) e coletáveis; no cliente 2008 o byte +20 de cada registro diz quantos pontos de patrulha vêm depois (9 bytes cada: u8, u32 x, u32 y) |
+| `.cfg` | luz, névoa e BGM; `[NPC]` = ângulo de cada NPC (em Mioden, centésimos de grau) |
+
+No cliente 2008 cada mapa é uma pasta `resource/Object/map/<10001..>` com `map.PCC/MON/qMO/cfg`, o terreno em
+`bottom.nif` e a tabela `Map` do `language/korea/Param.pda` ligando o id (40001) à pasta, música, céus e à área do minimapa.
+
+### Tabelas do cliente 2008 (`language/korea/Param.pda`, 67 tabelas)
+Decifradas: `Map`, `Monster` (+612 nível, +616 modelo, +672 escala), `NPC` (+36 modelo, +72.. peças, +88 ícone),
+`PORTAL`, `Promotion`, `Collect`, `Speech`, `Sky`, `BGM`, `NPC_ICON`, `USEREXPERIENCE` (offsets em `build_2008.py`).
+Por decifrar: `Item`/`ITEM_N`, `SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTask`, `NPCDialog`,
+`NPCShop`, `Crafting`, `Intensify*`, `SetItem`, `CreateCharacter`, `Hair*`, `SkinModel`, `AniInfo`, `Message`.
 
 ### Tabelas `.PDA`
 - **Cabeçalho:** `u8 versão | u32 n | nome[256] | u32 (linhas<<8 | colunas) | u8 | linhas`.
@@ -203,11 +220,12 @@ id, nome, 6 linhas de efeito com `%d` (uma por bloco do Skill_S) e a descrição
 ## 7. O que é ESTIMATIVA (não veio do original)
 
 - **Fórmulas de combate** (HP, dano, defesa, acerto, crítico, absorção, evasão, limite de peso): `docs/FORMULAS.md` separa ORIGINAL e PROJETO e guarda todos os coeficientes em `Formulas.F`.
-- **Evolução de classe:**
-  - níveis 20/30/40/50;
-  - +5 pontos por estágio;
-  - cada estágio libera uma camada de skill (`ClassDef.PromoteLevel`, `Character.MaxSkillTier`).
-  - No original isso vinha por quests em Ricarten/Pilai.
+- **Evolução de classe:** os níveis (20/40/60/80) são originais; os +5 pontos por estágio e a camada de skill que cada
+  estágio libera são PROJETO (`ClassDef.PromoteLevel`, `Character.MaxSkillTier`). A quest de evolução ainda não existe.
+- **Atributos de 108 dos 146 monstros:** o cliente de 2008 não traz as estatísticas; são estimadas pelo nível
+  (`build_2008.py: estimate_attrs`). Os outros 38 usam o `MONSTER_S` do cliente inglês de ago/2008.
+- **Lojas:** até os itens de 2008 entrarem, as lojas vendem as listas de 2007 por papel do NPC (`data/shops_by_role.json`).
+- **Rotas de navio para as ilhas malignas** (50201/50202).
 - **Drops** (o MONSTER_S só tem o que o monstro veste).
 - **Papel de alguns sons de interface** (clique, nível, viagem).
 - **Animações das skills das camadas 3–5:** são emprestadas (`fill_skill_anims.py`).
@@ -219,19 +237,10 @@ id, nome, 6 linhas de efeito com `%d` (uma por bloco do Skill_S) e a descrição
 
 Lista completa e fontes em `docs/FALTANDO.md`.
 
-- **Conteúdo que não veio no instalador:**
-  - mapas Ricarten Town, Phillai, Mushroom Cave e Beehive Cave;
-  - 96 NPCs;
-  - 144 quests (dados presentes, mapas ausentes);
-  - 38 tipos de monstro;
-  - 162 equipamentos sem ícone nem modelo;
-  - 88 skills sem animação original;
-  - armaduras femininas acima do Lv07.
-- **Onde procurar:**
-  - o **cliente maior do LaxeLore (~1,7 GB)** citado por SunnyZ/Drz no RaGEZONE;
-  - o Ricarten substituto do cliente de 2008 (`PTGameD_server_v4.7z`);
-  - o Priston Tale 2 final (UE2, umodel);
-  - o Priston Tale 1.
+- **Migração para 2008 em andamento** (tabela de etapas em `docs/FALTANDO.md`): itens, skills, quests, coleta,
+  criação, refinamento, personagens (armaduras femininas), sons dos monstros novos e interface de 2008.
+- **Nem o cliente de 2008 traz:** as Savanas (40007/40008, sem pasta), monstros nas Catacumbas, estatísticas de
+  monstro e o servidor.
 - **Ainda não feito no jogo:**
   - quests;
   - grupo, clã e amigos;
@@ -242,8 +251,8 @@ Lista completa e fontes em `docs/FALTANDO.md`.
   - rede: servidor com o mesmo `core/` (o emulador Python antigo do cliente original está em `TUTORIAL.md`).
 
 ### Próximos passos sugeridos
-1. Conseguir o cliente maior e rodar o toolkit nele: o que tiver arquivo entra sozinho.
-2. Quests com os dados de `data/quests.json`, mesmo que adaptadas aos 3 mapas atuais.
+1. Itens de 2008: decifrar `ITEM_N` (atributos) e ligar `Item` (nome, modelo, ícone); depois `NPCShop` nas lojas.
+2. Skills e quests de 2008 (`SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTask`), começando pela quest de evolução em Mioden.
 3. Servidor: hospedar `Simulation` num processo .NET com rede. Os comandos e eventos já são o protocolo.
 4. Trocar a arte por arte própria antes de publicar.
 
@@ -254,7 +263,8 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 | Teste | Comando |
 |---|---|
 | Núcleo | `dotnet run --project core/tests -- .` (evolução, full, combate, pulo, navio, chão, saves) |
-| Cliente | `godot --headless -s tests/ClientTest.cs` (cria personagem, loja, mestre, armazém, luta, viagem, sons) |
+| Cliente | `godot --headless -s tests/ClientTest.cs` (cria personagem, luta na Ilha, navio até Mioden, loja, mestre, armazém, sons) |
+| Mapas | `xvfb-run godot --rendering-driver vulkan -s tests/MapTour.cs [-- 40001 40006]`; um ponto: `tests/Spot.cs -- mapa x y` |
 | Skills de todas as classes | `godot --headless -s tests/SkillAnimTest.cs` (cada skill toca animação e efeito) |
 | Capturas | `xvfb-run godot --rendering-driver vulkan -s tests/FrontShot.cs`, `HudShot.cs`, `PromoteShot.cs` (saem em `screenshots/`) |
 
@@ -276,3 +286,4 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 | 2.5 | Músicas e sons, chão re-assado, saída do navio, pulo, HUD alinhado |
 | 2.6 | Evolução de classe, CRIAR PERSONAGEM FULL, nível máximo |
 | 2.7 | Apagar personagem consertado; stats do ITEM_S corretos e aplicados; descrições originais das skills traduzidas; texturas das armas Lv08 recuperadas; auto-alvo; levantamento do que falta |
+| 3.0 | **Mundo do cliente 2008**: 6 mapas, 146 monstros, 172 NPCs (guardas patrulhando), portos novos, Mioden, níveis oficiais de evolução, curva de EXP de 2008, minimapas de 2008, monstros desenhados só por perto |

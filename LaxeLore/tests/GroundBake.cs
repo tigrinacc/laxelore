@@ -30,7 +30,8 @@ namespace LaxeLore.Tests
         async void Run()
         {
             await ToSignal(this, SceneTree.SignalName.ProcessFrame);
-            foreach (var folder in new[] { "SpritsIsland", "WindForest", "SpritsValley" })
+            var only = OS.GetCmdlineUserArgs();
+            foreach (var folder in Game.I.Db.Maps.Values.OrderBy(m => m.Id).Select(m => m.Folder).Where(f => only.Length == 0 || only.Contains(f)))
             {
                 string gpath = ProjectSettings.GlobalizePath($"res://assets/maps/{folder}.grid");
                 byte[] data = System.IO.File.ReadAllBytes(gpath);
