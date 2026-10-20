@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://b5njy5vnkdovl"
+path="res://.godot/imported/WindForest_mt08.png-bda6f67b48d6d0032e00dbc6ded1da7d.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "67414f06be0bc055e4e10c3ebd6bbbd6"
+}
+
+[deps]
+
+source_file="res://assets/maps/WindForest_mt08.png"
+dest_files=["res://.godot/imported/WindForest_mt08.png-bda6f67b48d6d0032e00dbc6ded1da7d.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
