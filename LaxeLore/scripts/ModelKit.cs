@@ -1,0 +1,159 @@
+using System.Collections.Generic;
+using Godot;
+
+namespace LaxeLore
+{
+    /// <summary>Ajudantes para os modelos convertidos do jogo original (.nif -> .glb).</summary>
+    public static class ModelKit
+    {
+        static readonly Dictionary<string, PackedScene> cache = new Dictionary<string, PackedScene>();
+
+        public static PackedScene Scene(string path)
+        {
+            if (cache.TryGetValue(path, out var s)) return s;
+            s = ResourceLoader.Exists(path) ? GD.Load<PackedScene>(path) : null;
+            cache[path] = s;
+            return s;
+        }
+
+        public static Node3D Instance(string path) => Scene(path)?.Instantiate<Node3D>();
+
+        /// <summary>Materiais parecidos com o Gamebryo: cor de vértice (lightmap) sRGB, sem brilho metálico.</summary>
+        public static void FixMaterials(Node root, float emission = 0.22f)
+        {
+            foreach (var n in root.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var m = ((MeshInstance3D)n).Mesh;
+                if (m == null) continue;
+                for (int i = 0; i < m.GetSurfaceCount(); i++)
+                {
+                    if (m.SurfaceGetMaterial(i) is not StandardMaterial3D mat) continue;
+                    mat.VertexColorIsSrgb = true;
+                    mat.Roughness = 1f;
+                    mat.MetallicSpecular = 0.15f;
+                    if (mat.EmissionEnabled && mat.EmissionTexture != null) mat.EmissionEnergyMultiplier = emission;
+                    if (mat.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor)
+                        mat.AlphaAntialiasingMode = BaseMaterial3D.AlphaAntiAliasing.AlphaToCoverage;
+                }
+            }
+        }
+
+        public static AnimationPlayer Anim(Node root)
+        {
+            var l = root.FindChildren("*", "AnimationPlayer", true, false);
+            return l.Count > 0 ? (AnimationPlayer)l[0] : null;
+        }
+
+        public static Skeleton3D Skeleton(Node root)
+        {
+            var l = root.FindChildren("*", "Skeleton3D", true, false);
+            return l.Count > 0 ? (Skeleton3D)l[0] : null;
+        }
+
+        public static void Shadows(Node root, bool on)
+        {
+            foreach (var n in root.FindChildren("*", "GeometryInstance3D", true, false))
+                ((GeometryInstance3D)n).CastShadow = on ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+        }
+
+        /// <summary>Prende um objeto num osso (ex.: "Bip01 R fixed"). O objeto deve estar no espaço do .nif.</summary>
+        public static Node3D Attach(Node root, string bone, Node3D child)
+        {
+            var sk = Skeleton(root);
+            if (sk != null)
+            {
+                int idx = sk.FindBone(bone);
+                if (idx < 0) idx = sk.FindBone(bone.Replace(":", "_"));
+                if (idx >= 0)
+                {
+                    var ba = new BoneAttachment3D { Name = "Att_" + bone.Replace(" ", "_") };
+                    sk.AddChild(ba);
+                    ba.BoneIdx = idx;
+                    ba.AddChild(child);
+                    return ba;
+                }
+            }
+            var n = root.FindChild(bone, true, false) as Node3D;
+            n?.AddChild(child);
+            return n;
+        }
+
+        /// <summary>Instancia um .glb sem a raiz (rotação Z-up -> Y-up e escala 0.04), para prender num osso.</summary>
+        public static Node3D LoadUnrooted(string path)
+        {
+            var inst = Instance(path);
+            if (inst == null) return null;
+            var holder = new Node3D { Name = path.GetFile().GetBaseName() };
+            Node top = inst;
+            if (inst.GetChildCount() == 1 && inst.GetChild(0) is Node3D) top = inst.GetChild(0);
+            foreach (var c in top.GetChildren())
+            {
+                foreach (var d in c.FindChildren("*", "", true, false)) d.Owner = null;
+                c.Owner = null;
+                top.RemoveChild(c);
+                holder.AddChild(c);
+            }
+            inst.Free();
+            FixMaterials(holder);
+            Shadows(holder, true);
+            return holder;
+        }
+
+        /// <summary>
+        /// Usa as malhas skinadas de uma "parte" (rosto, cabelo, armadura) no esqueleto do personagem.
+        /// As partes foram exportadas sozinhas, mas com os mesmos nomes de ossos.
+        /// </summary>
+        public static List<MeshInstance3D> BindPart(Node charRoot, string partPath)
+        {
+            var outp = new List<MeshInstance3D>();
+            var sk = Skeleton(charRoot);
+            if (sk == null) return outp;
+            var inst = Instance(partPath);
+            if (inst == null) return outp;
+            foreach (var n in inst.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var m = (MeshInstance3D)n;
+                if (m.Mesh == null || !m.Visible || m.Skin == null) continue;
+                var nm = new MeshInstance3D { Mesh = m.Mesh, Skin = m.Skin, Name = "Part_" + partPath.GetFile().GetBaseName() };
+                sk.AddChild(nm);
+                nm.Skeleton = new NodePath("..");
+                outp.Add(nm);
+            }
+            inst.Free();
+            foreach (var nm in outp) { FixMaterials(nm); nm.CastShadow = GeometryInstance3D.ShadowCastingSetting.On; }
+            return outp;
+        }
+
+        public static void SetLoop(AnimationPlayer ap, string anim, bool loop)
+        {
+            if (ap == null || string.IsNullOrEmpty(anim) || !ap.HasAnimation(anim)) return;
+            var a = ap.GetAnimation(anim);
+            var mode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+            if (a.LoopMode != mode) a.LoopMode = mode;
+        }
+    }
+
+    /// <summary>Efeitos originais (.nif de efeito) tocados pelo effect_player.gd.</summary>
+    public static class Fx
+    {
+        static GDScript script;
+
+        public static bool Available(string id)
+            => !string.IsNullOrEmpty(id) && ResourceLoader.Exists($"res://assets/effects/{id}.glb") && FileAccess.FileExists($"res://assets/effects/{id}.json");
+
+        public static Node3D Spawn(Node parent, string id, Vector3 pos, Node3D follow = null, float scale = 1f, bool loop = false)
+        {
+            if (!Available(id) || parent == null) return null;
+            script ??= GD.Load<GDScript>("res://scripts/effect_player.gd");
+            var e = (Node3D)script.New();
+            e.Set("effect_id", id);
+            if (follow != null) e.Set("follow", follow);
+            e.Set("effect_scale", scale);
+            e.Set("loop", loop);
+            parent.AddChild(e);
+            e.GlobalPosition = pos;
+            if (follow != null) e.Set("follow_offset", pos - follow.GlobalPosition);
+            return e;
+        }
+    }
+}

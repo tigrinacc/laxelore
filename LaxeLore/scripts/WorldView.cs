@@ -1,0 +1,692 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using LaxeLore.Core.Data;
+using LaxeLore.Core.World;
+
+namespace LaxeLore
+{
+    /// <summary>
+    /// Cena do mundo: carrega o mapa original, cria uma <see cref="Simulation"/> do núcleo e
+    /// desenha o que ela diz (personagem, monstros, NPCs, itens, efeitos). Entrada do mouse e
+    /// teclado vira comando para a simulação. Nada de regra de jogo aqui.
+    /// </summary>
+    public partial class WorldView : Node3D
+    {
+        const float PickRadiusPx = 55f;
+        const string FxClick = "42108110", FxSelect = "42108140", FxHit = "42103202", FxCritSword = "42101312", FxCritBare = "42101212";
+
+        public GameDb Db;
+        public Simulation Sim;
+        public TerrainGrid Grid;
+        public Hud Hud;
+        public CameraRig Rig;
+        SkyDome sky;
+        DirectionalLight3D sun;
+        WorldEnvironment env;
+        readonly Dictionary<int, Node3D> views = new Dictionary<int, Node3D>();
+        CharacterView playerView;
+        Node3D selectFx;
+        Entity selected;
+        int phase;
+        float saveT;
+        bool traveling;
+
+        public override void _Ready()
+        {
+            var game = Game.I;
+            Db = game.Db;
+            var c = game.Current;
+            if (!Db.Maps.TryGetValue(c.MapId, out var map)) { map = Db.Maps.Values.First(); c.MapId = map.Id; }
+            Grid = TerrainGrid.Load(game.Files.ReadBytes($"assets/maps/{map.Folder}.grid"));
+            BuildEnvironment();
+            var mapNode = ModelKit.Instance($"res://assets/maps/{map.Folder}.glb");
+            AddChild(mapNode);
+            ModelKit.FixMaterials(mapNode);
+            CollectMapMaterials(mapNode);
+            sky = new SkyDome();
+            AddChild(sky);
+            sky.LoadSkies(J.Strs(map.Env, "skies"));
+
+            Sim = new Simulation(Db, map, Grid) { Storage = game.Storage };
+            Sfx.I?.MapMusic(map.Id);
+            Rig = new CameraRig();
+            AddChild(Rig);
+            Hud = new Hud();
+            Hud.Setup(this);
+            AddChild(Hud);
+            Sim.AddPlayer(c);
+            DrainEvents();
+            Rig.Target = playerView;
+            ApplyLightMode();
+            Hud.RefreshInventory();
+            Hud.Log($"{map.Name}. Bem-vindo, {c.Name}!");
+            Hud.ShowArea(map.Name);
+            if (c.Level == 1 && c.Exp == 0) Hud.Log("Dica: fale com os NPCs (clique neles). O mestre de skills da sua classe ensina habilidades.");
+            game.HideLoading();
+        }
+
+        // ================================================================ ambiente (luz e névoa do .cfg)
+        void BuildEnvironment()
+        {
+            sun = new DirectionalLight3D
+            {
+                RotationDegrees = new Vector3(-55, 35, 0), DirectionalShadowMaxDistance = 45, ShadowBlur = 1.5f,
+                ShadowOpacity = 0.6f, ShadowBias = 0.05f, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits,
+            };
+            AddChild(sun);
+            env = new WorldEnvironment
+            {
+                Environment = new Godot.Environment
+                {
+                    BackgroundMode = Godot.Environment.BGMode.Color, AmbientLightSource = Godot.Environment.AmbientSource.Color,
+                    TonemapMode = Godot.Environment.ToneMapper.Linear, FogEnabled = true, FogSkyAffect = 0,
+                },
+            };
+            AddChild(env);
+        }
+
+        // ---------------------------------------------------------------- iluminação
+        // O mapa original é "lightmapped": a luz e as sombras já estão gravadas nas cores de
+        // vértice. Por isso o modo padrão desenha o mapa sem luz em tempo real (como o
+        // Gamebryo) e põe uma sombra redonda sob personagens e monstros, como no Priston Tale.
+        // O modo dinâmico (opções, tecla O) liga luz e sombras em tempo real em tudo.
+        readonly List<StandardMaterial3D> mapMats = new List<StandardMaterial3D>();
+        readonly List<GeometryInstance3D> mapGeoms = new List<GeometryInstance3D>();
+        readonly Dictionary<int, Decal> blobs = new Dictionary<int, Decal>();
+
+        void CollectMapMaterials(Node mapNode)
+        {
+            var seen = new HashSet<StandardMaterial3D>();
+            foreach (var n in mapNode.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var mi = (MeshInstance3D)n;
+                mapGeoms.Add(mi);
+                if (mi.Mesh == null) continue;
+                for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                    if (mi.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D m && seen.Add(m)) mapMats.Add(m);
+            }
+        }
+
+        public bool Dynamic => false;   // modo dinâmico desligado: o mapa original já tem luz e sombra gravadas (lightmap)
+        /// <summary>Ajuste fino do modo dinâmico (testes).</summary>
+        public float DynSun = 0.5f, DynAmbient = 1.0f;
+
+        public void ApplyLightMode()
+        {
+            bool dyn = Dynamic;
+            foreach (var g in mapGeoms) g.CastShadow = dyn ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+            foreach (var m in mapMats)
+            {
+                m.ShadingMode = dyn ? BaseMaterial3D.ShadingModeEnum.PerPixel : BaseMaterial3D.ShadingModeEnum.Unshaded;
+                if (m.EmissionTexture != null) m.EmissionEnabled = !dyn ? true : false;   // no modo dinâmico o brilho da folhagem estourava (laranja)
+            }
+            sun.ShadowEnabled = dyn;
+            foreach (var b in blobs.Values) if (IsInstanceValid(b)) b.Visible = !dyn;
+            ApplyPeriod(phase);
+        }
+
+        static Color Col(object o, string p, double d = 0) => new Color((float)J.Num(o, p + "R", d), (float)J.Num(o, p + "G", d), (float)J.Num(o, p + "B", d));
+
+        public void ApplyPeriod(int p)
+        {
+            phase = p;
+            string key = new[] { "NOON", "DUSK", "NIGHT" }[p];
+            var L = J.Obj(Sim.Map.Env, "TERRAIN_LIGHT_" + key);
+            var noon = J.Obj(Sim.Map.Env, "TERRAIN_LIGHT_NOON");
+            float dim = (float)J.Num(L, "DirDimmer", 1);
+            var amb = Col(L, "DirAmbient", 0.3);
+            var dif = Col(L, "DirDiffuse", 1);
+            // tom do período em relação ao meio-dia (o lightmap já é a luz do meio-dia)
+            Color total = amb + dif * dim, totalNoon = Col(noon, "DirAmbient", 0.3) + Col(noon, "DirDiffuse", 1) * (float)J.Num(noon, "DirDimmer", 1);
+            var tint = new Color(Mathf.Clamp(total.R / Mathf.Max(totalNoon.R, 0.01f), 0.2f, 1.1f),
+                                 Mathf.Clamp(total.G / Mathf.Max(totalNoon.G, 0.01f), 0.2f, 1.1f),
+                                 Mathf.Clamp(total.B / Mathf.Max(totalNoon.B, 0.01f), 0.2f, 1.1f));
+            foreach (var m in mapMats) m.AlbedoColor = Dynamic ? Colors.White : new Color(tint.R, tint.G, tint.B, m.AlbedoColor.A);
+            sun.LightColor = dif;
+            var e = env.Environment;
+            if (Dynamic)
+            {
+                // o lightmap já tem a luz: aqui a luz extra é fraca, só para dar sombras e volume
+                sun.LightEnergy = Mathf.Clamp(dim * DynSun, 0.05f, 1.5f);
+                e.AmbientLightColor = new Color(0.62f, 0.62f, 0.66f) * tint;
+                e.AmbientLightEnergy = DynAmbient;
+            }
+            else
+            {
+                // personagens e monstros: luz suave, parecida com a CHARACTER_LIGHT do jogo
+                sun.LightEnergy = Mathf.Clamp(dim * 0.55f, 0.1f, 1.1f);
+                e.AmbientLightColor = new Color(0.55f, 0.55f, 0.6f) * tint;
+                e.AmbientLightEnergy = 1.6f;
+            }
+            var fog = J.Obj(Sim.Map.Env, "FOG");
+            string pre = new[] { "Noon", "Dusk", "Night" }[p];
+            var fc = Col(fog, pre + "Color", 0.6);
+            e.FogLightColor = fc;
+            e.FogDensity = 0.03f * (float)J.Num(fog, pre + "Depth", 0.15);
+            e.BackgroundColor = fc;
+            sky.SetPhase(p);
+        }
+
+        /// <summary>
+        /// Sombra redonda sob um ator (como no Priston Tale). É um Decal: projeta no terreno
+        /// renderizado de verdade (que difere alguns cm da grade). Personagens e monstros ficam
+        /// na camada 2, que o decal ignora, para a sombra não pintar os pés.
+        /// </summary>
+        static Texture2D blobTex;
+
+        void AddBlob(int id, Node3D view, float radius)
+        {
+            if (blobTex == null)
+            {
+                const int N = 64;
+                var img = Image.CreateEmpty(N, N, false, Image.Format.Rgba8);
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        float dx = (x + 0.5f) / N * 2 - 1, dy = (y + 0.5f) / N * 2 - 1;
+                        float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                        float a = Mathf.Clamp(1f - Mathf.SmoothStep(0.3f, 1f, dist), 0, 1) * 0.72f;
+                        img.SetPixel(x, y, new Color(0, 0, 0, a));
+                    }
+                blobTex = ImageTexture.CreateFromImage(img);
+            }
+            ActorLayer(view);
+            var d = new Decal
+            {
+                TextureAlbedo = blobTex, Size = new Vector3(radius * 2, 3f, radius * 2), CullMask = 1,
+                UpperFade = 0.3f, LowerFade = 0.3f, Visible = !Dynamic, NormalFade = 0.4f,
+            };
+            view.AddChild(d);
+            d.Position = new Vector3(0, 0.5f, 0);
+            blobs[id] = d;
+        }
+
+        static void ActorLayer(Node view)
+        {
+            foreach (var n in view.FindChildren("*", "VisualInstance3D", true, false))
+                if (!(n is Decal)) ((VisualInstance3D)n).Layers = 2;
+        }
+
+        void UpdateBlob(int id, Entity e)
+        {
+            if (!blobs.TryGetValue(id, out var b) || !IsInstanceValid(b)) return;
+            b.Visible = !Dynamic && e.Visible && !(e.Dead && e is MonsterEntity);
+        }
+
+        // ================================================================ loop
+        public override void _Process(double delta)
+        {
+            float dt = Mathf.Min((float)delta, 0.1f);
+            ReadMovementKeys();
+            Sim.Tick(dt);
+            DrainEvents();
+            SoundSteps(dt);
+            foreach (var kv in views)
+            {
+                if (!Sim.Entities.TryGetValue(kv.Key, out var e)) continue;
+                var v = kv.Value;
+                var target = new Vector3(e.X, e.Y, e.Z);
+                v.GlobalPosition = v.GlobalPosition.DistanceTo(target) > 3 ? target : v.GlobalPosition.Lerp(target, Mathf.Min(1, dt * 20));
+                v.Rotation = new Vector3(0, e.Facing, 0);
+                v.Visible = e.Visible && !(talking && e is PlayerEntity);
+                UpdateBlob(kv.Key, e);
+                if (v is CharacterView cv) cv.Sync(e.Anim, e.AnimSpeed, e.AnimLoop, e.AnimSerial);
+                else if (v is ActorView av) av.Sync(e.Anim, e.AnimSpeed, e.AnimLoop, e.AnimSerial);
+            }
+            if (selected != null)
+            {
+                if (!Sim.Entities.ContainsKey(selected.Id) || selected.Dead) Select(null);
+                else if (selected is MonsterEntity m) Hud.ShowTarget(m.Def.Name, m.Hp, m.Sheet.MaxHp, m.Def.Level);
+            }
+            if (Hud.OpenNpc != null && Sim.Player.Dist(Hud.OpenNpc) > 6) Hud.CloseNpcWindows();
+            saveT += dt;
+            if (saveT > 10) { saveT = 0; Save(); }
+        }
+
+        public void Save()
+        {
+            if (traveling) return;
+            Sim.SaveState();
+            Game.I.Save();
+        }
+
+        void DrainEvents()
+        {
+            if (Sim.Events.Count == 0) return;
+            var evs = Sim.Events.ToList();
+            Sim.Events.Clear();
+            bool inv = false;
+            foreach (var ev in evs)
+            {
+                switch (ev.Type)
+                {
+                    case EvType.Spawned: CreateView(ev.Entity); break;
+                    case EvType.Removed:
+                        if (views.TryGetValue(ev.Entity, out var rv)) { rv.QueueFree(); views.Remove(ev.Entity); blobs.Remove(ev.Entity); }
+                        if (selected?.Id == ev.Entity) Select(null);
+                        break;
+                    case EvType.Message: Hud?.Log(ev.Text); break;
+                    case EvType.Hit: ShowHit(ev); break;
+                    case EvType.Effect: FxAt(ev.Entity, ev.Fx, 0.05f, true); break;
+                    case EvType.SkillCast:
+                        FxAt(ev.Entity, ev.Fx, 0.05f, true);
+                        SoundSkill(ev);
+                        break;
+                    case EvType.BuffStart: FxAt(ev.Entity, ev.Fx, 0.05f, true); break;
+                    case EvType.LevelUp: FxAt(ev.Entity, ev.Fx, 0.03f, true); if (ev.Entity == Sim.Player?.Id) Sfx.I?.Ui("levelup", 1f); break;
+                    case EvType.ItemPicked: if (ev.Entity == Sim.Player?.Id) Sfx.I?.Ui("pickup"); break;
+                    case EvType.Inventory: inv = true; break;
+                    case EvType.Warehouse: Game.I.Save(); break;   // guarda na hora: item nunca some se o jogo fechar
+                    case EvType.Stats:
+                        if (ev.Entity == Sim.Player?.Id && playerView != null)
+                        {
+                            playerView.Build(Db, Sim.Player.C);
+                            ActorLayer(playerView);
+                            inv = true;
+                        }
+                        break;
+                    case EvType.NpcDialog:
+                        if (Sim.Entities.TryGetValue(ev.Target, out var ne) && ne is NpcEntity npc) Hud.ShowNpc(npc);
+                        break;
+                    case EvType.Speech: Bubble(ev.Entity, Translate(ev.Text)); break;
+                    case EvType.Travel: Sfx.I?.Ui("travel"); traveling = true; CallDeferred(nameof(DoTravel)); break;
+                    case EvType.Died:
+                        SoundDied(ev.Entity);
+                        if (selected?.Id == ev.Entity) Select(null);
+                        break;
+                }
+            }
+            if (inv && Hud != null) Hud.RefreshInventory();
+        }
+
+        void CreateView(int id)
+        {
+            var e = Sim.Entities[id];
+            Node3D v;
+            switch (e)
+            {
+                case PlayerEntity p:
+                    playerView = new CharacterView();
+                    AddChild(playerView);
+                    playerView.Build(Db, p.C);
+                    v = playerView;
+                    break;
+                case MonsterEntity m:
+                {
+                    var av = new ActorView();
+                    AddChild(av);
+                    av.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
+                    av.Load($"res://assets/monsters/{m.Def.Model}.glb", m.Def.Scale, m.Def.Ground);
+                    v = av;
+                    break;
+                }
+                case NpcEntity n:
+                {
+                    var av = new ActorView();
+                    AddChild(av);
+                    av.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
+                    av.Load($"res://assets/npcs/{n.Def.Model}.glb", 1f, n.Def.Ground);
+                    var name = new Label3D
+                    {
+                        Text = $"{n.Def.Name}\n<{n.Def.Title}>", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30,
+                        PixelSize = 0.006f, OutlineSize = 8, Position = new Vector3(0, av.Height + 0.35f, 0), NoDepthTest = false,
+                        Modulate = new Color(0.75f, 1f, 0.75f),
+                    };
+                    av.AddChild(name);
+                    v = av;
+                    break;
+                }
+                case GroundItem g:
+                {
+                    var iv = new ItemView();
+                    AddChild(iv);
+                    iv.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
+                    iv.Setup(Db.Item(g.ItemId));
+                    v = iv;
+                    break;
+                }
+                default: return;
+            }
+            v.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
+            views[id] = v;
+            if (!(e is GroundItem))
+                AddBlob(id, v, e is MonsterEntity mm ? Mathf.Clamp(mm.Radius * 1.1f, 0.45f, 2.5f) : 0.42f);
+        }
+
+        // ================================================================ efeitos e textos
+        Node3D ViewOf(int id) => views.TryGetValue(id, out var v) ? v : null;
+
+        void FxAt(int entity, string fx, float up, bool follow)
+        {
+            var v = ViewOf(entity);
+            if (v == null || string.IsNullOrEmpty(fx)) return;
+            Fx.Spawn(this, fx, v.GlobalPosition + Vector3.Up * up, follow ? v : null);
+        }
+
+        float HeightOf(int id) => ViewOf(id) is ActorView av ? av.Height : 1.7f;
+        public float HeightOfEntity(int id) => HeightOf(id);
+
+        /// <summary>Conversa com NPC: esconde o próprio personagem (fica entre a câmera e o NPC) e os nomes.</summary>
+        bool talking;
+        public void SetConversation(int npcId, bool on)
+        {
+            talking = on;
+            if (playerView != null) playerView.Visible = !on;
+            if (ViewOf(npcId) is Node3D nv)
+                foreach (var l in nv.FindChildren("*", "Label3D", true, false)) ((Label3D)l).Visible = !on;
+        }
+
+        // ---------------------------------------------------------------- sons
+        string MonsterOf(int id) => Sim.Entities.TryGetValue(id, out var e) && e is MonsterEntity m ? m.Def.Id : null;
+
+        void SoundHit(SimEvent ev, Vector3 at)
+        {
+            var sfx = Sfx.I;
+            if (sfx == null) return;
+            bool byPlayer = ev.Entity == Sim.Player?.Id, onPlayer = ev.Target == Sim.Player?.Id;
+            if (byPlayer)
+            {
+                int at2 = Sim.Player.C.AttackType(Db);
+                string kind = !ev.Hit.Hit ? "miss" : ev.Hit.Block ? "block" : ev.Hit.Crit ? "critical" : "hit";
+                var id = sfx.Weapon(at2, kind);
+                if (id == "" && kind != "hit") id = sfx.Weapon(at2, "hit");
+                sfx.At(this, at, sfx.Weapon(at2, "swing"), 0.7f);
+                sfx.At(this, at, id);
+                sfx.Voice(Sim.Player.C.Gender, "attack", 0.35f);
+                var mid = MonsterOf(ev.Target);
+                if (mid != null && ev.Hit.Hit && !ev.Hit.Block) sfx.At(this, at, sfx.Monster(mid, "hurt"), 0.8f);
+            }
+            else
+            {
+                var mid = MonsterOf(ev.Entity);
+                var av = ViewOf(ev.Entity);
+                if (mid != null) sfx.At(this, av != null ? av.GlobalPosition : at, sfx.Monster(mid, "attack"));
+                if (onPlayer && ev.Hit.Hit && !ev.Hit.Block)
+                {
+                    sfx.Play(sfx.Weapon(1, ev.Hit.Crit ? "critical" : "hit"), 0.6f);
+                    sfx.Voice(Sim.Player.C.Gender, "hurt", 0.5f);
+                }
+                else if (onPlayer && ev.Hit.Block) sfx.Play(sfx.Weapon(1, "block"), 0.7f);
+            }
+        }
+
+        void SoundDied(int id)
+        {
+            var sfx = Sfx.I;
+            if (sfx == null) return;
+            if (id == Sim.Player?.Id) { sfx.Voice(Sim.Player.C.Gender, "die"); return; }
+            var mid = MonsterOf(id);
+            var v = ViewOf(id);
+            if (mid != null && v != null) sfx.At(this, v.GlobalPosition, sfx.Monster(mid, "die"));
+        }
+
+        void SoundSkill(SimEvent ev)
+        {
+            var sfx = Sfx.I;
+            if (sfx == null || ev.Entity != Sim.Player?.Id) return;
+            var id = sfx.Skill(ev.Value, "cast");
+            if (id != "") sfx.Play(id, 0.9f);
+            sfx.Voice(Sim.Player.C.Gender, "attack", 0.6f);
+        }
+
+        float stepT;
+        void SoundSteps(float dt)
+        {
+            var p = Sim.Player;
+            if (p == null || playerView == null || Sfx.I == null) return;
+            bool moving = (p.Action == "move" || p.DirectMoving) && !p.Jumping;
+            if (!moving) { stepT = 0.15f; return; }
+            stepT -= dt;
+            if (stepT > 0) return;
+            stepT = p.Running ? 0.32f : 0.5f;
+            Sfx.I.Footstep(null, Vector3.Zero, p.Running ? 0.3f : 0.2f);
+        }
+
+        void ShowHit(SimEvent ev)
+        {
+            var tv = ViewOf(ev.Target);
+            if (tv == null) return;
+            var chest = tv.GlobalPosition + Vector3.Up * Mathf.Min(1.2f, HeightOf(ev.Target) * 0.5f);
+            SoundHit(ev, chest);
+            bool onPlayer = ev.Target == Sim.Player.Id;
+            if (!ev.Hit.Hit) FloatText(chest, onPlayer ? "Esquivou" : "Errou", new Color(0.8f, 0.8f, 0.8f));
+            else if (ev.Hit.Block) FloatText(chest, "Bloqueou", new Color(0.6f, 0.8f, 1f));
+            else
+            {
+                Fx.Spawn(this, string.IsNullOrEmpty(ev.Fx) ? FxHit : ev.Fx, chest);
+                if (ev.Hit.Crit)
+                {
+                    var w = Sim.Player.C.Weapon(Db);
+                    Fx.Spawn(this, w != null && w.Kind.EndsWith("sword") ? FxCritSword : FxCritBare, chest);
+                    FloatText(chest, ev.Hit.Damage + "!", new Color(1, 0.55f, 0.1f), 1.4f);
+                }
+                else FloatText(chest, ev.Hit.Damage.ToString(), onPlayer ? new Color(1, 0.3f, 0.3f) : new Color(1, 0.95f, 0.6f));
+            }
+            if (onPlayer && selected == null && Sim.Player.Target == null && Sim.Entities.TryGetValue(ev.Entity, out var att)) Select(att);
+        }
+
+        public void FloatText(Vector3 at, string txt, Color c, float size = 1f)
+        {
+            var l = new Label3D
+            {
+                Text = txt, Modulate = c, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
+                FontSize = (int)(48 * size), PixelSize = 0.006f, OutlineSize = 10,
+            };
+            AddChild(l);
+            l.GlobalPosition = at;
+            var tw = CreateTween();
+            tw.TweenProperty(l, "global_position", at + Vector3.Up * 1.2f, 0.9);
+            tw.Parallel().TweenProperty(l, "modulate:a", 0.0, 0.9).SetDelay(0.3);
+            tw.TweenCallback(Callable.From(l.QueueFree));
+        }
+
+        public void Bubble(int entity, string text)
+        {
+            var v = ViewOf(entity);
+            if (v == null || string.IsNullOrEmpty(text)) return;
+            var l = new Label3D
+            {
+                Text = text, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.006f,
+                OutlineSize = 8, Width = 420, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                Position = new Vector3(0, HeightOf(entity) + 0.9f, 0), Modulate = new Color(1, 1, 0.85f),
+            };
+            v.AddChild(l);
+            GetTree().CreateTimer(5).Timeout += () => { if (IsInstanceValid(l)) l.QueueFree(); };
+        }
+
+        /// <summary>Falas originais estão em coreano: usa a tradução de data/texts_pt.json quando existe.</summary>
+        public string Translate(string ko) => Db.Text("ko:" + ko, ko);
+
+        public string Greeting(NpcDef d)
+        {
+            string g = Db.Text("npc:" + d.Id, "");
+            if (g != "") return g;
+            if (d.SpeechKo.Count > 0) { var t = Translate(d.SpeechKo[0]); if (t != d.SpeechKo[0]) return t; }
+            return Db.Text("role:" + d.Role, "Olá, viajante.");
+        }
+
+        // ================================================================ seleção / entrada
+        public void Select(Entity e)
+        {
+            selected = e;
+            if (selectFx != null && IsInstanceValid(selectFx)) selectFx.QueueFree();
+            selectFx = null;
+            if (e is MonsterEntity && ViewOf(e.Id) is Node3D v)
+                selectFx = Fx.Spawn(this, FxSelect, v.GlobalPosition + Vector3.Up * 0.05f, v, Mathf.Max(1, e.Radius / 0.6f), true);
+            if (!(e is MonsterEntity)) Hud.HideTarget();
+        }
+
+        Entity PickAt(Vector2 screen)
+        {
+            var cam = GetViewport().GetCamera3D();
+            Entity best = null;
+            float bestD = PickRadiusPx;
+            foreach (var e in Sim.Entities.Values)
+            {
+                if (e is PlayerEntity || e.Dead || !e.Visible) continue;
+                float up = e is GroundItem ? 0.3f : Mathf.Min(1f, HeightOf(e.Id) * 0.5f);
+                var c = new Vector3(e.X, e.Y + up, e.Z);
+                if (cam.IsPositionBehind(c)) continue;
+                float d = cam.UnprojectPosition(c).DistanceTo(screen);
+                if (d < bestD) { bestD = d; best = e; }
+            }
+            return best;
+        }
+
+        public override void _UnhandledInput(InputEvent ev)
+        {
+            if (ev is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+            {
+                if (Hud.MouseOverUi()) return;
+                Click(mb.Position);
+            }
+            else if (ev is InputEventKey k && k.Pressed && !k.Echo)
+            {
+                switch (k.Keycode)
+                {
+                    case Key.R: Sim.Player.Running = !Sim.Player.Running; Hud.Log("Correr: " + (Sim.Player.Running ? "sim" : "não")); break;
+                    case Key.T: ApplyPeriod((phase + 1) % 3); break;
+                    case Key.I: Hud.Toggle(Hud.InvWin); break;
+                    case Key.C: Hud.Toggle(Hud.CharWin); break;
+                    case Key.K: Hud.ToggleSkills(); break;
+                    case Key.Escape: Hud.Escape(); break;
+                    case Key.F10: Save(); Game.I.BackToMenu(); break;
+                    case Key.O: Hud.Toggle(Hud.SettingsWin); break;
+                    case Key.M: Hud.ToggleMap(); break;
+                    case Key.N: Hud.ToggleMinimap(); break;
+                    case Key.Equal: case Key.KpAdd: Hud.Minimap.Zoom(-1); break;
+                    case Key.Minus: case Key.KpSubtract: Hud.Minimap.Zoom(+1); break;
+                    case Key.Tab: TargetNext(); break;
+                    case Key.Space: { var why = Sim.CmdJump(); if (why != "") Hud.Log(why); } break;
+                    case Key.F: ActOnNearest(); break;
+                    default:
+                        if (k.Keycode >= Key.Key1 && k.Keycode <= Key.Key9) UseHotbar((int)(k.Keycode - Key.Key1));
+                        else if (k.Keycode == Key.Key0) UseHotbar(9);
+                        break;
+                }
+            }
+        }
+
+        // ================================================================ teclado (WASD)
+        /// <summary>WASD/setas relativas à câmera. Vira um comando de direção para o núcleo.</summary>
+        void ReadMovementKeys()
+        {
+            if (Sim?.Player == null) return;
+            bool typing = GetViewport().GuiGetFocusOwner() is LineEdit;
+            float f = 0, r = 0;
+            if (!typing)
+            {
+                if (Input.IsKeyPressed(Key.W) || Input.IsKeyPressed(Key.Up)) f += 1;
+                if (Input.IsKeyPressed(Key.S) || Input.IsKeyPressed(Key.Down)) f -= 1;
+                if (Input.IsKeyPressed(Key.D) || Input.IsKeyPressed(Key.Right)) r += 1;
+                if (Input.IsKeyPressed(Key.A) || Input.IsKeyPressed(Key.Left)) r -= 1;
+            }
+            var fwd = Rig.Forward2D();
+            var right = new Vector2(-fwd.Y, fwd.X);
+            var dir = fwd * f + right * r;
+            Sim.CmdDirect(dir.X, dir.Y);
+            Rig.PlayerWalkingForward = f > 0 && r == 0;
+            if (dir.LengthSquared() > 0 && Hud.OpenNpc != null) Hud.CloseNpcWindows();
+        }
+
+        /// <summary>Tab: seleciona o próximo monstro vivo mais perto (bom para quem joga no teclado).</summary>
+        void TargetNext()
+        {
+            var p = Sim.Player;
+            var list = Sim.Entities.Values.OfType<MonsterEntity>().Where(m => !m.Dead && m.Visible && p.Dist(m) < 25)
+                .OrderBy(m => p.Dist(m)).ToList();
+            if (list.Count == 0) { Hud.Log("Nenhum monstro por perto."); return; }
+            int i = selected is MonsterEntity cur ? list.IndexOf(cur) : -1;
+            Select(list[(i + 1) % list.Count]);
+        }
+
+        /// <summary>F: ataca o alvo selecionado, ou fala com o NPC / pega o item mais perto.</summary>
+        void ActOnNearest()
+        {
+            var p = Sim.Player;
+            if (selected is MonsterEntity m && !m.Dead) { Sim.CmdAttack(m.Id); return; }
+            var near = Sim.Entities.Values.Where(e => (e is NpcEntity || e is GroundItem) && p.Dist(e) < 4)
+                .OrderBy(e => p.Dist(e)).FirstOrDefault();
+            if (near != null) { Sim.CmdInteract(near.Id); return; }
+            TargetNext();
+            if (selected is MonsterEntity m2) Sim.CmdAttack(m2.Id);
+        }
+
+        public void Click(Vector2 screen)
+        {
+            var hit = PickAt(screen);
+            switch (hit)
+            {
+                case MonsterEntity m: Select(m); Sim.CmdAttack(m.Id); break;
+                case GroundItem g: Sim.CmdInteract(g.Id); break;
+                case NpcEntity n: Sim.CmdInteract(n.Id); break;
+                default:
+                    var cam = GetViewport().GetCamera3D();
+                    var p = RaycastGround(cam.ProjectRayOrigin(screen), cam.ProjectRayNormal(screen));
+                    if (p.HasValue)
+                    {
+                        Fx.Spawn(this, FxClick, p.Value + Vector3.Up * 0.03f);
+                        Sim.CmdMove(p.Value.X, p.Value.Z);
+                    }
+                    break;
+            }
+        }
+
+        Vector3? RaycastGround(Vector3 o, Vector3 d)
+        {
+            Vector3 prev = o;
+            for (float t = 0.5f; t < 400; t += 0.5f)
+            {
+                var p = o + d * t;
+                if (p.Y <= Grid.HeightAt(p.X, p.Z))
+                {
+                    Vector3 lo = prev, hi = p;
+                    for (int i = 0; i < 12; i++)
+                    {
+                        var mid = (lo + hi) * 0.5f;
+                        if (mid.Y <= Grid.HeightAt(mid.X, mid.Z)) hi = mid; else lo = mid;
+                    }
+                    return hi;
+                }
+                prev = p;
+            }
+            return null;
+        }
+
+        public void UseHotbar(int i)
+        {
+            string h = Sim.Player.C.Hotbar[i] ?? "";
+            if (h.StartsWith("skill:"))
+            {
+                var why = Sim.CmdSkill(int.Parse(h.Substring(6)), selected?.Id ?? 0);
+                if (!string.IsNullOrEmpty(why)) Hud.Log(why);
+            }
+            else if (h.StartsWith("item:"))
+            {
+                int idx = Sim.Player.C.Inventory.IndexOf(h.Substring(5));
+                if (idx >= 0) Sim.CmdUseItem(idx); else Hud.Log("Acabou: " + Db.Item(h.Substring(5))?.Name);
+            }
+        }
+
+        public void Travel(int portId)
+        {
+            var why = Sim.CmdTravel(portId);
+            if (why != "") Hud.Log(why);
+        }
+
+        void DoTravel()
+        {
+            Game.I.Save();
+            var tree = GetTree();
+            if (tree.CurrentScene == this) Game.I.LoadWorld();
+            else
+            {
+                // (testes) mundo criado à mão: troca no mesmo pai
+                var parent = GetParent();
+                QueueFree();
+                parent.AddChild(GD.Load<PackedScene>("res://scenes/world.tscn").Instantiate());
+            }
+        }
+    }
+}

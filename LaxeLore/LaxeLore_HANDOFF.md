@@ -1,0 +1,278 @@
+# LaxeLore — documento de passagem do projeto
+
+Este documento descreve o projeto inteiro para quem vai continuar o trabalho, numa conta do Claude ou não: o que já existe, como abrir, como o código está organizado, como os dados foram tirados do jogo original e o que falta.
+
+Versão atual: **Protótipo 2.7** (outubro de 2026).
+
+---
+
+## 1. O que é o projeto
+
+O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançado. Ele é o antecessor do Priston Tale 2, feito em Gamebryo pela Yedang/Triglow (e-motion).
+
+- **O que sobreviveu:** só o instalador do cliente, `Laxelore.exe` (382 MB, `PTGameD.exe` de 2007-03-05).
+- **O que se perdeu:** o servidor nunca foi achado. Tudo o que ele fazia (combate, drops, evolução de classe, regras de quest) é recriado aqui e vem marcado como **PROJETO** no código e na documentação.
+
+**Objetivo:** um jogo jogável e moderno com a arte e os dados originais. Ele roda hoje no **Godot 4.4.1 .NET** e tem um núcleo em **C# puro** que vai ser reaproveitado no servidor e numa futura migração para a **Unity**.
+
+**Licença:** modelos, texturas, sons, textos e interface são da Triglow/Yedang. Servem para estudo e protótipo e **precisam ser trocados antes de qualquer publicação**.
+
+### Preferências do dono do projeto
+- Conversa em **português do Brasil**. Fuso America/Sao_Paulo.
+- Entrega sempre o **projeto completo em .zip**, com uma única pasta `LaxeLore/` na raiz, mais o toolkit em outro .zip.
+- No PC dele o projeto fica em `C:\Users\Pichau\Desktop\LaxeLore`.
+- Gosta de saber o que veio do jogo original e o que é estimativa.
+
+---
+
+## 2. Como abrir e jogar
+
+1. Instale o **.NET SDK 8** e o **Godot 4.4.1 .NET** (a edição ".NET", não a padrão).
+2. No Godot: Importar → `LaxeLore/project.godot`. A primeira importação leva alguns minutos (são cerca de 550 sons, 200 modelos e 3 mapas).
+3. Clique em **Build** (martelo) e depois em **F5**.
+
+**Fluxo:**
+1. Login (qualquer conta).
+2. Servidor.
+3. Seleção de personagem no cenário 3D original.
+4. Criação de personagem, que tem também o botão **CRIAR PERSONAGEM FULL**.
+5. Carregamento.
+6. Sprits Island.
+
+### Controles
+
+| Ação | Tecla ou mouse |
+|---|---|
+| Andar | WASD/setas ou clique no chão |
+| Correr | R |
+| Atacar, falar ou pegar | clique, ou **F** no mais perto |
+| Próximo alvo | Tab |
+| Pular | Espaço |
+| Girar a câmera | botão direito arrastando, ou Q/E |
+| Zoom | roda do mouse |
+| Inclinar a câmera | PageUp/PageDown |
+| Barra de atalhos | 1..0 |
+| Inventário / personagem / skills | I / C / K |
+| Mapa / minimapa | M / N |
+| Chat | Enter |
+| Sistema | Esc |
+| Opções (câmera e som) | O |
+| Hora do dia | T |
+
+---
+
+## 3. O que já funciona
+
+- **Interface original inteira**, lida do `GameUI.UID` (2.021 controles, 364 texturas) e traduzida:
+  - telas de entrada, HUD, inventário com 3 abas e prévia 3D, ficha, skills, loja, armazém da conta, mestre de skills, mapa da região e minimapa;
+  - chat com abas, sistema, ajuda e caixas de mensagem;
+  - arrastar e soltar entre janelas.
+- **Mapas:** 3 mapas originais (Sprits Island, Wind Forest, Sprits Valley), com céu e luz por hora do dia.
+  - A grade de chão foi re-assada a partir do terreno 3D.
+  - Viagem de navio entre os portos.
+- **NPCs:** 32 NPCs nos lugares originais, com falas traduzidas, lojas, armazém, mestres de skill e capitão.
+- **Personagens:** 8 classes × 2 gêneros, com rosto, cabelo, 9 cores de cabelo e equipamento visível.
+- **Evolução de classe:** 4 estágios por classe, nos níveis 20/30/40/50 (ESTIMATIVA), no mestre de skills da própria classe.
+  - Cada estágio libera a próxima camada de skills e dá +5 pontos.
+- **Skills:** 152 skills, com animação, efeito, som, buffs, cura, magias e golpes em área.
+  - Descrição e efeitos por nível vêm do `Skill_SubInfo` original, traduzidos.
+- **Itens:** todos os campos do `ITEM_S` valem no combate: dano, acerto, ataque mágico, defesa, absorção, bloqueio, HP/MP adicional, evasão, crítico, velocidade de movimento, limite de peso e resistências.
+- **Sons:** música por mapa, golpes por tipo de arma, vozes masculina e feminina, monstros, skills, passos e interface. Volumes ficam nas opções.
+- **Jogabilidade:**
+  - pulo;
+  - auto-alvo das skills (sem alvo, pega o monstro mais perto);
+  - nível máximo 100;
+  - apagar personagem (o OK da caixa de confirmação estava escondido; corrigido na 2.7).
+- **Personagem full (teste):** último estágio, nível 100, 2 bilhões de ouro, skills no máximo e o melhor equipamento com arte.
+
+---
+
+## 4. Organização do código
+
+```
+LaxeLore/
+├── core/                 LaxeLore.Core — C# puro (netstandard2.1), sem Godot. Mesmo código para servidor e Unity.
+│   ├── src/Data/         GameDb (carrega data/*.json), Json, TerrainGrid
+│   ├── src/Model/        Character (ficha salva, evolução, skills), FullCharacter, Warehouse...
+│   ├── src/Rules/        Formulas (combate: ORIGINAL x PROJETO)
+│   ├── src/World/        Simulation: autoridade do mundo. Recebe comandos (CmdMove, CmdSkill, CmdPromote...)
+│   │                     e emite SimEvent (Hit, Died, SkillCast, LevelUp, Travel...)
+│   └── tests/            testes do núcleo: dotnet run --project core/tests -- .
+├── scripts/              cliente Godot: só desenha o que a simulação diz e transforma tecla/clique em comando
+│   ├── Game.cs           autoload: banco de dados, saves (user://saves), armazém, Sfx
+│   ├── FrontEnd.cs       login → servidor → seleção → criação → carregando
+│   ├── WorldView.cs      mundo 3D, visões das entidades, eventos, sons de combate
+│   ├── Hud.cs            todas as janelas do jogo
+│   ├── OrigUi.cs         monta qualquer janela original a partir de data/ui.json
+│   ├── UiKit.cs          tooltips (itens/skills), botões, ícones (com ícone gerado p/ skills sem arte)
+│   ├── CharacterView.cs  personagem montado por partes (glTF) + animações
+│   ├── CameraRig.cs, Sfx.cs, ModelKit.cs (efeitos), effect_player.gd, SkyDome.cs, IntroStage.cs...
+├── data/                 tudo em JSON aberto (gerado pelo toolkit, veja §5)
+├── assets/               glTF (.glb) + PNG + OGG/MP3: characters, parts, items, monsters, npcs, maps, effects,
+│                         icons, skills, ui/orig, sound, sky, minimap, intro
+├── tests/                testes Godot (ClientTest, FrontShot, HudShot, PromoteShot, SkillAnimTest, TooltipDump...)
+└── docs/                 ARQUITETURA.md, FORMULAS.md, FALTANDO.md
+```
+
+**Regra de ouro:** o núcleo não conhece o Godot. O que o jogo decide fica em `core/`. O que só aparece na tela fica em `scripts/`. Isso deixa o servidor e a Unity usarem o mesmo núcleo.
+
+---
+
+## 5. Toolkit: como os dados saem do jogo original
+
+`LaxeLore_Toolkit.zip` traz `tools/` (Python 3) e `vendor/pyffi` (PyFFI com patch). A raiz do jogo é a pasta onde o instalador extraiu `PTGameD.exe` e `resource/`.
+
+| Script | Gera |
+|---|---|
+| `extract_data.py` | todas as tabelas `.PDA` em JSON (para estudo) |
+| `nif2gltf.py`, `nifload.py`, `textures.py` | conversor NIF/KF → glTF (aceita a versão inventada 90.0.0.4 e texturas em NiPixelData; nomes `Arquivo#textura.bmp` resolvidos) |
+| `convert_all.py` | conversão em lote (monstros, NPCs, peças, itens, mapas, texturas) |
+| `map2gltf.py`, `build_godot_assets.py` | mapa completo (terreno + objetos + spawns) e `.grid` de chão |
+| `build_world.py` | personagens, NPCs, mundo, portos, minimapas, skills (`data/world.json`, `npcs.json`, `skills.json`...) |
+| `fill_skill_anims.py` | empresta animações para as skills que não têm no cliente (camadas 3–5) |
+| `build_items.py` / `patch_item_stats.py` | itens (stats do ITEM_S + modelos/ícones), classes, animações do jogador, efeitos |
+| `build_skill_texts.py` + `skill_texts_pt.py` | descrição e efeitos por nível das skills (Skill_SubInfo) traduzidos |
+| `effect2json.py` | efeitos .nif → glb + json de trilhas/partículas (tocados por `effect_player.gd`) |
+| `build_ui.py`, `uid2json.py` | interface original (`GameUI.UID`) → `data/ui.json` + `assets/ui/orig` |
+| `build_sounds.py` | músicas e sons (wav → ogg) + `data/sounds.json` |
+| `object_collision.py`, `fix_grid.py`, `ground_offset.py` | bloqueio por objetos, saída do navio, bordas do chão |
+
+**Ordem para regerar tudo:**
+1. `build_godot_assets.py` (um mapa por vez)
+2. `build_world.py`
+3. `fill_skill_anims.py`
+4. `build_items.py`
+5. `build_skill_texts.py`
+6. `build_ui.py`
+7. `build_sounds.py`
+8. `object_collision.py`
+9. Godot `tests/GroundBake.cs`
+10. `fix_grid.py`
+
+Cada script explica no cabeçalho de onde vem cada campo.
+
+---
+
+## 6. Formatos decifrados (resumo)
+
+O detalhe completo está em `FORMATS.md` e `RE_REPORT.md`, nas notas do projeto.
+
+### Modelos e animações
+- **NIF:** Gamebryo 20.0.0.4 com cabeçalho trocado para "90.0.0.4".
+- **Texturas:** são `.nif` com um único `NiPixelData` (DXT1).
+- **Skinning:** a inverse-bind é `NiSkinData.bone_list[i]` sozinha.
+- **Escala:** 1 unidade = 4 cm; 1 célula de mapa = 1 m.
+
+### Mapas
+| Arquivo | Conteúdo |
+|---|---|
+| `.PCC` | grade do terreno (altura e bloqueio) |
+| `.QMO` | objetos do cenário |
+| `.MON` | zonas de monstros |
+| `.cfg` | luz, névoa e BGM |
+
+### Tabelas `.PDA`
+- **Cabeçalho:** `u8 versão | u32 n | nome[256] | u32 (linhas<<8 | colunas) | u8 | linhas`.
+- **Strings:** CP949, preenchidas com `0xCD`.
+
+### `ITEM_S` (180 bytes)
+Os nomes das colunas estão dentro do PTGameD.exe. Offsets em `build_items.py`; efeito de cada campo em `docs/FORMULAS.md`.
+- **Corrigido na 2.7:** `+132/+134` não são "nível e força exigidos" (são faixas de bônus aleatório).
+- **Corrigido na 2.7:** o cinto dá **limite de peso**, não HP.
+- **Ainda em aberto:** a exigência original é `EquipLimitType/Value` (+46/+48). Ela não é aplicada porque os itens iniciais pedem mais do que o personagem inicial tem.
+
+### `Skill_S` (160 bytes por nível)
+- **Custo e tempos:** preço +39, MP +43, recarga +49, duração +51.
+- **Efeitos:** 6 blocos de 16 bytes a partir de +53, com o valor em +61+16i e o 2º valor (u16) em +65+16i.
+
+### `Skill_SubInfo` (ClientRes, 3680 bytes)
+id, nome, 6 linhas de efeito com `%d` (uma por bloco do Skill_S) e a descrição.
+
+### Outras tabelas
+| Tabela | Conteúdo |
+|---|---|
+| `SkillEffect.pda SkillInfo` | animação (.kf), frames, frames de acerto e efeitos de cada skill |
+| `MiniMap +88` | música de cada mapa |
+| `MonSound +40` | sons de monstro |
+| `PCSound` | sons de arma |
+
+**Vozes, passos e cliques** vêm de endereços do executável (veja `build_sounds.py`).
+
+---
+
+## 7. O que é ESTIMATIVA (não veio do original)
+
+- **Fórmulas de combate** (HP, dano, defesa, acerto, crítico, absorção, evasão, limite de peso): `docs/FORMULAS.md` separa ORIGINAL e PROJETO e guarda todos os coeficientes em `Formulas.F`.
+- **Evolução de classe:**
+  - níveis 20/30/40/50;
+  - +5 pontos por estágio;
+  - cada estágio libera uma camada de skill (`ClassDef.PromoteLevel`, `Character.MaxSkillTier`).
+  - No original isso vinha por quests em Ricarten/Pilai.
+- **Drops** (o MONSTER_S só tem o que o monstro veste).
+- **Papel de alguns sons de interface** (clique, nível, viagem).
+- **Animações das skills das camadas 3–5:** são emprestadas (`fill_skill_anims.py`).
+- **Ícones gerados** para as skills sem ícone.
+
+---
+
+## 8. O que falta
+
+Lista completa e fontes em `docs/FALTANDO.md`.
+
+- **Conteúdo que não veio no instalador:**
+  - mapas Ricarten Town, Phillai, Mushroom Cave e Beehive Cave;
+  - 96 NPCs;
+  - 144 quests (dados presentes, mapas ausentes);
+  - 38 tipos de monstro;
+  - 162 equipamentos sem ícone nem modelo;
+  - 88 skills sem animação original;
+  - armaduras femininas acima do Lv07.
+- **Onde procurar:**
+  - o **cliente maior do LaxeLore (~1,7 GB)** citado por SunnyZ/Drz no RaGEZONE;
+  - o Ricarten substituto do cliente de 2008 (`PTGameD_server_v4.7z`);
+  - o Priston Tale 2 final (UE2, umodel);
+  - o Priston Tale 1.
+- **Ainda não feito no jogo:**
+  - quests;
+  - grupo, clã e amigos;
+  - troca entre jogadores;
+  - aging/refinamento;
+  - durabilidade gastando;
+  - exigência de atributo dos itens;
+  - rede: servidor com o mesmo `core/` (o emulador Python antigo do cliente original está em `TUTORIAL.md`).
+
+### Próximos passos sugeridos
+1. Conseguir o cliente maior e rodar o toolkit nele: o que tiver arquivo entra sozinho.
+2. Quests com os dados de `data/quests.json`, mesmo que adaptadas aos 3 mapas atuais.
+3. Servidor: hospedar `Simulation` num processo .NET com rede. Os comandos e eventos já são o protocolo.
+4. Trocar a arte por arte própria antes de publicar.
+
+---
+
+## 9. Testes e ambiente
+
+| Teste | Comando |
+|---|---|
+| Núcleo | `dotnet run --project core/tests -- .` (evolução, full, combate, pulo, navio, chão, saves) |
+| Cliente | `godot --headless -s tests/ClientTest.cs` (cria personagem, loja, mestre, armazém, luta, viagem, sons) |
+| Skills de todas as classes | `godot --headless -s tests/SkillAnimTest.cs` (cada skill toca animação e efeito) |
+| Capturas | `xvfb-run godot --rendering-driver vulkan -s tests/FrontShot.cs`, `HudShot.cs`, `PromoteShot.cs` (saem em `screenshots/`) |
+
+**Antes dos testes** (inclusive depois de trocar sons ou modelos), rode `godot --headless --import`.
+
+**No Linux sem placa de vídeo:** use `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` (lavapipe).
+
+**Atenção:** o binário precisa ser o **mono** (`Godot_v4.4.1-stable_mono_linux.x86_64`). O godot comum não carrega os scripts C#.
+
+---
+
+## 10. Histórico de versões (resumo)
+
+| Versão | O que entrou |
+|---|---|
+| 1.x | Engenharia reversa, conversor NIF → glTF, emulador Python, primeiro protótipo |
+| 2.0–2.3 | Núcleo C#, simulação, skills, lojas, NPCs, 3 mapas, navio |
+| 2.4 | Interface original inteira, entrada 3D, criação de personagem original |
+| 2.5 | Músicas e sons, chão re-assado, saída do navio, pulo, HUD alinhado |
+| 2.6 | Evolução de classe, CRIAR PERSONAGEM FULL, nível máximo |
+| 2.7 | Apagar personagem consertado; stats do ITEM_S corretos e aplicados; descrições originais das skills traduzidas; texturas das armas Lv08 recuperadas; auto-alvo; levantamento do que falta |

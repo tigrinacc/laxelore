@@ -1,0 +1,13 @@
+<Project Sdk="Godot.NET.Sdk/4.4.1">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>LaxeLore</RootNamespace>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- o núcleo é um projeto à parte (portável para Unity e para o servidor) -->
+    <Compile Remove="core/**" />
+    <ProjectReference Include="core/LaxeLore.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,31 @@
+; LaxeLore — Godot 4.4 (.NET). Regras do jogo em core/ (C# portável para Unity).
+config_version=5
+
+[application]
+
+config/name="LaxeLore"
+config/description="Remake do LaxeLore (Priston Tale 2) em Godot 4 .NET"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "C#", "Forward Plus")
+
+[autoload]
+
+Game="*res://scripts/Game.cs"
+
+[display]
+
+window/size/viewport_width=1024
+window/size/viewport_height=768
+window/size/window_width_override=1280
+window/size/window_height_override=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="LaxeLore"
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=2
+textures/vram_compression/import_etc2_astc=true

@@ -1,0 +1,266 @@
+using System;
+using System.IO;
+using System.Linq;
+using LaxeLore.Core.Data;
+using LaxeLore.Core.Model;
+using LaxeLore.Core.Rules;
+using LaxeLore.Core.World;
+
+// Testes do núcleo (rodam sem Godot/Unity): dotnet run --project core/tests -- <pasta do projeto>
+class Disk : IFileSource
+{
+    readonly string root;
+    public Disk(string r) { root = r; }
+    public bool Exists(string p) => File.Exists(Path.Combine(root, p));
+    public string ReadText(string p) => File.ReadAllText(Path.Combine(root, p));
+    public byte[] ReadBytes(string p) => File.ReadAllBytes(Path.Combine(root, p));
+}
+
+static class Program
+{
+    static int fails;
+    static void Check(bool ok, string what) { Console.WriteLine((ok ? "  OK    " : "  FALHA ") + what); if (!ok) fails++; }
+
+    static int Main(string[] args)
+    {
+        string root = args.Length > 0 ? args[0] : "../..";
+        var fs = new Disk(root);
+        var db = GameDb.Load(fs);
+        Console.WriteLine("== dados");
+        Check(db.Items.Count > 500, $"itens {db.Items.Count}");
+        Check(db.Classes.Count == 40 && db.CreatableClasses.Count == 8, $"classes {db.Classes.Count}, criáveis {db.CreatableClasses.Count}");
+        Check(db.Skills.Count > 140, $"skills {db.Skills.Count}");
+        Check(db.Npcs.Count >= 30, $"NPCs {db.Npcs.Count}");
+        Check(db.Npcs.Values.All(n => !string.IsNullOrEmpty(n.Model) && fs.Exists($"assets/npcs/{n.Model}.glb")), "todo NPC tem modelo exportado");
+        Check(db.Maps.Count == 3 && db.Ports.Count == 3, $"mapas {db.Maps.Count}, portos {db.Ports.Count}");
+        Check(db.Genders["man"].Faces.Count == 5 && db.Genders["woman"].Hairs.Count >= 6, "rostos e cabelos dos dois gêneros");
+
+        Console.WriteLine("== criação");
+        var c = Character.Create(db, "Teste", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+        Check(c.Equip.ContainsKey("weapon") && c.Attrs.SequenceEqual(db.Classes[1].Attrs), "Fighter nasce com arma e atributos da tabela");
+        Check(c.MapId == 40007, "começa na Sprits Island (40007)");
+        var json = Json.Write(c.ToJson());
+        var c2 = Character.FromJson(Json.Parse(json));
+        Check(c2.Name == "Teste" && c2.Equip["weapon"] == c.Equip["weapon"], "salvar/carregar personagem");
+
+        Console.WriteLine("== fórmulas");
+        Check(Formulas.MagicSpread(10) == (7f, 13f), "dispersão mágica original 10 -> 7..13");
+        var sh = c.MakeSheet(db);
+        Check(sh.MaxHp > 40 && sh.DmgMax > sh.DmgMin, $"ficha: HP {sh.MaxHp} dano {sh.DmgMin}-{sh.DmgMax}");
+
+        Console.WriteLine("== simulação no mapa inicial");
+        var map = db.Maps[c.MapId];
+        var grid = TerrainGrid.Load(fs.ReadBytes($"assets/maps/{map.Folder}.grid"));
+        var sim = new Simulation(db, map, grid, 42);
+        var p = sim.AddPlayer(c);
+        Check(sim.Entities.Values.OfType<NpcEntity>().Count() == map.Npcs.Count, $"NPCs no mapa: {map.Npcs.Count}");
+        Check(sim.Entities.Values.OfType<MonsterEntity>().Any(), $"monstros: {sim.Entities.Values.OfType<MonsterEntity>().Count()}");
+        Check(grid.Walkable(p.X, p.Z), "jogador em célula andável");
+        // WASD: anda 1 s para "frente" (+X) e para quando solta
+        float x0 = p.X, z0 = p.Z;
+        sim.CmdDirect(1, 0);
+        for (int i = 0; i < 60; i++) sim.Tick(1 / 60f);
+        float moved = (float)Math.Sqrt((p.X - x0) * (p.X - x0) + (p.Z - z0) * (p.Z - z0));
+        Check(moved > 1.0f && p.Action == "move", $"WASD: andou {moved:0.0} m em 1 s");
+        sim.CmdDirect(0, 0);
+        sim.Tick(1 / 60f);
+        float x1 = p.X;
+        for (int i = 0; i < 30; i++) sim.Tick(1 / 60f);
+        Check(Math.Abs(p.X - x1) < 0.01f && p.Action == "idle", "WASD: soltou e parou");
+        // anda até o NPC mais próximo e conversa
+        var npc = sim.Entities.Values.OfType<NpcEntity>().OrderBy(n => n.Dist(p)).First();
+        sim.CmdInteract(npc.Id);
+        bool talked = false;
+        for (int i = 0; i < 60 * 40 && !talked; i++) { sim.Tick(1 / 60f); talked = sim.Events.Any(e => e.Type == EvType.NpcDialog); sim.Events.Clear(); }
+        Check(talked, $"conversou com {npc.Def.Name} ({npc.Def.Title}) a {npc.Dist(p):0.0} m");
+
+        // loja
+        c.Gold = 5000;
+        var shopNpc = db.Npcs.Values.First(n => n.Shop.Count > 0);
+        var buy = shopNpc.Shop.First(id => db.Item(id) != null);
+        int inv = c.Inventory.Count;
+        Check(sim.CmdBuy(buy) == "" && c.Inventory.Count == inv + 1, $"comprou {db.Item(buy).Name} de {shopNpc.Name}");
+        Check(sim.CmdSell(c.Inventory.Count - 1) == "" && c.Inventory.Count == inv, "vendeu de volta");
+
+        // skills
+        var smash = db.Skills[111];
+        Check(sim.CmdLearn(111) == "" && c.Skills[111] == 1, $"aprendeu {smash.Name} no mestre");
+        // combate: luta até matar um monstro usando Smash
+        var mon = sim.Entities.Values.OfType<MonsterEntity>().OrderBy(m => m.Def.Level).ThenBy(m => m.Dist(p)).First();
+        p.X = mon.X + 1.0f; p.Z = mon.Z; p.Y = grid.HeightAt(p.X, p.Z);
+        sim.CmdAttack(mon.Id);
+        int casts = 0, hits = 0;
+        for (int i = 0; i < 60 * 90 && !mon.Dead; i++)
+        {
+            if (i % 120 == 0 && sim.CmdSkill(111, mon.Id) == "") { }
+            sim.Tick(1 / 60f);
+            casts += sim.Events.Count(e => e.Type == EvType.SkillCast);
+            hits += sim.Events.Count(e => e.Type == EvType.Hit && e.Entity == p.Id);
+            sim.Events.Clear();
+            if (p.Target == null && !mon.Dead) sim.CmdAttack(mon.Id);
+            if (p.Hp < p.Sheet.MaxHp * 0.3f) p.Hp = p.Sheet.MaxHp;
+        }
+        Check(mon.Dead, $"matou {mon.Def.Name} (nível {mon.Def.Level}) com {hits} golpes, {casts} Smash");
+        Check(casts > 0, "Smash usado em combate");
+
+        // buff
+        c.Level = 12; c.Gold = 99999;
+        var lr = sim.CmdLearn(123);
+        var before = p.Sheet.DmgMax;
+        var sr = sim.CmdSkill(123, 0);
+        sim.Events.Clear();
+        for (int i = 0; i < 120; i++) { sim.Tick(1 / 60f); }
+        Check(p.Buffs.Count == 1 && p.Sheet.DamageBonusPct > 0, $"Battle Cry: +{p.Sheet.DamageBonusPct}% de dano por {(p.Buffs.Count > 0 ? p.Buffs[0].Left : 0):0} s");
+
+        // viagem
+        sim.Events.Clear();
+        Check(sim.CmdTravel(50102) == "" && c.MapId == 40002, "capitão leva ao Wind Forest");
+
+        // armazém (o personagem "c" agora está no Wind Forest, sem NPC de armazém)
+        {
+            var isl = db.Maps[40007];
+            var sim2 = new Simulation(db, isl, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpritsIsland.grid"))), 7);
+            var wc = Character.Create(db, "Armazem", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            wc.Gold = 1000;
+            sim2.AddPlayer(wc);
+            var keeper = sim2.Entities.Values.OfType<NpcEntity>().First(n => n.Def.Role == "warehouse");
+            Check(sim2.CmdStore(0) != "", "longe do NPC o armazém não abre");
+            sim2.Player.X = keeper.X + 1; sim2.Player.Z = keeper.Z + 1;
+            int invBefore = wc.Inventory.Count;
+            string first = wc.Inventory[0];
+            Check(sim2.CmdStore(0) == "" && wc.Inventory.Count == invBefore - 1 && sim2.Storage.Items[0] == first, $"guardou {db.Item(first).Name} com {keeper.Def.Name}");
+            Check(sim2.CmdDepositGold(600) == "" && wc.Gold == 400 && sim2.Storage.Gold == 600, "depositou 600 de ouro");
+            Check(sim2.CmdWithdrawGold(5000) != "" && sim2.CmdWithdrawGold(100) == "" && wc.Gold == 500, "não retira mais do que tem; retirou 100");
+            var whJson = Json.Write(sim2.Storage.ToJson());
+            var back = Warehouse.FromJson(Json.Parse(whJson));
+            Check(back.Gold == 500 && back.Items.Count == 1, "armazém salvo e carregado");
+            Check(sim2.CmdTakeOut(0) == "" && wc.Inventory.Count == invBefore && sim2.Storage.Items.Count == 0, "retirou o item");
+            // minimapa: imagem existe e a conversão ida-e-volta bate
+            foreach (var mp in db.Maps.Values)
+            {
+                var (u, v) = mp.MinimapUV(300, -400);
+                var (x2, z2) = mp.MinimapWorld(u, v);
+                Check(mp.MinimapImage != "" && File.Exists(Path.Combine(root, mp.MinimapImage)) && Math.Abs(x2 - 300) < 0.01 && Math.Abs(z2 + 400) < 0.01, $"minimapa de {mp.Name}");
+            }
+            var (pu, pv) = isl.MinimapUV(isl.Port != null ? sim2.Grid.CellCenter(isl.Port.ArrivalX, isl.Port.ArrivalY).x : 0, isl.Port != null ? sim2.Grid.CellCenter(isl.Port.ArrivalX, isl.Port.ArrivalY).z : 0);
+            Check(pu > 0.8f && pv > 0.4f && pv < 0.65f, $"porto da ilha cai na borda direita do minimapa ({pu:0.00}, {pv:0.00})");
+        }
+
+        // criação: pontos livres (no máximo 5) e cor do cabelo
+        {
+            var mg = Character.Create(db, "Criada", "woman", 7, db.Genders["woman"].Faces[0], db.Genders["woman"].Hairs[0], 4, new[] { 0, 0, 0, 3, 9 });
+            var baseA = db.Classes[7].Attrs;
+            Check(mg.Attrs[3] == baseA[3] + 3 && mg.Attrs[4] == baseA[4] + 2 && mg.Points == 0 && mg.HairColor == 4,
+                $"criação: +3 INT, +2 ESP (limite de {Character.CreationPoints}), cabelo cor {mg.HairColor}");
+            var back2 = Character.FromJson(Json.Parse(Json.Write(mg.ToJson())));
+            Check(back2.HairColor == 4 && back2.Hotbar.Length == Character.HotbarSize, "cor do cabelo e barra de 10 atalhos salvas");
+        }
+
+        // navio: de cada ponto de chegada dá para descer até a área principal do mapa
+        foreach (var port in db.Ports.Values)
+        {
+            var pm = db.Maps[port.Map];
+            var pg = TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{pm.Folder}.grid")));
+            var ps = new Simulation(db, pm, pg, 3);
+            var pc = Character.Create(db, "Navio", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            var a0 = pg.CellCenter(port.ArrivalX, port.ArrivalY);
+            pc.MapId = pm.Id; pc.X = a0.x; pc.Z = a0.z;
+            ps.AddPlayer(pc);
+            var far = ps.Entities.Values.OfType<NpcEntity>().OrderByDescending(n => n.Dist(ps.Player)).First();
+            var path = pg.FindPath(ps.Player.X, ps.Player.Z, far.X, far.Z, 400000);
+            var end = path.Count > 0 ? path[path.Count - 1] : (ps.Player.X, ps.Player.Z);
+            float left = (float)Math.Sqrt((end.Item1 - far.X) * (end.Item1 - far.X) + (end.Item2 - far.Z) * (end.Item2 - far.Z));
+            Check(left < 4, $"{pm.Name}: desce do navio e chega até {far.Def.Name} (sobrou {left:0.0} m)");
+        }
+
+        // pulo: sobe ~1 m, avança e aterrissa no chão
+        {
+            var js = new Simulation(db, db.Maps[40007], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpritsIsland.grid"))), 5);
+            var jc = Character.Create(db, "Pulo", "woman", 2, db.Genders["woman"].Faces[0], db.Genders["woman"].Hairs[0]);
+            js.AddPlayer(jc);
+            var jp = js.Player;
+            float jx0 = jp.X, jz0 = jp.Z, peak = 0;
+            js.CmdDirect(1, 0);
+            js.CmdJump();
+            for (int i = 0; i < 20; i++) { js.Tick(0.05f); peak = Math.Max(peak, jp.Y - js.Grid.HeightAt(jp.X, jp.Z)); }
+            js.CmdDirect(0, 0);
+            js.Tick(0.05f);
+            float jmoved = (float)Math.Sqrt((jp.X - jx0) * (jp.X - jx0) + (jp.Z - jz0) * (jp.Z - jz0));
+            Check(peak > 0.8f && jmoved > 1.5f && Math.Abs(jp.Y - js.Grid.HeightAt(jp.X, jp.Z)) < 0.01f && !jp.Jumping,
+                  $"pulo: altura {peak:0.00} m, avançou {jmoved:0.0} m e voltou ao chão");
+        }
+
+
+        Console.WriteLine("== evolução de classe");
+        {
+            var pc = Character.Create(db, "Evo", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            Check(pc.CanPromote(db) != "" && pc.Promote(db) != "", "nível 1 não evolui");
+            int t2before = pc.AvailableSkills(db).Count(s => s.Tier == 3);
+            pc.Level = 20;
+            int pts = pc.Points;
+            Check(pc.Promote(db) == "" && pc.ClassId == 9 && pc.Points == pts + Character.PromotePoints, $"nível 20: Fighter → {pc.Class(db).Name}");
+            Check(t2before == 0 && pc.AvailableSkills(db).Any(s => s.Tier == 3), "evolução libera a camada 3 de skills");
+            Check(pc.Promote(db) != "", "não evolui duas vezes no mesmo nível");
+            pc.Level = 50;
+            while (pc.Promote(db) == "") { }
+            Check(pc.ClassId == 33 && pc.NextClass(db) == null, $"nível 50: último estágio {pc.Class(db).Name}");
+            Check(pc.AvailableSkills(db).Any(s => s.Tier == 5), "último estágio tem a camada 5");
+            var reloaded = Character.FromJson(Json.Parse(Json.Write(pc.ToJson())));
+            Check(reloaded.ClassId == 33 && !reloaded.Repair(db), "classe evoluída sobrevive ao save");
+            pc.Level = db.MaxLevel; pc.Exp = 0;
+            Check(pc.AddExp(db, 999999999) == 0 && pc.Level == db.MaxLevel, $"nível máximo {db.MaxLevel} não passa do limite");
+        }
+
+        Console.WriteLine("== personagem full");
+        foreach (int cid in db.CreatableClasses)
+        {
+            var g = db.Genders["woman"];
+            var fc = Character.Create(db, "Full", "woman", cid, g.Faces[0], g.Hairs[0]);
+            FullCharacter.Apply(db, fc);
+            var cls = fc.Class(db);
+            bool skillsMax = fc.AvailableSkills(db).All(s => fc.Skills.TryGetValue(s.Id, out int l) && l == s.MaxLevel);
+            bool equipOk = fc.Equip.Values.All(id => Formulas.CanEquip(db.Item(id), fc.Level, fc.Attrs) == "");
+            var w = fc.Weapon(db);
+            Check(cls.Tier == 5 && fc.Level == db.MaxLevel && fc.Gold == FullCharacter.MaxGold && skillsMax && equipOk && w != null && fc.Equip.Count >= 7,
+                  $"{db.Classes[cid].Name} → {cls.Name}: {fc.Skills.Count} skills no máx., {fc.Equip.Count} itens (arma {w?.Name}, {fc.Points} pontos livres)");
+        }
+
+
+        // full usa as skills das camadas 3 a 5 sem erro (muitas não têm animação no cliente)
+        foreach (int cid in db.CreatableClasses)
+        {
+            var g = db.Genders["man"];
+            var fc = Character.Create(db, "FullSim", "man", cid, g.Faces[0], g.Hairs[0]);
+            FullCharacter.Apply(db, fc);
+            var fsim = new Simulation(db, db.Maps[40007], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpritsIsland.grid"))), 9);
+            fsim.AddPlayer(fc);
+            var fp = fsim.Player;
+            int nCasts = 0; string err = "";
+            try
+            {
+                foreach (var sk in fc.AvailableSkills(db).Where(x => !x.IsPassive && x.Tier >= 3))
+                {
+                    var tgt = fsim.Entities.Values.OfType<MonsterEntity>().Where(m => !m.Dead).OrderBy(m => m.Dist(fp)).FirstOrDefault();
+                    if (tgt == null) break;
+                    fp.Cooldowns.Clear(); fp.Mp = fp.Sheet.MaxMp;
+                    fsim.CmdSkill(sk.Id, tgt.Id);
+                    for (int i = 0; i < 80; i++) fsim.Tick(0.05f);
+                    nCasts++;
+                }
+            }
+            catch (Exception e) { err = e.GetType().Name + ": " + e.Message; }
+            Check(err == "", $"{fc.Class(db).Name}: {nCasts} skills das camadas 3-5 usadas {err}");
+        }
+
+        // save de versão antiga (rosto/cabelo/itens/mapa que não existem mais) é consertado
+        var old = Character.FromJson(Json.Parse("{\"name\":\"Velho\",\"gender\":\"man\",\"face\":\"999\",\"hair\":\"888\",\"class\":1,\"map\":12345,\"equip\":{\"weapon\":\"NAOEXISTE\"},\"inventory\":[\"NAOEXISTE\"]}"));
+        bool fixedSave = old.Repair(db);
+        var gm = db.Genders["man"];
+        Check(fixedSave && gm.Faces.Contains(old.Face) && gm.Hairs.Contains(old.Hair) && db.Maps.ContainsKey(old.MapId)
+              && old.Equip.Count == 0 && old.Inventory.Count == 0, "save antigo consertado (rosto, cabelo, mapa, itens)");
+        Check(!Character.Create(db, "Novo", "woman", 2, db.Genders["woman"].Faces[0], db.Genders["woman"].Hairs[0]).Repair(db), "personagem novo não precisa de conserto");
+
+        Console.WriteLine($"\nRESULTADO: {(fails == 0 ? "PASSOU" : "FALHOU")} ({fails} falhas)");
+        return fails == 0 ? 0 : 1;
+    }
+}

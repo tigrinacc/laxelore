@@ -1,0 +1,1113 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LaxeLore.Core.Data;
+using LaxeLore.Core.Model;
+using LaxeLore.Core.Rules;
+
+namespace LaxeLore.Core.World
+{
+    public enum EvType
+    {
+        Spawned, Removed, Message, Hit, Died, Revived, LevelUp, Effect, ItemDropped, ItemPicked,
+        NpcDialog, Stats, Inventory, Warehouse, SkillCast, BuffStart, BuffEnd, Travel, Speech,
+    }
+
+    /// <summary>Evento que a simulação manda para quem desenha (cliente Godot hoje, Unity amanhã, rede depois).</summary>
+    public sealed class SimEvent
+    {
+        public EvType Type;
+        public int Entity, Target;
+        public string Text = "", Fx = "", Item = "";
+        public HitResult Hit;
+        public int Value;
+        public override string ToString() => $"{Type} e{Entity}->{Target} {Text}{Fx}{Item} {Hit}";
+    }
+
+    public abstract class Entity
+    {
+        public int Id;
+        public float X, Z, Y, Facing;       // Facing em radianos (0 = olhando para +Z)
+        public bool Dead;
+        public bool Visible = true;
+        public float Radius = 0.5f;
+        /// <summary>Animação atual: nome do .kf, velocidade e um contador que muda quando ela recomeça.</summary>
+        public string Anim = "";
+        public float AnimSpeed = 1f;
+        public int AnimSerial;
+        public bool AnimLoop = true;
+        public virtual string Name => "";
+
+        public void Play(string anim, bool loop, float speed = 1f, bool restart = false)
+        {
+            if (string.IsNullOrEmpty(anim)) return;
+            if (anim == Anim && !restart && loop == AnimLoop) { AnimSpeed = speed; return; }
+            Anim = anim; AnimLoop = loop; AnimSpeed = speed; AnimSerial++;
+        }
+
+        public float Dist(Entity o) => (float)Math.Sqrt((o.X - X) * (o.X - X) + (o.Z - Z) * (o.Z - Z));
+        public float Dist(float x, float z) => (float)Math.Sqrt((x - X) * (x - X) + (z - Z) * (z - Z));
+    }
+
+    public sealed class Buff
+    {
+        public int SkillId;
+        public float DmgPct, DefPct, Left;
+    }
+
+    public sealed class PlayerEntity : Entity
+    {
+        public Character C;
+        public Sheet Sheet;
+        public float Hp, Mp;
+        public bool Running = true;
+        public List<(float x, float z)> Path = new List<(float, float)>();
+        /// <summary>Direção do teclado (WASD), já no espaço do mundo. (0,0) = solto.</summary>
+        public float DirX, DirZ;
+        public bool DirectMoving;
+        public Entity Target;               // monstro, item ou NPC
+        public int PendingSkill;            // skill esperando chegar ao alcance
+        public string Action = "idle";      // idle, move, attack, skill, pickup, dead
+        public float ActionT, ActionLen;
+        public List<float> HitTimes = new List<float>();
+        public int HitIndex;
+        public HitResult Pending;
+        public SkillDef CastSkill;
+        public int CastLevel;
+        public Dictionary<int, float> Cooldowns = new Dictionary<int, float>();
+        public List<Buff> Buffs = new List<Buff>();
+        public float ReviveT;
+        public int AttackIndex;
+        /// <summary>Pulo (não existe no original): tempo restante e velocidade horizontal.</summary>
+        public float JumpT, JumpVX, JumpVZ;
+        public bool Jumping => JumpT > 0;
+        public override string Name => C.Name;
+    }
+
+    public sealed class MonsterEntity : Entity
+    {
+        public MonsterDef Def;
+        public Sheet Sheet;
+        public float Hp;
+        public string State = "wander";
+        public float HomeX, HomeZ, GoalX, GoalZ, Wait, Cool, ActT = -1, ActLen, DeadT, HurtT, StunT;
+        public bool HitDone;
+        public HitResult Pending;
+        public SpawnDef Zone;
+        public override string Name => Def.Name;
+    }
+
+    public sealed class NpcEntity : Entity
+    {
+        public NpcDef Def;
+        public float SpeechT;
+        public override string Name => Def.Name;
+    }
+
+    public sealed class GroundItem : Entity
+    {
+        public string ItemId;
+        public float Life = 120f;
+        public override string Name => ItemId;
+    }
+
+    /// <summary>
+    /// Simulação autoritativa de um mapa: movimento na grade, IA dos monstros, combate,
+    /// skills, drops, NPCs. Não conhece engine nenhuma: recebe comandos e emite eventos.
+    /// Hoje roda dentro do cliente (modo offline); depois o mesmo código roda no servidor.
+    /// </summary>
+    public sealed class Simulation
+    {
+        public const float WalkSpeed = 2.3f, RunSpeed = 4.6f, TalkRange = 2.6f, PickRange = 1.2f;
+        public const float Leash = 40f, AggroRange = 3.5f, WanderSpeed = 1.1f, ChaseSpeed = 3.4f;
+        public const float CorpseTime = 4f, AttackAnimRate = 1.35f, AttackHitAt = 0.45f;
+        public const float JumpTime = 0.7f, JumpHeight = 1.0f, JumpMaxStep = 1.4f;
+        public const int MaxPerZone = 2;
+
+        public readonly GameDb Db;
+        public readonly MapDef Map;
+        public readonly TerrainGrid Grid;
+        public readonly Random Rng;
+        public readonly Dictionary<int, Entity> Entities = new Dictionary<int, Entity>();
+        public readonly List<SimEvent> Events = new List<SimEvent>();
+        public PlayerEntity Player;
+        /// <summary>Armazém da conta do jogador (o cliente carrega/salva; num servidor viria do banco).</summary>
+        public LaxeLore.Core.Model.Warehouse Storage = new LaxeLore.Core.Model.Warehouse();
+        int nextId = 1;
+
+        public Simulation(GameDb db, MapDef map, TerrainGrid grid, int seed = 0)
+        {
+            Db = db; Map = map; Grid = grid;
+            Rng = seed == 0 ? new Random() : new Random(seed);
+            foreach (var p in map.Npcs) SpawnNpc(p);
+            foreach (var s in map.Spawns)
+            {
+                if (!db.Monsters.ContainsKey(s.MonsterId)) continue;
+                for (int i = 0; i < Math.Min(s.Count, MaxPerZone); i++) SpawnMonster(s);
+            }
+        }
+
+        void Emit(EvType t, int e = 0, int target = 0, string text = "", string fx = "", string item = "", int value = 0)
+            => Events.Add(new SimEvent { Type = t, Entity = e, Target = target, Text = text, Fx = fx, Item = item, Value = value });
+
+        T Add<T>(T e) where T : Entity
+        {
+            e.Id = nextId++;
+            e.Y = Grid.HeightAt(e.X, e.Z);
+            Entities[e.Id] = e;
+            Emit(EvType.Spawned, e.Id);
+            return e;
+        }
+
+        // =============================================================== jogador
+        public PlayerEntity AddPlayer(Character c)
+        {
+            if (!Grid.Walkable(c.X, c.Z))
+            {
+                var cell = Grid.CellOf(c.X, c.Z);
+                var n = Grid.NearestWalkable(cell.x, cell.y, 12);
+                if (n.x >= 0) { var cc = Grid.CellCenter(n.x, n.y); c.X = cc.x; c.Z = cc.z; }
+            }
+            var p = new PlayerEntity { C = c, X = c.X, Z = c.Z };
+            Player = Add(p);
+            Recalc(p);
+            p.Hp = c.Hp > 0 ? Math.Min(c.Hp, p.Sheet.MaxHp) : p.Sheet.MaxHp;
+            p.Mp = c.Mp >= 0 ? Math.Min(c.Mp, p.Sheet.MaxMp) : p.Sheet.MaxMp;
+            p.Play(StanceOf(p).Idle, true);
+            return p;
+        }
+
+        public void Recalc(PlayerEntity p)
+        {
+            float dmg = p.Buffs.Sum(b => b.DmgPct), def = p.Buffs.Sum(b => b.DefPct);
+            p.Sheet = p.C.MakeSheet(Db, dmg, def);
+            p.Hp = Math.Min(p.Hp, p.Sheet.MaxHp);
+            p.Mp = Math.Min(p.Mp, p.Sheet.MaxMp);
+            Emit(EvType.Stats, p.Id);
+        }
+
+        public Stance StanceOf(PlayerEntity p)
+        {
+            if (Db.Stances.TryGetValue(p.C.StanceId(Db), out var s) && Db.AnimLength(p.C.Gender, s.Idle, -1) > 0) return s;
+            return Db.Stances.TryGetValue(1, out var b) ? b : new Stance { Idle = "81100012", Walk = "81100020", Run = "81100028", Hit = "81108009", Die = "81108007", Pickup = "81108011" };
+        }
+
+        float Len(PlayerEntity p, string anim, float def = 1f) => Db.AnimLength(p.C.Gender, anim, def);
+
+        // --------------------------------------------------------------- comandos do jogador
+        /// <summary>Andar até (x, z). far = busca de caminho longa (clique no mapa completo).</summary>
+        public void CmdMove(float x, float z, bool far = false)
+        {
+            var p = Player;
+            if (p == null || p.Dead || p.Action == "skill" || p.Action == "pickup") return;
+            p.Target = null; p.PendingSkill = 0;
+            if (p.Action == "attack") p.Action = "idle";
+            p.Path = Grid.FindPath(p.X, p.Z, x, z, far ? 150000 : 8000);
+        }
+
+        /// <summary>
+        /// Andar direto pelo teclado (WASD). (dx, dz) é a direção no mundo (o cliente
+        /// converte a partir da câmera). Cancela clique-para-andar e alvo atual.
+        /// </summary>
+        public void CmdDirect(float dx, float dz)
+        {
+            var p = Player;
+            if (p == null) return;
+            float len = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (len > 1e-3f) { dx /= len; dz /= len; } else { dx = dz = 0; }
+            p.DirX = dx; p.DirZ = dz;
+        }
+
+        public void CmdAttack(int targetId)
+        {
+            var p = Player;
+            if (p == null || p.Dead || !Entities.TryGetValue(targetId, out var t)) return;
+            p.Target = t; p.PendingSkill = 0; p.Path.Clear();
+        }
+
+        public void CmdInteract(int id)
+        {
+            var p = Player;
+            if (p == null || p.Dead || !Entities.TryGetValue(id, out var t)) return;
+            p.Target = t; p.PendingSkill = 0;
+            p.Path = Grid.FindPath(p.X, p.Z, t.X, t.Z);
+        }
+
+        public string CmdSkill(int skillId, int targetId)
+        {
+            var p = Player;
+            if (p == null || p.Dead) return "";
+            if (!Db.Skills.TryGetValue(skillId, out var s)) return "Skill desconhecida.";
+            if (!p.C.Skills.TryGetValue(skillId, out int lv) || lv <= 0) return $"{s.Name}: ainda não aprendida.";
+            if (s.IsPassive) return $"{s.Name} é passiva (sempre ativa).";
+            if (p.Cooldowns.TryGetValue(skillId, out float cd) && cd > 0) return $"{s.Name}: recarregando ({cd:0.0} s).";
+            var L = s.At(lv);
+            if (p.Mp < L.Mp) return $"MP insuficiente ({L.Mp}).";
+            Entities.TryGetValue(targetId, out var t);
+            if (p.Action == "skill" || p.Action == "pickup" || p.Action == "attack" || p.Action == "hurt")
+            {
+                // ocupado: a skill sai assim que a ação atual terminar
+                if (NeedsEnemy(s) && t is MonsterEntity tm && !tm.Dead) p.Target = tm;
+                p.PendingSkill = skillId;
+                return "";
+            }
+            if (NeedsEnemy(s))
+            {
+                if (!(t is MonsterEntity m) || m.Dead)
+                {
+                    if (p.Target is MonsterEntity cur && !cur.Dead) t = cur;
+                    else
+                    {
+                        // sem alvo: pega o monstro vivo mais perto (até 15 m), como o Tab
+                        t = Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead && x.Dist(p) < 15f).OrderBy(x => x.Dist(p)).FirstOrDefault();
+                        if (t == null) return $"{s.Name}: nenhum monstro por perto.";
+                    }
+                }
+                p.Target = t;
+                p.PendingSkill = skillId;
+                p.Path.Clear();
+                return "";
+            }
+            StartSkill(p, s, lv, p);
+            return "";
+        }
+
+        /// <summary>Skills sem nenhum efeito no cliente (ex.: Jet) usam o brilho de "speed up".</summary>
+        public const string GenericCastFx = "42108540";
+
+        static bool NeedsEnemy(SkillDef s) => s.Type == "melee" || s.Type == "magic";
+
+        public string CmdUseItem(int index)
+        {
+            var p = Player;
+            if (p == null || p.Dead || index < 0 || index >= p.C.Inventory.Count) return "";
+            var id = p.C.Inventory[index];
+            var it = Db.Item(id);
+            if (it == null) return "";
+            if (it.IsPotion)
+            {
+                p.Hp = Math.Min(p.Sheet.MaxHp, p.Hp + it.Hp);
+                p.Mp = Math.Min(p.Sheet.MaxMp, p.Mp + it.Mp);
+                p.C.Inventory.RemoveAt(index);
+                Emit(EvType.Effect, p.Id, fx: it.Hp > 0 ? "42108310" : "42108330");
+                Emit(EvType.Message, p.Id, text: $"{it.Name}: +{it.Hp:0} HP +{it.Mp:0} MP");
+                Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);
+                return "";
+            }
+            var why = p.C.EquipFromInventory(Db, index);
+            if (why != "") { Emit(EvType.Message, p.Id, text: why); return why; }
+            Emit(EvType.Message, p.Id, text: $"Equipou {it.Name}.");
+            AfterEquip(p);
+            return "";
+        }
+
+        public void CmdQuickPotion(string kind)
+        {
+            var p = Player;
+            if (p == null) return;
+            for (int i = 0; i < p.C.Inventory.Count; i++)
+            {
+                var it = Db.Item(p.C.Inventory[i]);
+                if (it != null && it.IsPotion && (kind == "hp" ? it.Hp : it.Mp) > 0) { CmdUseItem(i); return; }
+            }
+            Emit(EvType.Message, p.Id, text: $"Sem poção de {kind.ToUpper()}.");
+        }
+
+        public void CmdUnequip(string slot)
+        {
+            var p = Player;
+            var why = p.C.Unequip(slot);
+            if (why != "") Emit(EvType.Message, p.Id, text: why);
+            AfterEquip(p);
+        }
+
+        void AfterEquip(PlayerEntity p)
+        {
+            Recalc(p);
+            if (p.Action == "idle") p.Play(StanceOf(p).Idle, true, 1f, true);
+            Emit(EvType.Inventory, p.Id);
+        }
+
+        public void CmdAddPoint(int attr) { if (Player.C.AddPoint(attr)) Recalc(Player); }
+
+        public string CmdBuy(string itemId)
+        {
+            var why = Player.C.Buy(Db, itemId);
+            Emit(EvType.Message, Player.Id, text: why == "" ? $"Comprou {Db.Item(itemId)?.Name}." : why);
+            Emit(EvType.Inventory, Player.Id);
+            return why;
+        }
+
+        public string CmdSell(int index)
+        {
+            if (index < 0 || index >= Player.C.Inventory.Count) return "";
+            var id = Player.C.Inventory[index];
+            int price = Player.C.SellPrice(Db, id);
+            Player.C.Sell(Db, index);
+            Emit(EvType.Message, Player.Id, text: $"Vendeu {Db.Item(id)?.Name} por {price}.");
+            Emit(EvType.Inventory, Player.Id);
+            return "";
+        }
+
+        // ---------------------------------------------------------------- armazém
+        /// <summary>O armazém só funciona perto de um NPC de armazém (qualquer cidade).</summary>
+        public bool NearWarehouse()
+        {
+            foreach (var e in Entities.Values)
+                if (e is NpcEntity n && n.Def.Role == "warehouse" && Player.Dist(n) < TalkRange + 3f) return true;
+            return false;
+        }
+
+        string WarehouseResult(string why, string ok)
+        {
+            Emit(EvType.Message, Player.Id, text: why == "" ? ok : why);
+            Emit(EvType.Inventory, Player.Id);
+            Emit(EvType.Warehouse, Player.Id);
+            return why;
+        }
+
+        public string CmdStore(int invIndex)
+        {
+            if (!NearWarehouse()) return WarehouseResult("Fale com o guardião do armazém.", "");
+            string name = invIndex >= 0 && invIndex < Player.C.Inventory.Count ? Db.Item(Player.C.Inventory[invIndex])?.Name : "";
+            return WarehouseResult(Storage.Store(Db, Player.C, invIndex), $"Guardou {name} no armazém.");
+        }
+
+        public string CmdTakeOut(int index)
+        {
+            if (!NearWarehouse()) return WarehouseResult("Fale com o guardião do armazém.", "");
+            string name = index >= 0 && index < Storage.Items.Count ? Db.Item(Storage.Items[index])?.Name : "";
+            return WarehouseResult(Storage.TakeOut(Player.C, index), $"Retirou {name} do armazém.");
+        }
+
+        public string CmdDepositGold(long amount)
+        {
+            if (!NearWarehouse()) return WarehouseResult("Fale com o guardião do armazém.", "");
+            return WarehouseResult(Storage.Deposit(Player.C, amount), $"Depositou {amount} de ouro.");
+        }
+
+        public string CmdWithdrawGold(long amount)
+        {
+            if (!NearWarehouse()) return WarehouseResult("Fale com o guardião do armazém.", "");
+            return WarehouseResult(Storage.Withdraw(Player.C, amount), $"Retirou {amount} de ouro.");
+        }
+
+        /// <summary>Evolução de classe (no mestre de skills da própria classe).</summary>
+        public string CmdPromote()
+        {
+            var c = Player.C;
+            var old = c.Class(Db)?.Name;
+            var why = c.Promote(Db);
+            if (why != "") { Emit(EvType.Message, Player.Id, text: $"Evolução: {why}."); return why; }
+            var cls = c.Class(Db);
+            Recalc(Player);
+            Player.Hp = Player.Sheet.MaxHp; Player.Mp = Player.Sheet.MaxMp;
+            Emit(EvType.LevelUp, Player.Id, value: c.Level, fx: "42108210");
+            Emit(EvType.Message, Player.Id, text: $"{old} evoluiu para {cls.Name}! (+{Character.PromotePoints} pontos, camada {Character.MaxSkillTier(cls.Tier)} de skills liberada)");
+            Emit(EvType.Stats, Player.Id);
+            Emit(EvType.Inventory, Player.Id);
+            return "";
+        }
+
+        public string CmdLearn(int skillId)
+        {
+            var why = Player.C.Learn(Db, skillId);
+            var s = Db.Skills.TryGetValue(skillId, out var sd) ? sd : null;
+            Emit(EvType.Message, Player.Id, text: why == "" ? $"Aprendeu {s?.Name} nível {Player.C.Skills[skillId]}." : $"{s?.Name}: {why}");
+            Recalc(Player);
+            Emit(EvType.Inventory, Player.Id);
+            return why;
+        }
+
+        public string CmdTravel(int portId)
+        {
+            if (!Db.Ports.TryGetValue(portId, out var port)) return "Destino inválido.";
+            if (!Db.Maps.ContainsKey(port.Map)) return "Mapa indisponível.";
+            var c = Player.C;
+            c.MapId = port.Map;
+            var cc = Grid.CellCenter(port.ArrivalX, port.ArrivalY);
+            c.X = cc.x; c.Z = cc.z;
+            c.Hp = Player.Hp; c.Mp = Player.Mp;
+            Emit(EvType.Travel, Player.Id, value: port.Map);
+            return "";
+        }
+
+        public void SaveState()
+        {
+            if (Player == null) return;
+            Player.C.X = Player.X; Player.C.Z = Player.Z;
+            Player.C.Hp = Player.Hp; Player.C.Mp = Player.Mp;
+            Player.C.MapId = Map.Id;
+        }
+
+        // =============================================================== loop
+        public void Tick(float dt)
+        {
+            if (Player != null) TickPlayer(Player, dt);
+            foreach (var e in Entities.Values.ToList())
+            {
+                switch (e)
+                {
+                    case MonsterEntity m: TickMonster(m, dt); break;
+                    case GroundItem g:
+                        g.Life -= dt;
+                        if (g.Life <= 0) Remove(g);
+                        break;
+                    case NpcEntity n: TickNpc(n, dt); break;
+                }
+            }
+        }
+
+        void Remove(Entity e)
+        {
+            Entities.Remove(e.Id);
+            Emit(EvType.Removed, e.Id);
+        }
+
+        // --------------------------------------------------------------- jogador
+        void TickPlayer(PlayerEntity p, float dt)
+        {
+            foreach (var k in p.Cooldowns.Keys.ToList()) p.Cooldowns[k] = Math.Max(0, p.Cooldowns[k] - dt);
+            if (p.Buffs.Count > 0)
+            {
+                bool changed = false;
+                foreach (var b in p.Buffs.ToList())
+                {
+                    b.Left -= dt;
+                    if (b.Left <= 0) { p.Buffs.Remove(b); changed = true; Emit(EvType.BuffEnd, p.Id, value: b.SkillId); }
+                }
+                if (changed) Recalc(p);
+            }
+            if (p.Dead)
+            {
+                p.ReviveT -= dt;
+                if (p.ReviveT <= 0) Revive(p);
+                return;
+            }
+            p.Hp = Math.Min(p.Sheet.MaxHp, p.Hp + p.Sheet.HpRegen * dt);
+            p.Mp = Math.Min(p.Sheet.MaxMp, p.Mp + p.Sheet.MpRegen * dt);
+            var st = StanceOf(p);
+            if (p.Jumping) { TickJump(p, dt, st); return; }
+            bool wantsDirect = p.DirX != 0 || p.DirZ != 0;
+            if (wantsDirect && p.Action == "attack")
+            {
+                // teclado tem prioridade: interrompe o golpe e solta o alvo
+                p.Action = "idle";
+                p.Target = null;
+            }
+            switch (p.Action)
+            {
+                case "attack": UpdateAttack(p, dt); return;
+                case "skill": UpdateSkill(p, dt); return;
+                case "pickup":
+                    p.ActionT += dt;
+                    if (p.ActionT >= p.ActionLen) FinishPickup(p);
+                    return;
+                case "hurt":
+                    p.ActionT += dt;
+                    if (p.ActionT >= p.ActionLen) p.Action = "idle";
+                    return;
+            }
+            if (wantsDirect)
+            {
+                p.Path.Clear(); p.Target = null; p.PendingSkill = 0;
+                DirectMove(p, dt, st);
+                return;
+            }
+            if (p.DirectMoving)
+            {
+                p.DirectMoving = false;
+                p.Action = "idle";
+                p.Play(st.Idle, true);
+            }
+            var t = p.Target;
+            if (t != null && (!Entities.ContainsKey(t.Id) || t.Dead)) { t = p.Target = null; }
+            if (p.PendingSkill != 0 && Db.Skills.TryGetValue(p.PendingSkill, out var queued) && !NeedsEnemy(queued))
+            {
+                int qlv = p.C.Skills.TryGetValue(queued.Id, out var ql) ? ql : 1;
+                p.PendingSkill = 0;
+                if (p.Mp >= queued.At(qlv).Mp) { StartSkill(p, queued, qlv, p); return; }
+            }
+            if (p.PendingSkill != 0 && !(t is MonsterEntity)) p.PendingSkill = 0;
+            if (t is GroundItem gi)
+            {
+                if (p.Dist(gi) < PickRange) { StartPickup(p, gi); return; }
+            }
+            else if (t is NpcEntity npc)
+            {
+                if (p.Dist(npc) < TalkRange)
+                {
+                    p.Path.Clear(); p.Target = null;
+                    p.Facing = (float)Math.Atan2(npc.X - p.X, npc.Z - p.Z);
+                    npc.Facing = (float)Math.Atan2(p.X - npc.X, p.Z - npc.Z);
+                    Emit(EvType.NpcDialog, p.Id, npc.Id);
+                    p.Play(st.Idle, true);
+                    return;
+                }
+            }
+            else if (t is MonsterEntity mon)
+            {
+                SkillDef ps = null;
+                if (p.PendingSkill != 0) Db.Skills.TryGetValue(p.PendingSkill, out ps);
+                float reach = (ps != null && ps.Type == "magic" ? Math.Max(p.Sheet.Range, 9f) : p.Sheet.Range) + mon.Radius;
+                if (p.Dist(mon) <= reach)
+                {
+                    p.Path.Clear();
+                    if (ps != null)
+                    {
+                        int lv = p.C.Skills.TryGetValue(ps.Id, out var l) ? l : 1;
+                        p.PendingSkill = 0;
+                        if (p.Mp >= ps.At(lv).Mp && (!p.Cooldowns.TryGetValue(ps.Id, out var cd) || cd <= 0)) { StartSkill(p, ps, lv, mon); return; }
+                    }
+                    StartAttack(p, mon);
+                    return;
+                }
+                if (p.Path.Count == 0 || Dist2(p.Path[p.Path.Count - 1], mon.X, mon.Z) > 1f)
+                {
+                    p.Path = Grid.FindPath(p.X, p.Z, mon.X, mon.Z);
+                    if (p.Path.Count == 0) p.Target = null;
+                }
+            }
+            FollowPath(p, dt, st);
+        }
+
+        static float Dist2((float x, float z) a, float x, float z) => (float)Math.Sqrt((a.x - x) * (a.x - x) + (a.z - z) * (a.z - z));
+
+        void FollowPath(PlayerEntity p, float dt, Stance st)
+        {
+            if (p.Path.Count == 0) { p.Action = "idle"; p.Play(st.Idle, true); return; }
+            var goal = p.Path[0];
+            float dx = goal.x - p.X, dz = goal.z - p.Z;
+            float d = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (d < 0.08f) { p.Path.RemoveAt(0); return; }
+            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f);
+            float step = Math.Min(d, spd * dt);
+            float nx = p.X + dx / d * step, nz = p.Z + dz / d * step;
+            if (!Grid.Walkable(nx, nz)) { p.Path.Clear(); return; }
+            p.Facing = TurnTo(p.Facing, (float)Math.Atan2(dx, dz), 12f * dt);
+            p.X = nx; p.Z = nz; p.Y = Grid.HeightAt(nx, nz);
+            p.Action = "move";
+            p.Play(p.Running ? st.Run : st.Walk, true);
+        }
+
+        void DirectMove(PlayerEntity p, float dt, Stance st)
+        {
+            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f);
+            float sx = p.DirX * spd * dt, sz = p.DirZ * spd * dt;
+            float nx = p.X + sx, nz = p.Z + sz;
+            // desliza na parede: tenta o movimento inteiro, depois só X, depois só Z
+            if (!Grid.Walkable(nx, nz))
+            {
+                if (Grid.Walkable(p.X + sx, p.Z)) { nx = p.X + sx; nz = p.Z; }
+                else if (Grid.Walkable(p.X, p.Z + sz)) { nx = p.X; nz = p.Z + sz; }
+                else { nx = p.X; nz = p.Z; }
+            }
+            p.Facing = TurnTo(p.Facing, (float)Math.Atan2(p.DirX, p.DirZ), 14f * dt);
+            p.X = nx; p.Z = nz; p.Y = Grid.HeightAt(nx, nz);
+            p.Action = "move";
+            p.DirectMoving = true;
+            p.Play(p.Running ? st.Run : st.Walk, true);
+        }
+
+        // ---------------------------------------------------------------- pulo
+        /// <summary>
+        /// Pula na direção em que está andando (ou no lugar). No ar dá para passar por cima de
+        /// obstáculos baixos (cercas, amuradas, pedrinhas): só não atravessa onde não há chão
+        /// nem sobe degraus maiores que <see cref="JumpMaxStep"/>.
+        /// </summary>
+        public string CmdJump()
+        {
+            var p = Player;
+            if (p == null || p.Dead) return "";
+            if (p.Jumping) return "";
+            if (p.Action == "skill" || p.Action == "pickup") return "Agora não dá para pular.";
+            float dx = p.DirX, dz = p.DirZ;
+            if (dx == 0 && dz == 0 && p.Action == "move" && p.Path.Count > 0)
+            {
+                dx = p.Path[0].x - p.X; dz = p.Path[0].z - p.Z;
+                float l = (float)Math.Sqrt(dx * dx + dz * dz);
+                if (l > 1e-3f) { dx /= l; dz /= l; } else { dx = dz = 0; }
+            }
+            float spd = (p.Running ? RunSpeed : WalkSpeed) * 1.15f;
+            p.JumpVX = dx * spd; p.JumpVZ = dz * spd;
+            p.JumpT = JumpTime;
+            p.Path.Clear();
+            p.Target = null; p.PendingSkill = 0;
+            p.Action = "jump";
+            var st = StanceOf(p);
+            p.Play(dx != 0 || dz != 0 ? st.Run : st.Idle, true, 0.6f);
+            return "";
+        }
+
+        void TickJump(PlayerEntity p, float dt, Stance st)
+        {
+            float ground0 = Grid.HeightAt(p.X, p.Z);
+            float nx = p.X + p.JumpVX * dt, nz = p.Z + p.JumpVZ * dt;
+            bool ok(float x, float z) => Grid.Floor(x, z) && Grid.HeightAt(x, z) - ground0 <= JumpMaxStep;
+            if (!ok(nx, nz))
+            {
+                if (ok(nx, p.Z)) nz = p.Z;
+                else if (ok(p.X, nz)) nx = p.X;
+                else { nx = p.X; nz = p.Z; }
+            }
+            p.X = nx; p.Z = nz;
+            if (p.JumpVX != 0 || p.JumpVZ != 0) p.Facing = TurnTo(p.Facing, (float)Math.Atan2(p.JumpVX, p.JumpVZ), 14f * dt);
+            p.JumpT -= dt;
+            float t = 1 - Math.Max(0, p.JumpT) / JumpTime;
+            p.Y = Grid.HeightAt(p.X, p.Z) + 4 * JumpHeight * t * (1 - t);
+            if (p.JumpT > 0) return;
+            // aterrissou: se caiu em cima de um obstáculo, escorrega para o lugar livre mais perto
+            p.JumpT = 0;
+            if (!Grid.Walkable(p.X, p.Z))
+            {
+                var c = Grid.CellOf(p.X, p.Z);
+                var n = Grid.NearestWalkable(c.x, c.y, 4);
+                if (n.x >= 0) { var cc = Grid.CellCenter(n.x, n.y); p.X = cc.x; p.Z = cc.z; }
+            }
+            p.Y = Grid.HeightAt(p.X, p.Z);
+            p.Action = "idle";
+            p.Play(st.Idle, true);
+        }
+
+        static float TurnTo(float cur, float want, float k)
+        {
+            float diff = want - cur;
+            while (diff > Math.PI) diff -= (float)(2 * Math.PI);
+            while (diff < -Math.PI) diff += (float)(2 * Math.PI);
+            return cur + diff * Math.Min(1f, k);
+        }
+
+        void StartAttack(PlayerEntity p, MonsterEntity m)
+        {
+            Db.Attacks.TryGetValue(p.C.AttackType(Db), out var set);
+            var anims = new List<string>();
+            if (set != null) { anims.AddRange(set.Main); anims.AddRange(set.Sub); }
+            anims = anims.Where(a => Len(p, a, -1) > 0).ToList();
+            if (anims.Count == 0) anims.Add("81100510");
+            string a = anims[p.AttackIndex % Math.Min(anims.Count, 2)];
+            p.AttackIndex++;
+            p.Pending = Formulas.Roll(p.Sheet, m.Sheet, Rng);
+            if (p.Pending.Crit && set != null && Len(p, set.Critical, -1) > 0) a = set.Critical;
+            float rate = AttackAnimRate * p.Sheet.Speed;
+            p.Action = "attack";
+            p.ActionT = 0;
+            p.ActionLen = Len(p, a, 1f) / rate;
+            p.HitTimes = new List<float> { p.ActionLen * AttackHitAt };
+            p.HitIndex = 0;
+            p.Facing = (float)Math.Atan2(m.X - p.X, m.Z - p.Z);
+            p.Play(a, false, rate, true);
+        }
+
+        void UpdateAttack(PlayerEntity p, float dt)
+        {
+            p.ActionT += dt;
+            var m = p.Target as MonsterEntity;
+            if (m != null) p.Facing = TurnTo(p.Facing, (float)Math.Atan2(m.X - p.X, m.Z - p.Z), 10 * dt);
+            if (p.HitIndex < p.HitTimes.Count && p.ActionT >= p.HitTimes[p.HitIndex])
+            {
+                p.HitIndex++;
+                if (m != null && !m.Dead) DamageMonster(p, m, p.Pending, "");
+            }
+            if (p.ActionT >= p.ActionLen)
+            {
+                p.Action = "idle";
+                if (m != null && m.Dead) p.Target = null;   // alvo pode ter mudado para um NPC/item no meio do golpe
+            }
+        }
+
+        // --------------------------------------------------------------- skills
+        SkillAnim AnimFor(PlayerEntity p, SkillDef s)
+        {
+            if (s.Anims.Count == 0) return null;
+            int stance = p.C.StanceId(Db);
+            int idx = stance == 3 ? 1 : (stance == 4 ? 2 : 0);
+            var a = idx < s.Anims.Count ? s.Anims[idx] : null;
+            return a ?? s.Anims.FirstOrDefault(x => x != null);
+        }
+
+        void StartSkill(PlayerEntity p, SkillDef s, int lv, Entity target)
+        {
+            var L = s.At(lv);
+            p.Mp -= L.Mp;
+            p.Cooldowns[s.Id] = Math.Max(1f, L.Cooldown);
+            p.CastSkill = s; p.CastLevel = lv;
+            p.Target = target;
+            var an = AnimFor(p, s);
+            float len = an != null ? Math.Max(an.Length, Len(p, an.Anim, an.Length)) : 1.2f;
+            float rate = 1.15f;
+            p.Action = "skill";
+            p.ActionT = 0;
+            p.ActionLen = len / rate;
+            p.HitTimes = (an != null && an.HitFrames.Count > 0 ? an.HitFrames : new List<int> { (int)(len * 30 * 0.5f) })
+                .Select(f => f / 30f / rate).ToList();
+            p.HitIndex = 0;
+            if (target != null && target != p) p.Facing = (float)Math.Atan2(target.X - p.X, target.Z - p.Z);
+            p.Play(an?.Anim ?? StanceOf(p).Idle, false, rate, true);
+            // efeito ao lançar: o do SkillInfo; fortalecimentos não têm, então usam a aura da skill (Skill +64)
+            string castFx = an?.FxCast ?? "";
+            if (castFx == "" && (s.Type == "self_buff" || s.Type == "target")) castFx = s.Fx;
+            if (castFx == "" && (an == null || an.FxHit == "") && s.Fx == "") castFx = GenericCastFx;
+            Emit(EvType.SkillCast, p.Id, target?.Id ?? 0, s.Name, castFx, value: s.Id);
+            Emit(EvType.Stats, p.Id);
+        }
+
+        void UpdateSkill(PlayerEntity p, float dt)
+        {
+            p.ActionT += dt;
+            var s = p.CastSkill;
+            while (p.HitIndex < p.HitTimes.Count && p.ActionT >= p.HitTimes[p.HitIndex])
+            {
+                p.HitIndex++;
+                ApplySkill(p, s, p.CastLevel, p.HitIndex == p.HitTimes.Count);
+            }
+            if (p.ActionT >= p.ActionLen) { p.Action = "idle"; p.CastSkill = null; }
+        }
+
+        static bool IsDefensive(SkillDef s)
+        {
+            string n = s.Name.ToLowerInvariant();
+            return n.Contains("shield") || n.Contains("guard") || n.Contains("armor") || n.Contains("barrier") || n.Contains("skin") || n.Contains("form");
+        }
+
+        void ApplySkill(PlayerEntity p, SkillDef s, int lv, bool last)
+        {
+            var L = s.At(lv);
+            var an = AnimFor(p, s);
+            string fxHit = an?.FxHit ?? "";
+            switch (s.Type)
+            {
+                case "melee":
+                case "melee_area":
+                case "throw_area":
+                {
+                    float mult = 1f + L.Value / 100f;
+                    var targets = new List<MonsterEntity>();
+                    if (s.Type == "melee" && p.Target is MonsterEntity m && !m.Dead) targets.Add(m);
+                    else
+                    {
+                        float cx = p.X, cz = p.Z;
+                        if (p.Target is MonsterEntity c0) { cx = c0.X; cz = c0.Z; }
+                        targets.AddRange(Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead && x.Dist(cx, cz) < 3.5f));
+                    }
+                    foreach (var t in targets)
+                    {
+                        var r = Formulas.Roll(p.Sheet, t.Sheet, Rng, mult, alwaysHit: false, noBlock: true);
+                        DamageMonster(p, t, r, fxHit);
+                        if (r.Hit && L.Duration > 0 && last) { t.StunT = L.Duration; Emit(EvType.Message, p.Id, text: $"{t.Def.Name} atordoado por {L.Duration} s"); }
+                    }
+                    break;
+                }
+                case "magic":
+                {
+                    if (p.Target is MonsterEntity m && !m.Dead)
+                    {
+                        var r = Formulas.MagicRoll(L.Value, p.C.Attrs[Attr.Int], m.Sheet, Rng, p.Sheet.MagicPower);
+                        DamageMonster(p, m, r, fxHit);
+                    }
+                    break;
+                }
+                case "self_buff":
+                case "target":
+                {
+                    string n = s.Name.ToLowerInvariant();
+                    if (n.Contains("heal") || n.Contains("recovery") || n.Contains("life"))
+                    {
+                        float heal = L.Value + p.C.Attrs[Attr.Spirit] * 0.5f;
+                        p.Hp = Math.Min(p.Sheet.MaxHp, p.Hp + heal);
+                        Emit(EvType.Effect, p.Id, fx: fxHit);
+                        Emit(EvType.Message, p.Id, text: $"{s.Name}: +{heal:0} HP");
+                    }
+                    else if (L.Duration > 0)
+                    {
+                        p.Buffs.RemoveAll(b => b.SkillId == s.Id);
+                        var b = new Buff { SkillId = s.Id, Left = L.Duration };
+                        if (IsDefensive(s)) b.DefPct = Math.Max(5, L.Value); else b.DmgPct = Math.Max(5, L.Value);
+                        p.Buffs.Add(b);
+                        Recalc(p);
+                        Emit(EvType.BuffStart, p.Id, value: s.Id, text: s.Name, fx: fxHit);
+                        Emit(EvType.Message, p.Id, text: $"{s.Name}: +{(b.DmgPct > 0 ? b.DmgPct : b.DefPct):0}% {(b.DmgPct > 0 ? "de dano" : "de defesa")} por {L.Duration} s");
+                    }
+                    else Emit(EvType.Effect, p.Id, fx: fxHit);
+                    break;
+                }
+                default:
+                    Emit(EvType.Effect, p.Id, fx: fxHit);
+                    break;
+            }
+        }
+
+        // --------------------------------------------------------------- dano / morte
+        void DamageMonster(PlayerEntity p, MonsterEntity m, HitResult r, string fx)
+        {
+            if (m.State != "return") m.State = "chase";
+            Events.Add(new SimEvent { Type = EvType.Hit, Entity = p.Id, Target = m.Id, Hit = r, Fx = fx });
+            if (!r.Hit || r.Block) return;
+            m.Hp -= r.Damage;
+            if (m.Hp <= 0) KillMonster(p, m);
+            else if (m.ActT < 0) { m.HurtT = 0.3f; m.Play(Role(m, "hit"), false, 1, true); }
+        }
+
+        void KillMonster(PlayerEntity p, MonsterEntity m)
+        {
+            m.Hp = 0; m.Dead = true; m.State = "dead"; m.ActT = -1; m.DeadT = 0;
+            m.Play(Role(m, "die"), false, 1, true);
+            Emit(EvType.Died, m.Id);
+            int lvl = m.Def.Level;
+            var rw = Db.MonsterReward.TryGetValue(lvl, out var x) ? x : (10 + lvl * 4, 5 + lvl * 2);
+            p.C.Gold += rw.Item2;
+            Emit(EvType.Message, p.Id, text: $"{m.Def.Name} derrotado: +{rw.Item1} EXP, +{rw.Item2} ouro");
+            int ups = p.C.AddExp(Db, rw.Item1);
+            if (ups > 0)
+            {
+                Recalc(p);
+                p.Hp = p.Sheet.MaxHp; p.Mp = p.Sheet.MaxMp;
+                Emit(EvType.LevelUp, p.Id, value: p.C.Level, fx: "42108210");
+                Emit(EvType.Message, p.Id, text: $"Subiu para o nível {p.C.Level}! (+{(p.C.Class(Db)?.PointsPerLevel ?? 5) * ups} pontos — tecla C)");
+            }
+            foreach (var id in Formulas.RollDrops(Db, m.Def, Rng))
+                DropItem(id, m.X + (float)(Rng.NextDouble() - 0.5), m.Z + (float)(Rng.NextDouble() - 0.5));
+            Emit(EvType.Stats, p.Id);
+        }
+
+        public GroundItem DropItem(string id, float x, float z)
+        {
+            var g = Add(new GroundItem { ItemId = id, X = x, Z = z, Radius = 0.3f });
+            Emit(EvType.ItemDropped, g.Id, item: id);
+            return g;
+        }
+
+        void StartPickup(PlayerEntity p, GroundItem g)
+        {
+            p.Path.Clear();
+            var st = StanceOf(p);
+            p.Action = "pickup";
+            p.ActionT = 0;
+            p.ActionLen = Len(p, st.Pickup, 1f) * 0.8f / 1.2f;
+            p.Play(st.Pickup, false, 1.2f, true);
+        }
+
+        void FinishPickup(PlayerEntity p)
+        {
+            p.Action = "idle";
+            if (p.Target is GroundItem g && Entities.ContainsKey(g.Id))
+            {
+                var why = p.C.Give(Db, g.ItemId);
+                if (why != "") Emit(EvType.Message, p.Id, text: why);
+                else
+                {
+                    Emit(EvType.ItemPicked, p.Id, g.Id, item: g.ItemId);
+                    Emit(EvType.Message, p.Id, text: $"Pegou {Db.Item(g.ItemId)?.Name}.");
+                    Remove(g);
+                    Emit(EvType.Inventory, p.Id);
+                }
+            }
+            p.Target = null;
+        }
+
+        void HurtPlayer(PlayerEntity p, HitResult r, MonsterEntity from)
+        {
+            Events.Add(new SimEvent { Type = EvType.Hit, Entity = from.Id, Target = p.Id, Hit = r, Fx = "42103202" });
+            if (!r.Hit || r.Block || p.Dead) return;
+            p.Hp -= r.Damage;
+            if (p.Hp <= 0)
+            {
+                p.Hp = 0; p.Dead = true; p.Action = "dead"; p.Target = null; p.Path.Clear(); p.ReviveT = 5f;
+                p.Play(StanceOf(p).Die, false, 1, true);
+                Emit(EvType.Died, p.Id);
+                Emit(EvType.Message, p.Id, text: "Você foi derrotado. Voltando em 5 s...");
+            }
+            else if (p.Action == "idle" && p.Path.Count == 0)
+            {
+                p.Action = "hurt"; p.ActionT = 0; p.ActionLen = 0.35f;
+                p.Play(StanceOf(p).Hit, false, 1, true);
+            }
+            Emit(EvType.Stats, p.Id);
+        }
+
+        void Revive(PlayerEntity p)
+        {
+            p.Dead = false; p.Action = "idle";
+            p.Hp = p.Sheet.MaxHp; p.Mp = p.Sheet.MaxMp;
+            float x, z;
+            if (Map.Port != null) { var c = Grid.CellCenter(Map.Port.ArrivalX, Map.Port.ArrivalY); x = c.x; z = c.z; }
+            else { var cls = p.C.Class(Db); var c = Grid.CellCenter(cls.StartX, cls.StartY); x = c.x; z = c.z; }
+            if (Map.Id == p.C.Class(Db)?.StartMap) { var cls = p.C.Class(Db); var c = Grid.CellCenter(cls.StartX, cls.StartY); x = c.x; z = c.z; }
+            p.X = x; p.Z = z; p.Y = Grid.HeightAt(x, z);
+            p.Play(StanceOf(p).Idle, true, 1, true);
+            Emit(EvType.Revived, p.Id);
+            Emit(EvType.Stats, p.Id);
+        }
+
+        // =============================================================== monstros
+        string Role(MonsterEntity m, string role) => m.Def.Roles.TryGetValue(role, out var a) ? a : "";
+        float RoleLen(MonsterEntity m, string role) => m.Def.Lengths.TryGetValue(role, out var l) ? l : 1f;
+
+        MonsterEntity SpawnMonster(SpawnDef s)
+        {
+            var def = Db.Monsters[s.MonsterId];
+            var m = new MonsterEntity { Def = def, Zone = s };
+            var eq = new Dictionary<string, string>();
+            foreach (var kv in def.Equip) if (Db.Items.ContainsKey(kv.Value)) eq[kv.Key] = kv.Value;
+            m.Sheet = Formulas.Make(Db, def.Attrs, def.Level, eq, true);
+            m.Radius = Math.Max(0.4f, Math.Min(2.5f, 0.6f * def.Scale));
+            PlaceInZone(m);
+            Add(m);
+            ResetMonster(m);
+            return m;
+        }
+
+        void PlaceInZone(MonsterEntity m)
+        {
+            var s = m.Zone;
+            for (int i = 0; i < 30; i++)
+            {
+                float x = s.X1 + (float)Rng.NextDouble() * (s.X2 - s.X1);
+                float z = s.Z1 + (float)Rng.NextDouble() * (s.Z2 - s.Z1);
+                if (Grid.Walkable(x, z)) { m.X = x; m.Z = z; return; }
+            }
+            m.X = (s.X1 + s.X2) / 2; m.Z = (s.Z1 + s.Z2) / 2;
+        }
+
+        void ResetMonster(MonsterEntity m)
+        {
+            m.Dead = false; m.Visible = true; m.Hp = m.Sheet.MaxHp; m.State = "wander";
+            m.Y = Grid.HeightAt(m.X, m.Z);
+            m.HomeX = m.X; m.HomeZ = m.Z; m.GoalX = m.X; m.GoalZ = m.Z;
+            m.Wait = 0.5f + (float)Rng.NextDouble() * 2.5f;
+            m.ActT = -1; m.StunT = 0;
+            m.Play(Role(m, "idle"), true, 1, true);
+        }
+
+        void TickMonster(MonsterEntity m, float dt)
+        {
+            if (m.Dead)
+            {
+                m.DeadT += dt;
+                if (m.DeadT > CorpseTime && m.Visible) { m.Visible = false; }
+                if (m.DeadT > Math.Max(8f, m.Zone.Respawn))
+                {
+                    PlaceInZone(m);
+                    ResetMonster(m);
+                    Emit(EvType.Revived, m.Id);
+                }
+                return;
+            }
+            if (m.StunT > 0) { m.StunT -= dt; m.Play(Role(m, "idle"), true); return; }
+            if (m.HurtT > 0) { m.HurtT -= dt; return; }
+            m.Cool -= dt;
+            var p = Player;
+            if (m.ActT >= 0)
+            {
+                m.ActT += dt;
+                if (!m.HitDone && m.ActT >= m.ActLen * 0.5f)
+                {
+                    m.HitDone = true;
+                    if (p != null && !p.Dead && m.Dist(p) < m.Sheet.Range + m.Radius + 1.2f) HurtPlayer(p, m.Pending, m);
+                }
+                if (m.ActT >= m.ActLen) m.ActT = -1;
+                return;
+            }
+            bool pdead = p == null || p.Dead;
+            switch (m.State)
+            {
+                case "wander":
+                    if (!pdead && m.Def.Level >= 6 && m.Dist(p) < AggroRange) m.State = "chase";
+                    Wander(m, dt);
+                    break;
+                case "chase":
+                {
+                    if (pdead || m.Dist(m.HomeX, m.HomeZ) > Leash) { m.State = "return"; return; }
+                    float dx = p.X - m.X, dz = p.Z - m.Z, d = (float)Math.Sqrt(dx * dx + dz * dz);
+                    float reach = m.Sheet.Range + m.Radius + 0.3f;
+                    if (d <= reach)
+                    {
+                        m.Facing = TurnTo(m.Facing, (float)Math.Atan2(dx, dz), 8 * dt);
+                        if (m.Cool <= 0) StartMonsterAttack(m, p);
+                        else m.Play(Role(m, "idle"), true);
+                    }
+                    else Step(m, dx, dz, ChaseSpeed, dt, Role(m, "run") != "" ? Role(m, "run") : Role(m, "walk"));
+                    break;
+                }
+                case "return":
+                {
+                    float dx = m.HomeX - m.X, dz = m.HomeZ - m.Z;
+                    if (Math.Sqrt(dx * dx + dz * dz) < 0.5f) { m.State = "wander"; m.Hp = m.Sheet.MaxHp; }
+                    else Step(m, dx, dz, ChaseSpeed, dt, Role(m, "run") != "" ? Role(m, "run") : Role(m, "walk"));
+                    break;
+                }
+            }
+        }
+
+        void Wander(MonsterEntity m, float dt)
+        {
+            float dx = m.GoalX - m.X, dz = m.GoalZ - m.Z;
+            if (Math.Sqrt(dx * dx + dz * dz) < 0.3f)
+            {
+                m.Wait -= dt;
+                m.Play(Role(m, "idle"), true);
+                if (m.Wait <= 0)
+                {
+                    var keepX = m.X; var keepZ = m.Z;
+                    PlaceInZone(m);
+                    m.GoalX = m.X; m.GoalZ = m.Z;
+                    m.X = keepX; m.Z = keepZ;
+                    m.Wait = 2f + (float)Rng.NextDouble() * 4f;
+                }
+                return;
+            }
+            Step(m, dx, dz, WanderSpeed, dt, Role(m, "walk"));
+        }
+
+        void Step(MonsterEntity m, float dx, float dz, float speed, float dt, string anim)
+        {
+            float d = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (d < 0.001f) return;
+            m.Facing = TurnTo(m.Facing, (float)Math.Atan2(dx, dz), 8 * dt);
+            float s = Math.Min(d, speed * dt);
+            float nx = m.X + dx / d * s, nz = m.Z + dz / d * s;
+            if (!Grid.Walkable(nx, nz))
+            {
+                m.GoalX = m.X; m.GoalZ = m.Z;
+                if (m.State == "return") { m.X = m.HomeX; m.Z = m.HomeZ; }
+                return;
+            }
+            m.X = nx; m.Z = nz; m.Y = Grid.HeightAt(nx, nz);
+            m.Play(anim, true);
+        }
+
+        void StartMonsterAttack(MonsterEntity m, PlayerEntity p)
+        {
+            m.ActT = 0;
+            m.ActLen = RoleLen(m, "attack");
+            m.HitDone = false;
+            m.Pending = Formulas.Roll(m.Sheet, p.Sheet, Rng);
+            m.Cool = Formulas.F.MonAttackInterval;
+            m.Play(Role(m, "attack"), false, 1, true);
+        }
+
+        // =============================================================== NPCs
+        void SpawnNpc(NpcPlacement pl)
+        {
+            if (!Db.Npcs.TryGetValue(pl.Npc, out var def)) return;
+            var c = Grid.CellCenter(pl.CellX, pl.CellY);
+            var n = new NpcEntity
+            {
+                Def = def, X = c.x, Z = c.z, Radius = 0.6f,
+                // .cfg [NPC] guarda o ângulo em graus no sistema do Max (0 = olhando para -Y do mapa)
+                Facing = (float)(pl.Angle * Math.PI / 180.0),
+                SpeechT = 5f + (float)Rng.NextDouble() * 20f,
+            };
+            Add(n);
+            n.Play(def.Animations.Count > 0 ? def.Animations[0] : "", true);
+        }
+
+        void TickNpc(NpcEntity n, float dt)
+        {
+            n.SpeechT -= dt;
+            if (n.SpeechT > 0) return;
+            n.SpeechT = 20f + (float)Rng.NextDouble() * 25f;
+            if (Player != null && n.Dist(Player) < 14f && n.Def.SpeechKo.Count > 0)
+                Emit(EvType.Speech, n.Id, text: n.Def.SpeechKo[Rng.Next(n.Def.SpeechKo.Count)]);
+        }
+    }
+}

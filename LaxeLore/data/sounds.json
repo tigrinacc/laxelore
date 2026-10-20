@@ -1,0 +1,2115 @@
+{
+ "files": {
+  "32901": "res://assets/sound/bgm/32901.mp3",
+  "34001": "res://assets/sound/bgm/34001.mp3",
+  "34002": "res://assets/sound/bgm/34002.mp3",
+  "34003": "res://assets/sound/bgm/34003.mp3",
+  "34004": "res://assets/sound/bgm/34004.mp3",
+  "34005": "res://assets/sound/bgm/34005.mp3",
+  "34006": "res://assets/sound/bgm/34006.mp3",
+  "34007": "res://assets/sound/bgm/34006.mp3",
+  "34008": "res://assets/sound/bgm/34008.mp3",
+  "34009": "res://assets/sound/bgm/34009.mp3",
+  "34010": "res://assets/sound/bgm/34010.mp3",
+  "34011": "res://assets/sound/bgm/34011.mp3",
+  "34012": "res://assets/sound/bgm/34012.mp3",
+  "34013": "res://assets/sound/bgm/34013.mp3",
+  "34014": "res://assets/sound/bgm/34014.mp3",
+  "34015": "res://assets/sound/bgm/34015.mp3",
+  "34016": "res://assets/sound/bgm/34016.mp3",
+  "34017": "res://assets/sound/bgm/34017.mp3",
+  "34018": "res://assets/sound/bgm/34018.mp3",
+  "34019": "res://assets/sound/bgm/34019.mp3",
+  "34020": "res://assets/sound/bgm/34020.mp3",
+  "34021": "res://assets/sound/bgm/34021.mp3",
+  "34022": "res://assets/sound/bgm/34022.mp3",
+  "34023": "res://assets/sound/bgm/34023.mp3",
+  "34024": "res://assets/sound/bgm/34024.mp3",
+  "34025": "res://assets/sound/bgm/34025.mp3",
+  "34026": "res://assets/sound/bgm/34026.mp3",
+  "34027": "res://assets/sound/bgm/34027.mp3",
+  "34028": "res://assets/sound/bgm/34028.mp3",
+  "34029": "res://assets/sound/bgm/34029.mp3",
+  "34030": "res://assets/sound/bgm/34030.mp3",
+  "34031": "res://assets/sound/bgm/34031.mp3",
+  "37001": "res://assets/sound/bgm/37001.mp3",
+  "37002": "res://assets/sound/bgm/37002.mp3",
+  "37003": "res://assets/sound/bgm/37003.mp3",
+  "37004": "res://assets/sound/bgm/37004.mp3",
+  "37005": "res://assets/sound/bgm/37005.mp3",
+  "37006": "res://assets/sound/bgm/37006.mp3",
+  "37007": "res://assets/sound/bgm/37007.mp3",
+  "37008": "res://assets/sound/bgm/37008.mp3",
+  "37009": "res://assets/sound/bgm/37009.mp3",
+  "12901": "res://assets/sound/ui/12901.ogg",
+  "12902": "res://assets/sound/ui/12902.ogg",
+  "17001": "res://assets/sound/ui/17001.ogg",
+  "17002": "res://assets/sound/ui/17002.ogg",
+  "17003": "res://assets/sound/ui/17003.ogg",
+  "17004": "res://assets/sound/ui/17004.ogg",
+  "17005": "res://assets/sound/ui/17005.ogg",
+  "17006": "res://assets/sound/ui/17006.ogg",
+  "17007": "res://assets/sound/ui/17007.ogg",
+  "17008": "res://assets/sound/ui/17008.ogg",
+  "17009": "res://assets/sound/ui/17009.ogg",
+  "17010": "res://assets/sound/ui/17010.ogg",
+  "17011": "res://assets/sound/ui/17011.ogg",
+  "17012": "res://assets/sound/ui/17012.ogg",
+  "17013": "res://assets/sound/ui/17013.ogg",
+  "17014": "res://assets/sound/ui/17014.ogg",
+  "17015": "res://assets/sound/ui/17015.ogg",
+  "17016": "res://assets/sound/ui/17016.ogg",
+  "17017": "res://assets/sound/ui/17017.ogg",
+  "17018": "res://assets/sound/ui/17018.ogg",
+  "17019": "res://assets/sound/ui/17019.ogg",
+  "17020": "res://assets/sound/ui/17020.ogg",
+  "17021": "res://assets/sound/ui/17021.ogg",
+  "17022": "res://assets/sound/ui/17022.ogg",
+  "17023": "res://assets/sound/ui/17023.ogg",
+  "17024": "res://assets/sound/ui/17024.ogg",
+  "17025": "res://assets/sound/ui/17025.ogg",
+  "17026": "res://assets/sound/ui/17026.ogg",
+  "17027": "res://assets/sound/ui/17027.ogg",
+  "17028": "res://assets/sound/ui/17028.ogg",
+  "17029": "res://assets/sound/ui/17029.ogg",
+  "17030": "res://assets/sound/ui/17030.ogg",
+  "17031": "res://assets/sound/ui/17031.ogg",
+  "17032": "res://assets/sound/ui/17032.ogg",
+  "17033": "res://assets/sound/ui/17033.ogg",
+  "17034": "res://assets/sound/ui/17034.ogg",
+  "17035": "res://assets/sound/ui/17035.ogg",
+  "17036": "res://assets/sound/ui/17036.ogg",
+  "17038": "res://assets/sound/ui/17038.ogg",
+  "17039": "res://assets/sound/ui/17039.ogg",
+  "17040": "res://assets/sound/ui/17040.ogg",
+  "17041": "res://assets/sound/ui/17041.ogg",
+  "17042": "res://assets/sound/ui/17042.ogg",
+  "17043": "res://assets/sound/ui/17043.ogg",
+  "17044": "res://assets/sound/ui/17044.ogg",
+  "17045": "res://assets/sound/ui/17045.ogg",
+  "11001": "res://assets/sound/character/11001.ogg",
+  "11002": "res://assets/sound/character/11002.ogg",
+  "11003": "res://assets/sound/character/11003.ogg",
+  "11004": "res://assets/sound/character/11004.ogg",
+  "11005": "res://assets/sound/character/11005.ogg",
+  "11006": "res://assets/sound/character/11006.ogg",
+  "11007": "res://assets/sound/character/11007.ogg",
+  "11008": "res://assets/sound/character/11008.ogg",
+  "11009": "res://assets/sound/character/11009.ogg",
+  "11010": "res://assets/sound/character/11010.ogg",
+  "11011": "res://assets/sound/character/11011.ogg",
+  "12001": "res://assets/sound/weapon/12001.ogg",
+  "12002": "res://assets/sound/weapon/12002.ogg",
+  "12003": "res://assets/sound/weapon/12003.ogg",
+  "12004": "res://assets/sound/weapon/12004.ogg",
+  "12005": "res://assets/sound/weapon/12005.ogg",
+  "12006": "res://assets/sound/weapon/12006.ogg",
+  "12007": "res://assets/sound/weapon/12007.ogg",
+  "12008": "res://assets/sound/weapon/12008.ogg",
+  "12009": "res://assets/sound/weapon/12009.ogg",
+  "12010": "res://assets/sound/weapon/12010.ogg",
+  "12011": "res://assets/sound/weapon/12011.ogg",
+  "12012": "res://assets/sound/weapon/12012.ogg",
+  "12013": "res://assets/sound/weapon/12013.ogg",
+  "12014": "res://assets/sound/weapon/12014.ogg",
+  "12015": "res://assets/sound/weapon/12015.ogg",
+  "12016": "res://assets/sound/weapon/12016.ogg",
+  "12017": "res://assets/sound/weapon/12017.ogg",
+  "12018": "res://assets/sound/weapon/12018.ogg",
+  "12019": "res://assets/sound/weapon/12019.ogg",
+  "12020": "res://assets/sound/weapon/12020.ogg",
+  "12021": "res://assets/sound/weapon/12021.ogg",
+  "12022": "res://assets/sound/weapon/12022.ogg",
+  "12023": "res://assets/sound/weapon/12023.ogg",
+  "12024": "res://assets/sound/weapon/12024.ogg",
+  "12025": "res://assets/sound/weapon/12025.ogg",
+  "12026": "res://assets/sound/weapon/12026.ogg",
+  "12027": "res://assets/sound/weapon/12027.ogg",
+  "12028": "res://assets/sound/weapon/12028.ogg",
+  "12029": "res://assets/sound/weapon/12029.ogg",
+  "12030": "res://assets/sound/weapon/12030.ogg",
+  "12031": "res://assets/sound/weapon/12031.ogg",
+  "12032": "res://assets/sound/weapon/12032.ogg",
+  "12033": "res://assets/sound/weapon/12033.ogg",
+  "12034": "res://assets/sound/weapon/12034.ogg",
+  "12035": "res://assets/sound/weapon/12035.ogg",
+  "12036": "res://assets/sound/weapon/12036.ogg",
+  "12037": "res://assets/sound/weapon/12037.ogg",
+  "12038": "res://assets/sound/weapon/12038.ogg",
+  "12039": "res://assets/sound/weapon/12039.ogg",
+  "12040": "res://assets/sound/weapon/12040.ogg",
+  "12041": "res://assets/sound/weapon/12041.ogg",
+  "12042": "res://assets/sound/weapon/12042.ogg",
+  "12043": "res://assets/sound/weapon/12043.ogg",
+  "12044": "res://assets/sound/weapon/12044.ogg",
+  "12045": "res://assets/sound/weapon/12045.ogg",
+  "12046": "res://assets/sound/weapon/12046.ogg",
+  "12047": "res://assets/sound/weapon/12047.ogg",
+  "12048": "res://assets/sound/weapon/12048.ogg",
+  "12049": "res://assets/sound/weapon/12049.ogg",
+  "12050": "res://assets/sound/weapon/12050.ogg",
+  "12051": "res://assets/sound/weapon/12051.ogg",
+  "12052": "res://assets/sound/weapon/12052.ogg",
+  "12053": "res://assets/sound/weapon/12053.ogg",
+  "12054": "res://assets/sound/weapon/12054.ogg",
+  "12055": "res://assets/sound/weapon/12055.ogg",
+  "15101": "res://assets/sound/skill/15101.ogg",
+  "15102": "res://assets/sound/skill/15102.ogg",
+  "15103": "res://assets/sound/skill/15103.ogg",
+  "15104": "res://assets/sound/skill/15104.ogg",
+  "15105": "res://assets/sound/skill/15105.ogg",
+  "15106": "res://assets/sound/skill/15106.ogg",
+  "15201": "res://assets/sound/skill/15201.ogg",
+  "15202": "res://assets/sound/skill/15202.ogg",
+  "15203": "res://assets/sound/skill/15203.ogg",
+  "15204": "res://assets/sound/skill/15204.ogg",
+  "15205": "res://assets/sound/skill/15205.ogg",
+  "15206": "res://assets/sound/skill/15206.ogg",
+  "15301": "res://assets/sound/skill/15301.ogg",
+  "15302": "res://assets/sound/skill/15302.ogg",
+  "15303": "res://assets/sound/skill/15303.ogg",
+  "15304": "res://assets/sound/skill/15304.ogg",
+  "15401": "res://assets/sound/skill/15401.ogg",
+  "15402": "res://assets/sound/skill/15402.ogg",
+  "15501": "res://assets/sound/skill/15501.ogg",
+  "15502": "res://assets/sound/skill/15502.ogg",
+  "15503": "res://assets/sound/skill/15503.ogg",
+  "15504": "res://assets/sound/skill/15504.ogg",
+  "15505": "res://assets/sound/skill/15505.ogg",
+  "15506": "res://assets/sound/skill/15506.ogg",
+  "15601": "res://assets/sound/skill/15601.ogg",
+  "15602": "res://assets/sound/skill/15602.ogg",
+  "15603": "res://assets/sound/skill/15603.ogg",
+  "15604": "res://assets/sound/skill/15604.ogg",
+  "15701": "res://assets/sound/skill/15701.ogg",
+  "15702": "res://assets/sound/skill/15702.ogg",
+  "15703": "res://assets/sound/skill/15703.ogg",
+  "15704": "res://assets/sound/skill/15704.ogg",
+  "15705": "res://assets/sound/skill/15705.ogg",
+  "15706": "res://assets/sound/skill/15706.ogg",
+  "15801": "res://assets/sound/skill/15801.ogg",
+  "15802": "res://assets/sound/skill/15802.ogg",
+  "15803": "res://assets/sound/skill/15803.ogg",
+  "15805": "res://assets/sound/skill/15805.ogg",
+  "15806": "res://assets/sound/skill/15806.ogg",
+  "41101": "res://assets/sound/skill/41101.ogg",
+  "41102": "res://assets/sound/skill/41102.ogg",
+  "41502": "res://assets/sound/skill/41502.ogg",
+  "41602": "res://assets/sound/skill/41602.ogg",
+  "41701": "res://assets/sound/skill/41701.ogg",
+  "41702": "res://assets/sound/skill/41702.ogg",
+  "41703": "res://assets/sound/skill/41703.ogg",
+  "22101": "res://assets/sound/voice/22101.ogg",
+  "22102": "res://assets/sound/voice/22102.ogg",
+  "22103": "res://assets/sound/voice/22103.ogg",
+  "22104": "res://assets/sound/voice/22104.ogg",
+  "22105": "res://assets/sound/voice/22105.ogg",
+  "22106": "res://assets/sound/voice/22106.ogg",
+  "22107": "res://assets/sound/voice/22107.ogg",
+  "22108": "res://assets/sound/voice/22108.ogg",
+  "22109": "res://assets/sound/voice/22109.ogg",
+  "22110": "res://assets/sound/voice/22110.ogg",
+  "22111": "res://assets/sound/voice/22111.ogg",
+  "22112": "res://assets/sound/voice/22112.ogg",
+  "22113": "res://assets/sound/voice/22113.ogg",
+  "22114": "res://assets/sound/voice/22114.ogg",
+  "22115": "res://assets/sound/voice/22115.ogg",
+  "22301": "res://assets/sound/voice/22301.ogg",
+  "22302": "res://assets/sound/voice/22302.ogg",
+  "22303": "res://assets/sound/voice/22303.ogg",
+  "22304": "res://assets/sound/voice/22304.ogg",
+  "22305": "res://assets/sound/voice/22305.ogg",
+  "22306": "res://assets/sound/voice/22306.ogg",
+  "22307": "res://assets/sound/voice/22307.ogg",
+  "22308": "res://assets/sound/voice/22308.ogg",
+  "22309": "res://assets/sound/voice/22309.ogg",
+  "22310": "res://assets/sound/voice/22310.ogg",
+  "22311": "res://assets/sound/voice/22311.ogg",
+  "22312": "res://assets/sound/voice/22312.ogg",
+  "22313": "res://assets/sound/voice/22313.ogg",
+  "22314": "res://assets/sound/voice/22314.ogg",
+  "23101": "res://assets/sound/voice/23101.ogg",
+  "23102": "res://assets/sound/voice/23102.ogg",
+  "23103": "res://assets/sound/voice/23103.ogg",
+  "23104": "res://assets/sound/voice/23104.ogg",
+  "23105": "res://assets/sound/voice/23105.ogg",
+  "23106": "res://assets/sound/voice/23106.ogg",
+  "23107": "res://assets/sound/voice/23107.ogg",
+  "23108": "res://assets/sound/voice/23108.ogg",
+  "23109": "res://assets/sound/voice/23109.ogg",
+  "23110": "res://assets/sound/voice/23110.ogg",
+  "23111": "res://assets/sound/voice/23111.ogg",
+  "23112": "res://assets/sound/voice/23112.ogg",
+  "23113": "res://assets/sound/voice/23113.ogg",
+  "23114": "res://assets/sound/voice/23114.ogg",
+  "23115": "res://assets/sound/voice/23115.ogg",
+  "23116": "res://assets/sound/voice/23116.ogg",
+  "23117": "res://assets/sound/voice/23117.ogg",
+  "23118": "res://assets/sound/voice/23118.ogg",
+  "23119": "res://assets/sound/voice/23119.ogg",
+  "23120": "res://assets/sound/voice/23120.ogg",
+  "23121": "res://assets/sound/voice/23121.ogg",
+  "23122": "res://assets/sound/voice/23122.ogg",
+  "23123": "res://assets/sound/voice/23123.ogg",
+  "23124": "res://assets/sound/voice/23124.ogg",
+  "23125": "res://assets/sound/voice/23125.ogg",
+  "23126": "res://assets/sound/voice/23126.ogg",
+  "m314": "res://assets/sound/monster/hopy/neutral1.ogg",
+  "m308": "res://assets/sound/monster/hopy/attack1.ogg",
+  "m309": "res://assets/sound/monster/hopy/attack2.ogg",
+  "m310": "res://assets/sound/monster/hopy/damage1.ogg",
+  "m311": "res://assets/sound/monster/hopy/damage2.ogg",
+  "m312": "res://assets/sound/monster/hopy/dead1.ogg",
+  "m313": "res://assets/sound/monster/hopy/dead2.ogg",
+  "m716": "res://assets/sound/monster/digs/dig_nomal1.ogg",
+  "m712": "res://assets/sound/monster/digs/dig_attack1.ogg",
+  "m713": "res://assets/sound/monster/digs/dig_attack2.ogg",
+  "m718": "res://assets/sound/monster/digs/dig_wound1.ogg",
+  "m719": "res://assets/sound/monster/digs/dig_wound2.ogg",
+  "m714": "res://assets/sound/monster/digs/dig_death1.ogg",
+  "m715": "res://assets/sound/monster/digs/dig_death2.ogg",
+  "m471": "res://assets/sound/monster/nastymush/neutral1.ogg",
+  "m465": "res://assets/sound/monster/nastymush/attack1.ogg",
+  "m466": "res://assets/sound/monster/nastymush/attack2.ogg",
+  "m467": "res://assets/sound/monster/nastymush/damage1.ogg",
+  "m468": "res://assets/sound/monster/nastymush/damage2.ogg",
+  "m469": "res://assets/sound/monster/nastymush/dead1.ogg",
+  "m470": "res://assets/sound/monster/nastymush/dead2.ogg",
+  "m439": "res://assets/sound/monster/mudy/neutral1.ogg",
+  "m433": "res://assets/sound/monster/mudy/attack1.ogg",
+  "m434": "res://assets/sound/monster/mudy/attack2.ogg",
+  "m435": "res://assets/sound/monster/mudy/damage1.ogg",
+  "m436": "res://assets/sound/monster/mudy/damage2.ogg",
+  "m437": "res://assets/sound/monster/mudy/dead1.ogg",
+  "m438": "res://assets/sound/monster/mudy/dead2.ogg",
+  "m19": "res://assets/sound/monster/arma/neutral1.ogg",
+  "m13": "res://assets/sound/monster/arma/attack1.ogg",
+  "m14": "res://assets/sound/monster/arma/attack2.ogg",
+  "m15": "res://assets/sound/monster/arma/damage1.ogg",
+  "m16": "res://assets/sound/monster/arma/damage2.ogg",
+  "m17": "res://assets/sound/monster/arma/dead1.ogg",
+  "m18": "res://assets/sound/monster/arma/dead2.ogg",
+  "m614": "res://assets/sound/monster/sen/neutral1.ogg",
+  "m608": "res://assets/sound/monster/sen/attack1.ogg",
+  "m609": "res://assets/sound/monster/sen/attack2.ogg",
+  "m610": "res://assets/sound/monster/sen/damage1.ogg",
+  "m611": "res://assets/sound/monster/sen/damage2.ogg",
+  "m612": "res://assets/sound/monster/sen/dead1.ogg",
+  "m613": "res://assets/sound/monster/sen/dead2.ogg",
+  "m271": "res://assets/sound/monster/gremlin/neutral1.ogg",
+  "m265": "res://assets/sound/monster/gremlin/attack1.ogg",
+  "m266": "res://assets/sound/monster/gremlin/attack2.ogg",
+  "m267": "res://assets/sound/monster/gremlin/damage1.ogg",
+  "m268": "res://assets/sound/monster/gremlin/damage2.ogg",
+  "m269": "res://assets/sound/monster/gremlin/dead1.ogg",
+  "m270": "res://assets/sound/monster/gremlin/dead2.ogg",
+  "m238": "res://assets/sound/monster/ghost/neutral1.ogg",
+  "m232": "res://assets/sound/monster/ghost/attack1.ogg",
+  "m233": "res://assets/sound/monster/ghost/attack2.ogg",
+  "m234": "res://assets/sound/monster/ghost/damage1.ogg",
+  "m235": "res://assets/sound/monster/ghost/damage2.ogg",
+  "m236": "res://assets/sound/monster/ghost/dead1.ogg",
+  "m237": "res://assets/sound/monster/ghost/dead2.ogg",
+  "m397": "res://assets/sound/monster/minig/neutral1.ogg",
+  "m391": "res://assets/sound/monster/minig/attack1.ogg",
+  "m392": "res://assets/sound/monster/minig/attack2.ogg",
+  "m393": "res://assets/sound/monster/minig/damage1.ogg",
+  "m394": "res://assets/sound/monster/minig/damage2.ogg",
+  "m395": "res://assets/sound/monster/minig/dead1.ogg",
+  "m396": "res://assets/sound/monster/minig/dead2.ogg",
+  "m346": "res://assets/sound/monster/imp/neutral1.ogg",
+  "m340": "res://assets/sound/monster/imp/attack1.ogg",
+  "m341": "res://assets/sound/monster/imp/attack2.ogg",
+  "m342": "res://assets/sound/monster/imp/damage1.ogg",
+  "m343": "res://assets/sound/monster/imp/damage2.ogg",
+  "m344": "res://assets/sound/monster/imp/dead1.ogg",
+  "m345": "res://assets/sound/monster/imp/dead2.ogg",
+  "m523": "res://assets/sound/monster/rafflesia/neutral1.ogg",
+  "m517": "res://assets/sound/monster/rafflesia/attack1.ogg",
+  "m518": "res://assets/sound/monster/rafflesia/attack2.ogg",
+  "m519": "res://assets/sound/monster/rafflesia/damage1.ogg",
+  "m520": "res://assets/sound/monster/rafflesia/damage2.ogg",
+  "m521": "res://assets/sound/monster/rafflesia/dead1.ogg",
+  "m522": "res://assets/sound/monster/rafflesia/dead2.ogg",
+  "m184": "res://assets/sound/monster/doral/neutral1.ogg",
+  "m178": "res://assets/sound/monster/doral/attack1.ogg",
+  "m179": "res://assets/sound/monster/doral/attack2.ogg",
+  "m180": "res://assets/sound/monster/doral/damage1.ogg",
+  "m181": "res://assets/sound/monster/doral/damage2.ogg",
+  "m182": "res://assets/sound/monster/doral/dead1.ogg",
+  "m183": "res://assets/sound/monster/doral/dead2.ogg",
+  "m791": "res://assets/sound/monster/w_eater/w_eater_nomal1.ogg",
+  "m788": "res://assets/sound/monster/w_eater/w_eater_attack1.ogg",
+  "m789": "res://assets/sound/monster/w_eater/w_eater_attack2.ogg",
+  "m793": "res://assets/sound/monster/w_eater/w_eater_wound1.ogg",
+  "m794": "res://assets/sound/monster/w_eater/w_eater_wound2.ogg",
+  "m790": "res://assets/sound/monster/w_eater/w_eater_death1.ogg",
+  "m306": "res://assets/sound/monster/hobgoblin/neutral1.ogg",
+  "m300": "res://assets/sound/monster/hobgoblin/attack1.ogg",
+  "m301": "res://assets/sound/monster/hobgoblin/attack2.ogg",
+  "m302": "res://assets/sound/monster/hobgoblin/damage1.ogg",
+  "m303": "res://assets/sound/monster/hobgoblin/damage2.ogg",
+  "m304": "res://assets/sound/monster/hobgoblin/dead1.ogg",
+  "m305": "res://assets/sound/monster/hobgoblin/dead2.ogg",
+  "m647": "res://assets/sound/monster/spritplant/neutral1.ogg",
+  "m641": "res://assets/sound/monster/spritplant/attack1.ogg",
+  "m642": "res://assets/sound/monster/spritplant/attack2.ogg",
+  "m643": "res://assets/sound/monster/spritplant/damage1.ogg",
+  "m644": "res://assets/sound/monster/spritplant/damage2.ogg",
+  "m645": "res://assets/sound/monster/spritplant/dead1.ogg",
+  "m646": "res://assets/sound/monster/spritplant/dead2.ogg",
+  "m143": "res://assets/sound/monster/cursedtree/neutral1.ogg",
+  "m138": "res://assets/sound/monster/cursedtree/attack2.ogg",
+  "m139": "res://assets/sound/monster/cursedtree/damage1.ogg",
+  "m140": "res://assets/sound/monster/cursedtree/damage2.ogg",
+  "m141": "res://assets/sound/monster/cursedtree/dead1.ogg",
+  "m142": "res://assets/sound/monster/cursedtree/dead2.ogg",
+  "m59": "res://assets/sound/monster/beedog/neutral1.ogg",
+  "m53": "res://assets/sound/monster/beedog/attack1.ogg",
+  "m54": "res://assets/sound/monster/beedog/attack2.ogg",
+  "m55": "res://assets/sound/monster/beedog/damage1.ogg",
+  "m56": "res://assets/sound/monster/beedog/damage2.ogg",
+  "m57": "res://assets/sound/monster/beedog/dead1.ogg",
+  "m58": "res://assets/sound/monster/beedog/dead2.ogg",
+  "m598": "res://assets/sound/monster/scorpion/neutral1.ogg",
+  "m592": "res://assets/sound/monster/scorpion/attack1.ogg",
+  "m593": "res://assets/sound/monster/scorpion/attack2.ogg",
+  "m594": "res://assets/sound/monster/scorpion/damage1.ogg",
+  "m595": "res://assets/sound/monster/scorpion/damage2.ogg",
+  "m596": "res://assets/sound/monster/scorpion/dead1.ogg",
+  "m597": "res://assets/sound/monster/scorpion/dead2.ogg",
+  "m699": "res://assets/sound/monster/zombi/neutral1.ogg",
+  "m693": "res://assets/sound/monster/zombi/attack1.ogg",
+  "m694": "res://assets/sound/monster/zombi/attack2.ogg",
+  "m695": "res://assets/sound/monster/zombi/damage1.ogg",
+  "m696": "res://assets/sound/monster/zombi/damage2.ogg",
+  "m697": "res://assets/sound/monster/zombi/dead1.ogg",
+  "m698": "res://assets/sound/monster/zombi/dead2.ogg",
+  "m176": "res://assets/sound/monster/decoy/neutral1.ogg",
+  "m170": "res://assets/sound/monster/decoy/attack1.ogg",
+  "m171": "res://assets/sound/monster/decoy/attack2.ogg",
+  "m172": "res://assets/sound/monster/decoy/damage1.ogg",
+  "m173": "res://assets/sound/monster/decoy/damage2.ogg",
+  "m174": "res://assets/sound/monster/decoy/dead1.ogg",
+  "m175": "res://assets/sound/monster/decoy/dead2.ogg",
+  "m622": "res://assets/sound/monster/skeleton/neutral1.ogg",
+  "m616": "res://assets/sound/monster/skeleton/attack1.ogg",
+  "m617": "res://assets/sound/monster/skeleton/attack2.ogg",
+  "m618": "res://assets/sound/monster/skeleton/damage1.ogg",
+  "m619": "res://assets/sound/monster/skeleton/damage2.ogg",
+  "m620": "res://assets/sound/monster/skeleton/dead1.ogg",
+  "m621": "res://assets/sound/monster/skeleton/dead2.ogg",
+  "m558": "res://assets/sound/monster/redsandworm/neutral1.ogg",
+  "m552": "res://assets/sound/monster/redsandworm/attack1.ogg",
+  "m553": "res://assets/sound/monster/redsandworm/attack2.ogg",
+  "m554": "res://assets/sound/monster/redsandworm/damage1.ogg",
+  "m555": "res://assets/sound/monster/redsandworm/damage2.ogg",
+  "m556": "res://assets/sound/monster/redsandworm/dead1.ogg",
+  "m557": "res://assets/sound/monster/redsandworm/dead2.ogg",
+  "m100": "res://assets/sound/monster/buma/neutral1.ogg",
+  "m94": "res://assets/sound/monster/buma/attack1.ogg",
+  "m95": "res://assets/sound/monster/buma/attack2.ogg",
+  "m96": "res://assets/sound/monster/buma/damage1.ogg",
+  "m97": "res://assets/sound/monster/buma/damage2.ogg",
+  "m98": "res://assets/sound/monster/buma/dead1.ogg",
+  "m99": "res://assets/sound/monster/buma/dead2.ogg",
+  "m51": "res://assets/sound/monster/bargon/neutral1.ogg",
+  "m45": "res://assets/sound/monster/bargon/attack1.ogg",
+  "m46": "res://assets/sound/monster/bargon/attack2.ogg",
+  "m47": "res://assets/sound/monster/bargon/damage1.ogg",
+  "m48": "res://assets/sound/monster/bargon/damage2.ogg",
+  "m49": "res://assets/sound/monster/bargon/dead1.ogg",
+  "m50": "res://assets/sound/monster/bargon/dead2.ogg",
+  "m192": "res://assets/sound/monster/eligol/neutral1.ogg",
+  "m186": "res://assets/sound/monster/eligol/attack1.ogg",
+  "m187": "res://assets/sound/monster/eligol/attack2.ogg",
+  "m188": "res://assets/sound/monster/eligol/damage1.ogg",
+  "m189": "res://assets/sound/monster/eligol/damage2.ogg",
+  "m190": "res://assets/sound/monster/eligol/dead1.ogg",
+  "m191": "res://assets/sound/monster/eligol/dead2.ogg",
+  "m691": "res://assets/sound/monster/wolverine/neutral1.ogg",
+  "m685": "res://assets/sound/monster/wolverine/attack1.ogg",
+  "m686": "res://assets/sound/monster/wolverine/attack2.ogg",
+  "m687": "res://assets/sound/monster/wolverine/damage1.ogg",
+  "m688": "res://assets/sound/monster/wolverine/damage2.ogg",
+  "m689": "res://assets/sound/monster/wolverine/dead1.ogg",
+  "m690": "res://assets/sound/monster/wolverine/dead2.ogg",
+  "m606": "res://assets/sound/monster/searcherwing/neutral1.ogg",
+  "m600": "res://assets/sound/monster/searcherwing/attack1.ogg",
+  "m601": "res://assets/sound/monster/searcherwing/attack2.ogg",
+  "m602": "res://assets/sound/monster/searcherwing/damage1.ogg",
+  "m603": "res://assets/sound/monster/searcherwing/damage2.ogg",
+  "m604": "res://assets/sound/monster/searcherwing/dead1.ogg",
+  "m605": "res://assets/sound/monster/searcherwing/dead2.ogg",
+  "m447": "res://assets/sound/monster/muffin/neutral1.ogg",
+  "m441": "res://assets/sound/monster/muffin/attack1.ogg",
+  "m442": "res://assets/sound/monster/muffin/attack2.ogg",
+  "m443": "res://assets/sound/monster/muffin/damage1.ogg",
+  "m444": "res://assets/sound/monster/muffin/damage2.ogg",
+  "m445": "res://assets/sound/monster/muffin/dead1.ogg",
+  "m446": "res://assets/sound/monster/muffin/dead2.ogg",
+  "m505": "res://assets/sound/monster/pruready/neutral1.ogg",
+  "m499": "res://assets/sound/monster/pruready/attack1.ogg",
+  "m500": "res://assets/sound/monster/pruready/attack2.ogg",
+  "m501": "res://assets/sound/monster/pruready/damage1.ogg",
+  "m502": "res://assets/sound/monster/pruready/damage2.ogg",
+  "m503": "res://assets/sound/monster/pruready/dead1.ogg",
+  "m504": "res://assets/sound/monster/pruready/dead2.ogg",
+  "m540": "res://assets/sound/monster/rapter/neutral1.ogg",
+  "m534": "res://assets/sound/monster/rapter/attack1.ogg",
+  "m535": "res://assets/sound/monster/rapter/attack2.ogg",
+  "m536": "res://assets/sound/monster/rapter/damage1.ogg",
+  "m537": "res://assets/sound/monster/rapter/damage2.ogg",
+  "m538": "res://assets/sound/monster/rapter/dead1.ogg",
+  "m539": "res://assets/sound/monster/rapter/dead2.ogg",
+  "m201": "res://assets/sound/monster/evilplant/neutral1.ogg",
+  "m195": "res://assets/sound/monster/evilplant/attack1.ogg",
+  "m196": "res://assets/sound/monster/evilplant/attack2.ogg",
+  "m197": "res://assets/sound/monster/evilplant/damage1.ogg",
+  "m198": "res://assets/sound/monster/evilplant/damage2.ogg",
+  "m199": "res://assets/sound/monster/evilplant/dead1.ogg",
+  "m730": "res://assets/sound/monster/giantfrog/frog_nomal1.ogg",
+  "m727": "res://assets/sound/monster/giantfrog/frog_attack1.ogg",
+  "m728": "res://assets/sound/monster/giantfrog/frog_attack2.ogg",
+  "m732": "res://assets/sound/monster/giantfrog/frog_wound1.ogg",
+  "m733": "res://assets/sound/monster/giantfrog/frog_wound2.ogg",
+  "m729": "res://assets/sound/monster/giantfrog/frog_death1.ogg",
+  "m738": "res://assets/sound/monster/gorilla/gorilla_nomal1.ogg",
+  "m734": "res://assets/sound/monster/gorilla/gorilla_attack1.ogg",
+  "m735": "res://assets/sound/monster/gorilla/gorilla_attack2.ogg",
+  "m740": "res://assets/sound/monster/gorilla/gorilla_wound1.ogg",
+  "m741": "res://assets/sound/monster/gorilla/gorilla_wound2.ogg",
+  "m736": "res://assets/sound/monster/gorilla/gorilla_death1.ogg",
+  "m737": "res://assets/sound/monster/gorilla/gorilla_death2.ogg",
+  "m746": "res://assets/sound/monster/jungletiger/tiger_nomal1.ogg",
+  "m742": "res://assets/sound/monster/jungletiger/tiger_attack1.ogg",
+  "m743": "res://assets/sound/monster/jungletiger/tiger_attack2.ogg",
+  "m748": "res://assets/sound/monster/jungletiger/tiger_wound1.ogg",
+  "m749": "res://assets/sound/monster/jungletiger/tiger_wound2.ogg",
+  "m744": "res://assets/sound/monster/jungletiger/tiger_death1.ogg",
+  "m745": "res://assets/sound/monster/jungletiger/tiger_death2.ogg",
+  "m785": "res://assets/sound/monster/slime/slime_nomal.ogg",
+  "m782": "res://assets/sound/monster/slime/slime_attack1.ogg",
+  "m783": "res://assets/sound/monster/slime/slime_attack2.ogg",
+  "m786": "res://assets/sound/monster/slime/slime_wound1.ogg",
+  "m787": "res://assets/sound/monster/slime/slime_wound2.ogg",
+  "m784": "res://assets/sound/monster/slime/slime_death1.ogg",
+  "m779": "res://assets/sound/monster/wolf/wolf_nomal1.ogg",
+  "m775": "res://assets/sound/monster/wolf/wolf_attack1.ogg",
+  "m776": "res://assets/sound/monster/wolf/wolf_attack2.ogg",
+  "m781": "res://assets/sound/monster/wolf/wolf_wound1.ogg",
+  "m777": "res://assets/sound/monster/wolf/wolf_death1.ogg",
+  "m778": "res://assets/sound/monster/wolf/wolf_death2.ogg",
+  "m723": "res://assets/sound/monster/eaglesoldier/eagle_nomal1.ogg",
+  "m720": "res://assets/sound/monster/eaglesoldier/eagle_attack1.ogg",
+  "m721": "res://assets/sound/monster/eaglesoldier/eagle_attack2.ogg",
+  "m725": "res://assets/sound/monster/eaglesoldier/eagle_wound1.ogg",
+  "m726": "res://assets/sound/monster/eaglesoldier/eagle_wound2.ogg",
+  "m722": "res://assets/sound/monster/eaglesoldier/eagle_death1.ogg",
+  "m701": "res://assets/sound/monster/guardianknight/neutral1.ogg",
+  "m704": "res://assets/sound/monster/guardianknight/attack1.ogg",
+  "m705": "res://assets/sound/monster/guardianknight/attack2.ogg",
+  "m702": "res://assets/sound/monster/guardianknight/damage1.ogg",
+  "m703": "res://assets/sound/monster/guardianknight/damage2.ogg",
+  "m706": "res://assets/sound/monster/guardianknight/dead1.ogg",
+  "m766": "res://assets/sound/monster/maridwarchief/mwarchief_nomal1.ogg",
+  "m762": "res://assets/sound/monster/maridwarchief/mwarchief_attack1.ogg",
+  "m763": "res://assets/sound/monster/maridwarchief/mwarchief_attack2.ogg",
+  "m767": "res://assets/sound/monster/maridwarchief/mwarchief_wound1.ogg",
+  "m768": "res://assets/sound/monster/maridwarchief/mwarchief_wound2.ogg",
+  "m764": "res://assets/sound/monster/maridwarchief/mwarchief_death1.ogg",
+  "m765": "res://assets/sound/monster/maridwarchief/mwarchief_death2.ogg",
+  "m771": "res://assets/sound/monster/whitefang/fang_nomal1.ogg",
+  "m769": "res://assets/sound/monster/whitefang/fang_attack1.ogg",
+  "m773": "res://assets/sound/monster/whitefang/fang_wound1.ogg",
+  "m774": "res://assets/sound/monster/whitefang/fang_wound2.ogg",
+  "m770": "res://assets/sound/monster/whitefang/fang_death1.ogg"
+ },
+ "bgm": {
+  "front": 32901,
+  "maps": {
+   "40001": 34001,
+   "40002": 34009,
+   "40003": 34005,
+   "40004": 34010,
+   "40005": 34011,
+   "40006": 34012,
+   "40007": 34031
+  }
+ },
+ "ui": {
+  "click": "17001",
+  "open": "17011",
+  "close": "17002",
+  "pickup": "17030",
+  "levelup": "17009",
+  "point": "17007",
+  "learn": "17008",
+  "error": "17005",
+  "buy": "17040",
+  "whisper": "17035",
+  "travel": "17045",
+  "equip": "17004"
+ },
+ "voice": {
+  "man": {
+   "attack": [
+    "22101",
+    "22102",
+    "22103",
+    "22104",
+    "22105"
+   ],
+   "hurt": [
+    "22106",
+    "22107",
+    "22108",
+    "22109",
+    "22110"
+   ],
+   "die": [
+    "22111",
+    "22112",
+    "22113",
+    "22114",
+    "22115"
+   ]
+  },
+  "woman": {
+   "attack": [
+    "22301",
+    "22302",
+    "22303",
+    "22304",
+    "22305"
+   ],
+   "hurt": [
+    "22306",
+    "22307",
+    "22308",
+    "22309",
+    "22310"
+   ],
+   "die": [
+    "22311",
+    "22312",
+    "22313",
+    "22314"
+   ]
+  }
+ },
+ "footsteps": [
+  "11001",
+  "11002",
+  "11003",
+  "11004",
+  "11005"
+ ],
+ "weapons": {
+  "0": {
+   "swing": "12020",
+   "hit": "12021",
+   "critical": "12022",
+   "block": "12023",
+   "miss": "12055"
+  },
+  "1": {
+   "swing": "12003",
+   "hit": "12004",
+   "critical": "12005",
+   "block": "12006",
+   "miss": "12055"
+  },
+  "2": {
+   "swing": "12009",
+   "hit": "12010",
+   "critical": "12011",
+   "block": "12012",
+   "miss": "12055"
+  },
+  "3": {
+   "swing": "12015",
+   "hit": "12016",
+   "critical": "12017",
+   "block": "12018",
+   "miss": "12055"
+  },
+  "4": {
+   "swing": "12025",
+   "hit": "12026",
+   "critical": "12027",
+   "block": "12028",
+   "miss": "12055"
+  },
+  "5": {
+   "swing": "12040",
+   "hit": "12041",
+   "critical": "12042",
+   "block": "12043",
+   "miss": "12055"
+  },
+  "6": {
+   "swing": "12045",
+   "hit": "12046",
+   "critical": "12047",
+   "block": "12048",
+   "miss": "12055"
+  },
+  "7": {
+   "swing": "12050",
+   "hit": "12051",
+   "critical": "12052",
+   "block": "12053",
+   "miss": "12055"
+  },
+  "9": {
+   "swing": "12030",
+   "hit": "12031",
+   "critical": "12032",
+   "block": "12033",
+   "miss": "12055"
+  },
+  "10": {
+   "swing": "12035",
+   "hit": "12036",
+   "critical": "12037",
+   "block": "12038",
+   "miss": "12055"
+  }
+ },
+ "attack_group": {
+  "1": "1",
+  "2": "2",
+  "3": "3",
+  "4": "4",
+  "5": "5",
+  "6": "2",
+  "7": "3",
+  "8": "4",
+  "9": "9",
+  "10": "2",
+  "11": "3",
+  "12": "4",
+  "13": "5",
+  "14": "6",
+  "15": "7",
+  "16": "7",
+  "17": "10"
+ },
+ "monsters": {
+  "10011": {
+   "idle": [
+    "m314"
+   ],
+   "attack": [
+    "m308",
+    "m309"
+   ],
+   "hurt": [
+    "m310",
+    "m311"
+   ],
+   "die": [
+    "m312",
+    "m313"
+   ]
+  },
+  "10021": {
+   "idle": [
+    "m314"
+   ],
+   "attack": [
+    "m308",
+    "m309"
+   ],
+   "hurt": [
+    "m310",
+    "m311"
+   ],
+   "die": [
+    "m312",
+    "m313"
+   ]
+  },
+  "10031": {
+   "idle": [
+    "m716"
+   ],
+   "attack": [
+    "m712",
+    "m713"
+   ],
+   "hurt": [
+    "m718",
+    "m719"
+   ],
+   "die": [
+    "m714",
+    "m715"
+   ]
+  },
+  "10041": {
+   "idle": [
+    "m716"
+   ],
+   "attack": [
+    "m712",
+    "m713"
+   ],
+   "hurt": [
+    "m718",
+    "m719"
+   ],
+   "die": [
+    "m714",
+    "m715"
+   ]
+  },
+  "10051": {
+   "idle": [
+    "m471"
+   ],
+   "attack": [
+    "m465",
+    "m466"
+   ],
+   "hurt": [
+    "m467",
+    "m468"
+   ],
+   "die": [
+    "m469",
+    "m470"
+   ]
+  },
+  "10061": {
+   "idle": [
+    "m471"
+   ],
+   "attack": [
+    "m465",
+    "m466"
+   ],
+   "hurt": [
+    "m467",
+    "m468"
+   ],
+   "die": [
+    "m469",
+    "m470"
+   ]
+  },
+  "10071": {
+   "idle": [
+    "m439"
+   ],
+   "attack": [
+    "m433",
+    "m434"
+   ],
+   "hurt": [
+    "m435",
+    "m436"
+   ],
+   "die": [
+    "m437",
+    "m438"
+   ]
+  },
+  "10081": {
+   "idle": [
+    "m19"
+   ],
+   "attack": [
+    "m13",
+    "m14"
+   ],
+   "hurt": [
+    "m15",
+    "m16"
+   ],
+   "die": [
+    "m17",
+    "m18"
+   ]
+  },
+  "10091": {
+   "idle": [
+    "m614"
+   ],
+   "attack": [
+    "m608",
+    "m609"
+   ],
+   "hurt": [
+    "m610",
+    "m611"
+   ],
+   "die": [
+    "m612",
+    "m613"
+   ]
+  },
+  "10101": {
+   "idle": [
+    "m271"
+   ],
+   "attack": [
+    "m265",
+    "m266"
+   ],
+   "hurt": [
+    "m267",
+    "m268"
+   ],
+   "die": [
+    "m269",
+    "m270"
+   ]
+  },
+  "10102": {
+   "idle": [
+    "m271"
+   ],
+   "attack": [
+    "m265",
+    "m266"
+   ],
+   "hurt": [
+    "m267",
+    "m268"
+   ],
+   "die": [
+    "m269",
+    "m270"
+   ]
+  },
+  "10103": {
+   "idle": [
+    "m271"
+   ],
+   "attack": [
+    "m265",
+    "m266"
+   ],
+   "hurt": [
+    "m267",
+    "m268"
+   ],
+   "die": [
+    "m269",
+    "m270"
+   ]
+  },
+  "10111": {
+   "idle": [
+    "m238"
+   ],
+   "attack": [
+    "m232",
+    "m233"
+   ],
+   "hurt": [
+    "m234",
+    "m235"
+   ],
+   "die": [
+    "m236",
+    "m237"
+   ]
+  },
+  "10121": {
+   "idle": [
+    "m397"
+   ],
+   "attack": [
+    "m391",
+    "m392"
+   ],
+   "hurt": [
+    "m393",
+    "m394"
+   ],
+   "die": [
+    "m395",
+    "m396"
+   ]
+  },
+  "10131": {
+   "idle": [
+    "m346"
+   ],
+   "attack": [
+    "m340",
+    "m341"
+   ],
+   "hurt": [
+    "m342",
+    "m343"
+   ],
+   "die": [
+    "m344",
+    "m345"
+   ]
+  },
+  "10132": {
+   "idle": [
+    "m346"
+   ],
+   "attack": [
+    "m340",
+    "m341"
+   ],
+   "hurt": [
+    "m342",
+    "m343"
+   ],
+   "die": [
+    "m344",
+    "m345"
+   ]
+  },
+  "10133": {
+   "idle": [
+    "m346"
+   ],
+   "attack": [
+    "m340",
+    "m341"
+   ],
+   "hurt": [
+    "m342",
+    "m343"
+   ],
+   "die": [
+    "m344",
+    "m345"
+   ]
+  },
+  "10141": {
+   "idle": [
+    "m523"
+   ],
+   "attack": [
+    "m517",
+    "m518"
+   ],
+   "hurt": [
+    "m519",
+    "m520"
+   ],
+   "die": [
+    "m521",
+    "m522"
+   ]
+  },
+  "10151": {
+   "idle": [
+    "m184"
+   ],
+   "attack": [
+    "m178",
+    "m179"
+   ],
+   "hurt": [
+    "m180",
+    "m181"
+   ],
+   "die": [
+    "m182",
+    "m183"
+   ]
+  },
+  "10161": {
+   "idle": [
+    "m791"
+   ],
+   "attack": [
+    "m788",
+    "m789"
+   ],
+   "hurt": [
+    "m793",
+    "m794"
+   ],
+   "die": [
+    "m790"
+   ]
+  },
+  "10171": {
+   "idle": [
+    "m306"
+   ],
+   "attack": [
+    "m300",
+    "m301"
+   ],
+   "hurt": [
+    "m302",
+    "m303"
+   ],
+   "die": [
+    "m304",
+    "m305"
+   ]
+  },
+  "10172": {
+   "idle": [
+    "m306"
+   ],
+   "attack": [
+    "m300",
+    "m301"
+   ],
+   "hurt": [
+    "m302",
+    "m303"
+   ],
+   "die": [
+    "m304",
+    "m305"
+   ]
+  },
+  "10173": {
+   "idle": [
+    "m306"
+   ],
+   "attack": [
+    "m300",
+    "m301"
+   ],
+   "hurt": [
+    "m302",
+    "m303"
+   ],
+   "die": [
+    "m304",
+    "m305"
+   ]
+  },
+  "10181": {
+   "idle": [
+    "m306"
+   ],
+   "attack": [
+    "m300",
+    "m301"
+   ],
+   "hurt": [
+    "m302",
+    "m303"
+   ],
+   "die": [
+    "m304",
+    "m305"
+   ]
+  },
+  "10182": {
+   "idle": [
+    "m306"
+   ],
+   "attack": [
+    "m300",
+    "m301"
+   ],
+   "hurt": [
+    "m302",
+    "m303"
+   ],
+   "die": [
+    "m304",
+    "m305"
+   ]
+  },
+  "10183": {
+   "idle": [
+    "m306"
+   ],
+   "attack": [
+    "m300",
+    "m301"
+   ],
+   "hurt": [
+    "m302",
+    "m303"
+   ],
+   "die": [
+    "m304",
+    "m305"
+   ]
+  },
+  "10184": {
+   "idle": [
+    "m306"
+   ],
+   "attack": [
+    "m300",
+    "m301"
+   ],
+   "hurt": [
+    "m302",
+    "m303"
+   ],
+   "die": [
+    "m304",
+    "m305"
+   ]
+  },
+  "10191": {
+   "idle": [
+    "m647"
+   ],
+   "attack": [
+    "m641",
+    "m642"
+   ],
+   "hurt": [
+    "m643",
+    "m644"
+   ],
+   "die": [
+    "m645",
+    "m646"
+   ]
+  },
+  "10201": {
+   "idle": [
+    "m647"
+   ],
+   "attack": [
+    "m641",
+    "m642"
+   ],
+   "hurt": [
+    "m643",
+    "m644"
+   ],
+   "die": [
+    "m645",
+    "m646"
+   ]
+  },
+  "10211": {
+   "idle": [
+    "m143"
+   ],
+   "attack": [
+    "m138",
+    "m139"
+   ],
+   "hurt": [
+    "m140",
+    "m141"
+   ],
+   "die": [
+    "m142",
+    "m143"
+   ]
+  },
+  "10221": {
+   "idle": [
+    "m59"
+   ],
+   "attack": [
+    "m53",
+    "m54"
+   ],
+   "hurt": [
+    "m55",
+    "m56"
+   ],
+   "die": [
+    "m57",
+    "m58"
+   ]
+  },
+  "10231": {
+   "idle": [
+    "m598"
+   ],
+   "attack": [
+    "m592",
+    "m593"
+   ],
+   "hurt": [
+    "m594",
+    "m595"
+   ],
+   "die": [
+    "m596",
+    "m597"
+   ]
+  },
+  "10241": {
+   "idle": [
+    "m699"
+   ],
+   "attack": [
+    "m693",
+    "m694"
+   ],
+   "hurt": [
+    "m695",
+    "m696"
+   ],
+   "die": [
+    "m697",
+    "m698"
+   ]
+  },
+  "10261": {
+   "idle": [
+    "m346"
+   ],
+   "attack": [
+    "m340",
+    "m341"
+   ],
+   "hurt": [
+    "m342",
+    "m343"
+   ],
+   "die": [
+    "m344",
+    "m345"
+   ]
+  },
+  "10271": {
+   "idle": [
+    "m598"
+   ],
+   "attack": [
+    "m592",
+    "m593"
+   ],
+   "hurt": [
+    "m594",
+    "m595"
+   ],
+   "die": [
+    "m596",
+    "m597"
+   ]
+  },
+  "10281": {
+   "idle": [
+    "m397"
+   ],
+   "attack": [
+    "m391",
+    "m392"
+   ],
+   "hurt": [
+    "m393",
+    "m394"
+   ],
+   "die": [
+    "m395",
+    "m396"
+   ]
+  },
+  "10291": {
+   "idle": [
+    "m143"
+   ],
+   "attack": [
+    "m138",
+    "m139"
+   ],
+   "hurt": [
+    "m140",
+    "m141"
+   ],
+   "die": [
+    "m142",
+    "m143"
+   ]
+  },
+  "10301": {
+   "idle": [
+    "m143"
+   ],
+   "attack": [
+    "m138",
+    "m139"
+   ],
+   "hurt": [
+    "m140",
+    "m141"
+   ],
+   "die": [
+    "m142",
+    "m143"
+   ]
+  },
+  "10321": {
+   "idle": [
+    "m176"
+   ],
+   "attack": [
+    "m170",
+    "m171"
+   ],
+   "hurt": [
+    "m172",
+    "m173"
+   ],
+   "die": [
+    "m174",
+    "m175"
+   ]
+  },
+  "10331": {
+   "idle": [
+    "m622"
+   ],
+   "attack": [
+    "m616",
+    "m617"
+   ],
+   "hurt": [
+    "m618",
+    "m619"
+   ],
+   "die": [
+    "m620",
+    "m621"
+   ]
+  },
+  "10332": {
+   "idle": [
+    "m622"
+   ],
+   "attack": [
+    "m616",
+    "m617"
+   ],
+   "hurt": [
+    "m618",
+    "m619"
+   ],
+   "die": [
+    "m620",
+    "m621"
+   ]
+  },
+  "10333": {
+   "idle": [
+    "m622"
+   ],
+   "attack": [
+    "m616",
+    "m617"
+   ],
+   "hurt": [
+    "m618",
+    "m619"
+   ],
+   "die": [
+    "m620",
+    "m621"
+   ]
+  },
+  "10341": {
+   "idle": [
+    "m558"
+   ],
+   "attack": [
+    "m552",
+    "m553"
+   ],
+   "hurt": [
+    "m554",
+    "m555"
+   ],
+   "die": [
+    "m556",
+    "m557"
+   ]
+  },
+  "10391": {
+   "idle": [
+    "m100"
+   ],
+   "attack": [
+    "m94",
+    "m95"
+   ],
+   "hurt": [
+    "m96",
+    "m97"
+   ],
+   "die": [
+    "m98",
+    "m99"
+   ]
+  },
+  "10392": {
+   "idle": [
+    "m100"
+   ],
+   "attack": [
+    "m94",
+    "m95"
+   ],
+   "hurt": [
+    "m96",
+    "m97"
+   ],
+   "die": [
+    "m98",
+    "m99"
+   ]
+  },
+  "10393": {
+   "idle": [
+    "m100"
+   ],
+   "attack": [
+    "m94",
+    "m95"
+   ],
+   "hurt": [
+    "m96",
+    "m97"
+   ],
+   "die": [
+    "m98",
+    "m99"
+   ]
+  },
+  "10394": {
+   "idle": [
+    "m100"
+   ],
+   "attack": [
+    "m94",
+    "m95"
+   ],
+   "hurt": [
+    "m96",
+    "m97"
+   ],
+   "die": [
+    "m98",
+    "m99"
+   ]
+  },
+  "10411": {
+   "idle": [
+    "m51"
+   ],
+   "attack": [
+    "m45",
+    "m46"
+   ],
+   "hurt": [
+    "m47",
+    "m48"
+   ],
+   "die": [
+    "m49",
+    "m50"
+   ]
+  },
+  "10412": {
+   "idle": [
+    "m51"
+   ],
+   "attack": [
+    "m45",
+    "m46"
+   ],
+   "hurt": [
+    "m47",
+    "m48"
+   ],
+   "die": [
+    "m49",
+    "m50"
+   ]
+  },
+  "10413": {
+   "idle": [
+    "m51"
+   ],
+   "attack": [
+    "m45",
+    "m46"
+   ],
+   "hurt": [
+    "m47",
+    "m48"
+   ],
+   "die": [
+    "m49",
+    "m50"
+   ]
+  },
+  "10414": {
+   "idle": [
+    "m51"
+   ],
+   "attack": [
+    "m45",
+    "m46"
+   ],
+   "hurt": [
+    "m47",
+    "m48"
+   ],
+   "die": [
+    "m49",
+    "m50"
+   ]
+  },
+  "10421": {
+   "idle": [
+    "m192"
+   ],
+   "attack": [
+    "m186",
+    "m187"
+   ],
+   "hurt": [
+    "m188",
+    "m189"
+   ],
+   "die": [
+    "m190",
+    "m191"
+   ]
+  },
+  "10422": {
+   "idle": [
+    "m192"
+   ],
+   "attack": [
+    "m186",
+    "m187"
+   ],
+   "hurt": [
+    "m188",
+    "m189"
+   ],
+   "die": [
+    "m190",
+    "m191"
+   ]
+  },
+  "10423": {
+   "idle": [
+    "m192"
+   ],
+   "attack": [
+    "m186",
+    "m187"
+   ],
+   "hurt": [
+    "m188",
+    "m189"
+   ],
+   "die": [
+    "m190",
+    "m191"
+   ]
+  },
+  "10424": {
+   "idle": [
+    "m192"
+   ],
+   "attack": [
+    "m186",
+    "m187"
+   ],
+   "hurt": [
+    "m188",
+    "m189"
+   ],
+   "die": [
+    "m190",
+    "m191"
+   ]
+  },
+  "10431": {
+   "idle": [
+    "m691"
+   ],
+   "attack": [
+    "m685",
+    "m686"
+   ],
+   "hurt": [
+    "m687",
+    "m688"
+   ],
+   "die": [
+    "m689",
+    "m690"
+   ]
+  },
+  "10441": {
+   "idle": [
+    "m691"
+   ],
+   "attack": [
+    "m685",
+    "m686"
+   ],
+   "hurt": [
+    "m687",
+    "m688"
+   ],
+   "die": [
+    "m689",
+    "m690"
+   ]
+  },
+  "10451": {
+   "idle": [
+    "m691"
+   ],
+   "attack": [
+    "m685",
+    "m686"
+   ],
+   "hurt": [
+    "m687",
+    "m688"
+   ],
+   "die": [
+    "m689",
+    "m690"
+   ]
+  },
+  "10471": {
+   "idle": [
+    "m606"
+   ],
+   "attack": [
+    "m600",
+    "m601"
+   ],
+   "hurt": [
+    "m602",
+    "m603"
+   ],
+   "die": [
+    "m604",
+    "m605"
+   ]
+  },
+  "10481": {
+   "idle": [
+    "m447"
+   ],
+   "attack": [
+    "m441",
+    "m442"
+   ],
+   "hurt": [
+    "m443",
+    "m444"
+   ],
+   "die": [
+    "m445",
+    "m446"
+   ]
+  },
+  "10491": {
+   "idle": [
+    "m59"
+   ],
+   "attack": [
+    "m53",
+    "m54"
+   ],
+   "hurt": [
+    "m55",
+    "m56"
+   ],
+   "die": [
+    "m57",
+    "m58"
+   ]
+  },
+  "10511": {
+   "idle": [
+    "m505"
+   ],
+   "attack": [
+    "m499",
+    "m500"
+   ],
+   "hurt": [
+    "m501",
+    "m502"
+   ],
+   "die": [
+    "m503",
+    "m504"
+   ]
+  },
+  "10512": {
+   "idle": [
+    "m505"
+   ],
+   "attack": [
+    "m499",
+    "m500"
+   ],
+   "hurt": [
+    "m501",
+    "m502"
+   ],
+   "die": [
+    "m503",
+    "m504"
+   ]
+  },
+  "10513": {
+   "idle": [
+    "m505"
+   ],
+   "attack": [
+    "m499",
+    "m500"
+   ],
+   "hurt": [
+    "m501",
+    "m502"
+   ],
+   "die": [
+    "m503",
+    "m504"
+   ]
+  },
+  "10514": {
+   "idle": [
+    "m505"
+   ],
+   "attack": [
+    "m499",
+    "m500"
+   ],
+   "hurt": [
+    "m501",
+    "m502"
+   ],
+   "die": [
+    "m503",
+    "m504"
+   ]
+  },
+  "10521": {
+   "idle": [
+    "m540"
+   ],
+   "attack": [
+    "m534",
+    "m535"
+   ],
+   "hurt": [
+    "m536",
+    "m537"
+   ],
+   "die": [
+    "m538",
+    "m539"
+   ]
+  },
+  "10531": {
+   "idle": [
+    "m439"
+   ],
+   "attack": [
+    "m433",
+    "m434"
+   ],
+   "hurt": [
+    "m435",
+    "m436"
+   ],
+   "die": [
+    "m437",
+    "m438"
+   ]
+  },
+  "10581": {
+   "idle": [
+    "m59"
+   ],
+   "attack": [
+    "m53",
+    "m54"
+   ],
+   "hurt": [
+    "m55",
+    "m56"
+   ],
+   "die": [
+    "m57",
+    "m58"
+   ]
+  },
+  "10601": {
+   "idle": [
+    "m201"
+   ],
+   "attack": [
+    "m195",
+    "m196"
+   ],
+   "hurt": [
+    "m197",
+    "m198"
+   ],
+   "die": [
+    "m199"
+   ]
+  },
+  "11001": {
+   "idle": [
+    "m730"
+   ],
+   "attack": [
+    "m727",
+    "m728"
+   ],
+   "hurt": [
+    "m732",
+    "m733"
+   ],
+   "die": [
+    "m729"
+   ]
+  },
+  "11061": {
+   "idle": [
+    "m738"
+   ],
+   "attack": [
+    "m734",
+    "m735"
+   ],
+   "hurt": [
+    "m740",
+    "m741"
+   ],
+   "die": [
+    "m736",
+    "m737"
+   ]
+  },
+  "11071": {
+   "idle": [
+    "m746"
+   ],
+   "attack": [
+    "m742",
+    "m743"
+   ],
+   "hurt": [
+    "m748",
+    "m749"
+   ],
+   "die": [
+    "m744",
+    "m745"
+   ]
+  },
+  "11081": {
+   "idle": [
+    "m785"
+   ],
+   "attack": [
+    "m782",
+    "m783"
+   ],
+   "hurt": [
+    "m786",
+    "m787"
+   ],
+   "die": [
+    "m784"
+   ]
+  },
+  "11111": {
+   "idle": [
+    "m779"
+   ],
+   "attack": [
+    "m775",
+    "m776"
+   ],
+   "hurt": [
+    "m781"
+   ],
+   "die": [
+    "m777",
+    "m778"
+   ]
+  },
+  "11121": {
+   "idle": [
+    "m723"
+   ],
+   "attack": [
+    "m720",
+    "m721"
+   ],
+   "hurt": [
+    "m725",
+    "m726"
+   ],
+   "die": [
+    "m722"
+   ]
+  },
+  "20112": {
+   "idle": [
+    "m701"
+   ],
+   "attack": [
+    "m704",
+    "m705"
+   ],
+   "hurt": [
+    "m702",
+    "m703"
+   ],
+   "die": [
+    "m706"
+   ]
+  },
+  "20113": {
+   "idle": [
+    "m701"
+   ],
+   "attack": [
+    "m704",
+    "m705"
+   ],
+   "hurt": [
+    "m702",
+    "m703"
+   ],
+   "die": [
+    "m706"
+   ]
+  },
+  "20251": {
+   "idle": [
+    "m766"
+   ],
+   "attack": [
+    "m762",
+    "m763"
+   ],
+   "hurt": [
+    "m767",
+    "m768"
+   ],
+   "die": [
+    "m764",
+    "m765"
+   ]
+  },
+  "20281": {
+   "idle": [
+    "m771"
+   ],
+   "attack": [
+    "m769"
+   ],
+   "hurt": [
+    "m773",
+    "m774"
+   ],
+   "die": [
+    "m770"
+   ]
+  }
+ },
+ "skills": {
+  "111": {
+   "cast": "15101",
+   "hit": "15102"
+  },
+  "112": {
+   "cast": "15103",
+   "hit": "15104"
+  },
+  "113": {
+   "cast": "15105",
+   "hit": "15106"
+  },
+  "211": {
+   "cast": "15201",
+   "hit": "15202"
+  },
+  "212": {
+   "cast": "15203",
+   "hit": "15204"
+  },
+  "213": {
+   "cast": "15205",
+   "hit": "15206"
+  },
+  "312": {
+   "cast": "15301",
+   "hit": "15302"
+  },
+  "313": {
+   "cast": "15303",
+   "hit": "15304"
+  },
+  "413": {
+   "cast": "15401",
+   "hit": "15402"
+  },
+  "511": {
+   "cast": "15501",
+   "hit": "15502"
+  },
+  "512": {
+   "cast": "15503",
+   "hit": "15504"
+  },
+  "513": {
+   "cast": "15505",
+   "hit": "15506"
+  },
+  "612": {
+   "cast": "15601",
+   "hit": "15602"
+  },
+  "613": {
+   "cast": "15603",
+   "hit": "15604"
+  },
+  "712": {
+   "cast": "15701",
+   "hit": "15702"
+  },
+  "713": {
+   "cast": "15703",
+   "hit": "15704"
+  },
+  "714": {
+   "cast": "15705",
+   "hit": "15706"
+  },
+  "812": {
+   "cast": "15801",
+   "hit": "15802"
+  },
+  "813": {
+   "cast": "15803"
+  },
+  "814": {
+   "cast": "15805",
+   "hit": "15806"
+  }
+ }
+}

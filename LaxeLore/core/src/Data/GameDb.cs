@@ -1,0 +1,440 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace LaxeLore.Core.Data
+{
+    /// <summary>Quem fornece o texto dos arquivos (Godot: FileAccess; Unity: Resources/StreamingAssets; servidor: File).</summary>
+    public interface IFileSource
+    {
+        bool Exists(string relPath);
+        string ReadText(string relPath);
+        byte[] ReadBytes(string relPath);
+    }
+
+    public sealed class ItemDef
+    {
+        public string Id, Name, Kind, Slot, Model, Bone, Icon, Ground, PartCode;
+        public int Weight, Price, Durability, Speed, Range, AtkMin, AtkMax, Defense, Block, Bonus;
+        public int ReqLevel, ReqStr, Tier, AttackType, Stance;
+        /// <summary>ITEM_S: taxa de acerto, ataque mágico, carga extra (cinto), absorção, evasão, HP/MP extra.</summary>
+        public int AttackRating, Magic, Carry, Absorb, Avoid, AddHp, AddMp;
+        /// <summary>Bônus especial: tipo 1 acerto, 2 velocidade de movimento, 4 crítico (%).</summary>
+        public int BonusType, BonusValue;
+        /// <summary>Resistências (terra, água, fogo, vento) — anéis.</summary>
+        public int[] Resist = new int[4];
+        /// <summary>Exigência do original (EquipLimitType/Value). Ainda não é aplicada: veja docs.</summary>
+        public int LimitType, LimitValue;
+        public float Hp, Mp;
+        public bool TwoHanded;
+        public bool IsPotion => Slot == "potion";
+        public bool IsEquip => Slot != "" && Slot != "potion";
+    }
+
+    public sealed class ClassDef
+    {
+        public int Id, PointsPerLevel, StartMap;
+        public string Name, Tribe;
+        public int[] Attrs;
+        public int StartX, StartY;
+        public List<string> StartItems = new List<string>();
+        public int BaseClass => Id <= 8 ? Id : ((Id - 1) % 8) + 1;   // 9..40 são promoções de 1..8
+        public int Tier => (Id - 1) / 8 + 1;
+        /// <summary>Próxima evolução (mesma classe base, um estágio acima): 1→9→17→25→33.</summary>
+        public int NextId => Id + 8;
+
+        /// <summary>
+        /// ESTIMATIVA (o original evoluía por quests em Ricarten/Pilai, mapas ausentes): nível mínimo de cada
+        /// estágio. Os monstros e itens do instalador vão até o nível ~38 e os itens sobem um "tier" a cada
+        /// ~7 níveis; as skills mudam de faixa de preço por camada (500, 2000, 6000, 8000, 10000).
+        /// Estágio 2 libera a camada 3 de skills, 3 libera a 4, 4 libera a 5; o 5 é o título final.
+        /// </summary>
+        public static int PromoteLevel(int tier) => tier <= 1 ? 1 : tier * 10;
+    }
+
+    public sealed class MonsterDef
+    {
+        public string Id, Name, Model;
+        public int Level, Job;
+        public float Scale = 1, Ground;
+        public int[] Attrs;
+        public Dictionary<string, string> Equip = new Dictionary<string, string>();
+        public Dictionary<string, string> Roles = new Dictionary<string, string>();
+        public Dictionary<string, float> Lengths = new Dictionary<string, float>();
+    }
+
+    public sealed class SkillLevel
+    {
+        public int Price, Mp, Extra, Cooldown, Duration, Value, Value2;
+        /// <summary>Os 6 blocos de efeito do Skill_S (valor, 2º valor): a linha i da descrição usa o bloco i.</summary>
+        public List<int[]> Effects = new List<int[]>();
+    }
+
+    public sealed class SkillAnim
+    {
+        public string Anim, FxCast, FxHit;
+        public int Frames;
+        public List<int> HitFrames = new List<int>();
+        public float Length => Frames > 0 ? Frames / 30f : 1.2f;
+    }
+
+    public sealed class SkillDef
+    {
+        public int Id, ClassId, Tier, WeaponFlags, TypeRaw;
+        public string Name, Type, Icon, Fx;
+        /// <summary>Textos do Skill_SubInfo (traduzidos): descrição e linhas de efeito com %d.</summary>
+        public string Desc = "";
+        public List<string> Lines = new List<string>();
+        public bool Magic;
+        public List<SkillLevel> Levels = new List<SkillLevel>();
+        public List<SkillAnim> Anims = new List<SkillAnim>();   // [1 mão, 2 mãos, duas armas]
+        public bool IsPassive => Type == "passive";
+        public int MaxLevel => Levels.Count;
+        public SkillLevel At(int level) => Levels[Math.Max(0, Math.Min(Levels.Count - 1, level - 1))];
+    }
+
+    public sealed class NpcDef
+    {
+        public int Id, Icon, SkillClass;
+        public string Name, Title, Role, Model;
+        public float Ground;
+        public List<string> Shop = new List<string>();
+        public List<string> SpeechKo = new List<string>();
+        public List<string> Animations = new List<string>();
+    }
+
+    public sealed class NpcPlacement
+    {
+        public int Npc, CellX, CellY;
+        public float Angle;
+    }
+
+    public sealed class PortDef
+    {
+        public int Id, Npc, Map, ArrivalX, ArrivalY;
+        public List<int> Destinations = new List<int>();
+    }
+
+    public sealed class SpawnDef
+    {
+        public string MonsterId;
+        public int Count, Respawn;
+        public float X1, X2, Z1, Z2;
+    }
+
+    public sealed class MapDef
+    {
+        public int Id;
+        public string Folder, Name;
+        public List<NpcPlacement> Npcs = new List<NpcPlacement>();
+        public PortDef Port;
+        public List<SpawnDef> Spawns = new List<SpawnDef>();
+        public object Env;          // conteúdo de <mapa>_env.json (luz, névoa, céu)
+        /// <summary>Imagem do minimapa original (vazio = não tem) e a área do mundo que ela cobre, em metros:
+        /// x0, y0, x1, y1, com y = linha da grade (o topo da imagem é y1).</summary>
+        public string MinimapImage = "";
+        public float[] MinimapBounds;
+
+        /// <summary>Posição do mundo (x, z do Godot/núcleo) → coordenada 0..1 na imagem do minimapa.</summary>
+        public (float u, float v) MinimapUV(float x, float z)
+        {
+            var b = MinimapBounds;
+            if (b == null) return (0.5f, 0.5f);
+            float row = -z;
+            return ((x - b[0]) / (b[2] - b[0]), (b[3] - row) / (b[3] - b[1]));
+        }
+
+        /// <summary>Inverso: 0..1 na imagem → posição (x, z) no mundo.</summary>
+        public (float x, float z) MinimapWorld(float u, float v)
+        {
+            var b = MinimapBounds;
+            return (b[0] + u * (b[2] - b[0]), -(b[3] - v * (b[3] - b[1])));
+        }
+    }
+
+    public sealed class GenderDef
+    {
+        public string Key, Model, PartPrefix;
+        public List<string> Faces = new List<string>(), Hairs = new List<string>();
+        public Dictionary<string, string> Body = new Dictionary<string, string>();
+        public string PartFor(string partCode) => PartPrefix + partCode;
+    }
+
+    public sealed class Stance
+    {
+        public string Idle, Walk, Run, Hit, Die, Pickup;
+    }
+
+    public sealed class AttackSet
+    {
+        public List<string> Main = new List<string>(), Sub = new List<string>();
+        public string Combo, Critical;
+    }
+
+    /// <summary>Todas as tabelas do jogo, lidas dos JSON gerados pelo LaxeLore_Toolkit.</summary>
+    public sealed class GameDb
+    {
+        public Dictionary<string, ItemDef> Items = new Dictionary<string, ItemDef>();
+        public Dictionary<int, ClassDef> Classes = new Dictionary<int, ClassDef>();
+        public Dictionary<string, MonsterDef> Monsters = new Dictionary<string, MonsterDef>();
+        public Dictionary<int, SkillDef> Skills = new Dictionary<int, SkillDef>();
+        public Dictionary<int, NpcDef> Npcs = new Dictionary<int, NpcDef>();
+        public Dictionary<int, MapDef> Maps = new Dictionary<int, MapDef>();
+        public Dictionary<int, PortDef> Ports = new Dictionary<int, PortDef>();
+        public Dictionary<string, GenderDef> Genders = new Dictionary<string, GenderDef>();
+        public List<int> CreatableClasses = new List<int>();
+        public Dictionary<int, Stance> Stances = new Dictionary<int, Stance>();
+        public Dictionary<int, AttackSet> Attacks = new Dictionary<int, AttackSet>();
+        public Dictionary<string, Dictionary<string, float>> AnimLengths = new Dictionary<string, Dictionary<string, float>>();
+        public List<long> ExpToNext = new List<long>();
+        public Dictionary<int, (int exp, int gold)> MonsterReward = new Dictionary<int, (int, int)>();
+        public Dictionary<string, string> Texts = new Dictionary<string, string>();
+        public List<string> EffectIds = new List<string>();
+
+        public static GameDb Load(IFileSource fs)
+        {
+            var db = new GameDb();
+            db.LoadItems(Json.Parse(fs.ReadText("data/items.json")));
+            db.LoadClasses(Json.Parse(fs.ReadText("data/classes.json")), Json.Parse(fs.ReadText("data/creation.json")));
+            db.LoadMonsters(Json.Parse(fs.ReadText("data/monsters.json")));
+            db.LoadSkills(Json.Parse(fs.ReadText("data/skills.json")));
+            db.LoadNpcs(Json.Parse(fs.ReadText("data/npcs.json")));
+            db.LoadWorld(Json.Parse(fs.ReadText("data/world.json")), fs);
+            db.LoadAnims(Json.Parse(fs.ReadText("data/pc_animations.json")));
+            db.LoadExp(Json.Parse(fs.ReadText("data/experience.json")));
+            if (fs.Exists("data/texts_pt.json"))
+                foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/texts_pt.json")))
+                    if (kv.Value is string s) db.Texts[kv.Key] = s;
+            if (fs.Exists("data/effects.json"))
+                db.EffectIds = ((Dictionary<string, object>)Json.Parse(fs.ReadText("data/effects.json"))).Keys.ToList();
+            return db;
+        }
+
+        public string Text(string key, string fallback = "") => Texts.TryGetValue(key, out var s) ? s : fallback;
+
+        void LoadItems(object root)
+        {
+            foreach (var kv in (Dictionary<string, object>)root)
+            {
+                var o = kv.Value;
+                Items[kv.Key] = new ItemDef
+                {
+                    Id = kv.Key, Name = J.Str(o, "name"), Kind = J.Str(o, "kind"), Slot = J.Str(o, "slot"),
+                    Model = J.Str(o, "model"), Bone = J.Str(o, "bone"), Icon = J.Str(o, "icon"),
+                    Ground = J.Str(o, "ground"), PartCode = J.Str(o, "part_code"),
+                    Weight = J.Int(o, "weight"), Price = J.Int(o, "price"), Durability = J.Int(o, "durability"),
+                    Speed = J.Int(o, "speed"), Range = J.Int(o, "range"), AtkMin = J.Int(o, "atk_min"),
+                    AtkMax = J.Int(o, "atk_max"), Defense = J.Int(o, "defense"), Block = J.Int(o, "block"),
+                    Bonus = J.Int(o, "bonus"), ReqLevel = J.Int(o, "req_level"), ReqStr = J.Int(o, "req_str"),
+                    Tier = J.Int(o, "tier"), AttackType = J.Int(o, "attack_type", 1), Stance = J.Int(o, "stance", 1),
+                    Hp = (float)J.Num(o, "hp"), Mp = (float)J.Num(o, "mp"), TwoHanded = J.Bool(o, "two_handed"),
+                    AttackRating = J.Int(o, "attack_rating"), Magic = J.Int(o, "magic"), Carry = J.Int(o, "carry"),
+                    Absorb = J.Int(o, "absorb"), Avoid = J.Int(o, "avoid"), AddHp = J.Int(o, "add_hp"), AddMp = J.Int(o, "add_mp"),
+                    BonusType = J.Int(o, "bonus_type"), BonusValue = J.Int(o, "bonus_value"),
+                    LimitType = J.Int(o, "limit_type"), LimitValue = J.Int(o, "limit_value"),
+                };
+                var rs = J.Ints(o, "ring");
+                for (int i = 0; i < 4 && i < rs.Count; i++) Items[kv.Key].Resist[i] = rs[i];
+            }
+        }
+
+        void LoadClasses(object classes, object creation)
+        {
+            foreach (var kv in (Dictionary<string, object>)classes)
+            {
+                var o = kv.Value;
+                var cell = J.Ints(o, "start_cell");
+                Classes[int.Parse(kv.Key)] = new ClassDef
+                {
+                    Id = int.Parse(kv.Key), Name = J.Str(o, "name"), Tribe = J.Str(o, "tribe"),
+                    Attrs = J.Ints(o, "attrs").ToArray(), PointsPerLevel = J.Int(o, "points_per_level", 5),
+                    StartMap = J.Int(o, "start_map", 40007),
+                    StartX = cell.Count > 0 ? cell[0] : 181, StartY = cell.Count > 1 ? cell[1] : 507,
+                };
+            }
+            foreach (var c in J.Arr(creation, "classes"))
+            {
+                int id = J.Int(c, "id");
+                CreatableClasses.Add(id);
+                if (Classes.TryGetValue(id, out var cd)) cd.StartItems = J.Strs(c, "start_items");
+            }
+            foreach (var kv in J.Obj(creation, "genders"))
+            {
+                var o = kv.Value;
+                var g = new GenderDef
+                {
+                    Key = kv.Key, Model = J.Str(o, "model"), PartPrefix = J.Str(o, "part_prefix"),
+                    Faces = J.Strs(o, "faces"), Hairs = J.Strs(o, "hairs"),
+                };
+                foreach (var b in J.Obj(o, "body")) g.Body[b.Key] = (string)b.Value;
+                Genders[kv.Key] = g;
+            }
+        }
+
+        void LoadMonsters(object root)
+        {
+            foreach (var kv in (Dictionary<string, object>)root)
+            {
+                var o = kv.Value;
+                var m = new MonsterDef
+                {
+                    Id = kv.Key, Name = J.Str(o, "name"), Model = J.Str(o, "model"), Level = J.Int(o, "level", 1),
+                    Job = J.Int(o, "job"), Scale = (float)J.Num(o, "scale", 1), Ground = (float)J.Num(o, "ground"),
+                    Attrs = J.Ints(o, "attrs").ToArray(),
+                };
+                if (m.Attrs.Length < 5) m.Attrs = new[] { 8, 8, 8, 6, 6 };
+                var eq = J.Obj(o, "equip");
+                if (eq != null) foreach (var e in eq) if (e.Value is double d && d > 0) m.Equip[e.Key] = ((int)d).ToString();
+                var roles = J.Obj(o, "roles");
+                if (roles != null) foreach (var r in roles) m.Roles[r.Key] = (string)r.Value;
+                var lens = J.Obj(o, "lengths");
+                if (lens != null) foreach (var l in lens) m.Lengths[l.Key] = (float)(double)l.Value;
+                Monsters[kv.Key] = m;
+            }
+        }
+
+        void LoadSkills(object root)
+        {
+            foreach (var kv in (Dictionary<string, object>)root)
+            {
+                var o = kv.Value;
+                var s = new SkillDef
+                {
+                    Id = J.Int(o, "id"), Name = J.Str(o, "name"), ClassId = J.Int(o, "class"), Tier = J.Int(o, "tier"),
+                    WeaponFlags = J.Int(o, "weapon_flags"), Magic = J.Bool(o, "magic"), Type = J.Str(o, "type"),
+                    TypeRaw = J.Int(o, "type_raw"), Icon = J.Str(o, "icon"), Fx = J.Str(o, "fx"),
+                    Desc = J.Str(o, "desc_pt", J.Str(o, "desc")),
+                };
+                s.Lines = J.Strs(o, "lines_pt");
+                if (s.Lines.Count == 0) s.Lines = J.Strs(o, "lines");
+                foreach (var l in J.Arr(o, "levels"))
+                {
+                    var sl = new SkillLevel
+                    {
+                        Price = J.Int(l, "price"), Mp = J.Int(l, "mp"), Extra = J.Int(l, "extra"),
+                        Cooldown = J.Int(l, "cooldown"), Duration = J.Int(l, "duration"),
+                        Value = J.Int(l, "value"), Value2 = J.Int(l, "value2"),
+                    };
+                    var fx = J.Arr(l, "effects");
+                    if (fx != null) foreach (var e in fx) sl.Effects.Add(J.IntsOf(e).ToArray());
+                    s.Levels.Add(sl);
+                }
+                var anims = J.Arr(o, "anims");
+                if (anims != null)
+                    foreach (var a in anims)
+                    {
+                        if (a == null) { s.Anims.Add(null); continue; }
+                        s.Anims.Add(new SkillAnim
+                        {
+                            Anim = J.Str(a, "anim"), Frames = J.Int(a, "frames"), HitFrames = J.Ints(a, "hit_frames"),
+                            FxCast = J.Str(a, "fx_cast"), FxHit = J.Str(a, "fx_hit"),
+                        });
+                    }
+                Skills[s.Id] = s;
+            }
+        }
+
+        void LoadNpcs(object root)
+        {
+            foreach (var kv in (Dictionary<string, object>)root)
+            {
+                var o = kv.Value;
+                Npcs[int.Parse(kv.Key)] = new NpcDef
+                {
+                    Id = int.Parse(kv.Key), Name = J.Str(o, "name"), Title = J.Str(o, "title"), Role = J.Str(o, "role", "talk"),
+                    Model = J.Str(o, "model"), Icon = J.Int(o, "icon"), SkillClass = J.Int(o, "skill_class"),
+                    Ground = (float)J.Num(o, "ground"), Shop = J.Strs(o, "shop"), SpeechKo = J.Strs(o, "speech_ko"),
+                    Animations = J.Strs(o, "animations"),
+                };
+            }
+        }
+
+        void LoadWorld(object root, IFileSource fs)
+        {
+            foreach (var kv in J.Obj(root, "portals"))
+            {
+                var o = kv.Value;
+                var arr = J.Ints(o, "arrival");
+                Ports[int.Parse(kv.Key)] = new PortDef
+                {
+                    Id = int.Parse(kv.Key), Npc = J.Int(o, "npc"), Map = J.Int(o, "map"),
+                    ArrivalX = arr[0], ArrivalY = arr[1], Destinations = J.Ints(o, "destinations"),
+                };
+            }
+            foreach (var kv in J.Obj(root, "maps"))
+            {
+                var o = kv.Value;
+                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name") };
+                foreach (var p in J.Arr(o, "npcs"))
+                {
+                    var c = J.Ints(p, "cell");
+                    m.Npcs.Add(new NpcPlacement { Npc = J.Int(p, "npc"), CellX = c[0], CellY = c[1], Angle = (float)J.Num(p, "angle") });
+                }
+                m.Port = Ports.Values.FirstOrDefault(p => p.Map == m.Id);
+                string sp = $"data/{m.Folder}_spawns.json";
+                if (fs.Exists(sp))
+                    foreach (var s in (List<object>)Json.Parse(fs.ReadText(sp)))
+                        m.Spawns.Add(new SpawnDef
+                        {
+                            MonsterId = ((int)J.Num(s, "monster_id")).ToString(), Count = J.Int(s, "count"),
+                            Respawn = J.Int(s, "respawn", 10), X1 = (float)J.Num(s, "x1"), X2 = (float)J.Num(s, "x2"),
+                            Z1 = (float)J.Num(s, "z1"), Z2 = (float)J.Num(s, "z2"),
+                        });
+                var mm = J.Obj(o, "minimap");
+                if (mm != null)
+                {
+                    m.MinimapImage = J.Str(mm, "image");
+                    var bd = J.Arr(mm, "bounds");
+                    if (bd != null && bd.Count == 4) m.MinimapBounds = bd.Select(x => (float)(double)x).ToArray();
+                    if (m.MinimapBounds == null) m.MinimapImage = "";
+                }
+                string ep = $"data/{m.Folder}_env.json";
+                if (fs.Exists(ep)) m.Env = Json.Parse(fs.ReadText(ep));
+                Maps[m.Id] = m;
+            }
+        }
+
+        void LoadAnims(object root)
+        {
+            foreach (var kv in J.Obj(root, "stances"))
+                Stances[int.Parse(kv.Key)] = new Stance
+                {
+                    Idle = J.Str(kv.Value, "idle"), Walk = J.Str(kv.Value, "walk"), Run = J.Str(kv.Value, "run"),
+                    Hit = J.Str(kv.Value, "hit"), Die = J.Str(kv.Value, "die"), Pickup = J.Str(kv.Value, "pickup"),
+                };
+            foreach (var kv in J.Obj(root, "attacks"))
+                Attacks[int.Parse(kv.Key)] = new AttackSet
+                {
+                    Main = J.Strs(kv.Value, "main"), Sub = J.Strs(kv.Value, "sub"),
+                    Combo = J.Str(kv.Value, "combo"), Critical = J.Str(kv.Value, "critical"),
+                };
+            var lens = J.Obj(root, "lengths");
+            if (lens != null)
+                foreach (var g in lens)
+                {
+                    var d = new Dictionary<string, float>();
+                    foreach (var a in (Dictionary<string, object>)g.Value) d[a.Key] = (float)(double)a.Value;
+                    AnimLengths[g.Key] = d;
+                }
+        }
+
+        void LoadExp(object root)
+        {
+            var levels = J.Arr(root, "player_levels").OrderBy(x => J.Num(x, "level")).ToList();
+            foreach (var l in levels) ExpToNext.Add((long)J.Num(l, "to_next"));
+            foreach (var kv in J.Obj(root, "monster_levels"))
+                MonsterReward[int.Parse(kv.Key)] = (J.Int(kv.Value, "exp"), J.Int(kv.Value, "gold"));
+        }
+
+        public ItemDef Item(string id) => id != null && Items.TryGetValue(id, out var it) ? it : null;
+
+        public float AnimLength(string gender, string anim, float def = 1f)
+            => AnimLengths.TryGetValue(gender, out var d) && anim != null && d.TryGetValue(anim, out var v) ? v : def;
+
+        /// <summary>Nível máximo (tabela USEREXPERIENCE: 100).</summary>
+        public int MaxLevel => ExpToNext.Count > 0 ? ExpToNext.Count : 100;
+
+        public long ExpNeeded(int level)
+            => level >= 1 && level <= ExpToNext.Count ? Math.Max(1, ExpToNext[level - 1]) : 100L + level * level * 50L;
+    }
+}

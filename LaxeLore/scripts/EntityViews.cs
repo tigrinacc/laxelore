@@ -1,0 +1,68 @@
+using Godot;
+using LaxeLore.Core.Data;
+using LaxeLore.Core.World;
+
+namespace LaxeLore
+{
+    /// <summary>Modelo de monstro ou NPC que só segue o que a simulação manda.</summary>
+    public partial class ActorView : Node3D
+    {
+        public Node3D Model;
+        public AnimationPlayer Ap;
+        public float Height = 1.5f;
+        int lastSerial = -1;
+
+        /// <summary>Chame depois de adicionar a view na árvore (mede a altura no mundo).</summary>
+        public void Load(string path, float scale, float ground)
+        {
+            Model = ModelKit.Instance(path);
+            if (Model == null) return;
+            AddChild(Model);
+            Model.Scale = Vector3.One * scale;
+            // "ground" = vértice mais baixo na pose parada (tools/ground_offset.py); negativos ficam (Digs vive enterrado)
+            Model.Position = new Vector3(0, -Mathf.Max(0, ground) * scale, 0);
+            ModelKit.FixMaterials(Model);
+            ModelKit.Shadows(Model, true);
+            Ap = ModelKit.Anim(Model);
+            var box = new Aabb();
+            bool first = true;
+            foreach (var n in Model.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var mi = (MeshInstance3D)n;
+                if (mi.Mesh == null || !mi.Visible) continue;
+                var b = mi.GlobalTransform * mi.GetAabb();
+                box = first ? b : box.Merge(b);
+                first = false;
+            }
+            Height = Mathf.Clamp(box.Size.Y, 0.6f, 6f);
+        }
+
+        public void Sync(string anim, float speed, bool loop, int serial)
+        {
+            if (Ap == null || string.IsNullOrEmpty(anim) || !Ap.HasAnimation(anim)) return;
+            if (serial == lastSerial) return;
+            lastSerial = serial;
+            ModelKit.SetLoop(Ap, anim, loop);
+            Ap.Play(anim, 0.15);
+            Ap.SpeedScale = speed;
+            if (!loop) Ap.Seek(0, true);
+        }
+    }
+
+    /// <summary>Item no chão: modelo original de drop (ClientRes Item +136) em loop.</summary>
+    public partial class ItemView : Node3D
+    {
+        public void Setup(ItemDef it)
+        {
+            Node3D fx = it != null && it.Ground != "" ? Fx.Spawn(this, it.Ground, Vector3.Zero, null, 1f, true) : null;
+            if (fx != null) fx.Position = Vector3.Zero;
+            else AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.3f, 0.3f, 0.3f) }, Position = new Vector3(0, 0.2f, 0) });
+            AddChild(new Label3D
+            {
+                Text = it?.Name ?? "?", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28,
+                PixelSize = 0.006f, OutlineSize = 6, Position = new Vector3(0, 0.9f, 0), NoDepthTest = true,
+                Modulate = it != null && it.IsPotion ? new Color(0.85f, 1, 0.85f) : new Color(1, 0.92f, 0.55f),
+            });
+        }
+    }
+}

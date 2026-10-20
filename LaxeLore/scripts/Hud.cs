@@ -1,0 +1,1456 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using LaxeLore.Core.Data;
+using LaxeLore.Core.Model;
+using LaxeLore.Core.Rules;
+using LaxeLore.Core.World;
+
+namespace LaxeLore
+{
+    /// <summary>
+    /// Interface do jogo com as janelas ORIGINAIS do LaxeLore (GameUI.UID → data/ui.json):
+    /// retrato com HP/MP, alvo, barra de atalhos (1..0), menu, barra de EXP, minimapa, chat,
+    /// conversa com NPC (modo NPC), sistema (Esc), informações/skills (C/K), inventário (I),
+    /// loja, armazém, mestre de skills, mapa da região (M) e mapa de portos (navio).
+    /// Só lê o estado do núcleo e manda comandos para a simulação.
+    /// </summary>
+    public partial class Hud : CanvasLayer
+    {
+        WorldView W;
+        GameDb Db => W.Db;
+        Simulation Sim => W.Sim;
+        Character C => W.Sim.Player.C;
+
+        Control root;
+        OrigView ui, common;
+        public MsgBox Msg;
+
+        // janelas (nomes antigos mantidos para o resto do código e os testes)
+        public Control InvWin, CharWin, SkillWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin;
+        Control mainChar, targetWin, quickWin, menuWin, expWin, miniWin, chatWin;
+        readonly List<(Control c, Vector2 pos, bool stretch)> placed = new List<(Control, Vector2, bool)>();
+        public MiniMapDraw Minimap;
+        public NpcEntity OpenNpc;
+        public bool ShopOpen => ShopWin.Visible;
+        public bool WarehouseOpen => WarehouseWin.Visible;
+        float t, areaT;
+
+        public void Setup(WorldView w) { W = w; }
+
+        public override void _Ready()
+        {
+            Layer = 10;
+            OrigUiDb.Load();
+            root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Root" };
+            root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            AddChild(root);
+            ui = OrigView.Build("INTER_GAME_GROUP");
+            root.AddChild(ui);
+            common = OrigView.Build("INTER_LOADGROUP_COMMON");
+            root.AddChild(common);
+            common.Show("INTER_LOAD_GROUP", false);
+            common.Show("INTER_MESSAGEBOX_GROUP", false);
+            common.Show("INTER_TOOLTIP_GROUP", false);
+            Msg = new MsgBox(common);
+            foreach (var n in new[] { "INTER_GK_LOSE", "INTER_GK_WIN", "INTER_NOTICE_TEXT", "INTER_PICK_MOVE_ITEM_TEX", "INTER_HIDE_GROUP",
+                                      "INTER_INFO_PAGE_GROUP", "INTER_PVPTIME_TEXT", "INTER_GAME_COMBOBOX", "INTER_EXP_TEXT" })
+                ui.Show(n, false);
+            ui.SetText("INTER_AREA_TEXT", "");
+            foreach (var n in new[] { "INTER_OPTION_WINDOW", "INTER_AGING_WINDOW", "INTER_QUEST_WINDOW", "INTER_TRADE_WINDOW", "INTER_COUPON_WINDOW",
+                                      "INTER_NPC_QUEST_WINDOW", "INTER_PARTY_QUICK_WINDOW", "INTER_COMMUNITY_WINDOW" })
+                ui.Show(n, false);
+            // janelas
+            mainChar = ui.N("INTER_MAIN_CHAR_WINDOW");
+            targetWin = ui.N("INTER_MAIN_NPC_WINDOW");
+            quickWin = ui.N("INTER_QUICK_WINDOW");
+            menuWin = ui.N("INTER_MENU_WINDOW");
+            expWin = ui.N("INTER_EXP_GAGE_WINDOW");
+            miniWin = ui.N("INTER_MINIMAP_WINDOW");
+            chatWin = ui.N("INTER_CHAT_WINDOW");
+            SystemWin = ui.N("INTER_SYSTEM_WINDOW");
+            CharWin = SkillWin = ui.N("INTER_INFO_WINDOW");
+            InvWin = ui.N("INTER_INVEN_WINDOW");
+            ShopWin = ui.N("INTER_STORE_WINDOW");
+            WarehouseWin = ui.N("INTER_WAREHOUSE_WINDOW");
+            MasterWin = ui.N("INTER_SKILLMASTER_WINDOW");
+            MapWin = ui.N("INTER_MAP_WINDOW");
+            TravelWin = ui.N("INTER_PORTAL_WINDOW");
+            HelpWin = ui.N("INTER_HELP_WINDOW");
+            NpcWin = ui.N("INTER_NPC_MODE_GROUP");
+            foreach (var w in new[] { SystemWin, CharWin, InvWin, ShopWin, WarehouseWin, MasterWin, MapWin, TravelWin, HelpWin, NpcWin, targetWin })
+                if (w != null) w.Visible = false;
+            foreach (var w in new[] { mainChar, quickWin, menuWin, expWin, miniWin, chatWin })
+                if (w != null) w.Visible = true;
+
+            BuildMainChar();
+            BuildTarget();
+            BuildQuick();
+            BuildMenu();
+            BuildExp();
+            BuildMinimap();
+            BuildChat();
+            BuildSystem();
+            BuildInfo();
+            BuildInventory();
+            BuildStore();
+            BuildWarehouse();
+            BuildMaster();
+            BuildMap();
+            BuildPortal();
+            BuildNpcMode();
+            BuildSettings();
+            BuildHelp();
+            WireCloseButtons();
+            WireDrag();
+
+            foreach (var w in ui.All("INTER_WINDOW_GROUP").SelectMany(g => g.GetChildren().OfType<Control>()))
+                Place(w, w == expWin);
+            Place(NpcWin, true);
+            Place(ui.N("INTER_AREA_TEXT"), false);
+            GetViewport().SizeChanged += Layout;
+            Layout();
+        }
+
+        // ================================================================ posicionamento
+        /// <summary>A interface original é de 1024×768: o que está do lado direito acompanha a borda
+        /// direita em telas largas; a barra de EXP e o modo NPC esticam na largura.</summary>
+        void Place(Control c, bool stretch)
+        {
+            if (c == null) return;
+            placed.Add((c, c.Position, stretch));
+        }
+
+        const float EdgeMargin = 8;
+
+        void Layout()
+        {
+            var vs = root.GetViewportRect().Size;
+            float dx = Mathf.Max(0, vs.X - 1024), dy = Mathf.Max(0, vs.Y - 768);
+            foreach (var (c, pos, stretch) in placed)
+            {
+                if (!IsInstanceValid(c)) continue;
+                if (stretch)
+                {
+                    c.Scale = new Vector2(vs.X / 1024f, 1);
+                    c.Position = new Vector2(0, pos.Y + dy);
+                    continue;
+                }
+                var size = c.Size;
+                float x = pos.X + (pos.X + size.X / 2 > 512 ? dx : 0);
+                float y = pos.Y + (pos.Y + size.Y / 2 > 384 ? dy : 0);
+                // as artes originais encostam na borda (retrato, alvo, minimapa): deixa uma margem
+                // para nada ficar cortado pela moldura da janela ou pelo monitor
+                if (pos.Y <= 0) y += EdgeMargin;
+                if (pos.X <= 0 && pos.Y < 384) x += EdgeMargin;
+                if (pos.X + size.X >= 1020 && pos.Y < 384) x -= EdgeMargin;
+                c.Position = new Vector2(x, y);
+            }
+        }
+
+        void WireCloseButtons()
+        {
+            var pairs = new (string btn, Control win)[]
+            {
+                ("INTER_INVEN_EXIT_BUTTON", InvWin), ("INTER_CHARINFO_EXIT_BUTTON", CharWin), ("INTER_STORE_EXIT_BUTTON", ShopWin),
+                ("INTER_WARE_EXIT_BUTTON", WarehouseWin), ("INTER_SKILLMASTER_EXIT_BUTTON", MasterWin), ("INTER_MAP_WINDOW_EXT_BUTTON", MapWin),
+                ("INTER_PORTAL_WINDOW_EXT_BUTTON", TravelWin), ("INTER_SYSTEM_EXIT_BUTTON", SystemWin), ("INTER_HELP_EXIT_BUTTON", HelpWin),
+            };
+            foreach (var (b, w) in pairs)
+                foreach (var btn in ui.All(b).OfType<BaseButton>())
+                    btn.Pressed += () => { w.Visible = false; AfterWindowChange(); };
+            foreach (var n in new[] { "INTER_INVEN_HELP_BUTTON", "INTER_CHARINFO_HELP_BUTTON", "INTER_STORE_HELP_BUTTON", "INTER_WARE_HELP_BUTTON",
+                                      "INTER_SKILLMASTER_HELP_BUTTON", "INTER_SYSTEM_HELP_BUTTON" })
+                ui.OnPress(n, () => Toggle(HelpWin));
+        }
+
+        /// <summary>Janelas arrastáveis pela parte de fundo (grupos *_DRAG_GROUP do original).</summary>
+        void WireDrag()
+        {
+            foreach (var kv in ui.Named.Where(k => k.Key.EndsWith("_DRAG_GROUP")))
+                foreach (var g in kv.Value)
+                {
+                    var win = g.GetParent<Control>();
+                    if (win == null) continue;
+                    g.MouseFilter = Control.MouseFilterEnum.Stop;
+                    bool dragging = false;
+                    g.GuiInput += e =>
+                    {
+                        if (e is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left) { dragging = mb.Pressed; if (mb.Pressed) win.MoveToFront(); }
+                        else if (e is InputEventMouseMotion mm && dragging) win.Position += mm.Relative;
+                    };
+                }
+        }
+
+        public void Toggle(Control w)
+        {
+            if (w == null) return;
+            if (w == SettingsWin) { w.Visible = !w.Visible; return; }
+            bool show = !w.Visible;
+            if (w == CharWin && show) InfoTab(0);
+            w.Visible = show;
+            if (show) w.MoveToFront();
+            if (w == InvWin || w == CharWin) RefreshInventory();
+            if (w == MapWin && show) RefreshMap();
+            AfterWindowChange();
+        }
+
+        /// <summary>K abre direto a aba de skills.</summary>
+        public void ToggleSkills()
+        {
+            if (CharWin.Visible && infoTab == 1) { CharWin.Visible = false; return; }
+            CharWin.Visible = true;
+            CharWin.MoveToFront();
+            InfoTab(1);
+        }
+
+        void AfterWindowChange()
+        {
+            if (!ShopWin.Visible && !WarehouseWin.Visible && !MasterWin.Visible && !TravelWin.Visible && !NpcWin.Visible) OpenNpc = null;
+            if (InvWin.Visible) RefreshInventory();
+        }
+
+        public bool MouseOverUi()
+        {
+            var mp = root.GetViewport().GetMousePosition();
+            var hover = root.GetViewport().GuiGetHoveredControl();
+            if (hover != null && hover.MouseFilter != Control.MouseFilterEnum.Ignore && hover.IsVisibleInTree()) return true;
+            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin })
+                if (w != null && w.Visible && w.GetGlobalRect().HasPoint(mp) && w != NpcWin) return true;
+            return false;
+        }
+
+        public void CloseAll()
+        {
+            if (Msg.IsOpen) { Msg.Close(); return; }
+            CloseNpcWindows();
+            foreach (var w in new[] { InvWin, CharWin, SettingsWin, MapWin, SystemWin, HelpWin }) if (w != null) w.Visible = false;
+        }
+
+        // ================================================================ retrato (HP/MP)
+        UiGauge hpG, mpG;
+        SubViewport faceVp;
+        CharacterView faceView;
+        Node3D faceRoot;
+
+        void BuildMainChar()
+        {
+            hpG = ui.N<UiGauge>("INTER_MAIN_CHAR_HP_GAGE");
+            mpG = ui.N<UiGauge>("INTER_MAIN_CHAR_MANA_GAGE");
+            ui.Show("INTER_MAIN_CHAR_HP_TEXT", true);
+            ui.Show("INTER_MAIN_CHAR_MP_TEXT", true);
+            foreach (var n in new[] { "INTER_MAIN_CHAR_HP_TEXT", "INTER_MAIN_CHAR_MP_TEXT" })
+                foreach (var l in ui.All(n).OfType<Label>()) { l.AddThemeFontSizeOverride("font_size", 9); l.Size = new Vector2(l.Size.X, 10); l.Position += new Vector2(0, -1); }
+            // rosto do personagem, desenhado ao vivo dentro da máscara redonda original
+            var mask = ui.N("INTER_MAIN_CHAR_MASK_IMAGE");
+            if (mask == null) return;
+            faceVp = new SubViewport { Size = new Vector2I(96, 96), TransparentBg = true, OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+            mask.AddChild(faceVp);
+            faceRoot = new Node3D();
+            faceVp.AddChild(faceRoot);
+            var cam = new Camera3D { Fov = 22, Current = true };
+            faceVp.AddChild(cam);
+            cam.Position = new Vector3(0, 1.5f, 1.6f);
+            cam.LookAt(new Vector3(0, 1.45f, 0));
+            faceVp.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20, 20, 0), LightEnergy = 1.1f });
+            faceVp.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.6f, 0.6f, 0.62f) } });
+            // a máscara original tem uma "ponta" embaixo/à direita (fica sob a moldura no jogo original);
+            // aqui o rosto é desenhado por cima, então recortamos também por um círculo dentro do aro
+            var shader = new Shader { Code = "shader_type canvas_item; uniform sampler2D mask_tex; void fragment(){ vec4 c = texture(TEXTURE, UV); float d = distance(UV, vec2(0.5, 0.5)); c.a *= texture(mask_tex, UV).a * (1.0 - smoothstep(0.44, 0.47, d)); COLOR = c; }" };
+            var mat = new ShaderMaterial { Shader = shader };
+            mat.SetShaderParameter("mask_tex", OrigUiDb.Tex("window_facemask.tga"));
+            var tr = new TextureRect { Texture = faceVp.GetTexture(), Size = mask.Size, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, Material = mat, MouseFilter = Control.MouseFilterEnum.Ignore };
+            mask.AddChild(tr);
+            // ocupa exatamente a máscara (antes ficava 96×96 a partir do canto e vazava para baixo/direita)
+            tr.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            RefreshFace();
+        }
+
+        void RefreshFace()
+        {
+            if (faceRoot == null || Sim?.Player == null) return;
+            if (faceView == null) { faceView = new CharacterView(); faceRoot.AddChild(faceView); }
+            faceView.Build(Db, C);
+            faceView.Sync(IntroStage.IdleOf(Db, C), 1, true, 7 + C.Equip.Count);
+            // centraliza na cabeça (o osso muda de altura entre homem e mulher)
+            var sk = ModelKit.Skeleton(faceView.Model);
+            var cam = faceVp.GetCamera3D();
+            if (sk != null && cam != null)
+            {
+                int hb = sk.FindBone("Bip01 Head");
+                if (hb >= 0)
+                {
+                    var head = (sk.GlobalTransform * sk.GetBoneGlobalPose(hb)).Origin;
+                    cam.Position = head + new Vector3(0, 0.06f, 1.5f);
+                    cam.LookAt(head + new Vector3(0, 0.04f, 0));
+                }
+            }
+        }
+
+        // ================================================================ alvo
+        UiGauge tHp, tMp;
+        void BuildTarget()
+        {
+            tHp = ui.N<UiGauge>("INTER_MAIN_NPC_HP_GAGE");
+            tMp = ui.N<UiGauge>("INTER_MAIN_NPC_MANA_GAGE");
+            ui.Show("INTER_MAIN_NPC_HP_TEXT", true);
+            foreach (var l in ui.All("INTER_MAIN_NPC_HP_TEXT").OfType<Label>()) { l.AddThemeFontSizeOverride("font_size", 9); l.Size = new Vector2(l.Size.X, 10); l.Position += new Vector2(0, -1); }
+            ui.Show("INTER_MAIN_NPC_MANA_GAGE", false);
+            ui.Show("INTER_MAIN_NPC_MP_TEXT", false);
+        }
+
+        public void ShowTarget(string name, float v, float max, int level = 0)
+        {
+            targetWin.Visible = !NpcWin.Visible;   // na conversa a tela fica limpa
+            ui.SetText("INTER_MAIN_NPC_NAME", name);
+            ui.SetText("INTER_MAIN_NPC_LEVEL", level > 0 ? level.ToString() : "");
+            ui.SetText("INTER_MAIN_NPC_HP_TEXT", $"{v:0}/{max:0}");
+            if (tHp != null) tHp.Value = max > 0 ? v / max : 0;
+        }
+
+        public void HideTarget() { if (targetWin != null) targetWin.Visible = false; }
+
+        // ================================================================ barra de atalhos (1..0)
+        readonly List<UiSlot> hot = new List<UiSlot>();
+        void BuildQuick()
+        {
+            foreach (var n in new[] { "INTER_QUICK_VER_GROUP", "INTER_QUICK_HOR_EXIT_BUTTON", "INTER_QUICK_HOR_TOGGLE_BUTTON", "INTER_QUICK_HOR_PREV_BUTTON", "INTER_QUICK_HOR_NEXT_BUTTON" })
+                ui.Show(n, false);
+            for (int i = 0; i < Character.HotbarSize; i++)
+            {
+                var s = ui.N<UiSlot>($"INTER_QUICK_HOR_SLOT_00{i}");
+                if (s == null) continue;
+                int k = i;
+                s.Badge = "";
+                s.LeftClick += _ => W.UseHotbar(k);
+                s.RightClick += _ => { C.Hotbar[k] = ""; RefreshHotbar(); };
+                s.DragPayload = () => string.IsNullOrEmpty(C.Hotbar[k]) ? null : "hot:" + k;
+                s.Accepts = d => d.StartsWith("skill:") || d.StartsWith("hot:") || (d.StartsWith("inv:") && InvItem(d)?.IsPotion == true);
+                s.Dropped = d => DropOnHotbar(k, d);
+                var key = new Label { Text = k == 9 ? "0" : (k + 1).ToString(), Position = new Vector2(1, -2), MouseFilter = Control.MouseFilterEnum.Ignore };
+                key.AddThemeFontSizeOverride("font_size", 10);
+                key.AddThemeColorOverride("font_color", UiKit.Gold);
+                key.AddThemeColorOverride("font_outline_color", Colors.Black);
+                key.AddThemeConstantOverride("outline_size", 3);
+                s.AddChild(key);
+                hot.Add(s);
+            }
+        }
+
+        ItemDef InvItem(string payload)
+        {
+            int i = int.Parse(payload.Substring(4));
+            return i >= 0 && i < C.Inventory.Count ? Db.Item(C.Inventory[i]) : null;
+        }
+
+        void DropOnHotbar(int k, string d)
+        {
+            if (d.StartsWith("hot:"))
+            {
+                int j = int.Parse(d.Substring(4));
+                (C.Hotbar[k], C.Hotbar[j]) = (C.Hotbar[j], C.Hotbar[k]);
+            }
+            else if (d.StartsWith("skill:"))
+            {
+                int id = int.Parse(d.Substring(6));
+                if (!C.Skills.TryGetValue(id, out int lv) || lv <= 0) { Log("Aprenda a skill no mestre antes de usar."); return; }
+                if (Db.Skills[id].IsPassive) { Log("Skills passivas funcionam sozinhas."); return; }
+                for (int i = 0; i < C.Hotbar.Length; i++) if (C.Hotbar[i] == d) C.Hotbar[i] = "";
+                C.Hotbar[k] = d;
+            }
+            else if (d.StartsWith("inv:") && InvItem(d) is ItemDef it)
+                C.Hotbar[k] = "item:" + it.Id;
+            RefreshHotbar();
+        }
+
+        public void RefreshHotbar()
+        {
+            if (Sim?.Player == null) return;
+            for (int i = 0; i < hot.Count; i++)
+            {
+                var s = hot[i];
+                string h = C.Hotbar[i] ?? "";
+                s.Icon = null; s.Badge = ""; s.Dim = false;
+                s.TooltipText = $"Atalho {(i == 9 ? 0 : i + 1)} (vazio)\nArraste uma skill (K) ou uma poção (I) para cá.";
+                if (h.StartsWith("skill:") && Db.Skills.TryGetValue(int.Parse(h.Substring(6)), out var sk))
+                {
+                    C.Skills.TryGetValue(sk.Id, out int lv);
+                    s.Icon = UiKit.SkillIcon(sk);
+                    s.TooltipText = UiKit.SkillTooltip(sk, Mathf.Max(1, lv)) + "\n(botão direito: tirar)";
+                }
+                else if (h.StartsWith("item:") && Db.Item(h.Substring(5)) is ItemDef it)
+                {
+                    s.Icon = UiKit.ItemIcon(it);
+                    int n = C.Inventory.Count(x => x == it.Id);
+                    s.Badge = n.ToString();
+                    s.Dim = n == 0;
+                    s.TooltipText = $"{it.Name} ({n})\n(botão direito: tirar)";
+                }
+                s.QueueRedraw();
+            }
+        }
+
+        void UpdateCooldowns()
+        {
+            var p = Sim.Player;
+            for (int i = 0; i < hot.Count; i++)
+            {
+                string h = C.Hotbar[i] ?? "";
+                float f = 0;
+                if (h.StartsWith("skill:") && Db.Skills.TryGetValue(int.Parse(h.Substring(6)), out var sk) && p.Cooldowns.TryGetValue(sk.Id, out float cd) && cd > 0)
+                {
+                    C.Skills.TryGetValue(sk.Id, out int lv);
+                    float total = Mathf.Max(0.1f, sk.At(Mathf.Max(1, lv)).Cooldown);
+                    f = Mathf.Clamp(cd / total, 0, 1);
+                }
+                if (Mathf.Abs(hot[i].Cooldown - f) > 0.001f) { hot[i].Cooldown = f; hot[i].QueueRedraw(); }
+            }
+        }
+
+        // ================================================================ menu
+        void BuildMenu()
+        {
+            ui.OnPress("INTER_MENU_CLOSE_BUTTON", () => { ui.Show("INTER_MENU_OPEN_GROUP", false); ui.Show("INTER_MENU_CLOSE_GROUP", true); });
+            ui.OnPress("INTER_MENU_OPEN_BUTTON", () => { ui.Show("INTER_MENU_OPEN_GROUP", true); ui.Show("INTER_MENU_CLOSE_GROUP", false); });
+            ui.Show("INTER_MENU_CLOSE_GROUP", false);
+            var over = ui.N("INTER_MENU_ICON_OVER_GROUP")?.GetChildren().OfType<Control>().OrderBy(c => c.Position.X).ToList() ?? new List<Control>();
+            foreach (var o in over) o.Visible = false;
+            System.Action[] acts =
+            {
+                () => Toggle(CharWin), () => Toggle(InvWin), () => Log("Comunidade (grupo, clã e amigos) ainda não existe nesta versão."),
+                () => Toggle(MapWin), () => Toggle(SystemWin), () => Toggle(HelpWin),
+            };
+            string[] tips = { "Personagem ( C )", "Inventário ( I )", "Comunidade", "Mapa ( M )", "Sistema ( Esc )", "Ajuda" };
+            for (int i = 0; i < 6; i++)
+            {
+                var b = ui.N<BaseButton>($"INTER_MENU_BUTTON_00{i + 1}");
+                if (b == null) continue;
+                int k = i;
+                var label = b.GetChildren().OfType<Label>().FirstOrDefault();
+                if (label != null) { label.Text = tips[i]; label.Visible = false; }
+                b.Pressed += acts[k];
+                b.MouseEntered += () => { if (k < over.Count) over[k].Visible = true; if (label != null) label.Visible = true; };
+                b.MouseExited += () => { if (k < over.Count) over[k].Visible = false; if (label != null) label.Visible = false; };
+            }
+        }
+
+        // ================================================================ EXP
+        UiGauge expG;
+        Label expText;
+        void BuildExp()
+        {
+            expG = ui.N<UiGauge>("INTER_GAGE");
+            if (expWin == null) return;
+            expText = new Label { Position = new Vector2(0, 1), Size = new Vector2(1024, 14), HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+            expText.AddThemeFontOverride("font", OrigView.UiFont);
+            expText.AddThemeFontSizeOverride("font_size", 10);
+            expText.AddThemeColorOverride("font_color", new Color(0.37f, 0.79f, 0.4f));
+            expText.AddThemeColorOverride("font_outline_color", Colors.Black);
+            expText.AddThemeConstantOverride("outline_size", 3);
+            expWin.AddChild(expText);
+        }
+
+        // ================================================================ minimapa
+        bool miniOpen = true;
+        void BuildMinimap()
+        {
+            var mask = ui.N("INTER_MINIMAP_MASK_IMAGE");
+            ui.Show("INTER_MINIMAP_PLAYER", false);
+            if (mask != null)
+            {
+                Minimap = new MiniMapDraw { W = W, Size = mask.Size, Name = "MiniMapDraw" };
+                mask.AddChild(Minimap);
+            }
+            ui.SetText("INTER_MINIMAP_TITLE", Sim.Map.Name);
+            ui.OnPress("INTER_MINIMAP_PLUS", () => Minimap?.Zoom(-1));
+            ui.OnPress("INTER_MINIMAP_MINUS", () => Minimap?.Zoom(+1));
+            ui.OnPress("INTER_MINIMAP_CLOSE", () => SetMini(false));
+            ui.OnPress("INTER_MINIMAP_OPEN", () => SetMini(true));
+            ui.OnPress("INTER_MINIMAP_MAP_TOGGLE_BUTTON", ToggleMap);
+            foreach (var l in ui.All("INTER_NEW_TEXT").OfType<Label>().Where(l => l.GetParent()?.Name.ToString().StartsWith("INTER_MINIMAP_MAP_TOGGLE_BUTTON") == true))
+                l.Visible = false;
+            SetMini(true);
+        }
+
+        void SetMini(bool open)
+        {
+            miniOpen = open;
+            ui.Show("INTER_MINIMAP_BOTTOM_GROUP", open);
+            ui.Show("INTER_MINIMAP_TOP_GROUP", !open);
+        }
+
+        public void ToggleMinimap() => SetMini(!miniOpen);
+
+        // ================================================================ chat
+        readonly List<(string text, string kind, Color color)> chat = new List<(string, string, Color)>();
+        VBoxContainer chatLines;
+        int chatTab, chatScroll;
+        LineEdit chatEdit;
+        static readonly string[] ChatTabs = { "INTER_GAME_CHAT_TAB01", "INTER_GAME_CHAT_TAB02", "INTER_GAME_CHAT_TAB03", "INTER_GAME_CHAT_TAB04", "INTER_GAME_CHAT_TAB05", "INTER_GAME_CHAT_TAB06" };
+
+        void BuildChat()
+        {
+            var list = ui.N("INTER_CHAT_LIST_CONTROL");
+            if (list != null)
+            {
+                // área de mensagens um pouco maior que a original (5 → 7 linhas)
+                list.Position = new Vector2(list.Position.X, list.Position.Y - 34);
+                list.Size = new Vector2(list.Size.X, list.Size.Y + 34);
+                list.ClipContents = true;
+                var back = new ColorRect { Color = new Color(0, 0, 0, 0.35f), Size = list.Size, MouseFilter = Control.MouseFilterEnum.Ignore, ShowBehindParent = true };
+                list.AddChild(back);
+                list.MoveChild(back, 0);
+                chatLines = new VBoxContainer { Position = new Vector2(4, 2), Size = new Vector2(list.Size.X - 24, list.Size.Y - 4), MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
+                chatLines.AddThemeConstantOverride("separation", 0);
+                list.AddChild(chatLines);
+                var drag = ui.N("INTER_CHAT_DRAG_BUTTON");
+                if (drag != null) drag.Visible = false;
+                var bar = ui.N("INTER_CHAT_SCROLL_BAR");
+                if (bar != null) bar.Visible = false;
+                var down = ui.N("INTER_CHAT_SCROLL_DOWN_BUTTON");
+                if (down != null) down.Position = new Vector2(list.Size.X - 16, list.Size.Y - 16);
+                var up = ui.N("INTER_CHAT_SCROLL_UP_BUTTON");
+                if (up != null) up.Position = new Vector2(list.Size.X - 16, 0);
+            }
+            ui.OnPress("INTER_CHAT_SCROLL_UP_BUTTON", () => { chatScroll++; RefreshChat(); });
+            ui.OnPress("INTER_CHAT_SCROLL_DOWN_BUTTON", () => { chatScroll = Mathf.Max(0, chatScroll - 1); RefreshChat(); });
+            int[] sids = { 477, 473, 433, 504, 502, 480 };
+            for (int i = 0; i < ChatTabs.Length; i++)
+            {
+                int k = i;
+                var b = ui.N<BaseButton>(ChatTabs[i]);
+                if (b == null) continue;
+                foreach (var l in b.GetChildren().OfType<Label>()) l.Text = OrigUiDb.Text(sids[i]);
+                b.Pressed += () => { chatTab = k; chatScroll = 0; RefreshChat(); };
+            }
+            ui.Show("INTER_CHAT_WINDOW_HELP_BUTTON", false);
+            ui.Show("INTER_CHAT_WINDOW_OPTION_BUTTON", false);
+            ui.Show("INTER_CHAT_LANGUAGE_IMAGE02", false);
+            ui.SetText("INTER_CHAT_LANGUAGE_TEXT01", "");
+            chatEdit = ui.N<LineEdit>("INTER_CHAT_EDITBOX");
+            if (chatEdit != null)
+            {
+                chatEdit.MaxLength = 80;
+                chatEdit.PlaceholderText = "Enter: conversar";
+                chatEdit.TextSubmitted += SendChat;
+            }
+            RefreshChat();
+        }
+
+        void SendChat(string text)
+        {
+            text = text.Trim();
+            chatEdit.Text = "";
+            chatEdit.ReleaseFocus();
+            if (text == "") return;
+            AddChat($"{C.Name}: {text}", "chat", new Color(1, 1, 1));
+            W.Bubble(Sim.Player.Id, text);
+        }
+
+        public void Log(string text)
+        {
+            string kind = text.Contains("EXP") || text.Contains("dano") || text.Contains("Derrotou") || text.Contains("derrot") || text.Contains("errou") ? "combat" : "sys";
+            AddChat(text, kind, kind == "combat" ? new Color(1f, 0.85f, 0.55f) : new Color(0.75f, 0.88f, 1f));
+        }
+
+        void AddChat(string text, string kind, Color color)
+        {
+            chat.Add((text, kind, color));
+            if (chat.Count > 200) chat.RemoveAt(0);
+            chatScroll = 0;
+            RefreshChat();
+        }
+
+        void RefreshChat()
+        {
+            if (chatLines == null) return;
+            for (int i = 0; i < ChatTabs.Length; i++)
+                if (ui.N<BaseButton>(ChatTabs[i]) is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(i == chatTab); b.QueueRedraw(); }
+            var lines = chat.Where(c => chatTab == 0 || (chatTab == 1 && c.kind != "combat") || (chatTab == 5 && c.kind == "combat")).ToList();
+            int max = 7;
+            chatScroll = Mathf.Clamp(chatScroll, 0, Mathf.Max(0, lines.Count - max));
+            var show = lines.Skip(Mathf.Max(0, lines.Count - max - chatScroll)).Take(max).ToList();
+            foreach (var c in chatLines.GetChildren()) c.QueueFree();
+            foreach (var (text, _, color) in show)
+            {
+                var l = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore, ClipText = true, CustomMinimumSize = new Vector2(chatLines.Size.X, 0) };
+                l.AddThemeFontOverride("font", OrigView.UiFont);
+                l.AddThemeFontSizeOverride("font_size", 11);
+                l.AddThemeColorOverride("font_color", color);
+                l.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
+                l.AddThemeConstantOverride("outline_size", 3);
+                chatLines.AddChild(l);
+            }
+        }
+
+        public override void _UnhandledInput(InputEvent e)
+        {
+            if (e is InputEventKey k && k.Pressed && !k.Echo && (k.Keycode == Key.Enter || k.Keycode == Key.KpEnter) && chatEdit != null)
+            {
+                chatEdit.GrabFocus();
+                GetViewport().SetInputAsHandled();
+            }
+        }
+
+        // ================================================================ sistema (Esc)
+        void BuildSystem()
+        {
+            ui.OnPress("INTER_SYS_OPTION_BUTTON", () => { SystemWin.Visible = false; SettingsWin.Visible = true; });
+            ui.OnPress("INTER_SYS_CONTINUE_BUTTON", () => SystemWin.Visible = false);
+            ui.OnPress("INTER_SYS_SERVER_SELECT_BUTTON", () => { Game.I.FrontStart = "server"; W.Save(); Game.I.BackToMenu(); });
+            ui.OnPress("INTER_SYS_CHAR_SELECT_BUTTON", () => { Game.I.FrontStart = "select"; W.Save(); Game.I.BackToMenu(); });
+            ui.OnPress("INTER_SYS_FINISH_BUTTON", () => Msg.Confirm("Sair do jogo?", () => { W.Save(); GetTree().Quit(); }));
+            ui.SetText("INTER_SYSTEM_TEXT", OrigUiDb.Text(456));
+            ui.SetText("INTER_SYS_FINISH_TEXT", "Sair do jogo");
+        }
+
+        /// <summary>Esc: fecha o que estiver aberto; se não houver nada, abre o menu do sistema.</summary>
+        public void Escape()
+        {
+            if (Msg.IsOpen) { Msg.Close(); return; }
+            if (chatEdit != null && chatEdit.HasFocus()) { chatEdit.ReleaseFocus(); return; }
+            bool any = NpcWin.Visible || ShopWin.Visible || WarehouseWin.Visible || MasterWin.Visible || TravelWin.Visible
+                       || InvWin.Visible || CharWin.Visible || MapWin.Visible || SettingsWin.Visible || HelpWin.Visible || SystemWin.Visible;
+            if (any) CloseAll();
+            else { SystemWin.Visible = true; SystemWin.MoveToFront(); }
+        }
+
+        // ================================================================ informações (C) e skills (K)
+        int infoTab;
+        static readonly string[] InfoAttr = { "STR", "CON", "AGI", "INT", "WIS" };
+        static readonly string[] InfoAttrInput = { "INTER_INFO_CHAR_STR_INPUT", "INTER_INFO_CHAR_CON_INPUT", "INTER_INFO_CHAR_AGI_INPUT", "INTER_INFO_CHAR_INT_INPUT", "INTER_INFO_CHAR_WIS_INPUT" };
+        UiGauge iHp, iMp, iExp;
+        SkillAccordion infoSkills, masterSkills;
+
+        void BuildInfo()
+        {
+            ui.SetText("INTER_INFO_TEXT", OrigUiDb.Text(482));
+            for (int i = 0; i < 3; i++)
+            {
+                int k = i;
+                ui.OnPress($"INTER_INFO_TAB_0{i + 1}", () => InfoTab(k));
+            }
+            for (int a = 0; a < 5; a++)
+            {
+                int aa = a;
+                ui.OnPress($"INTER_INFO_{InfoAttr[a]}_UP", () => { Sim.CmdAddPoint(aa); RefreshInfo(); });
+                ui.Show($"INTER_INFO_{InfoAttr[a]}_DOWN", false);
+            }
+            ui.Show("INTER_INFO_CHAR_STAT_MINUS_INPUT", false);
+            ui.Show("INTER_INFO_CHAR_EXP_NUM", false);
+            iHp = ui.N<UiGauge>("INTER_INFO_HP_GAGE");
+            iMp = ui.N<UiGauge>("INTER_INFO_MP_GAGE");
+            iExp = ui.N<UiGauge>("INTER_INFO_EXP_GAGE");
+            // nomes que o jogo original preenchia pelo código
+            ui.SetText("INTER_INFO_CHAR_BATTLE_CLASS", "Título");
+            ui.SetText("INTER_INFO_CHAR_CLAN002", "Vitórias");
+            ui.SetText("INTER_INFO_PSY_DAMAGE", "Dano");
+            ui.SetText("INTER_INFO_DIST_DAMAGE", "Alcance");
+            ui.SetText("INTER_INFO_PSY_DEFENCE", "Defesa");
+            ui.SetText("INTER_INFO_MAGIC_DAMAGE", "Acerto");
+            ui.SetText("INTER_INFO_CRITICAL", "Crítico");
+            ui.SetText("INTER_INFO_ATTACK_SPEED", "Vel.");
+            ui.SetText("INTER_INFO_MOVE_SPEED", "Mov.");
+            ui.SetText("INTER_INFO_CHAR_STAT", "Pontos");
+            ui.SetText("INTER_SKILL_POINT_TEXT", "Ouro");
+            infoSkills = new SkillAccordion(this, ui, "INTER_SKILL_TAB_", "INTER_SKILL_TYPE0{0}_SLOT0{1}", "INTER_SKILL_TYPE0{0}_NAME0{1}", "INTER_SKILL_TYPE0{0}_LEVEL0{1}", null, false);
+            InfoTab(0);
+        }
+
+        void InfoTab(int k)
+        {
+            infoTab = k;
+            for (int i = 0; i < 3; i++)
+                if (ui.N<UiButton>($"INTER_INFO_TAB_0{i + 1}") is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(i == k); b.QueueRedraw(); }
+            ui.Show("INTER_INFO_CHAR", k == 0);
+            ui.Show("INTER_INFO_SKILL", k == 1);
+            // fundo da aba: personagem (Window_Character) ou skills (Window_Cskill)
+            ui.Show("INTER_CHARINFO_IMAGE01", k != 1);
+            foreach (var img in CharWin.GetChildren().OfType<TextureRect>())
+                if (OrigUiDb.Get((int)img.GetMeta("ui_id"))?.Img?.File == "window_cskill01.tga") img.Visible = k == 1;
+            if (k == 2) Log("Fabricação ainda não existe (também não existia no original).");
+            RefreshInfo();
+        }
+
+        void RefreshInfo()
+        {
+            if (CharWin == null || !CharWin.Visible) return;
+            var p = Sim.Player;
+            var s = p.Sheet;
+            var cls = C.Class(Db);
+            ui.SetText("INTER_INFO_CHAR_NAME", C.Name);
+            ui.SetText("INTER_INFO_CHAR_LEVEL_INPUT", C.Level.ToString());
+            ui.SetText("INTER_INFO_CHAR_CLASS_INPUT", ClassName(C.ClassId));
+            ui.SetText("INTER_INFO_CHAR_CLAN_INPUT", "-");
+            ui.SetText("INTER_INFO_CHAR_BATTLE_CLASS_INPUT", cls?.Tribe ?? "");
+            ui.SetText("INTER_INFO_CHAR_BATTLE_POINT_INPUT", "0");
+            ui.SetText("INTER_INFO_CHAR_CLAN_INPUT002", "-");
+            ui.SetText("INTER_INFO_CHAR_HP_INPUT", $"{p.Hp:0}/{s.MaxHp:0}");
+            ui.SetText("INTER_INFO_CHAR_MP_INPUT", $"{p.Mp:0}/{s.MaxMp:0}");
+            long need = Db.ExpNeeded(C.Level);
+            ui.SetText("INTER_INFO_CHAR_EXP_INPUT", $"{100.0 * C.Exp / Math.Max(1, need):0.00}%");
+            if (iHp != null) iHp.Value = p.Hp / Math.Max(1, s.MaxHp);
+            if (iMp != null) iMp.Value = p.Mp / Math.Max(1, s.MaxMp);
+            if (iExp != null) iExp.Value = (float)C.Exp / Math.Max(1, need);
+            for (int a = 0; a < 5; a++)
+            {
+                ui.SetText(InfoAttrInput[a], C.Attrs[a].ToString());
+                ui.Show($"INTER_INFO_{InfoAttr[a]}_UP", C.Points > 0);
+            }
+            ui.SetText("INTER_INFO_CHAR_STAT_PLUS_INPUT", C.Points.ToString());
+            // resistências dos anéis (ordem do ITEM_S: terra, água, fogo, vento)
+            var resN = new[] { "INTER_INFO_RESIST_EARTH_INPUT", "INTER_INFO_RESIST_WATER_INPUT", "INTER_INFO_RESIST_FIRE_INPUT", "INTER_INFO_RESIST_WIND_INPUT" };
+            for (int r = 0; r < 4; r++) ui.SetText(resN[r], $"{(s.Resist != null && r < s.Resist.Length ? s.Resist[r] : 0):0}");
+            ui.SetText("INTER_INFO_PSY_DAMAGE_INPUT", $"{s.DmgMin:0} - {s.DmgMax:0}");
+            ui.SetText("INTER_INFO_DIST_DAMAGE_INPUT", $"{s.Range:0.0} m");
+            ui.SetText("INTER_INFO_PSY_DEFENCE_INPUT", $"{s.Defense:0}  abs. {s.Absorb:0}  bloq. {s.Block * 100:0}%");
+            ui.SetText("INTER_INFO_MAGIC_DAMAGE_INPUT", $"{s.AttackRating:0}");
+            ui.SetText("INTER_INFO_CRITICAL_INPUT", $"{s.Crit * 100:0.0}%");
+            ui.SetText("INTER_INFO_ATTACK_SPEED_INPUT", $"{s.Speed * 10:0.0}");
+            ui.SetText("INTER_INFO_MOVE_SPEED_INPUT", p.Running ? "corre" : "anda");
+            ui.SetText("INTER_SKILL_POINT_INPUT_TEXT", Money(C.Gold));
+            if (infoTab == 1) infoSkills.Refresh(C.AvailableSkills(Db).ToList(), false);
+        }
+
+        string ClassName(int id) => id >= 1 && id <= 8 ? OrigUiDb.Text(551 + id) : (Db.Classes.TryGetValue(id, out var c) ? c.Name : "");
+
+        static string Money(long v) => v.ToString("#,0").Replace(",", ".");
+
+        /// <summary>Lista de skills em sanfona do original (abas: comuns, 1ª..5ª camada; 6 por aba).</summary>
+        public sealed class SkillAccordion
+        {
+            readonly Hud hud;
+            readonly OrigView v;
+            readonly string tabPrefix, slotFmt, nameFmt, levelFmt, upFmt;
+            readonly bool master;
+            int open;
+            readonly List<UiButton> tabs = new List<UiButton>();
+            List<SkillDef> list = new List<SkillDef>();
+
+            public SkillAccordion(Hud hud, OrigView v, string tabPrefix, string slotFmt, string nameFmt, string levelFmt, string upFmt, bool master)
+            {
+                this.hud = hud; this.v = v; this.tabPrefix = tabPrefix; this.slotFmt = slotFmt; this.nameFmt = nameFmt; this.levelFmt = levelFmt; this.upFmt = upFmt; this.master = master;
+                string[] titles = { "Skills comuns", "1ª camada", "2ª camada", "3ª camada", "4ª camada", "5ª camada" };
+                for (int i = 0; i < 6; i++)
+                {
+                    var b = v.N<UiButton>($"{tabPrefix}00{i}");
+                    if (b == null) continue;
+                    int k = i;
+                    tabs.Add(b);
+                    b.Pressed += () => { open = k; chosen = true; Refresh(list, master); };
+                    foreach (var l in b.FindChildren("*", "Label", true, false).OfType<Label>()) if (l.Name.ToString().Contains("TAB_TEXT")) l.Text = titles[i];
+                }
+            }
+
+            /// <summary>Caixas (6) da aba k: imagem Box_Skill com o ícone, nome e nível.</summary>
+            IEnumerable<(Control slot, Label name, Label level, BaseButton up, BaseButton down)> Boxes(int tab)
+            {
+                for (int j = 1; j <= 6; j++)
+                {
+                    Control slot; Label name, level; BaseButton up = null, down = null;
+                    if (master)
+                    {
+                        string idx = (j - 1).ToString("000");
+                        slot = v.N($"INTER_SKILLMASTER_SLOT_{idx}");
+                        name = v.N<Label>($"INTER_SKILLMASTER_NAME_{idx}");
+                        level = v.N<Label>($"INTER_SKILLMASTER_LEVEL_{idx}");
+                        up = v.N<BaseButton>($"INTER_SKILLMASTER_UP_BUTTON_{idx}");
+                        down = v.N<BaseButton>($"INTER_SKILLMASTER_DOWN_BUTTON_{idx}");
+                        // a caixa 2 do original não tem o espaço do ícone com nome: cria um
+                        if (slot == null && name != null)
+                        {
+                            slot = new Control { Position = new Vector2(7, 6), Size = new Vector2(32, 32) };
+                            name.GetParent().AddChild(slot);
+                            slot.Name = $"INTER_SKILLMASTER_SLOT_{idx}";
+                            if (!v.Named.ContainsKey(slot.Name)) v.Named[slot.Name] = new List<Control> { slot };
+                        }
+                    }
+                    else
+                    {
+                        slot = v.N(string.Format(slotFmt, tab, j));
+                        name = v.N<Label>(string.Format(nameFmt, tab, j));
+                        level = v.N<Label>(string.Format(levelFmt, tab, j));
+                    }
+                    yield return (slot, name, level, up, down);
+                }
+            }
+
+            /// <summary>O mestre só tem caixas na 1ª aba; as skills da aba aberta usam essas caixas.</summary>
+            bool chosen;
+            public void Refresh(List<SkillDef> skills, bool isMaster)
+            {
+                list = skills;
+                if (!chosen)
+                {
+                    // abre a primeira aba que tem skills (a Atalanta não tem "skills comuns")
+                    for (int i = 0; i < 6; i++)
+                        if (skills.Any(s => i == 0 ? s.Tier <= 0 : s.Tier == i)) { open = i; break; }
+                    chosen = true;
+                }
+                // posições das abas: as abaixo da aberta descem o tamanho do conteúdo (6 caixas)
+                for (int i = 0; i < tabs.Count; i++)
+                {
+                    tabs[i].Position = new Vector2(tabs[i].Position.X, i * 20 + (i > open ? 266 : 0));
+                    tabs[i].ToggleMode = true;
+                    tabs[i].SetPressedNoSignal(i == open);
+                    // conteúdo (2º grupo filho) só na aba aberta
+                    foreach (var g in tabs[i].GetChildren().OfType<Control>().Where(c => c.Name.ToString().StartsWith("INTER_")))
+                        if (g.GetChildren().Count > 0 && !g.GetChildren().OfType<Control>().Any(x => x.Name.ToString().StartsWith("INTER_NEW_GROUP") && x.GetChildren().OfType<Label>().Any()))
+                            g.Visible = i == open || isMaster && i == 0 && open == 0;
+                }
+                var tier = skills.Where(s => (open == 0 ? s.Tier <= 0 || s.ClassId == 0 : s.Tier == open)).OrderBy(s => s.Id).Take(6).ToList();
+                if (open > 0 && tier.Count == 0 && open == 1) tier = skills.Where(s => s.Tier <= 1).Take(6).ToList();
+                // as caixas ficam na aba 0 (mestre) ou na aba aberta (informações)
+                int boxTab = isMaster ? 0 : open;
+                if (isMaster)
+                {
+                    // move o conteúdo do mestre para baixo da aba aberta
+                    var content = v.N("INTER_SKILLMASTER_SLOT_GROUP");
+                    if (content != null && tabs.Count > open)
+                    {
+                        if (content.GetParent() != tabs[open]) { content.GetParent().RemoveChild(content); tabs[open].AddChild(content); }
+                        content.Visible = true;
+                    }
+                }
+                int n = 0;
+                foreach (var (slot, name, level, up, down) in Boxes(boxTab))
+                {
+                    var s = n < tier.Count ? tier[n] : null;
+                    n++;
+                    var box = name?.GetParent<Control>();
+                    if (box != null) box.Visible = s != null;
+                    if (s == null || slot == null) continue;
+                    hud.C.Skills.TryGetValue(s.Id, out int lv);
+                    var us = slot.GetChildren().OfType<UiSlot>().FirstOrDefault();
+                    if (us == null)
+                    {
+                        us = new UiSlot { Size = new Vector2(32, 32), Name = "Icon" };
+                        slot.AddChild(us);
+                    }
+                    us.Icon = UiKit.SkillIcon(s);
+                    us.Dim = lv <= 0;
+                    us.TooltipText = UiKit.SkillTooltip(s, Mathf.Max(1, lv)) + (lv > 0 && !s.IsPassive ? "\n\nArraste para a barra de atalhos." : "");
+                    var sid = s.Id;
+                    us.DragPayload = () => hud.C.Skills.TryGetValue(sid, out int l2) && l2 > 0 && !hud.Db.Skills[sid].IsPassive ? "skill:" + sid : null;
+                    us.QueueRedraw();
+                    if (name != null) name.Text = s.Name;
+                    if (level != null)
+                    {
+                        string extra = "";
+                        if (isMaster)
+                        {
+                            string why = hud.C.CanLearn(hud.Db, s);
+                            int price = lv < s.MaxLevel ? s.At(lv + 1).Price : 0;
+                            extra = lv >= s.MaxLevel ? " · máx." : $" · {price}$";
+                            if (up != null)
+                            {
+                                up.Visible = lv < s.MaxLevel;
+                                up.Disabled = why != "";
+                                up.TooltipText = why == "" ? $"Aprender nível {lv + 1} por {price} de ouro" : why;
+                                foreach (var con in up.GetSignalConnectionList(BaseButton.SignalName.Pressed)) up.Disconnect(BaseButton.SignalName.Pressed, (Callable)con["callable"]);
+                                up.Pressed += () => { hud.Sim.CmdLearn(sid); hud.RefreshMaster(); };
+                            }
+                            if (down != null) down.Visible = false;
+                        }
+                        level.Text = isMaster ? $"Nv {lv}/{s.MaxLevel}{extra}" : $"Nível {lv}/{s.MaxLevel}";
+                        level.ClipText = true;
+                        level.AutowrapMode = TextServer.AutowrapMode.Off;
+                        if (isMaster) level.Size = new Vector2(92, level.Size.Y);
+                    }
+                }
+            }
+        }
+
+        // ================================================================ inventário (I)
+        static readonly (string node, string slot)[] EquipSlots =
+        {
+            ("EQUIP_HELMET", "head"), ("EQUIP_RIGHTHAND_01", "weapon"), ("EQUIP_LEFTHAND_01", "shield"), ("EQUIP_BODY", "body"),
+            ("EQUIP_BELT", "belt"), ("EQUIP_GLOVE", "arms"), ("EQUIP_FOOT", "feet"), ("EQUIP_RIGHT_RING", "ring"),
+            ("EQUIP_AMULET", "amulet"), ("EQUIP_SHELTOM", "sheltom"),
+        };
+        readonly Dictionary<string, UiSlot> equipSlots = new Dictionary<string, UiSlot>();
+        readonly List<UiSlot> bag = new List<UiSlot>();
+        int invTab;
+        SubViewport previewVp;
+        Node3D previewRoot;
+        CharacterView preview;
+
+        void BuildInventory()
+        {
+            ui.SetText("INTER_INVEN_TEXT", OrigUiDb.Text(472));
+            foreach (var n in new[] { "INTER_INVEN_RIGHT_TAB_GROUP", "INTER_INVEN_LEFT_TAB_GROUP", "EQUIP_LEFTHAND_02", "EQUIP_RIGHTHAND_02", "EQUIP_LEFT_RING", "INTER_INVEN_SLOT_SELECT" })
+                ui.Show(n, false);
+            foreach (var (node, slot) in EquipSlots)
+            {
+                var s = ui.N<UiSlot>(node);
+                if (s == null) continue;
+                string sl = slot;
+                equipSlots[slot] = s;
+                s.RightClick += _ => Sim.CmdUnequip(sl);
+                s.DragPayload = () => C.Equip.ContainsKey(sl) ? "equip:" + sl : null;
+                s.Accepts = d => d.StartsWith("inv:") && InvItem(d) is ItemDef it && (it.Slot == sl);
+                s.Dropped = d => Sim.CmdUseItem(int.Parse(d.Substring(4)));
+            }
+            for (int i = 0; i < 20; i++)
+            {
+                var s = ui.N<UiSlot>($"INTER_INVEN_SLOT_{i:000}");
+                if (s == null) continue;
+                int k = i;
+                s.RightClick += _ => BagAction(invTab * 20 + k);
+                s.DragPayload = () => invTab * 20 + k < C.Inventory.Count ? "inv:" + (invTab * 20 + k) : null;
+                s.Accepts = d => d.StartsWith("equip:") || d.StartsWith("wh:") || d.StartsWith("shop:");
+                s.Dropped = d =>
+                {
+                    if (d.StartsWith("equip:")) Sim.CmdUnequip(d.Substring(6));
+                    else if (d.StartsWith("wh:")) Sim.CmdTakeOut(int.Parse(d.Substring(3)));
+                    else if (d.StartsWith("shop:")) Sim.CmdBuy(d.Substring(5));
+                };
+                bag.Add(s);
+            }
+            for (int t = 0; t < 3; t++)
+            {
+                int k = t;
+                ui.OnPress($"INTER_INVEN_TAB_0{t + 1}", () => { invTab = k; RefreshInventory(); });
+            }
+            // prévia 3D do personagem no lugar da imagem "INVEN_CHAR_VIEW"
+            var view = ui.N("INVEN_CHAR_VIEW");
+            if (view is TextureRect tr)
+            {
+                tr.Texture = null;
+                var svc = new SubViewportContainer { Stretch = true, Size = view.Size, MouseFilter = Control.MouseFilterEnum.Ignore };
+                view.AddChild(svc);
+                previewVp = new SubViewport { OwnWorld3D = true, TransparentBg = true, Size = new Vector2I((int)view.Size.X * 2, (int)view.Size.Y * 2) };
+                svc.AddChild(previewVp);
+                previewRoot = new Node3D();
+                previewVp.AddChild(previewRoot);
+                var cam = new Camera3D { Fov = 30 };
+                previewVp.AddChild(cam);
+                cam.Position = new Vector3(0, 0.95f, 4.3f);
+                cam.LookAt(new Vector3(0, 0.85f, 0));
+                previewVp.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-30, 25, 0), LightEnergy = 1.2f });
+                previewVp.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.ClearColor, AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.55f, 0.55f, 0.6f) } });
+            }
+        }
+
+        void BagAction(int i)
+        {
+            if (i >= C.Inventory.Count) return;
+            if (ShopOpen) { Sim.CmdSell(i); return; }
+            if (WarehouseOpen) { Sim.CmdStore(i); return; }
+            var it = Db.Item(C.Inventory[i]);
+            if (it != null && it.IsPotion && Input.IsKeyPressed(Key.Shift))
+            {
+                int k = Array.FindIndex(C.Hotbar, h => string.IsNullOrEmpty(h));
+                if (k >= 0) { C.Hotbar[k] = "item:" + it.Id; RefreshHotbar(); }
+                return;
+            }
+            Sim.CmdUseItem(i);
+        }
+
+        public void RefreshInventory()
+        {
+            RefreshHotbar();
+            RefreshFace();
+            if (InvWin.Visible) RefreshInvWindow();
+            if (ShopWin.Visible) RefreshShop();
+            if (WarehouseWin.Visible) RefreshWarehouse();
+            if (MasterWin.Visible) RefreshMaster();
+            if (CharWin.Visible) RefreshInfo();
+        }
+
+        void RefreshInvWindow()
+        {
+            foreach (var (_, slot) in EquipSlots)
+            {
+                if (!equipSlots.TryGetValue(slot, out var s)) continue;
+                C.Equip.TryGetValue(slot, out var id);
+                var it = Db.Item(id);
+                s.Icon = UiKit.ItemIcon(it);
+                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + "\n\n(botão direito: tirar)" : "";
+                s.QueueRedraw();
+            }
+            for (int t = 0; t < 3; t++)
+                if (ui.N<UiButton>($"INTER_INVEN_TAB_0{t + 1}") is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(t == invTab); b.QueueRedraw(); }
+            for (int k = 0; k < bag.Count; k++)
+            {
+                int i = invTab * 20 + k;
+                var s = bag[k];
+                var it = i < C.Inventory.Count ? Db.Item(C.Inventory[i]) : null;
+                s.Icon = UiKit.ItemIcon(it);
+                s.Dim = it != null && it.IsEquip && Formulas.CanEquip(it, C.Level, C.Attrs) != "";
+                string extra = "";
+                if (it != null)
+                {
+                    if (ShopOpen) extra = $"\n\n(botão direito: vender por {C.SellPrice(Db, it.Id)})";
+                    else if (WarehouseOpen) extra = Warehouse.CanStore(it) ? "\n\n(botão direito: guardar no armazém)" : "\n\n(não pode ir para o armazém)";
+                    else if (it.IsPotion) extra = "\n\n(botão direito: usar   Shift+botão direito: pôr na barra)";
+                    else
+                    {
+                        string why = Formulas.CanEquip(it, C.Level, C.Attrs);
+                        extra = why == "" ? "\n\n(botão direito ou arrastar: equipar)" : $"\n({why})";
+                        if (C.Equip.TryGetValue(it.Slot, out var cur) && Db.Item(cur) is ItemDef ci) extra += "\n\n— Equipado agora —\n" + UiKit.ItemTooltip(ci);
+                    }
+                }
+                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + extra : "";
+                s.QueueRedraw();
+            }
+            ui.SetText("INTER_INVEN_MONEY_TEXT", Money(C.Gold));
+            int weight = C.Inventory.Sum(x => Db.Item(x)?.Weight ?? 0) + C.Equip.Values.Sum(x => Db.Item(x)?.Weight ?? 0);
+            ui.SetText("INTER_INVEN_WEIGHT_TEXT", $"Peso {weight}/{(Sim?.Player?.Sheet?.CarryLimit ?? 0):0}   ·   {C.Inventory.Count}/{Character.InventorySize}");
+            if (previewRoot != null)
+            {
+                if (preview == null) { preview = new CharacterView(); previewRoot.AddChild(preview); }
+                preview.Build(Db, C);
+                preview.Sync(Sim.StanceOf(Sim.Player).Idle, 1, true, -2 - C.Equip.Count);
+            }
+        }
+
+        // ================================================================ loja
+        readonly List<UiSlot> shopSlots = new List<UiSlot>();
+        int shopTab;
+        void BuildStore()
+        {
+            ui.SetText("INTER_STORE_TEXT", OrigUiDb.Text(445));
+            ui.Show("INTER_STORE_SLOT_SELECT", false);
+            for (int i = 0; i < 45; i++)
+            {
+                var s = ui.N<UiSlot>($"INTER_STORE_SLOT_{i:000}");
+                if (s == null) continue;
+                int k = i;
+                s.RightClick += _ => { var id = ShopItem(k); if (id != null) Sim.CmdBuy(id); };
+                s.DragPayload = () => ShopItem(k) is string id ? "shop:" + id : null;
+                s.Accepts = d => d.StartsWith("inv:");
+                s.Dropped = d => Sim.CmdSell(int.Parse(d.Substring(4)));
+                shopSlots.Add(s);
+            }
+            for (int t = 0; t < 3; t++)
+            {
+                int k = t;
+                ui.OnPress($"INTER_STORE_TAB_0{t + 1}", () => { shopTab = k; RefreshShop(); });
+            }
+            foreach (var l in ui.All("INTER_NEW_TEXT").OfType<Label>().Where(l => l.GetParent()?.Name.ToString().StartsWith("INTER_STORE_ALL_REPAIR_BUTTON") == true)) l.Text = "Tudo";
+            ui.OnPress("INTER_STORE_REPAIR_BUTTON", () => Log("Seus itens não precisam de conserto (desgaste ainda não existe)."));
+            ui.OnPress("INTER_STORE_ALL_REPAIR_BUTTON", () => Log("Seus itens não precisam de conserto (desgaste ainda não existe)."));
+        }
+
+        List<string> ShopList() => OpenNpc?.Def.Shop.Where(i => Db.Item(i) != null).ToList() ?? new List<string>();
+
+        string ShopItem(int k)
+        {
+            var l = ShopList();
+            int i = shopTab * 45 + k;
+            return i < l.Count ? l[i] : null;
+        }
+
+        void RefreshShop()
+        {
+            var role = OpenNpc?.Def.Role ?? "";
+            ui.Show("INTER_STORE_ICON_WEAPON", role == "weapon" || role == "armor");
+            ui.Show("INTER_STORE_ICON_POTION", role != "weapon" && role != "armor" && role != "accessory");
+            ui.Show("INTER_STORE_ICON_ACCESSORY", role == "accessory");
+            for (int t = 0; t < 3; t++)
+                if (ui.N<UiButton>($"INTER_STORE_TAB_0{t + 1}") is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(t == shopTab); b.Visible = t * 45 < Math.Max(1, ShopList().Count); b.QueueRedraw(); }
+            for (int k = 0; k < shopSlots.Count; k++)
+            {
+                var s = shopSlots[k];
+                var it = Db.Item(ShopItem(k));
+                s.Icon = UiKit.ItemIcon(it);
+                s.Dim = it != null && it.Price > C.Gold;
+                string why = it != null && it.IsEquip ? Formulas.CanEquip(it, C.Level, C.Attrs) : "";
+                s.TooltipText = it == null ? "" : UiKit.ItemTooltip(it) + $"\n\nPreço: {it.Price} ouro" + (why != "" ? $"\n({why})" : "") + "\n(botão direito ou arrastar: comprar)";
+                s.QueueRedraw();
+            }
+            ui.SetText("INTER_STORE_MONEY_TEXT", Money(C.Gold));
+        }
+
+        // ================================================================ armazém
+        readonly List<UiSlot> whSlots = new List<UiSlot>();
+        int whTab;
+        void BuildWarehouse()
+        {
+            ui.SetText("INTER_WAREHOUSE_TEXT", OrigUiDb.Text(486));
+            ui.Show("INTER_WAREHOUSE_SLOT_SELECT", false);
+            for (int i = 0; i < Warehouse.PerTab; i++)
+            {
+                var s = ui.N<UiSlot>($"INTER_WAREHOUSE_SLOT_{i:000}");
+                if (s == null) continue;
+                int k = i;
+                s.RightClick += _ => Sim.CmdTakeOut(whTab * Warehouse.PerTab + k);
+                s.DragPayload = () => whTab * Warehouse.PerTab + k < Sim.Storage.Items.Count ? "wh:" + (whTab * Warehouse.PerTab + k) : null;
+                s.Accepts = d => d.StartsWith("inv:");
+                s.Dropped = d => Sim.CmdStore(int.Parse(d.Substring(4)));
+                whSlots.Add(s);
+            }
+            for (int t = 0; t < 3; t++)
+            {
+                int k = t;
+                ui.OnPress($"INTER_WAREHOUSE_TAB_0{t + 1}", () => { whTab = k; RefreshWarehouse(); });
+            }
+            ui.OnPress("INTER_WAREHOUSE_MONEY_IN_BUTTON", () => Msg.Number($"Depositar quanto ouro?  (você tem {Money(C.Gold)})", v => Sim.CmdDepositGold(v)));
+            ui.OnPress("INTER_WAREHOUSE_MONEY_OUT_BUTTON", () => Msg.Number($"Retirar quanto ouro?  (no armazém: {Money(Sim.Storage.Gold)})", v => Sim.CmdWithdrawGold(v)));
+        }
+
+        public void OpenWarehouse()
+        {
+            CloseNpcMode();
+            whTab = 0;
+            WarehouseWin.Visible = true;
+            InvWin.Visible = true;
+            WarehouseWin.MoveToFront();
+            RefreshInventory();
+        }
+
+        void RefreshWarehouse()
+        {
+            var w = Sim.Storage;
+            for (int t = 0; t < 3; t++)
+                if (ui.N<UiButton>($"INTER_WAREHOUSE_TAB_0{t + 1}") is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(t == whTab); b.QueueRedraw(); }
+            for (int k = 0; k < whSlots.Count; k++)
+            {
+                int i = whTab * Warehouse.PerTab + k;
+                var it = i < w.Items.Count ? Db.Item(w.Items[i]) : null;
+                var s = whSlots[k];
+                s.Icon = UiKit.ItemIcon(it);
+                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + "\n\n(botão direito ou arrastar: retirar)" : "";
+                s.QueueRedraw();
+            }
+            ui.SetText("INTER_WARE_MONEY_TEXT", Money(w.Gold));
+        }
+
+        // ================================================================ mestre de skills
+        void BuildMaster()
+        {
+            ui.SetText("INTER_SKILLMASTER_TEXT", OrigUiDb.Text(453));
+            ui.SetText("INTER_SKILMASTERL_POINT_TEXT", "Ouro");
+            masterSkills = new SkillAccordion(this, ui, "INTER_SKILLMASTER_TAB_", null, null, null, null, true);
+        }
+
+        public void RefreshMaster()
+        {
+            if (OpenNpc == null) return;
+            int cls = OpenNpc.Def.SkillClass;
+            bool mine = cls == C.Class(Db)?.BaseClass;
+            ui.SetText("INTER_SKILLMASTER_TEXT", mine ? OrigUiDb.Text(453) : $"Mestre de {ClassName(cls)}");
+            var list = mine ? C.AvailableSkills(Db).ToList() : Db.Skills.Values.Where(s => s.ClassId == cls && s.Tier <= 2).OrderBy(s => s.Id).ToList();
+            masterSkills.Refresh(list, true);
+            ui.SetText("INTER_SKILLMASTER_POINT_INPUT_TEXT", Money(C.Gold));
+            if (!mine) foreach (var b in Enumerable.Range(0, 6).Select(i => ui.N<BaseButton>($"INTER_SKILLMASTER_UP_BUTTON_{i:000}"))) if (b != null) b.Visible = false;
+        }
+
+        // ================================================================ mapa da região (M)
+        BigMapDraw bigMap;
+        void BuildMap()
+        {
+            var img = ui.N("INTER_MAP_IMAGE");
+            if (img is TextureRect tr)
+            {
+                tr.Texture = null;
+                bigMap = new BigMapDraw { W = W, Tex = MapTex.MapImage(Sim.Map), Size = img.Size, Name = "BigMap" };
+                img.AddChild(bigMap);
+            }
+            ui.Show("INTER_LARGEMAP_PLAYER", false);
+            ui.Show("INTER_SHOW_WORLD_MAP_BUTTON", false);
+            ui.Show("INTER_MAP_WINDOW_SCALE_BUTTON", false);
+            ui.SetText("INTER_MAP_TEXT", Sim.Map.Name);
+        }
+
+        void RefreshMap() => ui.SetText("INTER_MAP_TEXT", Sim.Map.Name);
+
+        public void ToggleMap()
+        {
+            MapWin.Visible = !MapWin.Visible;
+            if (MapWin.Visible) { MapWin.MoveToFront(); RefreshMap(); }
+        }
+
+        // ================================================================ mapa de portos (navio)
+        void BuildPortal()
+        {
+            foreach (var c in ui.N("INTER_PORTAL_DIR_GROUP")?.GetChildren().OfType<Control>() ?? Enumerable.Empty<Control>()) c.Visible = false;
+            ui.Show("INTER_SHOW_PORTAL_MAP_BUTTON", false);
+            ui.Show("INTER_PORTAL_WINDOW_SCALE_BUTTON", false);
+            ui.SetText("INTER_PORTAL_TEXT", "Viagem de navio");
+            foreach (var kv in ui.Named.Where(k => k.Key.StartsWith("INTER_MAPBUTTON_")))
+            {
+                if (!int.TryParse(kv.Key.Substring("INTER_MAPBUTTON_".Length), out int port)) continue;
+                foreach (var b in kv.Value.OfType<BaseButton>())
+                {
+                    int pp = port;
+                    b.Pressed += () => GoPort(pp);
+                    b.MouseEntered += () => ui.SetText("INTER_PORTALDEST_TEXT", PortName(pp));
+                    var l = new Label { Text = PortName(port), Position = new Vector2(-30, 30), Size = new Vector2(92, 16), HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+                    l.AddThemeFontOverride("font", OrigView.UiFont);
+                    l.AddThemeFontSizeOverride("font_size", 11);
+                    l.AddThemeColorOverride("font_color", UiKit.Gold);
+                    l.AddThemeColorOverride("font_outline_color", Colors.Black);
+                    l.AddThemeConstantOverride("outline_size", 4);
+                    b.AddChild(l);
+                }
+            }
+        }
+
+        string PortName(int port) => Db.Ports.TryGetValue(port, out var p) && Db.Maps.TryGetValue(p.Map, out var m) ? m.Name : port.ToString();
+
+        void GoPort(int port)
+        {
+            var here = Sim.Map.Port;
+            if (here == null) return;
+            if (port == here.Id) { Log("Você já está aqui."); return; }
+            if (!here.Destinations.Contains(port)) { Log("Não há navio para esse porto daqui."); return; }
+            Msg.Confirm($"Viajar para {PortName(port)}?", () => { CloseNpcWindows(); W.Travel(port); });
+        }
+
+        void OpenPortal()
+        {
+            CloseNpcMode();
+            TravelWin.Visible = true;
+            TravelWin.MoveToFront();
+            var here = Sim.Map.Port;
+            ui.SetText("INTER_PORTALSTART_TEXT", here != null ? PortName(here.Id) : "");
+            ui.SetText("INTER_PORTALDEST_TEXT", "");
+            ui.SetText("INTER_PORTALCOST_TEXT", "Grátis");
+            foreach (var kv in ui.Named.Where(k => k.Key.StartsWith("INTER_MAPBUTTON_")))
+                if (int.TryParse(kv.Key.Substring("INTER_MAPBUTTON_".Length), out int port))
+                    foreach (var b in kv.Value.OfType<BaseButton>())
+                        b.Modulate = here != null && (here.Destinations.Contains(port) || here.Id == port) ? Colors.White : new Color(1, 1, 1, 0.35f);
+        }
+
+        // ================================================================ modo NPC (conversa)
+        HBoxContainer npcButtons;
+        void BuildNpcMode()
+        {
+            ui.OnPress("INTER_NPCMODE_NEXT", CloseNpcWindows);
+            foreach (var l in ui.All("INTER_NEW_TEXT").OfType<Label>().Where(l => l.GetParent()?.Name.ToString().StartsWith("INTER_NPCMODE_NEXT") == true)) l.Text = "Tchau";
+            var sg = ui.N("INTER_NPCMODE_SPEECH_GROUP");
+            npcButtons = new HBoxContainer { Position = new Vector2(8, 120), MouseFilter = Control.MouseFilterEnum.Ignore };
+            npcButtons.AddThemeConstantOverride("separation", 10);
+            (sg ?? NpcWin).AddChild(npcButtons);
+            foreach (var n in new[] { "INTER_NPC_SPEECH_MAIN_TEXT01", "INTER_NPC_SPEECH_MAIN_TEXT02" })
+                foreach (var l in ui.All(n).OfType<Label>()) { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.Size = new Vector2(l.Size.X, 60); }
+        }
+
+        Button NpcOption(string text, System.Action a) => UiKit.OrigButton(text, a, new Vector2(140, 26));
+
+        public void ShowNpc(NpcEntity n)
+        {
+            CloseNpcWindows();
+            OpenNpc = n;
+            var d = n.Def;
+            ui.SetText("INTER_NPC_SPEECH_NAME_TEXT", $"{d.Name}  —  {d.Title}");
+            ui.SetText("INTER_NPC_SPEECH_MAIN_TEXT01", W.Greeting(d));
+            ui.SetText("INTER_NPC_SPEECH_MAIN_TEXT02", "");
+            foreach (var c in npcButtons.GetChildren()) c.QueueFree();
+            if (d.Shop.Count > 0) npcButtons.AddChild(NpcOption("Loja", () => { CloseNpcMode(); shopTab = 0; ShopWin.Visible = true; InvWin.Visible = true; ShopWin.MoveToFront(); RefreshInventory(); }));
+            if (d.Role == "skill")
+                npcButtons.AddChild(NpcOption(d.SkillClass == C.Class(Db)?.BaseClass ? "Aprender skills" : "Ver skills", () => { CloseNpcMode(); MasterWin.Visible = true; MasterWin.MoveToFront(); RefreshMaster(); }));
+            if (d.Role == "skill" && d.SkillClass == C.Class(Db)?.BaseClass && C.NextClass(Db) is ClassDef next)
+            {
+                // evolução de classe no mestre da própria classe
+                string why = C.CanPromote(Db);
+                var pb = NpcOption($"Evoluir para {next.Name}", () =>
+                {
+                    if (Sim.CmdPromote() == "") { RefreshInfo(); ShowNpc(n); }
+                });
+                pb.CustomMinimumSize = new Vector2(190, 26);
+                pb.Disabled = why != "";
+                pb.TooltipText = why == "" ? $"{ClassName(C.ClassId)} → {next.Name}: +{Character.PromotePoints} pontos e camada {Character.MaxSkillTier(next.Tier)} de skills"
+                                           : $"{next.Name}: {why}";
+                if (why != "") pb.Text = $"Evoluir para {next.Name} (nível {ClassDef.PromoteLevel(next.Tier)})";
+                npcButtons.AddChild(pb);
+                ui.SetText("INTER_NPC_SPEECH_MAIN_TEXT02", why == ""
+                    ? $"Você está pronto para se tornar {next.Name}."
+                    : $"Volte no nível {ClassDef.PromoteLevel(next.Tier)} e eu farei de você um {next.Name}.");
+            }
+            if (d.Role == "travel") npcButtons.AddChild(NpcOption("Viajar de navio", OpenPortal));
+            if (d.Role == "warehouse") npcButtons.AddChild(NpcOption("Armazém", OpenWarehouse));
+            NpcWin.Visible = true;
+            NpcWin.MoveToFront();
+            SetCinema(true);
+            // câmera de frente para o NPC, na altura do rosto (a parte de baixo da tela é o diálogo)
+            float h = W.HeightOfEntity(n.Id);
+            var front = new Vector3(Mathf.Sin(n.Facing), 0, Mathf.Cos(n.Facing));
+            var head = new Vector3(n.X, n.Y + h * 0.82f, n.Z);
+            var side = new Vector3(front.Z, 0, -front.X);
+            W.Rig.CloseUp = (head + front * (0.9f + h * 0.6f) + side * 0.25f, head - Vector3.Up * h * 0.3f);
+            W.SetConversation(n.Id, true);
+            ui.Show("INTER_AREA_TEXT", false);
+        }
+
+        /// <summary>Durante a conversa a interface some, como no original (só o diálogo embaixo).</summary>
+        void SetCinema(bool on)
+        {
+            foreach (var w in new[] { quickWin, menuWin, chatWin, miniWin, targetWin, expWin, mainChar })
+                if (w != null) w.Visible = !on && (w != targetWin || targetWin.Visible);
+            if (!on && targetWin != null) targetWin.Visible = false;
+        }
+
+        void CloseNpcMode()
+        {
+            if (NpcWin.Visible) { NpcWin.Visible = false; SetCinema(false); }
+            if (W?.Rig != null) W.Rig.CloseUp = null;
+            W?.SetConversation(OpenNpc?.Id ?? -1, false);
+        }
+
+        public void CloseNpcWindows()
+        {
+            CloseNpcMode();
+            OpenNpc = null;
+            ShopWin.Visible = MasterWin.Visible = TravelWin.Visible = WarehouseWin.Visible = false;
+            if (InvWin.Visible) RefreshInventory();
+        }
+
+        // ================================================================ ajuda (guia original)
+        int helpGroup = 1, helpPage = 1;
+        void BuildHelp()
+        {
+            ui.OnPress("INTER_HELP_CLOSE", () => HelpWin.Visible = false);
+            ui.Show("INTER_HELP_HELP_BUTTON", false);
+            string[] tabNames = { OrigUiDb.Text(616), OrigUiDb.Text(617) };
+            for (int g = 1; g <= 2; g++)
+            {
+                int gg = g;
+                if (ui.N<BaseButton>($"INTER_HELP_TAB_0{g}") is BaseButton b)
+                {
+                    b.Pressed += () => { helpGroup = gg; helpPage = 1; RefreshHelp(); };
+                    AddCenteredLabel(b, tabNames[g - 1]);
+                }
+                for (int k = 1; k <= 10; k++)
+                {
+                    int kk = k;
+                    ui.OnPress($"INTER_HELP_GROUP_0{g}_TAB_{k:00}", () => { helpGroup = gg; helpPage = kk; RefreshHelp(); });
+                }
+                ui.OnPress($"INTER_HELP_GROUP0{g}_UP", () => ScrollHelp(+40));
+                ui.OnPress($"INTER_HELP_GROUP0{g}_DOWN", () => ScrollHelp(-40));
+                ui.Show($"INTER_HELP_GROUP0{g}_BAR", false);
+            }
+            foreach (var page in ui.All("INTER_NEW_SCROLL_PAGE")) page.ClipContents = true;
+            RefreshHelp();
+        }
+
+        static void AddCenteredLabel(Control b, string text)
+        {
+            var l = new Label { Text = text, Size = b.Size, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+            l.AddThemeFontOverride("font", OrigView.UiFont);
+            l.AddThemeFontSizeOverride("font_size", 12);
+            l.AddThemeColorOverride("font_color", new Color(0.62f, 0.79f, 0.94f));
+            b.AddChild(l);
+        }
+
+        void RefreshHelp()
+        {
+            for (int g = 1; g <= 2; g++)
+            {
+                ui.Show($"INTER_HELP_GROUP_0{g}", g == helpGroup);
+                if (ui.N<UiButton>($"INTER_HELP_TAB_0{g}") is UiButton tb) { tb.ToggleMode = true; tb.SetPressedNoSignal(g == helpGroup); tb.QueueRedraw(); }
+                for (int k = 1; k <= 10; k++)
+                {
+                    var page = ui.N($"INTER_HELP_GROUP0{g}_{k:000}");
+                    if (page == null) continue;
+                    page.Visible = g == helpGroup && k == helpPage;
+                    page.Position = new Vector2(page.Position.X, 0);
+                    if (ui.N<UiButton>($"INTER_HELP_GROUP_0{g}_TAB_{k:00}") is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(g == helpGroup && k == helpPage); b.QueueRedraw(); }
+                }
+            }
+        }
+
+        void ScrollHelp(float dy)
+        {
+            var page = ui.N($"INTER_HELP_GROUP0{helpGroup}_{helpPage:000}");
+            if (page == null) return;
+            float h = page.GetChildren().OfType<Control>().Select(c => c.Position.Y + c.Size.Y).DefaultIfEmpty(0).Max();
+            float y = Mathf.Clamp(page.Position.Y + dy, Mathf.Min(0, 360 - h), 0);
+            page.Position = new Vector2(page.Position.X, y);
+        }
+
+        // ================================================================ opções (O) — câmera e controles
+        void BuildSettings()
+        {
+            SettingsWin = UiKit.Window(root, "Opções de câmera, som e controle", new Vector2(300, 60), 440);
+            var v = UiKit.Body((PanelContainer)SettingsWin);
+            var cam = W.Rig;
+            var S = cam.S;
+            void Slider(string label, double min, double max, double step, double val, System.Action<double> set, string fmt)
+            {
+                var row = new HBoxContainer();
+                var l = UiKit.Text("", 14);
+                l.CustomMinimumSize = new Vector2(190, 0);
+                row.AddChild(l);
+                var sl = new HSlider { MinValue = min, MaxValue = max, Step = step, Value = val, CustomMinimumSize = new Vector2(220, 0), FocusMode = Control.FocusModeEnum.None };
+                l.Text = $"{label}: {string.Format(fmt, val)}";
+                sl.ValueChanged += x => { set(x); l.Text = $"{label}: {string.Format(fmt, x)}"; cam.ApplySettings(); };
+                row.AddChild(sl);
+                v.AddChild(row);
+            }
+            Slider("Distância", 3, 30, 0.5, S.Distance, x => { S.Distance = (float)x; cam.Dist = S.Distance; }, "{0:0.0} m");
+            Slider("Inclinação", -80, -5, 1, S.Pitch, x => { S.Pitch = (float)x; cam.Pitch = Mathf.DegToRad(S.Pitch); }, "{0:0}°");
+            Slider("Altura do foco", 0.5, 2.5, 0.05, S.Height, x => S.Height = (float)x, "{0:0.00} m");
+            Slider("Campo de visão", 35, 90, 1, S.Fov, x => S.Fov = (float)x, "{0:0}°");
+            Slider("Sensibilidade", 0.2, 3, 0.05, S.Sensitivity, x => S.Sensitivity = (float)x, "{0:0.00}");
+            Slider("Suavidade", 3, 30, 1, S.Smooth, x => S.Smooth = (float)x, "{0:0}");
+            if (Sfx.I != null)
+            {
+                var A = Sfx.I.S;
+                void Vol(string label, float val, System.Action<float> set) =>
+                    Slider(label, 0, 100, 1, val * 100, x => { set((float)x / 100f); Sfx.I.ApplyVolumes(); A.Save(); }, "{0:0}%");
+                Vol("Volume geral", A.Master, x => A.Master = x);
+                Vol("Música", A.Music, x => A.Music = x);
+                Vol("Efeitos", A.Effects, x => A.Effects = x);
+                Vol("Vozes", A.Voice, x => A.Voice = x);
+            }
+            var follow = new CheckBox { Text = "Câmera segue atrás ao andar com W (tecla V)", ButtonPressed = S.FollowBehind, FocusMode = Control.FocusModeEnum.None };
+            follow.Toggled += on => { S.FollowBehind = on; cam.ApplySettings(); };
+            v.AddChild(follow);
+            var inv = new CheckBox { Text = "Inverter eixo vertical do mouse", ButtonPressed = S.InvertY, FocusMode = Control.FocusModeEnum.None };
+            inv.Toggled += on => { S.InvertY = on; cam.ApplySettings(); };
+            v.AddChild(inv);
+            v.AddChild(UiKit.Btn("Voltar câmera ao padrão (Home)", () => cam.ResetView()));
+            v.AddChild(UiKit.Text("Mover: WASD/setas ou clique · Câmera: botão direito, roda, Q/E, PageUp/PageDown\nTab: alvo · F: atacar/falar/pegar · Espaço: pular · 1..0: atalhos · C/K: personagem/skills\nI: inventário · M: mapa · N: minimapa · Enter: chat · Esc: sistema", 12, new Color(0.8f, 0.85f, 0.9f)));
+            SettingsWin.Visible = false;
+        }
+
+        // ================================================================ loop
+        public override void _Process(double delta)
+        {
+            if (W?.Sim?.Player == null) return;
+            float dt = (float)delta;
+            t += dt;
+            var p = Sim.Player;
+            var s = p.Sheet;
+            ui.SetText("INTER_MAIN_CHAR_NAME", C.Name);
+            ui.SetText("INTER_MAIN_CHAR_LEVEL", C.Level.ToString());
+            ui.SetText("INTER_MAIN_CHAR_HP_TEXT", $"{p.Hp:0}/{s.MaxHp:0}");
+            ui.SetText("INTER_MAIN_CHAR_MP_TEXT", $"{p.Mp:0}/{s.MaxMp:0}");
+            if (hpG != null) hpG.Value = p.Hp / Mathf.Max(1, s.MaxHp);
+            if (mpG != null) mpG.Value = p.Mp / Mathf.Max(1, s.MaxMp);
+            long need = Db.ExpNeeded(C.Level);
+            float ef = (float)C.Exp / Mathf.Max(1, need);
+            if (expG != null) expG.Value = ef;
+            if (expText != null) expText.Text = $"EXP  {C.Exp} / {need}   ({ef * 100:0.00}%)";
+            ui.SetText("INTER_MINIMAP_TIME_TEXT", $"{(int)p.X}, {(int)-p.Z}");
+            if (MapWin.Visible && bigMap != null) ui.SetText("INTER_MAP_WINDOW_POS_TEXT", bigMap.PositionText());
+            if (CharWin.Visible && ((int)(t * 4)) % 2 == 0) RefreshInfo();
+            UpdateCooldowns();
+            if (preview != null && InvWin.Visible) previewRoot.Rotation = new Vector3(0, Mathf.Sin(t * 0.5f) * 0.7f, 0);
+            if (areaT > 0)
+            {
+                areaT -= dt;
+                if (ui.N<Label>("INTER_AREA_TEXT") is Label al) al.Modulate = new Color(1, 1, 1, Mathf.Clamp(areaT, 0, 1));
+            }
+        }
+
+        /// <summary>Nome da região no meio da tela ao chegar (como no original).</summary>
+        public void ShowArea(string name)
+        {
+            ui.SetText("INTER_AREA_TEXT", name);
+            ui.Show("INTER_AREA_TEXT", true);
+            if (ui.N<Label>("INTER_AREA_TEXT") is Label l)
+            {
+                l.AddThemeFontSizeOverride("font_size", 28);
+                l.AddThemeColorOverride("font_color", UiKit.Gold);
+                l.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.05f, 0));
+                l.AddThemeConstantOverride("outline_size", 6);
+            }
+            areaT = 4;
+        }
+    }
+}

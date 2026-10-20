@@ -1,0 +1,352 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LaxeLore.Core.Data;
+using LaxeLore.Core.Rules;
+
+namespace LaxeLore.Core.Model
+{
+    /// <summary>
+    /// Personagem salvo (o que um servidor guardaria no banco): aparência, classe,
+    /// nível, atributos, equipamento, inventário, ouro, skills aprendidas, onde está.
+    /// </summary>
+    public sealed class Character
+    {
+        public const int InventorySize = 60;          // 3 abas de 20 (interface original)
+        public const int HotbarSize = 10;              // barra de atalhos original (teclas 1..0)
+        /// <summary>Pontos livres para distribuir na criação (tela original "Pontos restantes").</summary>
+        public const int CreationPoints = 5;
+        public static readonly string[] Slots = { "weapon", "shield", "body", "arms", "feet", "head", "belt", "ring", "amulet" };
+
+        public string Name = "Aventureiro";
+        public string Gender = "woman";          // "man" | "woman"
+        public string Face = "", Hair = "";
+        public int ClassId = 1;
+        public int Level = 1;
+        public long Exp;
+        public long Gold;
+        public int Points;
+        public int[] Attrs = { 10, 10, 10, 10, 10 };
+        public Dictionary<string, string> Equip = new Dictionary<string, string>();
+        public List<string> Inventory = new List<string>();
+        public Dictionary<int, int> Skills = new Dictionary<int, int>();   // skill id -> nível aprendido
+        public string[] Hotbar = new string[HotbarSize];                            // "skill:111" | "item:71111"
+        public int MapId = 40007;
+        /// <summary>Cor do cabelo 1..9 (texturas 121g1t0c do original).</summary>
+        public int HairColor = 1;
+        public float X, Z;
+        public float Hp = -1, Mp = -1;
+
+        // --------------------------------------------------------------- criação
+        public static Character Create(GameDb db, string name, string gender, int classId, string face, string hair,
+                                       int hairColor = 1, int[] bonus = null)
+        {
+            var cls = db.Classes[classId];
+            var c = new Character
+            {
+                Name = name, Gender = gender, ClassId = classId, Face = face, Hair = hair,
+                Attrs = (int[])cls.Attrs.Clone(), MapId = cls.StartMap, HairColor = Math.Max(1, Math.Min(9, hairColor)),
+            };
+            // pontos livres da criação: nunca negativos, no máximo CreationPoints no total
+            if (bonus != null)
+            {
+                int left = CreationPoints;
+                for (int i = 0; i < Math.Min(5, bonus.Length); i++)
+                {
+                    int b = Math.Max(0, Math.Min(left, bonus[i]));
+                    c.Attrs[i] += b;
+                    left -= b;
+                }
+                c.Points += left;   // o que sobrar fica para distribuir no jogo
+            }
+            c.X = (cls.StartX + 0.5f);
+            c.Z = -(cls.StartY + 0.5f);
+            foreach (var id in cls.StartItems)
+            {
+                var it = db.Item(id);
+                if (it == null) continue;
+                if (it.IsEquip && !c.Equip.ContainsKey(it.Slot) && Formulas.CanEquip(it, 1, c.Attrs) == "")
+                    c.Equip[it.Slot] = id;
+                else c.Inventory.Add(id);
+            }
+            // masteries básicas e skills de nível 1 começam "conhecidas" no nível 0 (precisa aprender no mestre)
+            c.Hotbar[6] = "item:71111";
+            c.Hotbar[7] = "item:71211";
+            return c;
+        }
+
+        public ClassDef Class(GameDb db) => db.Classes.TryGetValue(ClassId, out var c) ? c : null;
+
+        // --------------------------------------------------------------- ficha
+        public Sheet MakeSheet(GameDb db, float dmgBonusPct = 0, float defBonusPct = 0)
+            => Formulas.Make(db, Attrs, Level, Equip, false, dmgBonusPct, defBonusPct, MasteryBonus(db));
+
+        /// <summary>Masteries (skills passivas 101..106, 411, 711...) somam % de dano com o tipo de arma.</summary>
+        public float MasteryBonus(GameDb db)
+        {
+            Equip.TryGetValue("weapon", out var wid);
+            var w = db.Item(wid);
+            float pct = 0;
+            foreach (var kv in Skills)
+            {
+                if (!db.Skills.TryGetValue(kv.Key, out var s) || !s.IsPassive || kv.Value <= 0) continue;
+                if (MasteryMatches(s, w)) pct += s.At(kv.Value).Value * 0.5f;
+            }
+            return pct;
+        }
+
+        static bool MasteryMatches(SkillDef s, ItemDef w)
+        {
+            string n = s.Name.ToLowerInvariant();
+            string k = w?.Kind ?? "";
+            if (n.Contains("sword")) return k.Contains("sword");
+            if (n.Contains("axe")) return k.Contains("axe");
+            if (n.Contains("blunt") || n.Contains("mace")) return k.Contains("mace") || k.Contains("hammer");
+            if (n.Contains("claw")) return k == "claw";
+            if (n.Contains("bow")) return k == "bow" || k == "crossbow";
+            if (n.Contains("staff")) return k == "staff";
+            if (n.Contains("javelin") || n.Contains("spear")) return k == "javelin";
+            if (n.Contains("scythe") || n.Contains("pike")) return k == "scythe";
+            return false;
+        }
+
+        public ItemDef Weapon(GameDb db) => Equip.TryGetValue("weapon", out var w) ? db.Item(w) : null;
+
+        /// <summary>Postura (PCStateAni): 1 mãos vazias, 2 uma mão, 3 duas mãos, 5 dardo, 6 arco, 7 besta, 8 cajado.</summary>
+        public int StanceId(GameDb db) => Weapon(db)?.Stance ?? 1;
+        public int AttackType(GameDb db) => Weapon(db)?.AttackType ?? 1;
+
+        // --------------------------------------------------------------- inventário
+        public string Give(GameDb db, string id)
+        {
+            if (Inventory.Count >= InventorySize) return "Inventário cheio.";
+            Inventory.Add(id);
+            return "";
+        }
+
+        public string EquipFromInventory(GameDb db, int index)
+        {
+            if (index < 0 || index >= Inventory.Count) return "";
+            var id = Inventory[index];
+            var it = db.Item(id);
+            var why = Formulas.CanEquip(it, Level, Attrs);
+            if (why != "") return $"{it?.Name}: {why}";
+            Inventory.RemoveAt(index);
+            var w = Weapon(db);
+            if (it.Slot == "weapon" && it.TwoHanded && Equip.ContainsKey("shield"))
+            { Inventory.Add(Equip["shield"]); Equip.Remove("shield"); }
+            if (it.Slot == "shield" && w != null && w.TwoHanded)
+            { Inventory.Add(Equip["weapon"]); Equip.Remove("weapon"); }
+            if (Equip.TryGetValue(it.Slot, out var old)) Inventory.Add(old);
+            Equip[it.Slot] = id;
+            return "";
+        }
+
+        public string Unequip(string slot)
+        {
+            if (!Equip.ContainsKey(slot)) return "";
+            if (Inventory.Count >= InventorySize) return "Inventário cheio.";
+            Inventory.Add(Equip[slot]);
+            Equip.Remove(slot);
+            return "";
+        }
+
+        // --------------------------------------------------------------- progressão
+        /// <summary>Soma EXP; devolve quantos níveis subiu.</summary>
+        public int AddExp(GameDb db, long amount)
+        {
+            int ups = 0;
+            if (Level >= db.MaxLevel) { Exp = 0; return 0; }
+            Exp += amount;
+            while (Level < db.MaxLevel && Exp >= db.ExpNeeded(Level))
+            {
+                Exp -= db.ExpNeeded(Level);
+                Level++;
+                Points += Class(db)?.PointsPerLevel ?? 5;
+                ups++;
+            }
+            if (Level >= db.MaxLevel) Exp = 0;
+            return ups;
+        }
+
+        public bool AddPoint(int attr)
+        {
+            if (Points <= 0) return false;
+            Points--;
+            Attrs[attr]++;
+            return true;
+        }
+
+        // --------------------------------------------------------------- skills
+        /// <summary>Skills que esta classe pode aprender (classe base e promoções já alcançadas).</summary>
+        public IEnumerable<SkillDef> AvailableSkills(GameDb db)
+        {
+            var cls = Class(db);
+            int baseClass = cls?.BaseClass ?? ClassId;
+            int tier = cls?.Tier ?? 1;
+            foreach (var s in db.Skills.Values.OrderBy(s => s.Id))
+            {
+                if (s.ClassId == baseClass && s.Tier <= MaxSkillTier(tier)) yield return s;
+                else if (s.ClassId == 0 && s.Id >= 101 && s.Id <= 106 && GenericMasteryFor(baseClass, s.Id)) yield return s;
+            }
+        }
+
+        static bool GenericMasteryFor(int cls, int id)
+        {
+            // 101 espada, 102 machado, 103 maça, 104 garra, 105 ?, 106 ?: abertas às classes de combate corpo a corpo
+            return cls == 1 || cls == 2 || cls == 3 || cls == 5;
+        }
+
+        /// <summary>Camada de skill mais alta que o estágio de classe libera: 1 (base) → 2, 2 → 3, 3 → 4, 4 e 5 → 5.</summary>
+        public static int MaxSkillTier(int classTier) => Math.Min(5, Math.Max(1, classTier) + 1);
+
+        /// <summary>Nível mínimo do personagem para cada camada de skill (ESTIMATIVA, igual à evolução que a libera).</summary>
+        public static int TierLevel(int tier) => tier <= 1 ? 1 : (tier == 2 ? 10 : (tier - 1) * 10);
+
+        // --------------------------------------------------------------- evolução de classe
+        public int ClassTier(GameDb db) => Class(db)?.Tier ?? 1;
+
+        /// <summary>A próxima classe (ou null se já está no último estágio).</summary>
+        public ClassDef NextClass(GameDb db)
+        {
+            var cls = Class(db);
+            return cls != null && db.Classes.TryGetValue(cls.NextId, out var n) ? n : null;
+        }
+
+        /// <summary>"" se pode evoluir agora; senão o motivo.</summary>
+        public string CanPromote(GameDb db)
+        {
+            var next = NextClass(db);
+            if (next == null) return "já está no último estágio";
+            int need = ClassDef.PromoteLevel(next.Tier);
+            if (Level < need) return $"requer nível {need}";
+            return "";
+        }
+
+        /// <summary>Bônus de cada evolução (ESTIMATIVA): +5 pontos de atributo livres por estágio novo.</summary>
+        public const int PromotePoints = 5;
+
+        public string Promote(GameDb db)
+        {
+            var why = CanPromote(db);
+            if (why != "") return why;
+            var next = NextClass(db);
+            ClassId = next.Id;
+            Points += PromotePoints;
+            return "";
+        }
+
+        public string CanLearn(GameDb db, SkillDef s)
+        {
+            Skills.TryGetValue(s.Id, out int cur);
+            if (cur >= s.MaxLevel) return "nível máximo";
+            int need = TierLevel(s.Tier) + cur * 2;
+            if (Level < need) return $"requer nível {need}";
+            int price = s.At(cur + 1).Price;
+            if (Gold < price) return $"custa {price} de ouro";
+            return "";
+        }
+
+        public string Learn(GameDb db, int skillId)
+        {
+            if (!db.Skills.TryGetValue(skillId, out var s)) return "skill desconhecida";
+            var why = CanLearn(db, s);
+            if (why != "") return why;
+            Skills.TryGetValue(s.Id, out int cur);
+            Gold -= s.At(cur + 1).Price;
+            Skills[s.Id] = cur + 1;
+            if (cur == 0 && !s.IsPassive)
+                for (int i = 0; i < 6; i++)
+                    if (string.IsNullOrEmpty(Hotbar[i])) { Hotbar[i] = "skill:" + s.Id; break; }
+            return "";
+        }
+
+        // --------------------------------------------------------------- loja
+        public string Buy(GameDb db, string itemId)
+        {
+            var it = db.Item(itemId);
+            if (it == null) return "item inválido";
+            if (Gold < it.Price) return $"Ouro insuficiente ({it.Price}).";
+            if (Inventory.Count >= InventorySize) return "Inventário cheio.";
+            Gold -= it.Price;
+            Inventory.Add(itemId);
+            return "";
+        }
+
+        public int SellPrice(GameDb db, string itemId) => (int)((db.Item(itemId)?.Price ?? 0) * Formulas.F.SellRatio);
+
+        public string Sell(GameDb db, int index)
+        {
+            if (index < 0 || index >= Inventory.Count) return "";
+            Gold += SellPrice(db, Inventory[index]);
+            Inventory.RemoveAt(index);
+            return "";
+        }
+
+        // --------------------------------------------------------------- salvar
+        public Dictionary<string, object> ToJson()
+        {
+            return new Dictionary<string, object>
+            {
+                ["name"] = Name, ["gender"] = Gender, ["face"] = Face, ["hair"] = Hair, ["hair_color"] = HairColor, ["class"] = ClassId,
+                ["level"] = Level, ["exp"] = Exp, ["gold"] = Gold, ["points"] = Points,
+                ["attrs"] = Attrs.Select(x => (object)x).ToList(),
+                ["equip"] = Equip.ToDictionary(k => k.Key, v => (object)v.Value),
+                ["inventory"] = Inventory.Select(x => (object)x).ToList(),
+                ["skills"] = Skills.ToDictionary(k => k.Key.ToString(), v => (object)v.Value),
+                ["hotbar"] = Hotbar.Select(x => (object)(x ?? "")).ToList(),
+                ["map"] = MapId, ["x"] = X, ["z"] = Z, ["hp"] = Hp, ["mp"] = Mp,
+            };
+        }
+
+        public static Character FromJson(object o)
+        {
+            var c = new Character
+            {
+                Name = J.Str(o, "name"), Gender = J.Str(o, "gender", "woman"), Face = J.Str(o, "face"), Hair = J.Str(o, "hair"), HairColor = J.Int(o, "hair_color", 1),
+                ClassId = J.Int(o, "class", 1), Level = J.Int(o, "level", 1), Exp = (long)J.Num(o, "exp"),
+                Gold = (long)J.Num(o, "gold"), Points = J.Int(o, "points"), Attrs = J.Ints(o, "attrs").ToArray(),
+                Inventory = J.Strs(o, "inventory"), MapId = J.Int(o, "map", 40007),
+                X = (float)J.Num(o, "x"), Z = (float)J.Num(o, "z"), Hp = (float)J.Num(o, "hp", -1), Mp = (float)J.Num(o, "mp", -1),
+            };
+            var eq = J.Obj(o, "equip");
+            if (eq != null) foreach (var kv in eq) c.Equip[kv.Key] = (string)kv.Value;
+            var sk = J.Obj(o, "skills");
+            if (sk != null) foreach (var kv in sk) c.Skills[int.Parse(kv.Key)] = (int)(double)kv.Value;
+            var hb = J.Strs(o, "hotbar");
+            for (int i = 0; i < Math.Min(HotbarSize, hb.Count); i++) c.Hotbar[i] = hb[i];
+            return c;
+        }
+
+        /// <summary>
+        /// Conserta saves de versões antigas (rosto/cabelo com id antigo, item que não existe mais,
+        /// mapa inválido, atributos faltando). Devolve true se mudou algo.
+        /// </summary>
+        public bool Repair(GameDb db)
+        {
+            bool ch = false;
+            if (!db.Genders.ContainsKey(Gender ?? "")) { Gender = db.Genders.ContainsKey("woman") ? "woman" : db.Genders.Keys.First(); ch = true; }
+            var g = db.Genders[Gender];
+            if (g.Faces.Count > 0 && !g.Faces.Contains(Face)) { Face = g.Faces[0]; ch = true; }
+            if (g.Hairs.Count > 0 && !g.Hairs.Contains(Hair)) { Hair = g.Hairs[0]; ch = true; }
+            if (HairColor < 1 || HairColor > 9) { HairColor = 1; ch = true; }
+            if (!db.Classes.ContainsKey(ClassId)) { ClassId = db.CreatableClasses.First(); ch = true; }
+            var cls = Class(db);
+            if (Attrs == null || Attrs.Length < 5) { Attrs = (int[])cls.Attrs.Clone(); ch = true; }
+            if (Level < 1) { Level = 1; ch = true; }
+            if (!db.Maps.ContainsKey(MapId)) { MapId = cls.StartMap; X = 0; Z = 0; ch = true; }
+            if (float.IsNaN(X) || float.IsNaN(Z) || (X == 0 && Z == 0))
+            {
+                X = cls.StartX + 0.5f; Z = -(cls.StartY + 0.5f); ch = true;
+            }
+            foreach (var k in Equip.Keys.ToList())
+                if (db.Item(Equip[k]) == null) { Equip.Remove(k); ch = true; }
+            int before = Inventory.Count;
+            Inventory.RemoveAll(i => db.Item(i) == null);
+            if (Inventory.Count != before) ch = true;
+            foreach (var k in Skills.Keys.ToList())
+                if (!db.Skills.ContainsKey(k)) { Skills.Remove(k); ch = true; }
+            return ch;
+        }
+    }
+}

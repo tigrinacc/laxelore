@@ -1,0 +1,52 @@
+# LaxeLore — Protótipo 3.0 (Godot 4.4 .NET + núcleo C#)
+
+## Como abrir
+1. Instale o **.NET SDK 8** (dotnet.microsoft.com) e o **Godot 4.4.1 .NET** (a versão "Godot Engine - .NET", não a padrão).
+2. Abra o Godot .NET → Importar → `project.godot`. A primeira importação demora alguns minutos.
+3. Clique em **Build** (martelo, canto superior direito) uma vez e depois **F5**.
+
+## O que tem
+- **Interface original inteira** (lida do `GameUI.UID` do jogo: 2.021 controles, 364 texturas), em português:
+  - **Entrada**: login → escolha de servidor → **seleção de personagem no cenário 3D original** (acampamento do Intro, até 5 personagens nas posições originais) → **criação de personagem** na tenda original (tribo, 8 classes, gênero, rosto, cabelo, **cor do cabelo (9)**, 5 pontos livres de atributo, descrição da classe) → **tela de carregamento** original.
+  - **No jogo**: retrato com o rosto do personagem, HP e MP; janela do alvo; barra de atalhos com 10 espaços (1..0); menu; barra de EXP; minimapa original; chat com abas; **conversa com NPC no estilo original** (faixa de diálogo embaixo); sistema (Esc); informações e skills (C/K); inventário (I) com 3 abas e prévia 3D; loja; armazém (3 abas de 45); mestre de skills; mapa da região (M); **mapa de portos** para o navio; ajuda (guia original).
+  - **Arrastar e soltar**: itens entre inventário, equipamento, loja e armazém; skills e poções para a barra de atalhos.
+- **Mapa inicial original: Sprits Island** e, de navio com o capitão Spankle, **Wind Forest** e **Sprits Valley**.
+- **32 NPCs** nos lugares originais, com modelos e animações originais, nomes e títulos, falas traduzidas.
+- **Lojas**, **armazém da conta** (todos os seus personagens usam o mesmo; `user://warehouse.json`), **mestres de skills**.
+- **Skills** das 8 classes (camadas 1 e 2), equipamento visível, drops, poções, efeitos, fórmulas.
+- **Músicas e sons originais** (`assets/sound`, mapa em `data/sounds.json`, gerado por `tools/build_sounds.py`): música da entrada e de cada mapa (troca suave), golpes por tipo de arma (acerto, crítico, bloqueio, erro), gritos/dor/morte do personagem (voz masculina e feminina), sons de cada monstro (ataque, dano, morte), skills com som próprio, passos, cliques e sons de interface (subir de nível, pegar item, viagem). Volumes (geral, música, efeitos, vozes) nas opções (**O**), salvos em `user://audio.json`. O papel exato de alguns sons de interface é uma estimativa.
+- **Evolução de classe**: cada uma das 8 classes tem 4 evoluções (Fighter → Mercenary → Berserker → Warrior → Warlord, Knight → Templar → Paladin → Royalguard → Champion...). Fale com o mestre de skills da sua classe: **Evoluir para...** nos níveis **20, 30, 40 e 50**. Cada evolução dá +5 pontos de atributo e libera a próxima camada de skills (camada 3 no 2º estágio, 4 no 3º, 5 no 4º). Os níveis são estimativa: no original a evolução era por quests em Ricarten/Pilai, mapas que não vieram no instalador. As skills das camadas 3 a 5 sem ícone no cliente original ganham um ícone gerado (dourado, violeta, vermelho).
+- **CRIAR PERSONAGEM FULL** (tela de criação, para testes): a classe escolhida já no último estágio, nível 100, 2 bilhões de ouro, todas as skills no máximo, atributos distribuídos no perfil da classe, o melhor equipamento que tem arte no jogo e poções. Itens de nível mais alto que só existem na tabela (Sword1_11, Bow20, Armor_20...) não têm ícone nem modelo e ficam de fora.
+- **Descrições originais**: as skills mostram a descrição e os efeitos de cada nível do `Skill_SubInfo` do cliente (traduzidos), com o valor do nível atual e do próximo. Os itens mostram todos os campos do `ITEM_S`: acerto, ataque mágico, absorção, HP/MP adicional, evasão, crítico, velocidade, limite de peso e resistências. Esses campos agora valem no combate (`docs/FORMULAS.md`).
+- **O que falta no instalador** (mapas, NPCs, quests, monstros, itens) e onde procurar: `docs/FALTANDO.md`.
+- **Chão e navio**: a altura do chão foi recalculada a partir do terreno 3D (o personagem não afunda mais) e o convés do navio tem saída para o porto em todos os mapas.
+
+## Controles
+- Andar: **WASD** ou setas (relativo à câmera) **ou** clique no chão · **R**: correr
+- Clique: atacar / falar com NPC / pegar item · **Tab**: próximo monstro · **F**: atacar alvo, ou falar/pegar o mais perto · **Espaço**: pular (passa por cima de cercas e obstáculos baixos)
+- Câmera: botão direito arrastando, roda = zoom, **Q/E** girar, **PageUp/PageDown** inclinar, **Home** padrão, **V** liga/desliga "seguir atrás"
+- **1..0**: barra de atalhos · **I**: inventário · **C**: personagem · **K**: skills · **M**: mapa · **N**: minimapa · **+/−**: zoom do minimapa
+- **Enter**: chat · **Esc**: fecha janelas / menu do sistema · **O**: opções de câmera e som · **T**: hora do dia
+- Botão direito (ou duplo clique): equipar/usar, tirar, comprar, vender (com a loja aberta), guardar/retirar (com o armazém aberto).
+
+## Arquitetura (pensada para ir para a Unity)
+Veja `docs/ARQUITETURA.md`. Resumo:
+- `core/` — **LaxeLore.Core**: C# puro (netstandard2.1, C# 9, sem dependências). Dados, fórmulas, personagem, inventário, armazém, skills, lojas e a **simulação do mundo**. É o mesmo código que vai rodar no servidor e dentro da Unity.
+- `scripts/` — cliente Godot em C#: só desenha o que a simulação diz e transforma clique/tecla em comando.
+  - `OrigUi.cs` monta qualquer parte da interface original a partir de `data/ui.json` (imagens, botões com estados, textos, medidores, espaços de item, caixa de mensagem).
+  - `FrontEnd.cs` (entrada), `IntroStage.cs` (cenário 3D da seleção/criação), `Hud.cs` (jogo).
+- `assets/` e `data/` — formatos abertos (glTF, PNG e JSON), lidos igual por Godot e Unity.
+  - `data/ui.json` + `assets/ui/orig/` vêm de `tools/build_ui.py`; `data/ui_strings_pt.json` são os textos da interface traduzidos (IDs do StringRes original).
+
+## Testes
+- Núcleo (sem engine): `dotnet run --project core/tests -- .`
+- Skills de todas as classes (animação e efeito): `godot --headless -s tests/SkillAnimTest.cs`
+- Evolução e personagem full (capturas): `xvfb-run godot --rendering-driver vulkan -s tests/PromoteShot.cs`
+- Cliente: `godot --headless -s tests/ClientTest.cs` (cria personagem, conversa, compra, aprende skills, armazém, luta, viaja)
+- Telas de entrada (com capturas): `xvfb-run godot --rendering-driver opengl3 -s tests/FrontShot.cs`
+- Interface do jogo (capturas): `xvfb-run godot --rendering-driver opengl3 -s tests/HudShot.cs`
+
+## Ainda não
+Quests (as 144 do jogo usam NPCs de Ricarten e Pilai, mapas que não vieram no instalador — a lista está em `data/quests.json`), grupo/clã/amigos (janela de comunidade), troca entre jogadores, aging, rede (o servidor vai usar o mesmo núcleo).
+
+Modelos, texturas e a arte da interface são da Triglow: servem para o protótipo e precisam ser trocados antes de publicar.

@@ -1,0 +1,722 @@
+{
+ "1": {
+  "name": "Fighter",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   13,
+   11,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "2": {
+  "name": "Machanicion",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   13,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "3": {
+  "name": "BladeRunner",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "4": {
+  "name": "Ranger",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   11,
+   13,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "5": {
+  "name": "Knight",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   12,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "6": {
+  "name": "Atalanta",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "7": {
+  "name": "Magician",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   10,
+   12,
+   12,
+   11
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "8": {
+  "name": "Priest",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   12,
+   10,
+   11,
+   12
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "9": {
+  "name": "Mercenary",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   13,
+   11,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "10": {
+  "name": "Defender",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   13,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "11": {
+  "name": "Slasher",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "12": {
+  "name": "Bard",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   11,
+   13,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "13": {
+  "name": "Templar",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   12,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "14": {
+  "name": "Amazon",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "15": {
+  "name": "Mage",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   10,
+   12,
+   12,
+   11
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "16": {
+  "name": "HighPriest",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   12,
+   10,
+   11,
+   12
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "17": {
+  "name": "Berserker",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   13,
+   11,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "18": {
+  "name": "Engineer",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   13,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "19": {
+  "name": "Phantom",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "20": {
+  "name": "Sniper",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   11,
+   13,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "21": {
+  "name": "Paladin",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   12,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "22": {
+  "name": "Shifter",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "23": {
+  "name": "Enchanter",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   10,
+   12,
+   12,
+   11
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "24": {
+  "name": "Bishop",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   12,
+   10,
+   11,
+   12
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "25": {
+  "name": "Warrior",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   13,
+   11,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "26": {
+  "name": "Mister",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   13,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "27": {
+  "name": "ShadowBlade",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "28": {
+  "name": "Conjurer",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   11,
+   13,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "29": {
+  "name": "Royalguard",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   12,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "30": {
+  "name": "Dryad",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "31": {
+  "name": "Sage",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   10,
+   12,
+   12,
+   11
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "32": {
+  "name": "Cardinal",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   12,
+   10,
+   11,
+   12
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "33": {
+  "name": "Warlord",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   13,
+   11,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "34": {
+  "name": "Guardian",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   13,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "35": {
+  "name": "Joker",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "36": {
+  "name": "Troubadour",
+  "tribe": "Tempskron",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   11,
+   11,
+   13,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "37": {
+  "name": "Champion",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   12,
+   11,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "38": {
+  "name": "Valkyrie",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   12,
+   11,
+   12,
+   10,
+   10
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "39": {
+  "name": "Arcane Walker",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   10,
+   12,
+   12,
+   11
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ },
+ "40": {
+  "name": "Disciple",
+  "tribe": "Morion",
+  "start_map": 40007,
+  "start_cell": [
+   181,
+   507
+  ],
+  "attrs": [
+   10,
+   12,
+   10,
+   11,
+   12
+  ],
+  "value_200": 200,
+  "points_per_level": 5
+ }
+}

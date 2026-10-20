@@ -1,0 +1,10 @@
+# Godot / .NET
+.godot/
+**/bin/
+**/obj/
+*.orig
+screenshots/
+.mono/
+# Python
+__pycache__/
+*.pyc
