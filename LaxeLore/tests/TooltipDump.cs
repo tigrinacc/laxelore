@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 namespace LaxeLore.Tests
@@ -9,7 +10,7 @@ namespace LaxeLore.Tests
         void Run()
         {
             var db = Game.I.Db;
-            foreach (var id in new[] { "11108", "32108", "51108", "51208", "51308", "11905", "31308" })
+            foreach (var id in new[] { "1111001", "1161000", "2111001", "2121001", "5111011", "5112011" }.Concat(db.Items.Values.Where(i => i.Kind is "ring" or "amulet" or "mantle" or "skillbook").GroupBy(i => i.Kind).Select(g => g.Last().Id)))
                 GD.Print("----\n" + UiKit.ItemTooltip(db.Item(id)));
             foreach (var (sid, lv) in new[] { (122, 3), (751, 1), (711, 10), (631, 0) })
                 GD.Print("----\n" + UiKit.SkillTooltip(db.Skills[sid], lv));

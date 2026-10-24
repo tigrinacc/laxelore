@@ -2,7 +2,7 @@
 
 Este documento descreve o projeto inteiro para quem vai continuar o trabalho, numa conta do Claude ou não: o que já existe, como abrir, como o código está organizado, como os dados foram tirados do jogo original e o que falta.
 
-Versão atual: **Protótipo 3.0** (outubro de 2026) — primeira versão com o mundo do cliente de dez/2008.
+Versão atual: **Protótipo 3.1** (outubro de 2026) — mundo e itens do cliente de dez/2008.
 
 ---
 
@@ -83,7 +83,7 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
   - Cada estágio libera a próxima camada de skills e dá +5 pontos.
 - **Skills:** 152 skills, com animação, efeito, som, buffs, cura, magias e golpes em área.
   - Descrição e efeitos por nível vêm do `Skill_SubInfo` original, traduzidos.
-- **Itens:** todos os campos do `ITEM_S` valem no combate: dano, acerto, ataque mágico, defesa, absorção, bloqueio, HP/MP adicional, evasão, crítico, velocidade de movimento, limite de peso e resistências.
+- **Itens (2008):** 1.915 itens do `Item` + `ITEM_N` (`build_items_2008.py`). Os efeitos (atributos, dano, defesa, crítico, regeneração, velocidade, resistências, fixos e %) valem no combate; nível exigido e linha de classe (pesada 1/2/5, leve 3/4/6, robe 7/8) são checados ao equipar. Lojas originais do `NPCShop` por título do NPC (`data/shops_by_title.json`).
 - **Sons:** música por mapa, golpes por tipo de arma, vozes masculina e feminina, monstros, skills, passos e interface. Volumes ficam nas opções.
 - **Jogabilidade:**
   - pulo;
@@ -185,8 +185,14 @@ No cliente 2008 cada mapa é uma pasta `resource/Object/map/<10001..>` com `map.
 ### Tabelas do cliente 2008 (`language/korea/Param.pda`, 67 tabelas)
 Decifradas: `Map`, `Monster` (+612 nível, +616 modelo, +672 escala), `NPC` (+36 modelo, +72.. peças, +88 ícone),
 `PORTAL`, `Promotion`, `Collect`, `Speech`, `Sky`, `BGM`, `NPC_ICON`, `USEREXPERIENCE` (offsets em `build_2008.py`).
-Por decifrar: `Item`/`ITEM_N`, `SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTask`, `NPCDialog`,
-`NPCShop`, `Crafting`, `Intensify*`, `SetItem`, `CreateCharacter`, `Hair*`, `SkinModel`, `AniInfo`, `Message`.
+Decifradas na 3.1: `Item`, `ITEM_N`, `StateEffect`, `IconImage`, `SkinModel`, `NPCShop`, `CreateCharacter` (offsets em `build_items_2008.py`).
+Por decifrar: `SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTask`, `NPCDialog`,
+`Crafting`, `Intensify*`, `SetItem`, `Hair*`, `AniInfo`, `Message`.
+
+### `ITEM_N` (212 bytes)
+- `+8` u16 nível exigido, `+12` classe do item (2 lança, 3 duas mãos, 4 uma mão, 5 escudo, 6 acessório, 7 pesada, 8 leve, 9 robe, 10 joia, 11 consumível, 12 quest, 14 material), `+18` durabilidade, `+20` pilha, `+24` preço, `+40` peso.
+- 5 blocos de efeito a partir de `+88` (24 bytes): u16 código `StateEffect`, u8 1 = base / 0 = %, `+6` valor mín., `+10` valor máx., `+20` duração em ms.
+- Ícones: `IconImage` aponta para folhas `UI/Item/*.DDS` de 1024 px em células de 64 px (`col | lin<<16`).
 
 ### Tabelas `.PDA`
 - **Cabeçalho:** `u8 versão | u32 n | nome[256] | u32 (linhas<<8 | colunas) | u8 | linhas`.
@@ -224,7 +230,9 @@ id, nome, 6 linhas de efeito com `%d` (uma por bloco do Skill_S) e a descrição
   estágio libera são PROJETO (`ClassDef.PromoteLevel`, `Character.MaxSkillTier`). A quest de evolução ainda não existe.
 - **Atributos de 108 dos 146 monstros:** o cliente de 2008 não traz as estatísticas; são estimadas pelo nível
   (`build_2008.py: estimate_attrs`). Os outros 38 usam o `MONSTER_S` do cliente inglês de ago/2008.
-- **Lojas:** até os itens de 2008 entrarem, as lojas vendem as listas de 2007 por papel do NPC (`data/shops_by_role.json`).
+- **Lojas:** as listas são as originais (`NPCShop`); a ligação título do NPC → loja (`SHOP_OF_TITLE`) é dedução.
+- **Itens iniciais** dos Mechanician, Blade Runner e Atalanta (o `CreateCharacter` só tem as classes 1, 3, 4, 7 e 8) e as poções iniciais.
+- **Linha de classe das armaduras** (pesada/leve/robe) e o peso de cada efeito no combate (`Formulas.Make`).
 - **Rotas de navio para as ilhas malignas** (50201/50202).
 - **Drops** (o MONSTER_S só tem o que o monstro veste).
 - **Papel de alguns sons de interface** (clique, nível, viagem).
@@ -251,8 +259,8 @@ Lista completa e fontes em `docs/FALTANDO.md`.
   - rede: servidor com o mesmo `core/` (o emulador Python antigo do cliente original está em `TUTORIAL.md`).
 
 ### Próximos passos sugeridos
-1. Itens de 2008: decifrar `ITEM_N` (atributos) e ligar `Item` (nome, modelo, ícone); depois `NPCShop` nas lojas.
-2. Skills e quests de 2008 (`SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTask`), começando pela quest de evolução em Mioden.
+1. Skills de 2008 e livros de skill (os 810 livros já estão nos itens, mas ainda não ensinam nada).
+2. Quests de 2008 (`SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTask`), começando pela quest de evolução em Mioden.
 3. Servidor: hospedar `Simulation` num processo .NET com rede. Os comandos e eventos já são o protocolo.
 4. Trocar a arte por arte própria antes de publicar.
 
@@ -287,3 +295,4 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 | 2.6 | Evolução de classe, CRIAR PERSONAGEM FULL, nível máximo |
 | 2.7 | Apagar personagem consertado; stats do ITEM_S corretos e aplicados; descrições originais das skills traduzidas; texturas das armas Lv08 recuperadas; auto-alvo; levantamento do que falta |
 | 3.0 | **Mundo do cliente 2008**: 6 mapas, 146 monstros, 172 NPCs (guardas patrulhando), portos novos, Mioden, níveis oficiais de evolução, curva de EXP de 2008, minimapas de 2008, monstros desenhados só por perto |
+| 3.1 | **Itens de 2008**: 1.915 itens com ícone, modelo e peças dos dois gêneros, efeitos do `ITEM_N`, nível e classe exigidos, 10 lojas originais, equipamento inicial do `CreateCharacter` |

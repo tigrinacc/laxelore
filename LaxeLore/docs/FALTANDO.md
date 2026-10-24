@@ -13,12 +13,12 @@ como fonte principal. Ele é bem mais completo que o instalador de 2007 (382 MB)
 | Navios | **Feito.** 4 portos da tabela `PORTAL` (Ilha ↔ Floresta do Vento, Floresta do Crepúsculo, Mioden) + 2 rotas PROJETO para as ilhas malignas |
 | Evolução de classe | **Feito (níveis).** Níveis oficiais 20/40/60/80 da tabela `Promotion`. A quest de evolução em Mioden ainda não |
 | Curva de EXP | **Feito.** `USEREXPERIENCE` de 2008 (100 níveis) |
-| Itens | Pendente. `Item` (1.936 linhas: nome, modelo, ícone, descrição) + `ITEM_N` (atributos, ainda por decifrar). Hoje o jogo usa os itens de 2007; as lojas usam as listas de 2007 por papel do NPC (`data/shops_by_role.json`) |
-| Skills | Pendente. `SkillBase`, `SKILL_N` (835), `SkillTree` (810), livros de skill (itens 71xxxxx) |
+| Itens | **Feito (3.1).** 1.915 itens (`Item` + `ITEM_N`): nome traduzido, ícone, modelo, peças de homem e mulher, efeitos, nível e classe exigidos. 10 lojas originais (`NPCShop`) e equipamento inicial (`CreateCharacter`). Descrições em coreano ainda não traduzidas; as linhas "드랍용" (modelos de item no chão) não viram itens |
+| Skills | Pendente. `SkillBase`, `SKILL_N` (835), `SkillTree` (810); os 810 livros de skill já são itens, mas ainda não ensinam |
 | Quests | Pendente. `Quest` (182), `QuestContent` (2.155 textos), `QuestTask` (524), `NPCDialog`/`NPCDialogTask` |
 | Coleta e criação | Pendente. `Collect` (6 plantas/lenha, 840 pontos nos mapas, em `data/collect.json`), `Crafting` (296 receitas) |
 | Refinamento | Pendente. `Intensify`, `IntensifyEffect`, `IntensifyMaterail`, `SetItem` |
-| Personagens | Pendente. `CreateCharacter`, `Hair*`, `SkinModel` e quase 4× mais peças de armadura feminina no cliente novo (167 contra 45) |
+| Personagens | Parcial. Peças de armadura de 2008 dos dois gêneros (`SkinModel`, 387 modelos) já no jogo. Faltam `Hair*` e os rostos/cabelos novos |
 | Sons | Parcial. Músicas de 2008 já no jogo; `Snd_*` de 2008 (monstros novos) ainda não |
 | Interface | Pendente. O `GameUI.UID` de 2008 tem janelas novas (quests, árvore de skills, criação, refinamento, PvP) |
 | Monstros falando | Dados prontos (`data/speech.json`: falas ao ficar parado, ao ser atacado, ao morrer). Falta mostrar no jogo |

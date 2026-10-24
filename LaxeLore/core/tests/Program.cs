@@ -46,7 +46,7 @@ static class Program
         Console.WriteLine("== fórmulas");
         Check(Formulas.MagicSpread(10) == (7f, 13f), "dispersão mágica original 10 -> 7..13");
         var sh = c.MakeSheet(db);
-        Check(sh.MaxHp > 40 && sh.DmgMax > sh.DmgMin, $"ficha: HP {sh.MaxHp} dano {sh.DmgMin}-{sh.DmgMax}");
+        Check(sh.MaxHp > 40 && sh.DmgMax >= sh.DmgMin && sh.DmgMax > 0, $"ficha: HP {sh.MaxHp} dano {sh.DmgMin}-{sh.DmgMax}");
 
         Console.WriteLine("== simulação no mapa inicial");
         var map = db.Maps[c.MapId];
@@ -258,6 +258,16 @@ static class Program
             Check(err == "", $"{fc.Class(db).Name}: {nCasts} skills das camadas 3-5 usadas {err}");
         }
 
+
+        Console.WriteLine("== itens de 2008");
+        Check(db.Items.Count > 1500 && db.StatNames.ContainsKey(10000), $"{db.Items.Count} itens, {db.StatNames.Count} nomes de efeito");
+        var shopNpcs = db.Npcs.Values.Where(n => n.Shop.Count > 0).ToList();
+        Check(shopNpcs.Count >= 15 && shopNpcs.All(n => n.Shop.All(i => db.Item(i) != null)), $"{shopNpcs.Count} NPCs com loja, todos os itens existem");
+        var heavy = db.Item("2111001");
+        Check(heavy != null && Formulas.CanEquip(heavy, 1, db.Classes[1].Attrs, 1) == "" && Formulas.CanEquip(heavy, 1, db.Classes[7].Attrs, 7) != "",
+              "armadura pesada: Fighter veste, Magician não");
+        var high = db.Items.Values.FirstOrDefault(i => i.IsEquip && i.ReqLevel >= 30);
+        Check(high != null && Formulas.CanEquip(high, 1, db.Classes[1].Attrs) != "", $"nível exigido respeitado ({high?.Name}, nível {high?.ReqLevel})");
 
         Console.WriteLine("== patrulha de NPC (Mioden)");
         {

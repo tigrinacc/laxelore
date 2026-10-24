@@ -1,4 +1,4 @@
-# LaxeLore — Protótipo 3.0 (Godot 4.4 .NET + núcleo C#)
+# LaxeLore — Protótipo 3.1 (Godot 4.4 .NET + núcleo C#)
 
 ## Como abrir
 1. Instale o **.NET SDK 8** (dotnet.microsoft.com) e o **Godot 4.4.1 .NET** (a versão "Godot Engine - .NET", não a padrão).
@@ -12,13 +12,14 @@
   - **Arrastar e soltar**: itens entre inventário, equipamento, loja e armazém; skills e poções para a barra de atalhos.
 - **Mundo do cliente de dez/2008 (v1.0.337)**: começa na **Ilha dos Espíritos**; de navio com o capitão Spankle vai à **Floresta Canção do Vento**, **Floresta Canção do Crepúsculo** e à cidade de **Mioden**. As ilhas "malignas" (**Ilha dos Espíritos Malignos** e **Floresta Canção da Tempestade**) também estão no capitão (rota PROJETO: o cliente não tem porto para elas).
 - **172 NPCs** nos lugares e ângulos originais (Mioden tem 105, com guardas que patrulham), **146 tipos de monstro** e 4.866 monstros nos mapas. Só os monstros a menos de 70 m ganham modelo 3D (o jogo original também só desenhava os de perto).
-- Montado por `tools/build_2008.py` (toolkit) a partir do cliente de 2008. Itens, skills, quests e interface ainda são os de 2007 enquanto a migração continua (`docs/FALTANDO.md`).
+- Montado por `tools/build_2008.py` (toolkit) a partir do cliente de 2008. Skills, quests e interface ainda são os de 2007 enquanto a migração continua (`docs/FALTANDO.md`).
+- **Itens de 2008** (3.1, `tools/build_items_2008.py`): 1.915 itens (764 equipamentos: 13 tipos de arma, armaduras pesadas, leves e robes, mantos, anéis, amuletos, sheltoms), com nome traduzido, ícone, modelo, peças do homem e da mulher e os atributos da tabela `ITEM_N`. Cada armadura só serve para a sua linha de classes e cada item pede o nível original. As 10 lojas originais (`NPCShop`) estão nos NPCs certos e cada classe começa com o equipamento da tabela `CreateCharacter`.
 - **Lojas**, **armazém da conta** (todos os seus personagens usam o mesmo; `user://warehouse.json`), **mestres de skills**.
 - **Skills** das 8 classes (camadas 1 e 2), equipamento visível, drops, poções, efeitos, fórmulas.
 - **Músicas e sons originais** (`assets/sound`, mapa em `data/sounds.json`, gerado por `tools/build_sounds.py`): música da entrada e de cada mapa (troca suave), golpes por tipo de arma (acerto, crítico, bloqueio, erro), gritos/dor/morte do personagem (voz masculina e feminina), sons de cada monstro (ataque, dano, morte), skills com som próprio, passos, cliques e sons de interface (subir de nível, pegar item, viagem). Volumes (geral, música, efeitos, vozes) nas opções (**O**), salvos em `user://audio.json`. O papel exato de alguns sons de interface é uma estimativa.
 - **Evolução de classe**: cada uma das 8 classes tem 4 evoluções (Fighter → Mercenary → Berserker → Warrior → Warlord, Knight → Templar → Paladin → Royal Guard → Champion...). Fale com o mestre de skills da sua classe: **Evoluir para...** nos níveis **20, 40, 60 e 80** (tabela `Promotion` do cliente 2008). Cada evolução dá +5 pontos de atributo e libera a próxima camada de skills (camada 3 no 2º estágio, 4 no 3º, 5 no 4º). No original a 1ª evolução era por quest com o mestre em Mioden; a quest ainda não está no jogo. As skills das camadas 3 a 5 sem ícone no cliente original ganham um ícone gerado (dourado, violeta, vermelho).
 - **CRIAR PERSONAGEM FULL** (tela de criação, para testes): a classe escolhida já no último estágio, nível 100, 2 bilhões de ouro, todas as skills no máximo, atributos distribuídos no perfil da classe, o melhor equipamento que tem arte no jogo e poções. Itens de nível mais alto que só existem na tabela (Sword1_11, Bow20, Armor_20...) não têm ícone nem modelo e ficam de fora.
-- **Descrições originais**: as skills mostram a descrição e os efeitos de cada nível do `Skill_SubInfo` do cliente (traduzidos), com o valor do nível atual e do próximo. Os itens mostram todos os campos do `ITEM_S`: acerto, ataque mágico, absorção, HP/MP adicional, evasão, crítico, velocidade, limite de peso e resistências. Esses campos agora valem no combate (`docs/FORMULAS.md`).
+- **Descrições originais**: as skills mostram a descrição e os efeitos de cada nível do `Skill_SubInfo` do cliente (traduzidos), com o valor do nível atual e do próximo. Os itens mostram a lista de efeitos do `ITEM_N` (atributos, dano, defesa, crítico, regeneração, resistências, valores fixos e %), o nível exigido e as classes. Esses efeitos valem no combate (`docs/FORMULAS.md`).
 - **O que falta** (andamento da migração para 2008 e o que nem o cliente de 2008 traz): `docs/FALTANDO.md`.
 - **Chão e navio**: a altura do chão foi recalculada a partir do terreno 3D (o personagem não afunda mais) e o convés do navio tem saída para o porto em todos os mapas.
 
@@ -49,6 +50,6 @@ Veja `docs/ARQUITETURA.md`. Resumo:
 - Interface do jogo (capturas): `xvfb-run godot --rendering-driver opengl3 -s tests/HudShot.cs`
 
 ## Ainda não
-Itens, skills, quests (182), coleta, criação e refinamento do cliente de 2008 (próximas etapas da migração), grupo/clã/amigos (janela de comunidade), troca entre jogadores, aging, rede (o servidor vai usar o mesmo núcleo).
+Skills e livros de skill, quests (182), coleta, criação e refinamento do cliente de 2008 (próximas etapas da migração), grupo/clã/amigos (janela de comunidade), troca entre jogadores, aging, rede (o servidor vai usar o mesmo núcleo).
 
 Modelos, texturas e a arte da interface são da Triglow: servem para o protótipo e precisam ser trocados antes de publicar.

@@ -202,41 +202,65 @@ namespace LaxeLore
             ["one-hand sword"] = "espada de uma mão", ["one-hand axe"] = "machado de uma mão", ["one-hand mace"] = "maça de uma mão",
             ["claw"] = "garra", ["javelin"] = "lança", ["two-hand sword"] = "espada de duas mãos", ["two-hand axe"] = "machado de duas mãos",
             ["two-hand hammer"] = "martelo de duas mãos", ["scythe"] = "foice", ["bow"] = "arco", ["crossbow"] = "besta", ["staff"] = "cajado",
-            ["shield"] = "escudo", ["armor"] = "armadura", ["robe"] = "robe", ["gauntlet"] = "manopla", ["glove"] = "luva",
-            ["sabaton"] = "sabaton", ["boots"] = "botas", ["circlet"] = "tiara", ["belt"] = "cinto", ["ring"] = "anel",
-            ["amulet"] = "amuleto", ["sheltom"] = "sheltom", ["health potion"] = "poção de HP", ["mana potion"] = "poção de MP", ["misc"] = "outro",
+            ["shield"] = "escudo", ["armor"] = "armadura pesada", ["robe"] = "robe", ["gauntlet"] = "manopla", ["glove"] = "luvas de tecido",
+            ["sabaton"] = "sabaton", ["boots"] = "botas de tecido", ["circlet"] = "tiara", ["belt"] = "cinto", ["ring"] = "anel",
+            ["light armor"] = "armadura leve", ["light gloves"] = "luvas leves", ["light boots"] = "botas leves", ["mantle"] = "manto",
+            ["amulet"] = "amuleto", ["sheltom"] = "sheltom", ["health potion"] = "poção de HP", ["mana potion"] = "poção de MP",
+            ["skillbook"] = "livro de skill", ["material"] = "material", ["quest"] = "item de missão", ["misc"] = "outro",
         };
 
         /// <summary>
-        /// Tooltip com os campos do original (StringRes 89–133: Attack Damage, Defense Power, Attack Range,
-        /// Att.Speed, Block Rating, Additional HP/MP, Evasion, Accuracy, Speed, weight limit, resistências...).
+        /// Tooltip no estilo do original. Itens de 2008 trazem a lista de efeitos (ITEM_N: código StateEffect,
+        /// base ou %, valor mínimo e máximo); os nomes vêm de data/stat_names.json. Itens antigos usam os campos fixos.
         /// </summary>
         public static string ItemTooltip(ItemDef it)
         {
+            var db = Game.I?.Db;
             var t = $"{it.Name}\n[{(KindPt.TryGetValue(it.Kind, out var k) ? k : it.Kind)}]";
-            if (it.AtkMax > 0) t += $"\nDano: {it.AtkMin}-{it.AtkMax}\nVel. ataque: {it.Speed / 100f:0.0}\nAlcance: {it.Range}";
-            if (it.AttackRating > 0) t += $"\nAcerto: +{it.AttackRating}";
-            if (it.Magic > 0) t += $"\nAtaque mágico: +{it.Magic}";
-            if (it.Defense > 0) t += $"\nDefesa: {it.Defense}";
-            if (it.Absorb > 0) t += $"\nAbsorção: {it.Absorb}";
-            if (it.Block > 0) t += $"\nBloqueio: {it.Block}%";
-            if (it.AddHp > 0) t += $"\nHP adicional: +{it.AddHp}";
-            if (it.AddMp > 0) t += $"\nMP adicional: +{it.AddMp}";
-            if (it.Avoid > 0) t += $"\nEvasão: +{it.Avoid}%";
-            if (it.BonusValue > 0)
-                t += it.BonusType switch
+            if (it.Effects.Count > 0 && db != null)
+            {
+                if (it.AtkMax > 0) t += $"\nVel. ataque: {it.Speed / 100f:0.0}   Alcance: {it.Range}";
+                foreach (var e in it.Effects)
                 {
-                    1 => $"\nAcerto adicional: +{it.BonusValue}",
-                    2 => $"\nVelocidade de movimento: +{it.BonusValue}%",
-                    4 => $"\nCrítico: +{it.BonusValue}%",
-                    _ => "",
-                };
-            if (it.Carry > 0) t += $"\nLimite de peso: +{it.Carry}";
-            if (it.Resist.Any(r => r > 0))
-                t += $"\nResistência: terra {it.Resist[0]} · água {it.Resist[1]} · fogo {it.Resist[2]} · vento {it.Resist[3]}";
-            if (it.Hp > 0) t += $"\nRecupera HP: {it.Hp:0}";
-            if (it.Mp > 0) t += $"\nRecupera MP: {it.Mp:0}";
-            if (it.Durability > 0 && !it.IsPotion) t += $"\nDurabilidade: {it.Durability}/{it.Durability}";
+                    if (e.Length < 3 || e[0] == 13200) continue;
+                    string name = db.StatNames.TryGetValue(e[0], out var n) ? n : $"Efeito {e[0]}";
+                    bool pct = e.Length > 1 && e[1] == 1;
+                    int v1 = e[2], v2 = e.Length > 3 ? e[3] : 0;
+                    if (e[0] == 11100) { t += $"\nTeleporte: {(db.Maps.TryGetValue(v1, out var md) ? md.Name : v1.ToString())}"; continue; }
+                    string val = v2 > v1 ? $"{v1}-{v2}" : (v1 >= 0 && !(e[0] >= 13120 && e[0] <= 13140) && e[0] < 11000 ? "+" : "") + v1;
+                    t += $"\n{name}: {val}{(pct ? "%" : "")}";
+                }
+            }
+            else
+            {
+                if (it.AtkMax > 0) t += $"\nDano: {it.AtkMin}-{it.AtkMax}\nVel. ataque: {it.Speed / 100f:0.0}\nAlcance: {it.Range}";
+                if (it.AttackRating > 0) t += $"\nAcerto: +{it.AttackRating}";
+                if (it.Magic > 0) t += $"\nAtaque mágico: +{it.Magic}";
+                if (it.Defense > 0) t += $"\nDefesa: {it.Defense}";
+                if (it.Absorb > 0) t += $"\nAbsorção: {it.Absorb}";
+                if (it.Block > 0) t += $"\nBloqueio: {it.Block}%";
+                if (it.AddHp > 0) t += $"\nHP adicional: +{it.AddHp}";
+                if (it.AddMp > 0) t += $"\nMP adicional: +{it.AddMp}";
+                if (it.Avoid > 0) t += $"\nEvasão: +{it.Avoid}%";
+                if (it.BonusValue > 0)
+                    t += it.BonusType switch
+                    {
+                        1 => $"\nAcerto adicional: +{it.BonusValue}",
+                        2 => $"\nVelocidade de movimento: +{it.BonusValue}%",
+                        4 => $"\nCrítico: +{it.BonusValue}%",
+                        _ => "",
+                    };
+                if (it.Carry > 0) t += $"\nLimite de peso: +{it.Carry}";
+                if (it.Resist.Any(r => r > 0))
+                    t += $"\nResistência: terra {it.Resist[0]} · água {it.Resist[1]} · fogo {it.Resist[2]} · vento {it.Resist[3]}";
+                if (it.Hp > 0) t += $"\nRecupera HP: {it.Hp:0}";
+                if (it.Mp > 0) t += $"\nRecupera MP: {it.Mp:0}";
+            }
+            if (it.Durability > 0 && !it.IsPotion && it.Stack <= 1) t += $"\nDurabilidade: {it.Durability}/{it.Durability}";
+            if (it.ReqLevel > 1) t += $"\nNível necessário: {it.ReqLevel}";
+            if (it.Classes.Count > 0 && db != null)
+                t += "\nClasses: " + string.Join(", ", it.Classes.Select(c => db.Classes.TryGetValue(c, out var cd) ? cd.Name : c.ToString()));
+            if (it.Stack > 1) t += $"\nAcumula até {it.Stack}";
             t += $"\nPeso: {it.Weight}   Preço: {it.Price}";
             return t;
         }

@@ -68,13 +68,15 @@ namespace LaxeLore.Core.Model
             {
                 var it = db.Item(id);
                 if (it == null) continue;
-                if (it.IsEquip && !c.Equip.ContainsKey(it.Slot) && Formulas.CanEquip(it, 1, c.Attrs) == "")
+                if (it.IsEquip && !c.Equip.ContainsKey(it.Slot) && Formulas.CanEquip(it, 1, c.Attrs, cls.BaseClass) == "")
                     c.Equip[it.Slot] = id;
                 else c.Inventory.Add(id);
             }
             // masteries básicas e skills de nível 1 começam "conhecidas" no nível 0 (precisa aprender no mestre)
-            c.Hotbar[6] = "item:71111";
-            c.Hotbar[7] = "item:71211";
+            var hpPot = c.Inventory.FirstOrDefault(i => db.Item(i) is ItemDef p && p.IsPotion && p.Hp > 0);
+            var mpPot = c.Inventory.FirstOrDefault(i => db.Item(i) is ItemDef p && p.IsPotion && p.Mp > 0);
+            if (hpPot != null) c.Hotbar[6] = "item:" + hpPot;
+            if (mpPot != null) c.Hotbar[7] = "item:" + mpPot;
             return c;
         }
 
@@ -132,7 +134,7 @@ namespace LaxeLore.Core.Model
             if (index < 0 || index >= Inventory.Count) return "";
             var id = Inventory[index];
             var it = db.Item(id);
-            var why = Formulas.CanEquip(it, Level, Attrs);
+            var why = Formulas.CanEquip(it, Level, Attrs, Class(db)?.BaseClass ?? 0);
             if (why != "") return $"{it?.Name}: {why}";
             Inventory.RemoveAt(index);
             var w = Weapon(db);

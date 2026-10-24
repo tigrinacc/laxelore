@@ -978,7 +978,7 @@ namespace LaxeLore
                 var s = bag[k];
                 var it = i < C.Inventory.Count ? Db.Item(C.Inventory[i]) : null;
                 s.Icon = UiKit.ItemIcon(it);
-                s.Dim = it != null && it.IsEquip && Formulas.CanEquip(it, C.Level, C.Attrs) != "";
+                s.Dim = it != null && it.IsEquip && Formulas.CanEquip(it, C.Level, C.Attrs, C.Class(Db)?.BaseClass ?? 0) != "";
                 string extra = "";
                 if (it != null)
                 {
@@ -987,7 +987,7 @@ namespace LaxeLore
                     else if (it.IsPotion) extra = "\n\n(botão direito: usar   Shift+botão direito: pôr na barra)";
                     else
                     {
-                        string why = Formulas.CanEquip(it, C.Level, C.Attrs);
+                        string why = Formulas.CanEquip(it, C.Level, C.Attrs, C.Class(Db)?.BaseClass ?? 0);
                         extra = why == "" ? "\n\n(botão direito ou arrastar: equipar)" : $"\n({why})";
                         if (C.Equip.TryGetValue(it.Slot, out var cur) && Db.Item(cur) is ItemDef ci) extra += "\n\n— Equipado agora —\n" + UiKit.ItemTooltip(ci);
                     }
@@ -1057,7 +1057,7 @@ namespace LaxeLore
                 var it = Db.Item(ShopItem(k));
                 s.Icon = UiKit.ItemIcon(it);
                 s.Dim = it != null && it.Price > C.Gold;
-                string why = it != null && it.IsEquip ? Formulas.CanEquip(it, C.Level, C.Attrs) : "";
+                string why = it != null && it.IsEquip ? Formulas.CanEquip(it, C.Level, C.Attrs, C.Class(Db)?.BaseClass ?? 0) : "";
                 s.TooltipText = it == null ? "" : UiKit.ItemTooltip(it) + $"\n\nPreço: {it.Price} ouro" + (why != "" ? $"\n({why})" : "") + "\n(botão direito ou arrastar: comprar)";
                 s.QueueRedraw();
             }

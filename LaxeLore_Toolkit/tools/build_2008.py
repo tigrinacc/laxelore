@@ -356,6 +356,8 @@ def main():
     old_npcs = json.load(open(npath)) if os.path.exists(npath) else {}
     npc_out = {k: v for k, v in old_npcs.items() if a.maps and int(k) in npcs}
     # lojas: os itens de 2008 ainda não foram convertidos; usa as listas de 2007 por papel (PROVISÓRIO)
+    st_path = os.path.join(proj, "data", "shops_by_title.json")
+    shop_by_title = {k: v for k, v in json.load(open(st_path)).items() if not k.startswith("_")} if os.path.exists(st_path) else {}
     sp_path = os.path.join(proj, "data", "shops_by_role.json")
     shop_by_role = {k: v for k, v in json.load(open(sp_path)).items() if not k.startswith("_")} if os.path.exists(sp_path) else {}
     model_info = {}
@@ -456,7 +458,9 @@ def main():
         sp = speech.get(str(nid))
         # fala perto do jogador: "chamando" (4); senão o resmungo (0)
         n["speech_ko"] = (sp.get("4") or sp.get("0") or {}).get("lines_ko", []) if sp else []
-        if n["role"] in shop_by_role:
+        if n.get("title_ko") in shop_by_title:          # lojas originais de 2008 (build_items_2008.py)
+            n["shop"] = shop_by_title[n["title_ko"]]
+        elif not shop_by_title and n["role"] in shop_by_role:
             n["shop"] = shop_by_role[n["role"]]
         if not a.no_models:
             try:

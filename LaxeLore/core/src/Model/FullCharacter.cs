@@ -63,44 +63,32 @@ namespace LaxeLore.Core.Model
             c.Hp = c.Mp = -1;   // enche ao entrar
         }
 
-        /// <summary>Prefixo do id (id/100) da arma inicial da classe: 112 machado, 115 garra, 127 arco, 128 cajado...</summary>
-        static string Family(string id) => id != null && id.Length >= 3 ? id.Substring(0, 3) : "";
-
         /// <summary>
-        /// Só itens com arte no cliente: muitos itens de nível alto (Sword1_11, Bow20, Armor_20...) existem
-        /// só na tabela ITEM_S, sem ícone nem modelo 3D, e ficariam invisíveis.
+        /// Só itens com arte no cliente (ícone e, para armas e escudos, modelo 3D).
         /// </summary>
         public static bool HasArt(ItemDef i) => i.Icon != "" && (i.Slot != "weapon" && i.Slot != "shield" || i.Model != "");
 
-        static bool Caster(ClassDef baseCls) => baseCls.Id == 7 || baseCls.Id == 8;
-
-        /// <summary>O melhor item de cada parte, pela "família" (tipo) e pelo maior tier/nível exigido.</summary>
-        public static List<string> BestGear(GameDb db, ClassDef baseCls)
+        /// <summary>
+        /// O melhor item de cada parte que a classe pode vestir: mesmo tipo da arma inicial, maior nível exigido
+        /// (até o nível do personagem), depois o maior valor.
+        /// </summary>
+        public static List<string> BestGear(GameDb db, ClassDef baseCls, int level = 100)
         {
             var outp = new List<string>();
             ItemDef Best(Func<ItemDef, bool> pick, Func<ItemDef, double> score)
-                => db.Items.Values.Where(i => i.IsEquip && HasArt(i) && pick(i))
-                     .OrderByDescending(i => i.Tier).ThenByDescending(i => i.Price).ThenByDescending(score).ThenBy(i => i.Id)
+                => db.Items.Values.Where(i => i.IsEquip && HasArt(i) && i.ReqLevel <= level &&
+                                              (i.Classes.Count == 0 || i.Classes.Contains(baseCls.Id)) && pick(i))
+                     .OrderByDescending(i => i.ReqLevel).ThenByDescending(score).ThenByDescending(i => i.Price).ThenBy(i => i.Id)
                      .FirstOrDefault();
 
             var start = baseCls.StartItems.Select(db.Item).Where(i => i != null && i.IsEquip).ToList();
             var w0 = start.FirstOrDefault(i => i.Slot == "weapon");
-            var weapon = w0 != null ? Best(i => i.Slot == "weapon" && Family(i.Id) == Family(w0.Id), i => i.AtkMax + i.AtkMin) : null;
+            var weapon = w0 != null ? Best(i => i.Slot == "weapon" && i.Kind == w0.Kind, i => i.AtkMax + i.AtkMin + i.Magic) : null;
             if (weapon != null) outp.Add(weapon.Id);
             bool shield = start.Any(i => i.Slot == "shield") && weapon != null && !weapon.TwoHanded;
             if (shield && Best(i => i.Slot == "shield", i => i.Defense + i.Block) is ItemDef sh) outp.Add(sh.Id);
-
-            bool caster = Caster(baseCls);
-            var body = Best(i => i.Slot == "body" && i.Kind == (caster ? "robe" : "armor"), i => i.Defense)
-                       ?? Best(i => i.Slot == "body", i => i.Defense);
-            if (body != null) outp.Add(body.Id);
-            foreach (var (slot, melee, magic) in new[] { ("arms", "gauntlet", "glove"), ("feet", "sabaton", "boots") })
-            {
-                var it = Best(i => i.Slot == slot && i.Kind == (caster ? magic : melee), i => i.Defense) ?? Best(i => i.Slot == slot, i => i.Defense);
-                if (it != null) outp.Add(it.Id);
-            }
-            foreach (var slot in new[] { "head", "belt", "ring", "amulet" })
-                if (Best(i => i.Slot == slot, i => i.Defense + i.Bonus) is ItemDef it) outp.Add(it.Id);
+            foreach (var slot in new[] { "body", "arms", "feet", "head", "belt", "ring", "amulet" })
+                if (Best(i => i.Slot == slot, i => i.Defense + i.Block + i.AddHp + i.Carry + i.HpRegen + i.Crit) is ItemDef it) outp.Add(it.Id);
             return outp;
         }
     }

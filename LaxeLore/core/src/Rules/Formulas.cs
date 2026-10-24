@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using LaxeLore.Core.Data;
 
@@ -56,6 +57,7 @@ namespace LaxeLore.Core.Rules
             public static float MagicPerInt = 0.5f;            // magia: valor da skill + Int/2
             public static float CarryBase = 60, CarryPerStr = 2, CarryPerHealth = 1, CarryPerLevel = 2;   // limite de peso
             public static float EvasionMax = 0.5f;             // evasão dos amuletos: no máximo 50%
+            public static float ItemRegenK = 0.1f;             // "Regeneração de HP/MP +N" dos anéis 2008: N/10 por segundo (PROJETO)
         }
 
         /// <summary>ORIGINAL (cliente, SC_bStatModifiedInfo): dispersão do dano mágico.</summary>
@@ -84,12 +86,21 @@ namespace LaxeLore.Core.Rules
             var w = db.Item(wid);
             var sh = db.Item(sid);
             float defense = 0, hpBonus = 0, mpBonus = 0, ar = 0, magic = 0, absorb = 0, avoid = 0, carry = 0, crit = 0, move = 0;
+            float hpRegen = 0, mpRegen = 0, itemDmgPct = 0, itemDefPct = 0;
             var resist = new float[4];
+            // atributos extras do equipamento (cliente 2008) entram antes de tudo
+            var eqAttrs = (int[])a.Clone();
+            foreach (var kv in equip)
+                if (db.Item(kv.Value) is ItemDef ia)
+                    for (int i = 0; i < 5 && i < eqAttrs.Length; i++) eqAttrs[i] += ia.AttrBonus[i];
+            a = eqAttrs;
             foreach (var kv in equip)
             {
                 var it = db.Item(kv.Value);
                 if (it == null) continue;
                 defense += it.Defense;
+                crit += it.Crit; move += it.MoveSpeed; hpRegen += it.HpRegen; mpRegen += it.MpRegen;
+                itemDmgPct += it.DamagePct; itemDefPct += it.DefensePct;
                 hpBonus += it.AddHp; mpBonus += it.AddMp;
                 ar += it.AttackRating; magic += it.Magic; absorb += it.Absorb; avoid += it.Avoid; carry += it.Carry;
                 for (int i = 0; i < 4; i++) resist[i] += it.Resist[i];
@@ -116,18 +127,18 @@ namespace LaxeLore.Core.Rules
                 s.DmgMin = mm.min; s.DmgMax = mm.max;
             }
             else { s.DmgMin = w.AtkMin + bonus; s.DmgMax = w.AtkMax + bonus; }
-            float mult = 1f + (dmgBonusPct + masteryPct) / 100f;
+            float mult = 1f + (dmgBonusPct + masteryPct + itemDmgPct) / 100f;
             s.DmgMin *= mult; s.DmgMax *= mult;
             s.DamageBonusPct = dmgBonusPct; s.DefenseBonusPct = defBonusPct;
-            s.Defense = (defense + a[Attr.Agi] * F.DefPerAgi + level * F.DefPerLevel) * (1f + defBonusPct / 100f);
+            s.Defense = (defense + a[Attr.Agi] * F.DefPerAgi + level * F.DefPerLevel) * (1f + (defBonusPct + itemDefPct) / 100f);
             s.AttackRating = a[Attr.Agi] * F.ArPerAgi + level * F.ArPerLevel + ar;
             s.DefenseRating = a[Attr.Agi] * F.DrPerAgi + level * F.DrPerLevel + defense;
             s.Crit = F.CritBase + a[Attr.Agi] * F.CritPerAgi + crit / 100f;
             s.Block = sh != null ? sh.Block * F.BlockPerValue + a[Attr.Agi] * F.BlockPerAgi : 0f;
             s.Speed = (w != null && w.Speed > 0 ? w.Speed : F.UnarmedSpeed) / 1000f;
             s.Range = Math.Max(F.MeleeMinM, (w != null ? w.Range : 0) * F.RangeMPerUnit);
-            s.HpRegen = F.HpRegen + a[Attr.Health] * F.HpRegenPerHealth;
-            s.MpRegen = F.MpRegen + a[Attr.Spirit] * F.MpRegenPerSpirit;
+            s.HpRegen = F.HpRegen + a[Attr.Health] * F.HpRegenPerHealth + hpRegen * F.ItemRegenK;
+            s.MpRegen = F.MpRegen + a[Attr.Spirit] * F.MpRegenPerSpirit + mpRegen * F.ItemRegenK;
             s.MaxHp = (float)Math.Round(s.MaxHp); s.MaxMp = (float)Math.Round(s.MaxMp);
             s.DmgMin = (float)Math.Round(s.DmgMin); s.DmgMax = (float)Math.Round(s.DmgMax);
             return s;
@@ -160,11 +171,15 @@ namespace LaxeLore.Core.Rules
             return new HitResult { Hit = true, Damage = Math.Max(1, (int)Math.Round(dmg)) };
         }
 
-        public static string CanEquip(ItemDef it, int level, int[] attrs)
+        /// <summary>
+        /// ORIGINAL (ITEM_N +8): nível exigido. PROJETO: cada linha de armadura (pesada, leve, robe) é de um
+        /// grupo de classes (ItemDef.Classes). baseClass = 0 ignora a classe.
+        /// </summary>
+        public static string CanEquip(ItemDef it, int level, int[] attrs, int baseClass = 0)
         {
             if (it == null || !it.IsEquip) return "não é equipável";
-            // ITEM_S +132/+134 eram lidos como "nível/força exigidos", mas são MaxAddAttackStr/MaxAddMagicAttack
-            // (faixa de bônus aleatório). A exigência do original é EquipLimitType/Value e ainda não é aplicada.
+            if (level < it.ReqLevel) return $"requer nível {it.ReqLevel}";
+            if (baseClass > 0 && it.Classes.Count > 0 && !it.Classes.Contains(baseClass)) return "não é para a sua classe";
             return "";
         }
 
@@ -191,8 +206,11 @@ namespace LaxeLore.Core.Rules
                     }
                 if (pool.Count > 0) { outp.Add(pool[rng.Next(pool.Count)]); return outp; }
             }
-            int grade = lvl < 12 ? 1 : (lvl < 30 ? 2 : 3);
-            outp.Add(roll < F.DropEquipShare + F.DropMpShare ? $"7121{grade}" : $"7111{grade}");
+            // poção pela faixa de nível (a mais barata, a média ou a melhor do tipo)
+            int grade = lvl < 12 ? 0 : (lvl < 30 ? 1 : 2);
+            string kind = roll < F.DropEquipShare + F.DropMpShare ? "mana potion" : "health potion";
+            var pots = db.Items.Values.Where(i => i.IsPotion && i.Kind == kind && i.Icon != "").OrderBy(i => i.Price).ToList();
+            if (pots.Count > 0) outp.Add(pots[Math.Min(grade, pots.Count - 1)].Id);
             return outp;
         }
     }

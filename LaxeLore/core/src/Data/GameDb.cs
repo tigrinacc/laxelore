@@ -27,6 +27,15 @@ namespace LaxeLore.Core.Data
         public int LimitType, LimitValue;
         public float Hp, Mp;
         public bool TwoHanded;
+        /// <summary>Cliente 2008 (ITEM_N): atributos extras (Força, Vitalidade, Agilidade, Inteligência, Espírito),
+        /// crítico %, dano % e defesa % das opções, velocidade de movimento %, regeneração, mapa da pedra de viagem.</summary>
+        public int[] AttrBonus = new int[5];
+        public int Crit, DamagePct, DefensePct, MoveSpeed, HpRegen, MpRegen, TeleportMap, Stack = 1;
+        /// <summary>Classes base que podem vestir (vazio = todas). PROJETO: linhas de armadura pesada/leve/robe.</summary>
+        public List<int> Classes = new List<int>();
+        /// <summary>Atributos como vêm do ITEM_N: [código StateEffect, 1 = opção em %, valor, 2º valor].</summary>
+        public List<int[]> Effects = new List<int[]>();
+        public string NameKo = "", DescKo = "";
         public bool IsPotion => Slot == "potion";
         public bool IsEquip => Slot != "" && Slot != "potion";
     }
@@ -198,6 +207,9 @@ namespace LaxeLore.Core.Data
         {
             var db = new GameDb();
             db.LoadItems(Json.Parse(fs.ReadText("data/items.json")));
+            if (fs.Exists("data/stat_names.json"))
+                foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/stat_names.json")))
+                    if (int.TryParse(kv.Key, out int code)) db.StatNames[code] = (string)kv.Value;
             db.LoadClasses(Json.Parse(fs.ReadText("data/classes.json")), Json.Parse(fs.ReadText("data/creation.json")));
             db.LoadMonsters(Json.Parse(fs.ReadText("data/monsters.json")));
             db.LoadSkills(Json.Parse(fs.ReadText("data/skills.json")));
@@ -214,6 +226,9 @@ namespace LaxeLore.Core.Data
         }
 
         public string Text(string key, string fallback = "") => Texts.TryGetValue(key, out var s) ? s : fallback;
+
+        /// <summary>Nomes dos códigos de atributo (StateEffect do cliente 2008), para os tooltips.</summary>
+        public Dictionary<int, string> StatNames = new Dictionary<int, string>();
 
         void LoadItems(object root)
         {
@@ -237,7 +252,17 @@ namespace LaxeLore.Core.Data
                     LimitType = J.Int(o, "limit_type"), LimitValue = J.Int(o, "limit_value"),
                 };
                 var rs = J.Ints(o, "ring");
-                for (int i = 0; i < 4 && i < rs.Count; i++) Items[kv.Key].Resist[i] = rs[i];
+                var itd = Items[kv.Key];
+                for (int i = 0; i < 4 && i < rs.Count; i++) itd.Resist[i] = rs[i];
+                var ab = J.Ints(o, "attr_bonus");
+                for (int i = 0; i < 5 && i < ab.Count; i++) itd.AttrBonus[i] = ab[i];
+                itd.Crit = J.Int(o, "crit"); itd.DamagePct = J.Int(o, "damage_pct"); itd.DefensePct = J.Int(o, "defense_pct");
+                itd.MoveSpeed = J.Int(o, "move_speed"); itd.HpRegen = J.Int(o, "hp_regen"); itd.MpRegen = J.Int(o, "mp_regen");
+                itd.TeleportMap = J.Int(o, "teleport_map"); itd.Stack = Math.Max(1, J.Int(o, "stack", 1));
+                itd.Classes = J.Ints(o, "classes");
+                itd.NameKo = J.Str(o, "name_ko"); itd.DescKo = J.Str(o, "desc_ko");
+                var ef = J.Arr(o, "effects");
+                if (ef != null) foreach (var e in ef) itd.Effects.Add(J.IntsOf(e).ToArray());
             }
         }
 
