@@ -270,12 +270,12 @@ namespace LaxeLore
                         break;
                     case EvType.Message: Hud?.Log(ev.Text); break;
                     case EvType.Hit: ShowHit(ev); break;
-                    case EvType.Effect: FxAt(ev.Entity, ev.Fx, 0.05f, true); break;
+                    case EvType.Effect: FxAt(ev.Entity, ev.Fx, 0.05f, true, true); break;
                     case EvType.SkillCast:
-                        FxAt(ev.Entity, ev.Fx, 0.05f, true);
+                        FxAt(ev.Entity, ev.Fx, 0.05f, true, true);
                         SoundSkill(ev);
                         break;
-                    case EvType.BuffStart: FxAt(ev.Entity, ev.Fx, 0.05f, true); break;
+                    case EvType.BuffStart: FxAt(ev.Entity, ev.Fx, 0.05f, true, true); break;
                     case EvType.LevelUp: FxAt(ev.Entity, ev.Fx, 0.03f, true); if (ev.Entity == Sim.Player?.Id) Sfx.I?.Ui("levelup", 1f); break;
                     case EvType.ItemPicked: if (ev.Entity == Sim.Player?.Id) Sfx.I?.Ui("pickup"); break;
                     case EvType.Inventory: inv = true; break;
@@ -385,11 +385,11 @@ namespace LaxeLore
         // ================================================================ efeitos e textos
         Node3D ViewOf(int id) => views.TryGetValue(id, out var v) ? v : null;
 
-        void FxAt(int entity, string fx, float up, bool follow)
+        void FxAt(int entity, string fx, float up, bool follow, bool turn = false)
         {
             var v = ViewOf(entity);
             if (v == null || string.IsNullOrEmpty(fx)) return;
-            Fx.Spawn(this, fx, v.GlobalPosition + Vector3.Up * up, follow ? v : null);
+            Fx.Spawn(this, fx, v.GlobalPosition + Vector3.Up * up, follow ? v : null, 1f, false, turn ? v.GlobalRotation.Y : float.NaN, turn);
         }
 
         float HeightOf(int id) => ViewOf(id) is ActorView av ? av.Height : 1.7f;
@@ -482,7 +482,9 @@ namespace LaxeLore
             else if (ev.Hit.Block) FloatText(chest, "Bloqueou", new Color(0.6f, 0.8f, 1f));
             else
             {
-                Fx.Spawn(this, string.IsNullOrEmpty(ev.Fx) ? FxHit : ev.Fx, chest);
+                var av = ViewOf(ev.Entity);
+                float hitYaw = av != null ? av.GlobalRotation.Y : float.NaN;
+                Fx.Spawn(this, string.IsNullOrEmpty(ev.Fx) ? FxHit : ev.Fx, chest, null, 1f, false, hitYaw);
                 if (ev.Hit.Crit)
                 {
                     var w = Sim.Player.C.Weapon(Db);

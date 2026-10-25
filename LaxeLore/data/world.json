@@ -13951,10 +13951,10 @@
     "image": "assets/minimap/50002.png",
     "name_ko": "폭풍노래 숲",
     "bounds": [
-     22.56,
-     26.2,
-     1002.56,
-     1006.2
+     -44.76,
+     -26.68,
+     1070.76,
+     1088.84
     ]
    },
    "ports": [
@@ -14065,7 +14065,11 @@
    "npcs": [],
    "collect": [],
    "bgm": 34015,
-   "gm_only": true
+   "gm_only": true,
+   "entry": [
+    198,
+    271
+   ]
   },
   "40005": {
    "id": 40005,
@@ -14076,7 +14080,11 @@
    "npcs": [],
    "collect": [],
    "bgm": 34015,
-   "gm_only": true
+   "gm_only": true,
+   "entry": [
+    200,
+    271
+   ]
   },
   "40009": {
    "id": 40009,
@@ -14087,7 +14095,11 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "gm_only": true
+   "gm_only": true,
+   "entry": [
+    25,
+    241
+   ]
   },
   "40010": {
    "id": 40010,
@@ -14098,7 +14110,11 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "gm_only": true
+   "gm_only": true,
+   "entry": [
+    25,
+    241
+   ]
   },
   "40011": {
    "id": 40011,
@@ -14120,7 +14136,11 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "gm_only": true
+   "gm_only": true,
+   "entry": [
+    25,
+    241
+   ]
   },
   "50004": {
    "id": 50004,
@@ -14131,7 +14151,11 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "gm_only": true
+   "gm_only": true,
+   "entry": [
+    25,
+    241
+   ]
   }
  }
 }

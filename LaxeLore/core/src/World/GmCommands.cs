@@ -92,6 +92,7 @@ namespace LaxeLore.Core.World
                     float x = -1, z = 1;
                     if (hasXY) { var cc = Grid.CellCenter(ArgInt(a, a.Length - 2, 0), ArgInt(a, a.Length - 1, 0)); x = cc.x; z = cc.z; }
                     else if (map.Port != null) { var cc = Grid.CellCenter(map.Port.ArrivalX, map.Port.ArrivalY); x = cc.x; z = cc.z; }
+                    else if (map.Entry != null && map.Entry.Length == 2) { var cc = Grid.CellCenter(map.Entry[0], map.Entry[1]); x = cc.x; z = cc.z; }
                     else if (map.Id == c.Class(Db)?.StartMap) { var cls = c.Class(Db); var cc = Grid.CellCenter(cls.StartX, cls.StartY); x = cc.x; z = cc.z; }
                     if (map.Id == Map.Id && x >= 0) { Teleport(p, x, z); o.Add($"Teletransportado em {map.Name}."); break; }
                     c.MapId = map.Id; c.X = x; c.Z = z; c.Hp = p.Hp; c.Mp = p.Mp;

@@ -43,15 +43,26 @@ Código: `core/src/World/GmCommands.cs`. Não há senha nem conta de GM: é um p
 | 40006 | Mioden | navio |
 | 50001 | Ilha dos Espíritos Malignos | navio (rota PROJETO) |
 | 50002 | Floresta Canção da Tempestade | navio (rota PROJETO) |
-| 40004 | Catacumbas — 1º subsolo | só `/ir` (o cliente não tem monstros nem entrada) |
-| 40005 | Catacumbas — 2º subsolo | só `/ir` |
-| 40009 | Passagem dos Espíritos | só `/ir` (só terreno) |
-| 40010 | Caverna Secreta dos Espíritos | só `/ir` (só terreno) |
-| 40011 | Passagem Canção do Vento | só `/ir` (só terreno) |
-| 50003 | Passagem dos Espíritos Malignos | só `/ir` (só terreno) |
-| 50004 | Caverna Secreta dos Espíritos Malignos | só `/ir` (só terreno) |
+| 40004 | Catacumbas — 1º subsolo | só `/ir` · mortos-vivos 21–27, chefe Líder Corrupto |
+| 40005 | Catacumbas — 2º subsolo | só `/ir` · esqueletos 24–25 e Mimesis 33–35 |
+| 40009 | Passagem dos Espíritos | só `/ir` · espíritos e plantas 20–25 |
+| 40010 | Caverna Secreta dos Espíritos | só `/ir` · plantas, slimes e gremlins 25–32 |
+| 40011 | Passagem Canção do Vento | só `/ir` · goblins-urso e espíritos do vento 11–21 |
+| 50003 | Passagem dos Espíritos Malignos | só `/ir` · lobos, slimes e gorilas sombrios 14–19 |
+| 50004 | Caverna Secreta dos Espíritos Malignos | só `/ir` · fantasmas e Marids sombrios 19–23, chefe Chefe de Guerra Marid Sombrio |
 
-Os mapas só de GM são montados por `tools/build_gm_maps.py` (toolkit) e ficam em `data/world.json["gm_maps"]`.
-As Savanas (40007/40008) não existem no cliente de 2008. Nas Catacumbas, partes do chão aparecem cinza
-(textura do terreno que não veio na conversão) e as passagens/cavernas são só o terreno, sem objetos nem monstros
-(use `/monstro` para testar combate nelas).
+Os mapas só de GM são montados por `tools/build_gm_maps.py` (toolkit) e ficam em `data/world.json["gm_maps"]`;
+`entry` é a célula onde o `/ir` deixa você (nas Catacumbas, a sala de entrada no fim do corredor da esquerda).
+As Savanas (40007/40008) não existem no cliente de 2008.
+
+**Monstros (PROJETO):** o cliente não tem a lista de monstros desses mapas (o `.MON` é vazio). `tools/build_gm_spawns.py`
+escolhe pelo tema do nome coreano (지하묘지 = catacumbas, 정령 = espíritos, 악령 = espíritos malignos) e pelo nível dos
+mapas vizinhos, e espalha as áreas pelo chão livre da grade, longe da entrada.
+
+**As 4 passagens/cavernas dos espíritos são o mesmo mapa:** as pastas 10009, 10010, 20003 e 20004 do cliente têm
+os mesmos arquivos (byte a byte), uma caverna provisória (`cave_w`). Só os monstros mudam aqui.
+
+**Chão e colisão:** o `.PCC` dessas masmorras é incompleto. O `tests/GroundBake.cs` acerta as alturas pela malha,
+tira o andável sem piso embaixo (o vazio onde o `/ir` caía), espalha o andável por todo piso contínuo (as salas
+laterais das Catacumbas ficavam de fora) e apaga as ilhas pequenas soltas. Partes cinza no fundo das Catacumbas são
+o céu (cor de fundo do mapa), não chão.

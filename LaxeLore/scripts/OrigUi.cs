@@ -391,7 +391,7 @@ namespace LaxeLore
 
         static Label MakeLabel(UiDef d)
         {
-            var l = new Label { MouseFilter = MouseFilterEnum.Ignore, ClipText = false };
+            var l = new FitLabel { MouseFilter = MouseFilterEnum.Ignore, ClipText = false };
             l.AddThemeFontOverride("font", UiFont);
             l.AddThemeFontSizeOverride("font_size", OrigUiDb.FontPx(d.FontHeight));
             l.AddThemeColorOverride("font_color", d.Color);
@@ -434,6 +434,13 @@ namespace LaxeLore
             e.AddThemeColorOverride("font_color", new Color(0.95f, 0.92f, 0.85f));
             e.AddThemeColorOverride("caret_color", new Color(1, 0.9f, 0.6f));
             e.AddThemeConstantOverride("minimum_character_width", 0);
+            // a caixa original é baixa para a fonte: o texto saía para baixo da caixa (chat). Ajusta a fonte à altura.
+            int px = OrigUiDb.FontPx(d.FontHeight);
+            e.Resized += () =>
+            {
+                int fit = Mathf.Max(9, Mathf.Min(px, (int)((e.Size.Y - 2) / 1.3f)));
+                e.AddThemeFontSizeOverride("font_size", fit);
+            };
             return e;
         }
 
@@ -451,6 +458,26 @@ namespace LaxeLore
         public void OnPress(string name, Action a)
         {
             foreach (var b in All(name).OfType<BaseButton>()) b.Pressed += () => { Sfx.I?.Ui("click", 0.6f); a(); };
+        }
+    }
+
+    /// <summary>
+    /// Rótulo de uma linha que diminui a fonte quando o texto (traduzido, mais comprido que o original)
+    /// não cabe na caixa: "Novo personagem", abas, botões.
+    /// </summary>
+    public partial class FitLabel : Label
+    {
+        string fitted;
+        int baseSize;
+        public override void _Process(double delta)
+        {
+            if (fitted == Text || Size.X <= 4 || AutowrapMode != TextServer.AutowrapMode.Off) return;
+            fitted = Text;
+            if (baseSize == 0) baseSize = GetThemeFontSize("font_size");
+            var font = GetThemeFont("font");
+            int sz = baseSize;
+            while (sz > 8 && font.GetStringSize(Text, HorizontalAlignment.Left, -1, sz).X > Size.X - 2) sz--;
+            AddThemeFontSizeOverride("font_size", sz);
         }
     }
 }

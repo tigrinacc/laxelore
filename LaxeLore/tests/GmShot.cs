@@ -59,6 +59,8 @@ namespace LaxeLore.Tests
                 await Wait(4f);
                 w = World();
                 Check(w != null && w.Sim.Map.Id == m.Id && w.Sim.Grid.Walkable(w.Sim.Player.X, w.Sim.Player.Z), $"/ir {m.Id} → {m.Name}");
+                int nm = w?.Sim.Entities.Values.OfType<MonsterEntity>().Count() ?? 0;
+                Check(nm >= 15, $"   {nm} monstros no mapa");
                 if (w == null) break;
                 w.Rig.Dist = 8; w.Rig.Pitch = Mathf.DegToRad(-40);
                 await Wait(1.5f);

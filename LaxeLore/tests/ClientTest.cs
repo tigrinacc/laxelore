@@ -98,11 +98,14 @@ namespace LaxeLore.Tests
             float wx = p.X, wz = p.Z;
             rig.Yaw = Mathf.DegToRad(90);
             Input.ParseInputEvent(new InputEventKey { Keycode = Key.W, PhysicalKeycode = Key.W, Pressed = true });
-            await Wait(1.2f);
+            // no renderizador por software os quadros são lentos: espera andar (até 8 s) em vez de um tempo fixo
+            ulong tw = Time.GetTicksMsec();
+            do await Wait(0.2f); while (new Vector2(p.X - wx, p.Z - wz).Length() < 1.2f && Time.GetTicksMsec() - tw < 8000);
             float walked = new Vector2(p.X - wx, p.Z - wz).Length();
             await Shot("02a_wasd");
             Input.ParseInputEvent(new InputEventKey { Keycode = Key.W, PhysicalKeycode = Key.W, Pressed = false });
-            await Wait(0.6f);
+            tw = Time.GetTicksMsec();
+            do await Wait(0.2f); while (p.Action != "idle" && Time.GetTicksMsec() - tw < 4000);
             var mv = new Vector2(p.X - wx, p.Z - wz).Normalized();
             Check(walked > 0.8f && mv.Dot(rig.Forward2D()) > 0.7f, $"W anda para onde a câmera olha ({walked:0.0} m, alinhamento {mv.Dot(rig.Forward2D()):0.00})");
             Check(p.Action == "idle", $"soltou W e parou ({p.Action})");

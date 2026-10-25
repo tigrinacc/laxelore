@@ -1,1 +1,112 @@
-[]
+[
+ {
+  "monster_id": 10291,
+  "name": "Bordo Espiritual",
+  "model": "51102910",
+  "count": 4,
+  "respawn": 30,
+  "x1": 64.0,
+  "x2": 75.0,
+  "z1": -23.0,
+  "z2": -12.0
+ },
+ {
+  "monster_id": 10293,
+  "name": "Bordo Espiritual",
+  "model": "51102910",
+  "count": 3,
+  "respawn": 30,
+  "x1": 37.0,
+  "x2": 48.0,
+  "z1": -240.0,
+  "z2": -229.0
+ },
+ {
+  "monster_id": 10140,
+  "name": "Slime",
+  "model": "51101400",
+  "count": 5,
+  "respawn": 30,
+  "x1": 25.0,
+  "x2": 36.0,
+  "z1": -128.0,
+  "z2": -117.0
+ },
+ {
+  "monster_id": 10142,
+  "name": "Slime",
+  "model": "51101400",
+  "count": 3,
+  "respawn": 30,
+  "x1": 105.0,
+  "x2": 116.0,
+  "z1": -182.0,
+  "z2": -171.0
+ },
+ {
+  "monster_id": 10240,
+  "name": "Gremlin Ladrão",
+  "model": "51102400",
+  "count": 5,
+  "respawn": 30,
+  "x1": 72.0,
+  "x2": 83.0,
+  "z1": -85.0,
+  "z2": -74.0
+ },
+ {
+  "monster_id": 10241,
+  "name": "Gremlin Lutador",
+  "model": "51102410",
+  "count": 4,
+  "respawn": 30,
+  "x1": 47.0,
+  "x2": 58.0,
+  "z1": -182.0,
+  "z2": -171.0
+ },
+ {
+  "monster_id": 10242,
+  "name": "Gremlin Mago",
+  "model": "51102420",
+  "count": 3,
+  "respawn": 30,
+  "x1": 47.0,
+  "x2": 58.0,
+  "z1": -56.0,
+  "z2": -45.0
+ },
+ {
+  "monster_id": 10291,
+  "name": "Bordo Espiritual",
+  "model": "51102910",
+  "count": 4,
+  "respawn": 30,
+  "x1": 58.0,
+  "x2": 69.0,
+  "z1": -117.0,
+  "z2": -106.0
+ },
+ {
+  "monster_id": 10293,
+  "name": "Bordo Espiritual",
+  "model": "51102910",
+  "count": 3,
+  "respawn": 30,
+  "x1": 49.0,
+  "x2": 60.0,
+  "z1": -150.0,
+  "z2": -139.0
+ },
+ {
+  "monster_id": 10140,
+  "name": "Slime",
+  "model": "51101400",
+  "count": 5,
+  "respawn": 30,
+  "x1": 51.0,
+  "x2": 62.0,
+  "z1": -213.0,
+  "z2": -202.0
+ }
+]

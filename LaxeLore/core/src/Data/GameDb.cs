@@ -152,6 +152,8 @@ namespace LaxeLore.Core.Data
         public int Bgm;
         /// <summary>Mapa sem entrada no jogo (só os comandos de GM levam até ele).</summary>
         public bool GmOnly;
+        /// <summary>Célula de entrada para o /ir do GM nos mapas sem porto (null = centro da grade).</summary>
+        public int[] Entry;
         public List<NpcPlacement> Npcs = new List<NpcPlacement>();
         public PortDef Port;
         public List<SpawnDef> Spawns = new List<SpawnDef>();
@@ -428,7 +430,7 @@ namespace LaxeLore.Core.Data
             foreach (var (kv, gmOnly) in all)
             {
                 var o = kv.Value;
-                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name"), Bgm = J.Int(o, "bgm"), GmOnly = gmOnly };
+                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name"), Bgm = J.Int(o, "bgm"), GmOnly = gmOnly, Entry = J.Ints(o, "entry") is var en && en.Count == 2 ? en.ToArray() : null };
                 foreach (var p in J.Arr(o, "npcs"))
                 {
                     var c = J.Ints(p, "cell");

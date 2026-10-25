@@ -507,6 +507,16 @@ namespace LaxeLore
                 chatLines = new VBoxContainer { Position = new Vector2(4, 2), Size = new Vector2(list.Size.X - 24, list.Size.Y - 4), MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.End };
                 chatLines.AddThemeConstantOverride("separation", 0);
                 list.AddChild(chatLines);
+                // roda do mouse rola o chat
+                list.MouseFilter = Control.MouseFilterEnum.Stop;
+                list.GuiInput += ev =>
+                {
+                    if (ev is InputEventMouseButton mb && mb.Pressed)
+                    {
+                        if (mb.ButtonIndex == MouseButton.WheelUp) { chatScroll++; RefreshChat(); list.AcceptEvent(); }
+                        else if (mb.ButtonIndex == MouseButton.WheelDown) { chatScroll = Mathf.Max(0, chatScroll - 1); RefreshChat(); list.AcceptEvent(); }
+                    }
+                };
                 var drag = ui.N("INTER_CHAT_DRAG_BUTTON");
                 if (drag != null) drag.Visible = false;
                 var bar = ui.N("INTER_CHAT_SCROLL_BAR");

@@ -162,7 +162,11 @@ namespace LaxeLore
         public static bool Available(string id)
             => !string.IsNullOrEmpty(id) && ResourceLoader.Exists($"res://assets/effects/{id}.glb") && FileAccess.FileExists($"res://assets/effects/{id}.json");
 
-        public static Node3D Spawn(Node parent, string id, Vector3 pos, Node3D follow = null, float scale = 1f, bool loop = false)
+        /// <param name="yaw">giro (rad) em Y: efeitos de skill são feitos no espaço do personagem (frente = +Z),
+        /// então giram junto com ele; NaN = sem giro. Com <paramref name="follow"/>, <paramref name="turn"/> faz o efeito
+        /// continuar girando com quem ele segue.</param>
+        public static Node3D Spawn(Node parent, string id, Vector3 pos, Node3D follow = null, float scale = 1f, bool loop = false,
+                                   float yaw = float.NaN, bool turn = false)
         {
             if (!Available(id) || parent == null) return null;
             script ??= GD.Load<GDScript>("res://scripts/effect_player.gd");
@@ -173,7 +177,9 @@ namespace LaxeLore
             e.Set("loop", loop);
             parent.AddChild(e);
             e.GlobalPosition = pos;
+            if (!float.IsNaN(yaw)) e.Rotation = new Vector3(0, yaw, 0);
             if (follow != null) e.Set("follow_offset", pos - follow.GlobalPosition);
+            if (follow != null && turn) e.Set("follow_turn", true);
             return e;
         }
     }

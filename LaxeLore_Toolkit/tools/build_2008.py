@@ -430,6 +430,11 @@ def main():
         world["maps"][str(mid)] = wm
         print(f"   {len(spawns)} grupos de monstros, {len(placed)} NPCs, {len(nodes)} coletáveis")
 
+    # a Floresta Canção da Tempestade (50002) repete o terreno da Canção do Vento (40002), mas a tabela Map traz
+    # limites de minimapa errados para ela (o desenho sai deslocado e grande): usa os da 40002
+    if "50002" in world["maps"] and "40002" in world["maps"] and "minimap" in world["maps"]["40002"]:
+        world["maps"]["50002"].setdefault("minimap", {})["bounds"] = world["maps"]["40002"]["minimap"]["bounds"]
+
     # mapas sem nada para fazer (catacumbas sem .MON, passagens/cavernas sem objetos) e sem entrada conhecida:
     # ficam convertidos, mas fora do jogo
     world["unused_maps"] = {}

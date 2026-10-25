@@ -16,6 +16,8 @@ import names_2008_pt as N   # noqa: E402
 from nif2gltf import FileIndex   # noqa: E402
 
 GM_MAPS = [40004, 40005, 40009, 40010, 40011, 50003, 50004]
+# célula onde o /ir do GM deixa o jogador (as salas de entrada no fim dos corredores; nas cavernas, uma ponta)
+ENTRY = {40004: [198, 271], 40005: [200, 271], 40009: [25, 241], 40010: [25, 241], 50003: [25, 241], 50004: [25, 241]}
 
 
 def drop_void(grid_path):
@@ -62,6 +64,8 @@ def main():
             json.dump([], open(sp, "w"))
         wm = {"id": mid, "source": "2008", "folder": folder, "name": name_pt, "name_ko": m["name_ko"], "npcs": [],
               "collect": [], "bgm": m["bgm"], "gm_only": True}
+        if mid in ENTRY:
+            wm["entry"] = ENTRY[mid]
         mm = B.minimap(res, proj, m, pcc)
         if mm:
             wm["minimap"] = mm

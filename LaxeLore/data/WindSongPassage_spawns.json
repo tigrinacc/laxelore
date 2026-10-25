@@ -1,1 +1,156 @@
-[]
+[
+ {
+  "monster_id": 10190,
+  "name": "Goblin-urso Guerreiro",
+  "model": "51101900",
+  "count": 5,
+  "respawn": 30,
+  "x1": 87.0,
+  "x2": 98.0,
+  "z1": -465.0,
+  "z2": -454.0
+ },
+ {
+  "monster_id": 10191,
+  "name": "Goblin-urso Bárbaro",
+  "model": "51101910",
+  "count": 3,
+  "respawn": 30,
+  "x1": 215.0,
+  "x2": 226.0,
+  "z1": -61.0,
+  "z2": -50.0
+ },
+ {
+  "monster_id": 10192,
+  "name": "Goblin-urso Vidente",
+  "model": "51101920",
+  "count": 4,
+  "respawn": 30,
+  "x1": 260.0,
+  "x2": 271.0,
+  "z1": -301.0,
+  "z2": -290.0
+ },
+ {
+  "monster_id": 10193,
+  "name": "Goblin-urso Guerreiro",
+  "model": "51101900",
+  "count": 3,
+  "respawn": 30,
+  "x1": 61.0,
+  "x2": 72.0,
+  "z1": -271.0,
+  "z2": -260.0
+ },
+ {
+  "monster_id": 10194,
+  "name": "Goblin-urso Bárbaro",
+  "model": "51101910",
+  "count": 4,
+  "respawn": 30,
+  "x1": 47.0,
+  "x2": 58.0,
+  "z1": -99.0,
+  "z2": -88.0
+ },
+ {
+  "monster_id": 10195,
+  "name": "Goblin-urso Vidente",
+  "model": "51101920",
+  "count": 3,
+  "respawn": 30,
+  "x1": 161.0,
+  "x2": 172.0,
+  "z1": -183.0,
+  "z2": -172.0
+ },
+ {
+  "monster_id": 10230,
+  "name": "Espírito do Vento de Pedra",
+  "model": "51102300",
+  "count": 4,
+  "respawn": 30,
+  "x1": 128.0,
+  "x2": 139.0,
+  "z1": -361.0,
+  "z2": -350.0
+ },
+ {
+  "monster_id": 10231,
+  "name": "Espírito do Vento de Pedra",
+  "model": "51102300",
+  "count": 3,
+  "respawn": 30,
+  "x1": 182.0,
+  "x2": 193.0,
+  "z1": -443.0,
+  "z2": -432.0
+ },
+ {
+  "monster_id": 10190,
+  "name": "Goblin-urso Guerreiro",
+  "model": "51101900",
+  "count": 3,
+  "respawn": 30,
+  "x1": 163.0,
+  "x2": 174.0,
+  "z1": -275.0,
+  "z2": -264.0
+ },
+ {
+  "monster_id": 10191,
+  "name": "Goblin-urso Bárbaro",
+  "model": "51101910",
+  "count": 3,
+  "respawn": 30,
+  "x1": 133.0,
+  "x2": 144.0,
+  "z1": -101.0,
+  "z2": -90.0
+ },
+ {
+  "monster_id": 10192,
+  "name": "Goblin-urso Vidente",
+  "model": "51101920",
+  "count": 4,
+  "respawn": 30,
+  "x1": 233.0,
+  "x2": 244.0,
+  "z1": -150.0,
+  "z2": -139.0
+ },
+ {
+  "monster_id": 10193,
+  "name": "Goblin-urso Guerreiro",
+  "model": "51101900",
+  "count": 5,
+  "respawn": 30,
+  "x1": 111.0,
+  "x2": 122.0,
+  "z1": -227.0,
+  "z2": -216.0
+ },
+ {
+  "monster_id": 10194,
+  "name": "Goblin-urso Bárbaro",
+  "model": "51101910",
+  "count": 4,
+  "respawn": 30,
+  "x1": 79.0,
+  "x2": 90.0,
+  "z1": -402.0,
+  "z2": -391.0
+ },
+ {
+  "monster_id": 10195,
+  "name": "Goblin-urso Vidente",
+  "model": "51101920",
+  "count": 3,
+  "respawn": 30,
+  "x1": 203.0,
+  "x2": 214.0,
+  "z1": -320.0,
+  "z2": -309.0
+ }
+]

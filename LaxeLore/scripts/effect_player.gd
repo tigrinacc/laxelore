@@ -25,6 +25,7 @@ static var _shaders := {}
 var effect_id := ""
 var follow: Node3D            # opcional: o efeito acompanha este nó
 var follow_offset := Vector3.ZERO
+var follow_turn := false      # gira junto com quem segue (efeitos de skill no espaço do personagem)
 var effect_scale := 1.0
 var loop := false
 var hold := false          # toca uma vez e fica parado (item no chão)
@@ -210,6 +211,8 @@ func _process(delta: float) -> void:
 	time += delta
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position + follow_offset
+		if follow_turn:
+			rotation.y = follow.global_rotation.y
 	if hold and time >= end_time * hold_at:
 		time = end_time * hold_at
 		_apply(time)

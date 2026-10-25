@@ -50,6 +50,7 @@ namespace LaxeLore.Core.Rules
             public static float CritBase = 0.05f, CritPerAgi = 0.001f, CritMult = 1.5f;
             public static float BlockPerValue = 0.01f, BlockPerAgi = 0.0005f;
             public static float UnarmedSpeed = 1000, RangeMPerUnit = 0.55f, MeleeMinM = 1.6f;
+            public static float RangedMPerUnit = 1.2f;          // arco 10 → 12 m, lança 7,5 → 9 m (PROJETO: o 0,55 deixava o arco com 5,5 m)
             public static float MonAttackInterval = 1.7f;
             public static float HpRegen = 0.4f, HpRegenPerHealth = 0.04f, MpRegen = 0.5f, MpRegenPerSpirit = 0.08f;
             public static float DropChance = 0.35f, DropEquipShare = 0.30f, DropMpShare = 0.25f;
@@ -135,7 +136,7 @@ namespace LaxeLore.Core.Rules
                         case 10150: blockAdd += v / 100f; break;
                         case 10160: speedPct += v; break;
                         case 10170: move += v; break;
-                        case 10180: rangeAdd += v * 0.1f; break;
+                        case 10180: rangeAdd += v * 0.3f; break;   // Hawk Eye: +0,3 m por ponto
                         case 10190: if (pct) hpPct += v; else hpBonus += v; break;
                         case 10200: if (pct) mpPct += v; else mpBonus += v; break;
                         case 10210: if (pct) regenHpPct += v; else hpRegen += v; break;
@@ -171,7 +172,8 @@ namespace LaxeLore.Core.Rules
             s.Block = (sh != null ? sh.Block * F.BlockPerValue + a[Attr.Agi] * F.BlockPerAgi : 0f) + (sh != null || (w?.TwoHanded ?? false) ? blockAdd : 0f);
             // 10160 é atraso de ataque: negativo = mais rápido (Two-Hand Sword Expert -1%, Rage Burn -10%)
             s.Speed = (w != null && w.Speed > 0 ? w.Speed : F.UnarmedSpeed) / 1000f * (1f - speedPct / 100f);
-            s.Range = Math.Max(F.MeleeMinM, (w != null ? w.Range : 0) * F.RangeMPerUnit) + rangeAdd;
+            bool rangedW = w != null && (w.Kind == "bow" || w.Kind == "crossbow" || w.Kind == "javelin");
+            s.Range = Math.Max(F.MeleeMinM, (w != null ? w.Range : 0) * (rangedW ? F.RangedMPerUnit : F.RangeMPerUnit)) + rangeAdd;
             s.HpRegen = (F.HpRegen + a[Attr.Health] * F.HpRegenPerHealth + hpRegen * F.ItemRegenK) * (1f + regenHpPct / 100f);
             s.MpRegen = (F.MpRegen + a[Attr.Spirit] * F.MpRegenPerSpirit + mpRegen * F.ItemRegenK) * (1f + regenMpPct / 100f);
             s.MaxHp *= 1f + hpPct / 100f; s.MaxMp *= 1f + mpPct / 100f;
