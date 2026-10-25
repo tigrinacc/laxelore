@@ -18,6 +18,8 @@ namespace LaxeLore
         string agingRef;        // "inv:3" ou "equip:weapon"
         int agingType;
         public bool AgingOpen => AgingWin != null && AgingWin.Visible;
+        OrigView agingResView;
+        public Control AgingResWin;
 
         static string RefineBadge(string id)
         {
@@ -67,6 +69,21 @@ namespace LaxeLore
                 foreach (var l in agingView.All(n).OfType<Label>()) { l.Size = new Vector2(120, l.Size.Y); l.HorizontalAlignment = HorizontalAlignment.Left; }
             foreach (var n in new[] { "INTER_AGING_INFO_TEXT", "INTER_AGING_INFO_TEXT_02" })
                 foreach (var l in agingView.All(n).OfType<Label>()) l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            // resultado do refino (INTER_ITME_AGING_SUCCESS_WINDOW de 2008): o item, o que mudou e "refinar de novo?"
+            agingResView = OrigView.Build("INTER_ITME_AGING_SUCCESS_WINDOW");
+            root.AddChild(agingResView);
+            AgingResWin = agingResView.N("INTER_ITME_AGING_SUCCESS_WINDOW");
+            if (AgingResWin != null)
+            {
+                AgingResWin.Visible = false;
+                agingResView.SetText("INTER_AGING_AGAIN_YES_TEXT", "Sim");
+                agingResView.SetText("INTER_AGING_AGING_NO_TEXT", "Fechar");
+                agingResView.OnPress("INTER_AGING_AGAIN_YES_BUTTON", () => { AgingResWin.Visible = false; DoAging(); });
+                agingResView.OnPress("INTER_AGING_AGING_NO_BUTTON", () => AgingResWin.Visible = false);
+                foreach (var n in new[] { "INTER_AGING_ITEM_ATTRIBUTE_TEXT", "INTER_AGING_ITEM_ATTACK_TEXT", "INTER_AGING_ITEM_MAGIC_TEXT" })
+                    foreach (var l in agingResView.All(n).OfType<Label>()) { l.Size = new Vector2(300, l.Size.Y); l.HorizontalAlignment = HorizontalAlignment.Left; }
+                WireDragOn(agingResView, AgingResWin);
+            }
             AgingWin.Position = new Vector2(230, 96);   // à esquerda do inventário
             Place(AgingWin, false);
             WireDragOn(agingView, AgingWin);
@@ -126,6 +143,7 @@ namespace LaxeLore
         void CloseAging()
         {
             AgingWin.Visible = false;
+            if (AgingResWin != null) AgingResWin.Visible = false;
             AfterWindowChange();
         }
 
@@ -152,8 +170,31 @@ namespace LaxeLore
                 if (j < 0) j = C.Inventory.FindIndex(x => x == id || Intensify.Parse(x).baseId == bid);
                 agingRef = j >= 0 ? "inv:" + j : null;
             }
-            if (res == "" || res == "falhou") Sfx.I?.Ui(res == "" ? "levelup" : "click", 1f);
+            if (res == "" || res == "falhou") { Sfx.I?.Ui(res == "" ? "levelup" : "click", 1f); ShowAgingResult(); }
             RefreshAging();
+        }
+
+        void ShowAgingResult()
+        {
+            if (AgingResWin == null) return;
+            var r = Sim.LastRefine;
+            var it = Db.Item(r.baseId);
+            string tname = Db.RefineTypes.TryGetValue(r.type, out var rt) ? rt.Name : "";
+            agingResView.SetText("INTER_AGING_SUCCESS_ITEMNAME_TEXT", r.ok ? $"Sucesso! {it?.Name} +{r.to}" : r.to < 0 ? $"{it?.Name} se desfez..." : $"Falhou: {it?.Name} {(r.to > 0 ? "+" + r.to : "sem refino")}");
+            agingResView.SetText("INTER_AGING_ITEM_ATTRIBUTE_TEXT", $"Refino: {tname}");
+            agingResView.SetText("INTER_AGING_ITEM_ATTACK_TEXT", r.to < 0 ? "O item foi perdido." : $"Nível: +{r.from} → +{r.to}");
+            agingResView.SetText("INTER_AGING_ITEM_MAGIC_TEXT", r.to > 0 ? Intensify.Describe(Db, Intensify.Make(r.baseId, r.to, r.type)).Replace($"Refino +{r.to} ({tname}): ", "") : "");
+            bool again = agingRef != null && r.to >= 0 && r.to < Intensify.MaxLevel;
+            agingResView.SetText("INTER_ITEM_AGING_AGAIN_TEXT", again ? "Refinar de novo?" : "");
+            agingResView.Show("INTER_AGING_AGAIN_YES_BUTTON", again);
+            if (agingResView.N<TextureRect>("INTER_AGING_SUCCESS_ITEM_IMAGE") is TextureRect img)
+            {
+                img.Texture = UiKit.ItemIcon(it);
+                img.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+                img.Modulate = r.to < 0 ? new Color(1, 0.4f, 0.4f, 0.5f) : Colors.White;
+            }
+            AgingResWin.Visible = true;
+            AgingResWin.MoveToFront();
         }
 
         public void RefreshAging()
@@ -199,7 +240,7 @@ namespace LaxeLore
                 ? "Arraste uma arma ou armadura para o primeiro espaço, ou clique nela com o botão direito."
                 : $"{it.Name} +{lv} → +{lv + 1}   ({(Db.RefineTypes.TryGetValue(agingType, out var t2) ? t2.Name : "")})");
             agingView.SetText("INTER_AGING_INFO_TEXT_02", it == null ? "" : next.mats == null ? next.why
-                : next.why != "" ? $"Chance {next.chance}%. Falta: {next.why}." : $"Chance de sucesso: {next.chance}%. " + (lv >= 8 ? "Se falhar, perde 1 ou 2 níveis ou o item se desfaz!" : lv >= 6 ? "Se falhar, perde 1 ou 2 níveis." : next.chance < 100 ? "Se falhar, perde 1 nível." : ""));
+                : next.why != "" ? $"Chance {next.chance}%. {char.ToUpper(next.why[0]) + next.why.Substring(1)}." : $"Chance de sucesso: {next.chance}%. " + (lv >= 8 ? "Se falhar, perde 1 ou 2 níveis ou o item se desfaz!" : lv >= 6 ? "Se falhar, perde 1 ou 2 níveis." : next.chance < 100 ? "Se falhar, perde 1 nível." : ""));
             if (agingView.N<BaseButton>("INTER_ITEM_AGING_YES_BUTTON") is BaseButton yb) yb.Disabled = it == null || next.mats == null || next.why != "";
         }
     }

@@ -1,0 +1,187 @@
+{
+ "_nota": "Conselheiro (tabela Advise do cliente 2008): nível, % de EXP do nível e a dica. Ver tools/build_advise_2008.py.",
+ "tips": [
+  {
+   "id": 100,
+   "level": 1,
+   "pct": 0,
+   "text": "Quer saber como jogar? Clique no ponto de interrogação na parte de baixo da tela.",
+   "text_ko": "게임 조작 방법이 궁금하시면, 화면의 하단에 있는 물음표 아이콘을 눌러보세요."
+  },
+  {
+   "id": 120,
+   "level": 1,
+   "pct": 20,
+   "text": "Dá para conversar com os NPCs que mostram um balão de fala. É só clicar neles.",
+   "text_ko": "말풍선이 뜨는 NPC와는 대화를 할 수 있답니다."
+  },
+  {
+   "id": 160,
+   "level": 1,
+   "pct": 60,
+   "text": "NPC com ! em cima tem quest para você; com ? você entrega a quest.",
+   "text_ko": "머리위에 책이 반짝이는 NPC에게는 퀘스트를 받거나, 완료할 수 있답니다."
+  },
+  {
+   "id": 180,
+   "level": 1,
+   "pct": 80,
+   "text": "Para ver as informações do personagem, aperte C ou clique no ícone de rosto embaixo da tela.",
+   "text_ko": "캐릭터 정보가 궁금하시면, C버튼이나 화면의 하단에 있는 얼굴모양 아이콘을 눌러보세요."
+  },
+  {
+   "id": 200,
+   "level": 2,
+   "pct": 0,
+   "text": "Você subiu de nível! Parabéns! Distribua seus pontos de atributo na janela de informações (C).",
+   "text_ko": "레벨업을 했군요!! 축하합니다. 정보창(C)에서 능력 치를 올려보세요."
+  },
+  {
+   "id": 220,
+   "level": 2,
+   "pct": 20,
+   "text": "Para aprender uma skill, leia o livro dela (botão direito no inventário) ou compre com o mestre da sua classe.",
+   "text_ko": "스킬을 배우려면, 스킬 포인트와 피스 가 필요하답니다."
+  },
+  {
+   "id": 260,
+   "level": 2,
+   "pct": 60,
+   "text": "Completando quests você ganha experiência extra e itens de recompensa.",
+   "text_ko": "퀘스트를 완료하게 되면, 추가 경험치나 보상 아이템을 받을 수 있어요."
+  },
+  {
+   "id": 280,
+   "level": 2,
+   "pct": 80,
+   "text": "Clique com o botão direito em um item do inventário para usá-lo na hora.",
+   "text_ko": "인벤토리에 있는 아이템을 마우스로 우클릭하면 바로 사용할 수 있습니다."
+  },
+  {
+   "id": 300,
+   "level": 3,
+   "pct": 0,
+   "text": "Arraste um item do inventário para a barra de atalhos, embaixo da tela.",
+   "text_ko": "인벤토리에 있는 아이템을 드래그 하면, 화면 하단의 단축 바에 등록할 수 있어요."
+  },
+  {
+   "id": 320,
+   "level": 3,
+   "pct": 20,
+   "text": "O que está na barra de atalhos se usa com a tecla do número do espaço (1 a 0).",
+   "text_ko": "단축 바에 등록된 아이템은 해당 버튼의 숫자 키만 누르면 사용할 수 있답니다."
+  },
+  {
+   "id": 360,
+   "level": 3,
+   "pct": 60,
+   "text": "Quando a quest estiver pronta para entregar, o NPC mostra um ? em cima da cabeça.",
+   "text_ko": "퀘스트가 완료된 NPC가 가까운 곳에 있다면, 미니맵에서 반짝거려요."
+  },
+  {
+   "id": 380,
+   "level": 3,
+   "pct": 80,
+   "text": "Aperte L para ver a lista de quests em andamento.",
+   "text_ko": "화면 하단의 책 모양(Q)을 클릭하면, 수행중인 퀘스트 목록을 볼 수 있어요"
+  },
+  {
+   "id": 400,
+   "level": 4,
+   "pct": 0,
+   "text": "Clique em um monstro para atacar. Com F você ataca o monstro selecionado ou o mais perto.",
+   "text_ko": "몬스터를 클릭하고, 스페이스바를 누르면 자동 공격이 된답니다."
+  },
+  {
+   "id": 420,
+   "level": 4,
+   "pct": 20,
+   "text": "Sem alvo, o F pega o item, fala com o NPC ou coleta a planta que estiver mais perto.",
+   "text_ko": "타켓이 없는 상태에서 스페이스바를 누르면, 자동으로 주변의 아이템을 수집할 수 있어요."
+  },
+  {
+   "id": 460,
+   "level": 4,
+   "pct": 60,
+   "text": "Aperte Esc para abrir o menu do sistema; O abre as opções do jogo.",
+   "text_ko": "ESC버튼을 누르면 게임설정을 바꿀 수 있는 창이 뜹니다."
+  },
+  {
+   "id": 500,
+   "level": 5,
+   "pct": 0,
+   "text": "Aperte M para ver o mapa inteiro da região.",
+   "text_ko": "키보드 M을 누르면, 지역의 전체 지도를 볼 수 있답니다."
+  },
+  {
+   "id": 520,
+   "level": 5,
+   "pct": 20,
+   "text": "As lojas aparecem no minimapa e no mapa da região.",
+   "text_ko": "상점의 위치는 미니맵과 전체지도에서 찾을 수 있어요."
+  },
+  {
+   "id": 600,
+   "level": 6,
+   "pct": 0,
+   "text": "Não quer mais ver as dicas? Clique no X deste balão.",
+   "text_ko": "제 이야기가 보고 싶지 않으시면, 게임 옵션에서 도울말 보기의 체크를 해제 해 주세요."
+  },
+  {
+   "id": 620,
+   "level": 6,
+   "pct": 20,
+   "text": "Passe o mouse em cima de um item para ver as informações dele.",
+   "text_ko": "소지품에 있는 아이템에 마우스를 올려놓으면 아이템의 정보를 볼 수 있답니다."
+  },
+  {
+   "id": 700,
+   "level": 7,
+   "pct": 0,
+   "text": "Durante a conversa com um NPC, Esc fecha o diálogo na hora.",
+   "text_ko": "NPC 대화 중에 ESC키를 누르면, 대화 화면이 바로 종료가 된답니다."
+  },
+  {
+   "id": 730,
+   "level": 7,
+   "pct": 30,
+   "text": "A cada nível você ganha 5 pontos de atributo: não esqueça de distribuí-los (C).",
+   "text_ko": "레벨업을 하면, 능력치 5를 얻을 수 있으니, 잊지 말고 캐릭터 능력치를 올려주세요."
+  },
+  {
+   "id": 760,
+   "level": 7,
+   "pct": 60,
+   "text": "Os atributos que você escolhe deixam o personagem com um estilo só seu.",
+   "text_ko": "자신이 선택해서 올린 능력치에 따라 나만의 개성있는 캐릭터를 말들 수 있답니다."
+  },
+  {
+   "id": 780,
+   "level": 7,
+   "pct": 80,
+   "text": "Aperte I ou clique na bolsinha embaixo da tela para ver o equipamento e os itens.",
+   "text_ko": "화면 하단의 주머니 모양이나 키보드\"I\"버튼을 누르면, 착용한 아이템과 소지품을 확인 할 수 있어요."
+  },
+  {
+   "id": 900,
+   "level": 9,
+   "pct": 0,
+   "text": "Item gasto precisa de conserto: fale com os NPCs de armas, armaduras ou acessórios.",
+   "text_ko": "내구도가 낮아진 아이템은 상점에서 수리해서 사용해야 한답니다."
+  },
+  {
+   "id": 920,
+   "level": 9,
+   "pct": 20,
+   "text": "Aperte Tab para selecionar o monstro mais perto.",
+   "text_ko": "키보드의 Tab키를 누르면, 일정범위 내의 몬스터가 자동으로 선택된답니다."
+  },
+  {
+   "id": 950,
+   "level": 9,
+   "pct": 50,
+   "text": "Aperte R para trocar entre correr e andar.",
+   "text_ko": "R버튼을 누르면 캐릭터의 뛰기와 걷기 모드를 전환할 수 있어요"
+  }
+ ]
+}

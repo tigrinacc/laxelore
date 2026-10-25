@@ -33,6 +33,22 @@ namespace LaxeLore.Core.World
             return MoveTo(m, cx, cy, m.Name);
         }
 
+        /// <summary>Conselheiro (Advise de 2008): a próxima dica para o nível e a % de EXP atuais (ou null). Marca como vista.</summary>
+        public string NextAdvice()
+        {
+            var c = Player?.C;
+            if (c == null || c.AdviseOff) return null;
+            long need = Db.ExpNeeded(c.Level);
+            int pct = need > 0 ? (int)(c.Exp * 100 / need) : 100;
+            foreach (var t in Db.Advise)
+                if (t.level == c.Level && t.pct <= pct && !c.AdviseSeen.Contains(t.id))
+                {
+                    c.AdviseSeen.Add(t.id);
+                    return t.text;
+                }
+            return null;
+        }
+
         string MoveTo(MapDef m, int cx, int cy, string name)
         {
             var c = Player.C;

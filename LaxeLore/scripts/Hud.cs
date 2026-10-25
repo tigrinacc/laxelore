@@ -104,6 +104,7 @@ namespace LaxeLore
             BuildCraft();
             BuildAging();
             BuildZones();
+            BuildAdviser();
             BuildWear();
             BuildGauge();
             BuildSettings();
@@ -225,7 +226,7 @@ namespace LaxeLore
             var mp = root.GetViewport().GetMousePosition();
             var hover = root.GetViewport().GuiGetHoveredControl();
             if (hover != null && hover.MouseFilter != Control.MouseFilterEnum.Ignore && hover.IsVisibleInTree()) return true;
-            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin, ZonesWin })
+            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin, AgingResWin, ZonesWin })
                 if (w != null && w.Visible && w.GetGlobalRect().HasPoint(mp) && w != NpcWin) return true;
             return false;
         }
@@ -1407,6 +1408,7 @@ namespace LaxeLore
             ShopWin.Visible = MasterWin.Visible = TravelWin.Visible = WarehouseWin.Visible = false;
             if (CraftWin != null) CraftWin.Visible = false;
             if (AgingWin != null) AgingWin.Visible = false;
+            if (AgingResWin != null) AgingResWin.Visible = false;
             if (ZonesWin != null) ZonesWin.Visible = false;
             if (InvWin.Visible) RefreshInventory();
         }
@@ -1516,6 +1518,9 @@ namespace LaxeLore
             inv.Toggled += on => { S.InvertY = on; cam.ApplySettings(); };
             v.AddChild(inv);
             v.AddChild(UiKit.Btn("Voltar câmera ao padrão (Home)", () => cam.ResetView()));
+            var adv = new CheckBox { Text = "Mostrar as dicas do conselheiro", ButtonPressed = !(W?.Sim?.Player?.C?.AdviseOff ?? false), FocusMode = Control.FocusModeEnum.None };
+            adv.Toggled += on => { if (W?.Sim?.Player?.C is Character ac) ac.AdviseOff = !on; if (!on && AdviserWin != null) AdviserWin.Visible = false; };
+            v.AddChild(adv);
             v.AddChild(UiKit.Text("Mover: WASD/setas ou clique · Câmera: botão direito, roda, Q/E, PageUp/PageDown\nTab: alvo · F: atacar/falar/pegar · Espaço: pular · 1..0: atalhos · C/K: personagem/skills\nI: inventário · M: mapa · N: minimapa · Enter: chat · Esc: sistema", 12, new Color(0.8f, 0.85f, 0.9f)));
             SettingsWin.Visible = false;
         }
@@ -1527,6 +1532,7 @@ namespace LaxeLore
             float dt = (float)delta;
             t += dt;
             TickCollect(dt);
+            TickAdviser(dt);
             var p = Sim.Player;
             var s = p.Sheet;
             ui.SetText("INTER_MAIN_CHAR_NAME", C.Name);

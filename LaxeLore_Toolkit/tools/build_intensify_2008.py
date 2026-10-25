@@ -31,6 +31,10 @@ CODE_FIX = {4: 10190, 5: 10200}
 SET_PT = {"날카로운 바람": "Vento Cortante", "어둠 그림자": "Sombra Escura", "달빛 요정": "Fada do Luar", "정령의 축복": "Bênção dos Espíritos"}
 
 
+# garra, foice e lança não têm brilho na IntensifyEffect de 2008 (PROJETO: usam o de uma arma parecida)
+GLOW_PROJETO = {"claw": 425101, "scythe": 425102, "javelin": 425102}
+
+
 def main():
     big, proj = sys.argv[1], sys.argv[2]
     T = Tables(os.path.join(big, "resource"))
@@ -59,6 +63,18 @@ def main():
                 bonus.append({"pieces": k + 2, "code": code, "value": val})
         nk = ko(r[8:40])
         out["sets"].append({"id": i32(r, 0), "name": SET_PT.get(nk, nk), "name_ko": nk, "items": items, "bonus": bonus})
+    # brilho do refino (IntensifyEffect): efeitos 425GG01..425GG13 por nível de refino; o grupo GG depende do tipo de arma
+    items = json.load(open(os.path.join(proj, "data", "items.json"), encoding="utf-8"))
+    glow = {}
+    for r in T.rows("IntensifyEffect"):
+        iid, fx = str(i32(r, 0)), i32(r, 12)
+        kind = items.get(iid, {}).get("kind")
+        if kind and fx > 0:
+            glow.setdefault(kind, fx // 100)
+    for kind, g in GLOW_PROJETO.items():
+        glow.setdefault(kind, g)
+    out["glow"] = glow
+    out["glow_projeto"] = sorted(GLOW_PROJETO)
     json.dump(out, open(os.path.join(proj, "data", "intensify.json"), "w"), indent=1, ensure_ascii=False)
     print("tipos", len(out["types"]), "materiais", len(out["materials"]), "conjuntos", [(s["name_ko"], s["bonus"]) for s in out["sets"]])
 

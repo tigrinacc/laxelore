@@ -45,6 +45,9 @@ namespace LaxeLore.Core.Model
         /// <summary>Técnicas de criação compradas no Artesão (ids da tabela Crafting: 80101..80103 decompor até o nível
         /// 40/80/100, 80201 juntar pó em fragmento, 80301 desfazer fragmento em pó).</summary>
         public HashSet<int> CraftTechs = new HashSet<int>();
+        /// <summary>Conselheiro (tabela Advise): dicas já mostradas e se o jogador desligou as dicas.</summary>
+        public HashSet<int> AdviseSeen = new HashSet<int>();
+        public bool AdviseOff;
 
         // --------------------------------------------------------------- criação
         public static Character Create(GameDb db, string name, string gender, int classId, string face, string hair,
@@ -444,6 +447,8 @@ namespace LaxeLore.Core.Model
                     ["done"] = QuestDone.OrderBy(x => x).Select(x => (object)x).ToList(),
                 },
                 ["craft_techs"] = CraftTechs.OrderBy(x => x).Select(x => (object)x).ToList(),
+                ["advise_seen"] = AdviseSeen.OrderBy(x => x).Select(x => (object)x).ToList(),
+                ["advise_off"] = AdviseOff,
             };
         }
 
@@ -470,6 +475,8 @@ namespace LaxeLore.Core.Model
                 foreach (var d in J.Ints(qs, "done")) c.QuestDone.Add(d);
             }
             foreach (var t in J.Ints(o, "craft_techs")) c.CraftTechs.Add(t);
+            foreach (var t in J.Ints(o, "advise_seen")) c.AdviseSeen.Add(t);
+            c.AdviseOff = J.Bool(o, "advise_off");
             var hb = J.Strs(o, "hotbar");
             for (int i = 0; i < Math.Min(HotbarSize, hb.Count); i++) c.Hotbar[i] = hb[i];
             return c;

@@ -108,6 +108,7 @@ namespace LaxeLore.Tests
             t.GetMethod("DoAging", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(hud, null);
             await Wait(0.5f);
             Check(c.Inventory.Contains(sw.Id + "+1.1"), "refinou a espada para +1 pela janela");
+            Check(hud.AgingResWin != null && hud.AgingResWin.Visible, "janela de resultado do refino aberta");
             await Shot("craft_8_refinado");
             // --- desgaste: arma quebrada e luvas gastas, conserto no ferreiro
             hud.CloseAll();

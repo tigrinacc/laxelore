@@ -2488,5 +2488,23 @@
     }
    ]
   }
+ ],
+ "glow": {
+  "one-hand sword": 425101,
+  "one-hand axe": 425105,
+  "one-hand mace": 425105,
+  "two-hand sword": 425102,
+  "two-hand axe": 425106,
+  "two-hand hammer": 425106,
+  "bow": 425109,
+  "staff": 425106,
+  "claw": 425101,
+  "scythe": 425102,
+  "javelin": 425102
+ },
+ "glow_projeto": [
+  "claw",
+  "javelin",
+  "scythe"
  ]
 }

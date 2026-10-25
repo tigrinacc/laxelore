@@ -55,9 +55,25 @@ namespace LaxeLore.Core.Data
         public Dictionary<int, LaxeLore.Core.Rules.RefineType> RefineTypes = new Dictionary<int, LaxeLore.Core.Rules.RefineType>();
         public Dictionary<string, List<(string item, int count)>> RefineMats = new Dictionary<string, List<(string, int)>>();
         public List<LaxeLore.Core.Rules.ItemSet> ItemSets = new List<LaxeLore.Core.Rules.ItemSet>();
+        /// <summary>Brilho do refino (IntensifyEffect): tipo de arma → grupo de efeito 425GG (efeito = grupo × 100 + nível).</summary>
+        public Dictionary<string, int> RefineGlow = new Dictionary<string, int>();
+
+        /// <summary>Efeito de brilho de uma arma refinada ("" = sem brilho).</summary>
+        public string RefineGlowFx(string id)
+        {
+            var r = LaxeLore.Core.Rules.ItemRef.Parse(id);
+            if (r.level <= 0 || !(Item(r.baseId) is ItemDef it) || !RefineGlow.TryGetValue(it.Kind ?? "", out int g)) return "";
+            return (g * 100 + System.Math.Min(13, r.level)).ToString();
+        }
+
+        /// <summary>Conselheiro de 2008 (data/advise.json): (id, nível, % de EXP do nível, dica).</summary>
+        public List<(int id, int level, int pct, string text)> Advise = new List<(int, int, int, string)>();
 
         void LoadCraft(IFileSource fs)
         {
+            if (fs.Exists("data/advise.json"))
+                foreach (var t in J.Arr(Json.Parse(fs.ReadText("data/advise.json")), "tips") ?? new List<object>())
+                    Advise.Add((J.Int(t, "id"), J.Int(t, "level"), J.Int(t, "pct"), J.Str(t, "text")));
             if (fs.Exists("data/collect.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/collect.json")))
                 {
@@ -84,6 +100,8 @@ namespace LaxeLore.Core.Data
                     }
                     RefineTypes[t.Id] = t;
                 }
+                foreach (var kv in J.Obj(root, "glow") ?? new Dictionary<string, object>())
+                    RefineGlow[kv.Key] = (int)(double)kv.Value;
                 foreach (var kv in J.Obj(root, "materials") ?? new Dictionary<string, object>())
                     RefineMats[kv.Key] = ((List<object>)kv.Value).Select(x => { var l = (List<object>)x; return ((string)l[0], (int)(double)l[1]); }).ToList();
                 foreach (var so in J.Arr(root, "sets") ?? new List<object>())

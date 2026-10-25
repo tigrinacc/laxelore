@@ -354,6 +354,9 @@ namespace LaxeLore.Core.World
         }
 
         /// <summary>Tenta refinar. Sucesso: +1. Falha (PROJETO): perde os materiais e o item cai 1 nível.</summary>
+        /// <summary>Resultado do último refino (para a janela de resultado): item, nível antes e depois (−1 = se desfez), tipo.</summary>
+        public (string baseId, int from, int to, int type, bool ok) LastRefine;
+
         public string CmdIntensify(string where, int type, double? roll = null)
         {
             var p = Player;
@@ -368,6 +371,7 @@ namespace LaxeLore.Core.World
             int loss = ok ? 0 : Intensify.FailLoss(lv, Rng.Next(100));
             int nl = ok ? lv + 1 : loss < 0 ? -1 : Math.Max(0, lv - loss);
             var name = Db.Item(bid)?.Name;
+            LastRefine = (bid, lv, nl, type, ok);
             if (nl < 0)
             {
                 // o item se desfaz (original do Priston Tale a partir do +8)
