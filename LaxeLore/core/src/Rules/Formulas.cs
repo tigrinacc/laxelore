@@ -95,6 +95,14 @@ namespace LaxeLore.Core.Rules
             foreach (var kv in equip)
                 if (db.Item(kv.Value) is ItemDef ia)
                     for (int i = 0; i < 5 && i < eqAttrs.Length; i++) eqAttrs[i] += ia.AttrBonus[i];
+            // atributos por efeito (comida de 2008: chás): 10000 Força, 10020 Vitalidade, 10010 Agilidade, 10030 Inteligência, 10040 Espírito
+            if (states != null)
+                foreach (var e in states)
+                {
+                    if (e == null || e.Length < 3) continue;
+                    int ai = e[0] switch { 10000 => 0, 10020 => 1, 10010 => 2, 10030 => 3, 10040 => 4, _ => -1 };
+                    if (ai >= 0 && ai < eqAttrs.Length) eqAttrs[ai] += e[2];
+                }
             a = eqAttrs;
             foreach (var kv in equip)
             {

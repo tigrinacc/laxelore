@@ -411,6 +411,89 @@ static class Program
             Check(q450.Steps[0].From[6100038].Contains(10010), "tinta de Bring cai do Bring");
         }
 
+        Console.WriteLine("== exame de evolução (2008)");
+        {
+            var md = db.Maps[40006];
+            var es = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 5);
+            var fc = Character.Create(db, "Exame", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            fc.MapId = 40006; fc.Level = 20;
+            es.AddPlayer(fc);
+            string why = es.CmdPromote();
+            Check(why.Contains("exame") && fc.ClassId == 1, $"Fighter nível 20 sem o exame não evolui: {why}");
+            var exam = db.Quests.Values.First(q => q.Promote && q.ClassOk(1));
+            fc.QuestDone.Add(exam.Id);
+            Check(es.CmdPromote() == "" && fc.ClassId == 9, $"com o exame feito evolui para {fc.Class(db).Name}");
+            var kc = Character.Create(db, "Cavaleiro", "man", 5, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            kc.MapId = 40006; kc.Level = 20;
+            var ks = new Simulation(db, md, es.Grid, 6);
+            ks.AddPlayer(kc);
+            Check(ks.CmdPromote() != "" && kc.ClassId == 5, "Knight usa o exame do Fighter (quests de 2008 por linha de classe)");
+            kc.QuestDone.Add(exam.Id);
+            Check(ks.CmdPromote() == "" && kc.ClassId == 13, "com o exame, o Knight evolui no mestre");
+        }
+
+        Console.WriteLine("== coleta e criação (2008)");
+        {
+            Check(db.Collects.Count >= 6 && db.Recipes.Count >= 230, $"{db.Collects.Count} tipos de coleta, {db.Recipes.Count} receitas");
+            var md = db.Maps[40001];
+            var cs = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 33);
+            var nodes = cs.Entities.Values.OfType<CollectNode>().ToList();
+            Check(nodes.Count >= 100 && nodes.All(n => cs.Grid.Walkable(n.X, n.Z)), $"{nodes.Count} pontos de coleta na Ilha, todos em chão andável");
+            var cc = Character.Create(db, "Coleta", "woman", 4, db.Genders["woman"].Faces[0], db.Genders["woman"].Hairs[0]);
+            var node = nodes.First(n => n.Def.Item.StartsWith("5317"));
+            cc.MapId = 40001; cc.X = node.X + 0.8f; cc.Z = node.Z;
+            cs.AddPlayer(cc);
+            cs.CmdInteract(node.Id);
+            for (int i = 0; i < 30 * 3 && cs.Player.Action != "collect"; i++) cs.Tick(1 / 30f);
+            Check(cs.Player.Action == "collect", "clicar na planta começa a coleta");
+            for (int i = 0; i < 30 * 8 && cs.Player.Action == "collect"; i++) cs.Tick(1 / 30f);
+            Check(cc.Inventory.Any(x => x.StartsWith("5317")) && !cs.Entities.ContainsKey(node.Id), $"coletou {db.Item(cc.Inventory.Last())?.Name} e a planta sumiu");
+            for (int i = 0; i < 30 * 101; i++) cs.Tick(1 / 30f);
+            Check(cs.Entities.Values.OfType<CollectNode>().Count() == nodes.Count, "a planta volta depois");
+            // andar cancela a coleta
+            var node2 = cs.Entities.Values.OfType<CollectNode>().OrderBy(n => n.Dist(cs.Player)).First();
+            cs.Player.X = node2.X + 0.8f; cs.Player.Z = node2.Z;
+            cs.CmdInteract(node2.Id);
+            for (int i = 0; i < 30 && cs.Player.Action != "collect"; i++) cs.Tick(1 / 30f);
+            cs.CmdDirect(1, 0); cs.Tick(1 / 30f); cs.CmdDirect(0, 0);
+            Check(cs.Player.Action != "collect" && cs.Entities.ContainsKey(node2.Id), "andar interrompe a coleta");
+
+            // chá: 5 plantas pequenas -> chá (+28 de um atributo por 10 minutos)
+            cc.Inventory.Clear();
+            for (int i = 0; i < 5; i++) cc.Inventory.Add("5317010");
+            Check(cs.CmdCraft(99001) == "" && cc.Inventory.Count == 1 && db.Item(cc.Inventory[0]).Name.StartsWith("Chá"), "criou Chá de Pomba-azul com 5 plantas");
+            int str0 = cs.Player.Sheet.MaxHp > 0 ? (int)cs.Player.Sheet.DmgMax : 0;
+            Check(cs.CmdUseItem(0) == "" && cs.Player.Buffs.Any(b => b.Left > 590) && cc.Inventory.Count == 0, "tomar o chá dá efeito por 10 minutos");
+            Check(cs.Player.Sheet.DmgMax >= str0, "chá de Força não diminui o dano");
+            // técnica e decomposição
+            cc.Gold = 20000;
+            var sword = db.Items.Values.First(i => i.Slot == "weapon" && i.ReqLevel >= 10 && i.ReqLevel <= 40);
+            cc.Inventory.Add(sword.Id);
+            Check(cs.CmdDecompose(0) != "", "sem técnica não decompõe");
+            Check(cs.CmdLearnTech(80102) != "", "técnica de 80 exige a de 40 antes");
+            Check(cs.CmdLearnTech(80101) == "" && cc.Gold == 19500 && cs.DecomposeLimit() == 40, "aprendeu decompor até 40 por 500 de ouro");
+            Check(cs.CmdDecompose(0) == "" && cc.Inventory.Count >= 2 && cc.Inventory.All(x => x.StartsWith("5310")), $"decompôs {sword.Name} em {cc.Inventory.Count} pós");
+            // material: algodão = pó de terra + pó de água
+            cc.Inventory.Clear(); cc.Inventory.AddRange(new[] { "5310001", "5310011" });
+            long g0 = cc.Gold;
+            Check(cs.CmdCraft(90101) == "" && cc.Inventory.SequenceEqual(new[] { "5312001" }) && cc.Gold == g0 - 200, "criou Algodão (pós + 200 de ouro)");
+            Check(cs.CmdCraft(90101) != "" && cc.Inventory.Count == 1, "sem material não cria nada");
+            // juntar 100 pós num fragmento exige a técnica
+            cc.Inventory.Clear(); for (int i = 0; i < 100; i++) cc.Inventory.Add("5310021");
+            Check(cs.CmdCraft(90032) != "", "juntar pó exige a técnica");
+            cs.CmdLearnTech(80201);
+            Check(cs.CmdCraft(90032) == "" && cc.Inventory.SequenceEqual(new[] { "5310022" }), "100 Pó de Fogo -> Fragmento de Fogo");
+            cs.CmdLearnTech(80301);
+            Check(cs.CmdSplitFragment(0) == "" && cc.Inventory.Count == 100, "fragmento volta a ser 100 pós");
+            var back = Character.FromJson(Json.Parse(Json.Write(cc.ToJson())));
+            Check(back.CraftTechs.SetEquals(cc.CraftTechs) && back.CraftTechs.Count == 3, "técnicas salvam e voltam");
+            // arma: Espada do Aprendiz
+            var r = db.Recipes[10101];
+            cc.Inventory.Clear();
+            foreach (var (item, count) in r.Materials) for (int i = 0; i < count; i++) cc.Inventory.Add(item);
+            Check(cs.CmdCraft(10101) == "" && cc.Inventory.SequenceEqual(new[] { r.Result }), $"criou {r.Name}");
+        }
+
         // save de versão antiga (rosto/cabelo/itens/mapa que não existem mais) é consertado
         var old = Character.FromJson(Json.Parse("{\"name\":\"Velho\",\"gender\":\"man\",\"face\":\"999\",\"hair\":\"888\",\"class\":1,\"map\":12345,\"equip\":{\"weapon\":\"NAOEXISTE\"},\"inventory\":[\"NAOEXISTE\"]}"));
         bool fixedSave = old.Repair(db);

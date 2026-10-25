@@ -5,7 +5,9 @@
   "model": "21500100",
   "level": 1,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317010",
+  "item_name": "Pomba-azul Pequena"
  },
  "50020": {
   "name": "Lanterna-vermelha",
@@ -13,7 +15,9 @@
   "model": "21500200",
   "level": 1,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317020",
+  "item_name": "Lanterna-vermelha Pequena"
  },
  "50030": {
   "name": "Pote Vermelho",
@@ -21,7 +25,9 @@
   "model": "21500300",
   "level": 1,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317030",
+  "item_name": "Pote Vermelho Pequeno"
  },
  "50050": {
   "name": "Névoa Dourada",
@@ -29,7 +35,9 @@
   "model": "21500500",
   "level": 1,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317050",
+  "item_name": "Névoa Dourada Pequena"
  },
  "51010": {
   "name": "Lenha",
@@ -37,7 +45,9 @@
   "model": "21370104",
   "level": 1,
   "kind": 33,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5318010",
+  "item_name": "Lenha"
  },
  "50040": {
   "name": "Mão Vermelha",
@@ -45,7 +55,9 @@
   "model": "21500400",
   "level": 1,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317040",
+  "item_name": "Mão Vermelha Pequena"
  },
  "50021": {
   "name": "Lanterna-vermelha",
@@ -53,7 +65,9 @@
   "model": "21500200",
   "level": 15,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317021",
+  "item_name": "Lanterna-vermelha"
  },
  "50011": {
   "name": "Pomba-azul",
@@ -61,7 +75,9 @@
   "model": "21500100",
   "level": 15,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317011",
+  "item_name": "Pomba-azul"
  },
  "51011": {
   "name": "Lenha",
@@ -69,7 +85,9 @@
   "model": "21370104",
   "level": 15,
   "kind": 33,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5318010",
+  "item_name": "Lenha"
  },
  "50031": {
   "name": "Pote Vermelho",
@@ -77,7 +95,9 @@
   "model": "21500300",
   "level": 15,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317031",
+  "item_name": "Pote Vermelho"
  },
  "50041": {
   "name": "Mão Vermelha",
@@ -85,7 +105,9 @@
   "model": "21500400",
   "level": 15,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317041",
+  "item_name": "Mão Vermelha"
  },
  "50051": {
   "name": "Névoa Dourada",
@@ -93,7 +115,9 @@
   "model": "21500500",
   "level": 15,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317051",
+  "item_name": "Névoa Dourada"
  },
  "50052": {
   "name": "Névoa Dourada",
@@ -101,7 +125,9 @@
   "model": "21500500",
   "level": 30,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317052",
+  "item_name": "Névoa Dourada Rara"
  },
  "50022": {
   "name": "Lanterna-vermelha",
@@ -109,7 +135,9 @@
   "model": "21500200",
   "level": 30,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317022",
+  "item_name": "Lanterna-vermelha Rara"
  },
  "50042": {
   "name": "Mão Vermelha",
@@ -117,7 +145,9 @@
   "model": "21500400",
   "level": 30,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317042",
+  "item_name": "Mão Vermelha Rara"
  },
  "51012": {
   "name": "Lenha",
@@ -125,7 +155,9 @@
   "model": "21370104",
   "level": 30,
   "kind": 33,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5318010",
+  "item_name": "Lenha"
  },
  "50012": {
   "name": "Pomba-azul",
@@ -133,7 +165,9 @@
   "model": "21500100",
   "level": 30,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317012",
+  "item_name": "Pomba-azul Rara"
  },
  "50032": {
   "name": "Pote Vermelho",
@@ -141,6 +175,8 @@
   "model": "21500300",
   "level": 30,
   "kind": 32,
-  "time_ms": 6000
+  "time_ms": 6000,
+  "item": "5317032",
+  "item_name": "Pote Vermelho Raro"
  }
 }

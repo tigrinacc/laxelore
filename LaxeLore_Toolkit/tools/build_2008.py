@@ -126,6 +126,8 @@ def npc_table(T):
              "icon": icon, "role": NPC_ROLE.get(icon, "talk"), "radius_raw": u32(r, 92)}
         if n["role"] == "skill":
             n["skill_class"] = icon - 10
+        if n["role"] == "intensify" and "제작" in title_ko:
+            n["role"] = "craft"          # 제작 기술자 (Artesão): criação e decomposição; o outro (강화 상인) refina
         out[nid] = n
     return out
 

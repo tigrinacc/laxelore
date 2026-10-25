@@ -43,6 +43,8 @@ namespace LaxeLore.Tests
             // --- Knight nível 20 no mestre da própria classe
             var c = Character.Create(db, "Evolui", "man", 5, db.Genders["man"].Faces[1], db.Genders["man"].Hairs[2], 4);
             c.Level = 20; c.Gold = 50000;
+            c.QuestDone.Add(20020);   // exame de evolução (quest; o Knight faz o do Fighter) já feito
+            c.MapId = 40006;          // mestres de classe ficam em Mioden (cliente 2008)
             game.Current = c;
             var world = GD.Load<PackedScene>("res://scenes/world.tscn").Instantiate<WorldView>();
             Root.AddChild(world);

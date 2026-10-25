@@ -11,6 +11,10 @@ namespace LaxeLore.Core.World
     {
         Spawned, Removed, Message, Hit, Died, Revived, LevelUp, Effect, ItemDropped, ItemPicked,
         NpcDialog, Stats, Inventory, Warehouse, SkillCast, BuffStart, BuffEnd, Travel, Speech, Quest,
+        /// <summary>Coleta: value = duração em ms ao começar, 0 ao terminar, -1 se interrompida.</summary>
+        Collect,
+        /// <summary>Criou, decompôs ou aprendeu técnica (value = id da receita).</summary>
+        Craft,
     }
 
     /// <summary>Evento que a simulação manda para quem desenha (cliente Godot hoje, Unity amanhã, rede depois).</summary>
@@ -154,6 +158,7 @@ namespace LaxeLore.Core.World
             Db = db; Map = map; Grid = grid;
             Rng = seed == 0 ? new Random() : new Random(seed);
             foreach (var p in map.Npcs) SpawnNpc(p);
+            SpawnCollect();
             foreach (var s in map.Spawns)
             {
                 if (!db.Monsters.ContainsKey(s.MonsterId)) continue;
@@ -216,6 +221,7 @@ namespace LaxeLore.Core.World
         {
             var p = Player;
             if (p == null || p.Dead || p.Action == "skill" || p.Action == "pickup") return;
+            if (p.Action == "collect") UpdateCollect(p, 0, true);
             p.Target = null; p.PendingSkill = 0;
             if (p.Action == "attack") p.Action = "idle";
             p.Path = Grid.FindPath(p.X, p.Z, x, z, far ? 150000 : 8000);
@@ -314,6 +320,7 @@ namespace LaxeLore.Core.World
                 Recalc(p);
                 return "";
             }
+            if (UseFood(p, index, it)) return "";
             if (it.IsPotion)
             {
                 p.Hp = Math.Min(p.Sheet.MaxHp, p.Hp + it.Hp);
@@ -422,12 +429,26 @@ namespace LaxeLore.Core.World
             return WarehouseResult(Storage.Withdraw(Player.C, amount), $"Retirou {amount} de ouro.");
         }
 
-        /// <summary>Evolução de classe (no mestre de skills da própria classe).</summary>
-        public string CmdPromote()
+        /// <summary>1ª evolução (estágio 2): no cliente de 2008 é o exame de evolução (quest no mestre da classe).
+        /// "" se não precisa ou já fez; senão o motivo.</summary>
+        public string PromoteQuestNeeded()
+        {
+            var c = Player.C;
+            var next = c.NextClass(Db);
+            if (next == null || next.Tier != 2) return "";
+            int baseClass = c.Class(Db)?.BaseClass ?? c.ClassId;
+            var exam = Db.Quests.Values.Where(q => q.Promote && q.ClassOk(baseClass)).OrderBy(q => q.Id).ToList();
+            if (exam.Count == 0 || exam.Any(q => c.QuestDone.Contains(q.Id))) return "";
+            return $"faça o exame de evolução (\"{Db.Quests[exam[0].Prev != 0 ? exam[0].Prev : exam[0].Id].Title}\", com {NpcName(exam[0].Giver)})";
+        }
+
+        /// <summary>Evolução de classe (no mestre de skills da própria classe, ou ao entregar o exame).</summary>
+        public string CmdPromote(bool byQuest = false)
         {
             var c = Player.C;
             var old = c.Class(Db)?.Name;
-            var why = c.Promote(Db);
+            var why = byQuest ? "" : PromoteQuestNeeded();
+            if (why == "") why = c.Promote(Db);
             if (why != "") { Emit(EvType.Message, Player.Id, text: $"Evolução: {why}."); return why; }
             var cls = c.Class(Db);
             Recalc(Player);
@@ -475,6 +496,7 @@ namespace LaxeLore.Core.World
         {
             if (Player != null) TickPlayer(Player, dt);
             TickQuests(dt);
+            TickCollectRespawn(dt);
             foreach (var e in Entities.Values.ToList())
             {
                 switch (e)
@@ -534,6 +556,7 @@ namespace LaxeLore.Core.World
             {
                 case "attack": UpdateAttack(p, dt); return;
                 case "skill": UpdateSkill(p, dt); return;
+                case "collect": UpdateCollect(p, dt, wantsDirect); return;
                 case "pickup":
                     p.ActionT += dt;
                     if (p.ActionT >= p.ActionLen) FinishPickup(p);
@@ -567,6 +590,10 @@ namespace LaxeLore.Core.World
             if (t is GroundItem gi)
             {
                 if (p.Dist(gi) < PickRange) { StartPickup(p, gi); return; }
+            }
+            else if (t is CollectNode cn)
+            {
+                if (p.Dist(cn) < CollectRange) { StartCollect(p, cn); return; }
             }
             else if (t is NpcEntity npc)
             {
@@ -655,7 +682,7 @@ namespace LaxeLore.Core.World
             var p = Player;
             if (p == null || p.Dead) return "";
             if (p.Jumping) return "";
-            if (p.Action == "skill" || p.Action == "pickup") return "Agora não dá para pular.";
+            if (p.Action == "skill" || p.Action == "pickup" || p.Action == "collect") return "Agora não dá para pular.";
             float dx = p.DirX, dz = p.DirZ;
             if (dx == 0 && dz == 0 && p.Action == "move" && p.Path.Count > 0)
             {

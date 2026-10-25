@@ -215,7 +215,7 @@ namespace LaxeLore.Core.World
             if (q.Promote && c.NextClass(Db) != null)
             {
                 // o exame é a evolução: dispensa o mestre (o nível já foi exigido para pegar a quest)
-                CmdPromote();
+                CmdPromote(true);
             }
             Emit(EvType.Quest, Player.Id, value: qid);
             Emit(EvType.Inventory, Player.Id);

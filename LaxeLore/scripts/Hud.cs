@@ -1333,6 +1333,7 @@ namespace LaxeLore
             {
                 // evolução de classe no mestre da própria classe
                 string why = C.CanPromote(Db);
+                if (why == "") why = Sim.PromoteQuestNeeded();
                 var pb = NpcOption($"Evoluir para {next.Name}", () =>
                 {
                     if (Sim.CmdPromote() == "") { RefreshInfo(); ShowNpc(n); }
@@ -1345,6 +1346,7 @@ namespace LaxeLore
                 npcButtons.AddChild(pb);
                 ui.SetText("INTER_NPC_SPEECH_MAIN_TEXT02", why == ""
                     ? $"Você está pronto para se tornar {next.Name}."
+                    : C.CanPromote(Db) == "" ? $"Para virar {next.Name}, primeiro {why}."
                     : $"Volte no nível {ClassDef.PromoteLevel(next.Tier)} e eu farei de você um {next.Name}.");
             }
             if (d.Role == "travel") npcButtons.AddChild(NpcOption("Viajar de navio", OpenPortal));

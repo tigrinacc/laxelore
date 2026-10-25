@@ -42,6 +42,9 @@ namespace LaxeLore.Core.Model
         /// <summary>Quests em andamento: id -> contadores (um por alvo de "derrotar", na ordem dos passos).</summary>
         public Dictionary<int, int[]> QuestActive = new Dictionary<int, int[]>();
         public HashSet<int> QuestDone = new HashSet<int>();
+        /// <summary>Técnicas de criação compradas no Artesão (ids da tabela Crafting: 80101..80103 decompor até o nível
+        /// 40/80/100, 80201 juntar pó em fragmento, 80301 desfazer fragmento em pó).</summary>
+        public HashSet<int> CraftTechs = new HashSet<int>();
 
         // --------------------------------------------------------------- criação
         public static Character Create(GameDb db, string name, string gender, int classId, string face, string hair,
@@ -413,6 +416,7 @@ namespace LaxeLore.Core.Model
                     ["active"] = QuestActive.ToDictionary(k => k.Key.ToString(), v => (object)v.Value.Select(x => (object)x).ToList()),
                     ["done"] = QuestDone.OrderBy(x => x).Select(x => (object)x).ToList(),
                 },
+                ["craft_techs"] = CraftTechs.OrderBy(x => x).Select(x => (object)x).ToList(),
             };
         }
 
@@ -438,6 +442,7 @@ namespace LaxeLore.Core.Model
                 if (act != null) foreach (var kv in act) if (int.TryParse(kv.Key, out int qid)) c.QuestActive[qid] = J.IntsOf(kv.Value).ToArray();
                 foreach (var d in J.Ints(qs, "done")) c.QuestDone.Add(d);
             }
+            foreach (var t in J.Ints(o, "craft_techs")) c.CraftTechs.Add(t);
             var hb = J.Strs(o, "hotbar");
             for (int i = 0; i < Math.Min(HotbarSize, hb.Count); i++) c.Hotbar[i] = hb[i];
             return c;

@@ -157,6 +157,8 @@ namespace LaxeLore.Core.Data
         public List<NpcPlacement> Npcs = new List<NpcPlacement>();
         public PortDef Port;
         public List<SpawnDef> Spawns = new List<SpawnDef>();
+        /// <summary>Áreas de pontos de coleta (plantas e lenha), cliente 2008.</summary>
+        public List<CollectArea> Collect = new List<CollectArea>();
         public object Env;          // conteúdo de <mapa>_env.json (luz, névoa, céu)
         /// <summary>Imagem do minimapa original (vazio = não tem) e a área do mundo que ela cobre, em metros:
         /// x0, y0, x1, y1, com y = linha da grade (o topo da imagem é y1).</summary>
@@ -201,7 +203,7 @@ namespace LaxeLore.Core.Data
     }
 
     /// <summary>Todas as tabelas do jogo, lidas dos JSON gerados pelo LaxeLore_Toolkit.</summary>
-    public sealed class GameDb
+    public sealed partial class GameDb
     {
         public Dictionary<string, ItemDef> Items = new Dictionary<string, ItemDef>();
         public Dictionary<int, ClassDef> Classes = new Dictionary<int, ClassDef>();
@@ -243,6 +245,7 @@ namespace LaxeLore.Core.Data
                     if (kv.Value is string s) db.Texts[kv.Key] = s;
             if (fs.Exists("data/quests.json") && J.Obj(Json.Parse(fs.ReadText("data/quests.json")), "quests") is Dictionary<string, object> qs)
                 foreach (var kv in qs) { var q = QuestDef.From(kv.Value); db.Quests[q.Id] = q; }
+            db.LoadCraft(fs);
             if (fs.Exists("data/effects.json"))
                 db.EffectIds = ((Dictionary<string, object>)Json.Parse(fs.ReadText("data/effects.json"))).Keys.ToList();
             return db;
@@ -443,6 +446,17 @@ namespace LaxeLore.Core.Data
                     m.Npcs.Add(pl);
                 }
                 m.Port = Ports.Values.FirstOrDefault(p => p.Map == m.Id);
+                foreach (var c in J.Arr(o, "collect") ?? new List<object>())
+                {
+                    var a = J.Ints(c, "cell"); var b = J.Ints(c, "cell2");
+                    if (a.Count < 2) continue;
+                    if (b.Count < 2) b = a;
+                    m.Collect.Add(new CollectArea
+                    {
+                        Collect = J.Int(c, "collect"), X1 = System.Math.Min(a[0], b[0]), Y1 = System.Math.Min(a[1], b[1]),
+                        X2 = System.Math.Max(a[0], b[0]), Y2 = System.Math.Max(a[1], b[1]), Count = J.Int(c, "count", 1), Respawn = J.Int(c, "respawn", 10),
+                    });
+                }
                 string sp = $"data/{m.Folder}_spawns.json";
                 if (fs.Exists(sp))
                     foreach (var s in (List<object>)Json.Parse(fs.ReadText(sp)))
