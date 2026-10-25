@@ -82,9 +82,10 @@ static class Program
         Check(sim.CmdBuy(buy) == "" && c.Inventory.Count == inv + 1, $"comprou {db.Item(buy).Name} de {shopNpc.Name}");
         Check(sim.CmdSell(c.Inventory.Count - 1) == "" && c.Inventory.Count == inv, "vendeu de volta");
 
-        // skills
-        var smash = db.Skills[111];
-        Check(sim.CmdLearn(111) == "" && c.Skills[111] == 1, $"aprendeu {smash.Name} no mestre");
+        // skills (de 2007: o Fighter de 2008 aprende por livro; aqui o personagem vira Knight, que usa os mestres)
+        c.ClassId = 5;
+        var smash = db.Skills[512];
+        Check(sim.CmdLearn(512) == "" && c.Skills[512] == 1, $"aprendeu {smash.Name} no mestre");
         // combate: luta até matar um monstro usando Smash
         var mon = sim.Entities.Values.OfType<MonsterEntity>().OrderBy(m => m.Def.Level).ThenBy(m => m.Dist(p)).First();
         p.X = mon.X + 1.0f; p.Z = mon.Z; p.Y = grid.HeightAt(p.X, p.Z);
@@ -92,7 +93,7 @@ static class Program
         int casts = 0, hits = 0;
         for (int i = 0; i < 60 * 90 && !mon.Dead; i++)
         {
-            if (i % 120 == 0 && sim.CmdSkill(111, mon.Id) == "") { }
+            if (i % 120 == 0 && sim.CmdSkill(512, mon.Id) == "") { }
             sim.Tick(1 / 60f);
             casts += sim.Events.Count(e => e.Type == EvType.SkillCast);
             hits += sim.Events.Count(e => e.Type == EvType.Hit && e.Entity == p.Id);
@@ -105,12 +106,12 @@ static class Program
 
         // buff
         c.Level = 12; c.Gold = 99999;
-        var lr = sim.CmdLearn(123);
+        var lr = sim.CmdLearn(511);
         var before = p.Sheet.DmgMax;
-        var sr = sim.CmdSkill(123, 0);
+        var sr = sim.CmdSkill(511, 0);
         sim.Events.Clear();
-        for (int i = 0; i < 120; i++) { sim.Tick(1 / 60f); }
-        Check(p.Buffs.Count == 1 && p.Sheet.DamageBonusPct > 0, $"Battle Cry: +{p.Sheet.DamageBonusPct}% de dano por {(p.Buffs.Count > 0 ? p.Buffs[0].Left : 0):0} s");
+        for (int i = 0; i < 60 * 6 && p.Buffs.Count == 0; i++) { sim.Tick(1 / 60f); }
+        Check(p.Buffs.Count == 1 && p.Buffs[0].Left > 0, $"Holly Shield: fortalecimento por {(p.Buffs.Count > 0 ? p.Buffs[0].Left : 0):0} s {lr}{sr} buffs={p.Buffs.Count} ação={p.Action} mp={p.Mp:0} dead={p.Dead}");
 
         // viagem
         sim.Events.Clear();
@@ -220,7 +221,11 @@ static class Program
             pc.Level = 80;
             while (pc.Promote(db) == "") { }
             Check(pc.ClassId == 33 && pc.NextClass(db) == null, $"nível 80: último estágio {pc.Class(db).Name}");
-            Check(pc.AvailableSkills(db).Count(s => !s.IsPassive) == 10, "Fighter no último estágio: 10 skills de 2008");
+            Check(pc.AvailableSkills(db).Count(s => !s.IsPassive && s.Is2008) == 10 && pc.AvailableSkills(db).Count(s => !s.Is2008) == 11,
+                  "Fighter no último estágio: 10 skills de 2008 + 11 de 2007 (3º a 5º estágio)");
+            pc.ClassId = 17;
+            Check(pc.AvailableSkills(db).Count(s => !s.Is2008) == 4 && pc.CanLearn(db, db.Skills.Values.First(s => !s.Is2008 && s.ClassId == 1 && s.Tier == 4)) != "", "3º estágio: só a camada 3 de 2007");
+            pc.ClassId = 33;
             var reloaded = Character.FromJson(Json.Parse(Json.Write(pc.ToJson())));
             Check(reloaded.ClassId == 33 && !reloaded.Repair(db), "classe evoluída sobrevive ao save");
             pc.Level = db.MaxLevel; pc.Exp = 0;

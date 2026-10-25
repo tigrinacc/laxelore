@@ -250,11 +250,23 @@ namespace LaxeLore.Core.Model
                     if (!s.IsGauge && s.AllowedFor(baseClass, tier) && (uses2008 || s.IsPassive)) yield return s;
                     continue;
                 }
-                if (uses2008) continue;
+                if (uses2008)
+                {
+                    if (Late2007(s, baseClass, tier)) yield return s;
+                    continue;
+                }
                 if (s.ClassId == baseClass && s.Tier <= MaxSkillTier(tier)) yield return s;
                 else if (s.ClassId == 0 && s.Id >= 101 && s.Id <= 106 && GenericMasteryFor(baseClass, s.Id)) yield return s;
             }
         }
+
+        /// <summary>
+        /// HÍBRIDO (PROJETO): o cliente de 2008 só tem skills para a classe base e o 2º estágio (10 por classe).
+        /// Do 3º estágio em diante, as classes de 2008 aprendem com o mestre as skills de 2007 da mesma classe:
+        /// camada 3 no 3º estágio (nível 40), 4 no 4º (60) e 5 no 5º (80).
+        /// </summary>
+        public static bool Late2007(SkillDef s, int baseClass, int classTier)
+            => !s.Is2008 && s.ClassId == baseClass && s.Tier >= 3 && s.Tier <= classTier;
 
         static bool GenericMasteryFor(int cls, int id)
         {
@@ -357,6 +369,7 @@ namespace LaxeLore.Core.Model
                 return Gold < bp ? $"o livro custa {bp} de ouro" : "";
             }
             if (cur >= s.MaxLevel) return "nível máximo";
+            if (!AvailableSkills(db).Any(x => x.Id == s.Id)) return "não é para a sua classe neste estágio";
             int need = TierLevel(s.Tier) + cur * 2;
             if (Level < need) return $"requer nível {need}";
             int price = s.At(cur + 1).Price;
@@ -481,7 +494,7 @@ namespace LaxeLore.Core.Model
             // 3.2: as classes de 2008 trocaram as skills de 2007 pelas de 2008 (o ouro gasto volta)
             if (Uses2008(db))
                 foreach (var k in Skills.Keys.ToList())
-                    if (!db.Skills[k].Is2008)
+                    if (!db.Skills[k].Is2008 && !Late2007(db.Skills[k], Class(db)?.BaseClass ?? ClassId, ClassTier(db)))
                     {
                         var s = db.Skills[k];
                         for (int l = 1; l <= Skills[k]; l++) Gold += s.At(l).Price;

@@ -823,7 +823,7 @@ namespace LaxeLore
                 list = skills;
                 bool is2008 = hud.C.Uses2008(hud.Db);
                 string[] titles = is2008
-                    ? new[] { "Passivas", "Skills de classe", "2º estágio", "", "", "" }
+                    ? new[] { "Passivas", "Skills de classe", "2º estágio", "3º estágio", "4º estágio", "5º estágio" }
                     : new[] { "Skills comuns", "1ª camada", "2ª camada", "3ª camada", "4ª camada", "5ª camada" };
                 for (int i = 0; i < tabs.Count; i++)
                 {
