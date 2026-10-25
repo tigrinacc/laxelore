@@ -10,7 +10,7 @@ namespace LaxeLore.Core.World
     public enum EvType
     {
         Spawned, Removed, Message, Hit, Died, Revived, LevelUp, Effect, ItemDropped, ItemPicked,
-        NpcDialog, Stats, Inventory, Warehouse, SkillCast, BuffStart, BuffEnd, Travel, Speech,
+        NpcDialog, Stats, Inventory, Warehouse, SkillCast, BuffStart, BuffEnd, Travel, Speech, Quest,
     }
 
     /// <summary>Evento que a simulação manda para quem desenha (cliente Godot hoje, Unity amanhã, rede depois).</summary>
@@ -474,6 +474,7 @@ namespace LaxeLore.Core.World
         public void Tick(float dt)
         {
             if (Player != null) TickPlayer(Player, dt);
+            TickQuests(dt);
             foreach (var e in Entities.Values.ToList())
             {
                 switch (e)
@@ -783,6 +784,7 @@ namespace LaxeLore.Core.World
             if (s.Is2008) p.HiddenT = 0;   // atacar ou usar skill revela
             if (castFx == "" && (an == null || an.FxHit == "") && s.Fx == "") castFx = GenericCastFx;
             Emit(EvType.SkillCast, p.Id, target?.Id ?? 0, s.Name, castFx, value: s.Id);
+            Bump("use_skill", 1);
             Emit(EvType.Stats, p.Id);
         }
 
@@ -900,6 +902,7 @@ namespace LaxeLore.Core.World
                 Emit(EvType.LevelUp, p.Id, value: p.C.Level, fx: "42108210");
                 Emit(EvType.Message, p.Id, text: $"Subiu para o nível {p.C.Level}! (+{(p.C.Class(Db)?.PointsPerLevel ?? 5) * ups} pontos — tecla C)");
             }
+            QuestKill(p, m);
             foreach (var id in Formulas.RollDrops(Db, m.Def, Rng))
                 DropItem(id, m.X + (float)(Rng.NextDouble() - 0.5), m.Z + (float)(Rng.NextDouble() - 0.5));
             Emit(EvType.Stats, p.Id);

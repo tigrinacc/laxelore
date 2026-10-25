@@ -373,6 +373,44 @@ static class Program
             Check(ms.Entities.Values.OfType<NpcEntity>().Count(n => n.Path != null) >= 40, $"{ms.Entities.Values.OfType<NpcEntity>().Count(n => n.Path != null)} NPCs com patrulha");
         }
 
+        Console.WriteLine("== quests (2008)");
+        {
+            Check(db.Quests.Count >= 170 && db.Quests.Values.All(q => q.Title != "" && db.Npcs.ContainsKey(q.Giver) && db.Npcs.ContainsKey(q.End)), $"{db.Quests.Count} quests com título e NPCs que existem");
+            var md = db.Maps[40006];
+            var qs = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 21);
+            var qc = Character.Create(db, "Quest", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            qc.MapId = 40006;
+            var nia = qs.Entities.Values.OfType<NpcEntity>().First(n => n.Def.Id == 41325);
+            qc.X = nia.X + 1; qc.Z = nia.Z;
+            qs.AddPlayer(qc);
+            var offered = qs.QuestsAt(41325).Select(x => x.q.Id).ToList();
+            Check(offered.Contains(10010) && !offered.Contains(10020) && !offered.Contains(10080), $"Nia oferece a aula de Fighter, não a de Blade Runner nem a 10080 (anterior): {string.Join(",", offered)}");
+            // aulas e tutoriais em sequência até o teste dos espantalhos
+            foreach (int id in new[] { 10010, 10060, 10070 })
+            {
+                Check(qs.CmdQuestAccept(id) == "", $"aceitou {id} {db.Quests[id].Title}");
+                if (id == 10070) qs.Bump("use_skill", 1);
+                Check(qs.CmdQuestComplete(id, 1) == "", $"entregou {id}");
+            }
+            Check(qs.StateOf(10080) == Simulation.QuestState.Available && qs.CmdQuestAccept(10080) == "", "10080 liberada e aceita");
+            var scare = qs.Entities.Values.OfType<MonsterEntity>().Where(m => m.Def.Name == "Espantalho").Take(5).ToList();
+            foreach (var m in scare) { m.Hp = 1; qs.Player.Target = m; }
+            foreach (var m in scare) typeof(Simulation).GetMethod("KillMonster", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(qs, new object[] { qs.Player, m });
+            Check(qs.StateOf(10080) == Simulation.QuestState.Ready, "5 espantalhos: pronta (" + string.Join("; ", qs.QuestProgress(db.Quests[10080])) + ")");
+            long gold0 = qc.Gold;
+            Check(qs.CmdQuestComplete(10080) == "" && qc.Gold > gold0 && qc.QuestDone.Contains(10080), "10080 entregue com ouro");
+            Check(qs.CmdQuestAccept(10090) == "" && qc.Inventory.Contains("6100009"), "10090 dá o certificado");
+            Check(qs.CmdQuestComplete(10090) != "", "10090 só se entrega no Reynold");
+            var rey = qs.Entities.Values.OfType<NpcEntity>().First(n => n.Def.Id == 41222);
+            qs.Player.X = rey.X + 1; qs.Player.Z = rey.Z;
+            Check(qs.CmdQuestComplete(10090) == "" && !qc.Inventory.Contains("6100009"), "Reynold recebe o certificado");
+            var back = Character.FromJson(Json.Parse(Json.Write(qc.ToJson())));
+            Check(back.QuestDone.SetEquals(qc.QuestDone), "quests feitas salvam e voltam");
+            // juntar: tinta de Bring (Ilha dos Espíritos) cai dos Brings
+            var q450 = db.Quests[10450];
+            Check(q450.Steps[0].From[6100038].Contains(10010), "tinta de Bring cai do Bring");
+        }
+
         // save de versão antiga (rosto/cabelo/itens/mapa que não existem mais) é consertado
         var old = Character.FromJson(Json.Parse("{\"name\":\"Velho\",\"gender\":\"man\",\"face\":\"999\",\"hair\":\"888\",\"class\":1,\"map\":12345,\"equip\":{\"weapon\":\"NAOEXISTE\"},\"inventory\":[\"NAOEXISTE\"]}"));
         bool fixedSave = old.Repair(db);

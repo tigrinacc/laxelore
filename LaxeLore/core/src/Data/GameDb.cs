@@ -219,6 +219,7 @@ namespace LaxeLore.Core.Data
         public Dictionary<int, (int exp, int gold)> MonsterReward = new Dictionary<int, (int, int)>();
         public Dictionary<string, string> Texts = new Dictionary<string, string>();
         public List<string> EffectIds = new List<string>();
+        public Dictionary<int, QuestDef> Quests = new Dictionary<int, QuestDef>();
 
         public static GameDb Load(IFileSource fs)
         {
@@ -240,6 +241,8 @@ namespace LaxeLore.Core.Data
             if (fs.Exists("data/texts_pt.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/texts_pt.json")))
                     if (kv.Value is string s) db.Texts[kv.Key] = s;
+            if (fs.Exists("data/quests.json") && J.Obj(Json.Parse(fs.ReadText("data/quests.json")), "quests") is Dictionary<string, object> qs)
+                foreach (var kv in qs) { var q = QuestDef.From(kv.Value); db.Quests[q.Id] = q; }
             if (fs.Exists("data/effects.json"))
                 db.EffectIds = ((Dictionary<string, object>)Json.Parse(fs.ReadText("data/effects.json"))).Keys.ToList();
             return db;

@@ -100,6 +100,7 @@ namespace LaxeLore
             BuildMap();
             BuildPortal();
             BuildNpcMode();
+            BuildQuests();
             BuildSettings();
             BuildHelp();
             WireCloseButtons();
@@ -219,7 +220,7 @@ namespace LaxeLore
             var mp = root.GetViewport().GetMousePosition();
             var hover = root.GetViewport().GuiGetHoveredControl();
             if (hover != null && hover.MouseFilter != Control.MouseFilterEnum.Ignore && hover.IsVisibleInTree()) return true;
-            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin })
+            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin })
                 if (w != null && w.Visible && w.GetGlobalRect().HasPoint(mp) && w != NpcWin) return true;
             return false;
         }
@@ -228,7 +229,7 @@ namespace LaxeLore
         {
             if (Msg.IsOpen) { Msg.Close(); return; }
             CloseNpcWindows();
-            foreach (var w in new[] { InvWin, CharWin, SettingsWin, MapWin, SystemWin, HelpWin }) if (w != null) w.Visible = false;
+            foreach (var w in new[] { InvWin, CharWin, SettingsWin, MapWin, SystemWin, HelpWin, QuestWin }) if (w != null) w.Visible = false;
         }
 
         // ================================================================ retrato (HP/MP)
@@ -633,7 +634,8 @@ namespace LaxeLore
             if (Msg.IsOpen) { Msg.Close(); return; }
             if (chatEdit != null && chatEdit.HasFocus()) { chatEdit.ReleaseFocus(); return; }
             bool any = NpcWin.Visible || ShopWin.Visible || WarehouseWin.Visible || MasterWin.Visible || TravelWin.Visible
-                       || InvWin.Visible || CharWin.Visible || MapWin.Visible || SettingsWin.Visible || HelpWin.Visible || SystemWin.Visible;
+                       || InvWin.Visible || CharWin.Visible || MapWin.Visible || SettingsWin.Visible || HelpWin.Visible || SystemWin.Visible
+                       || (QuestWin?.Visible ?? false);
             if (any) CloseAll();
             else { SystemWin.Visible = true; SystemWin.MoveToFront(); }
         }
@@ -1320,6 +1322,7 @@ namespace LaxeLore
             OpenNpc = n;
             var d = n.Def;
             ui.SetText("INTER_NPC_SPEECH_NAME_TEXT", $"{d.Name}  —  {d.Title}");
+            SetNpcText("");
             ui.SetText("INTER_NPC_SPEECH_MAIN_TEXT01", W.Greeting(d));
             ui.SetText("INTER_NPC_SPEECH_MAIN_TEXT02", "");
             foreach (var c in npcButtons.GetChildren()) c.QueueFree();
@@ -1349,6 +1352,7 @@ namespace LaxeLore
             NpcWin.Visible = true;
             NpcWin.MoveToFront();
             SetCinema(true);
+            ShowNpcQuests(n);
             // câmera de frente para o NPC, na altura do rosto (a parte de baixo da tela é o diálogo)
             float h = W.HeightOfEntity(n.Id);
             var front = new Vector3(Mathf.Sin(n.Facing), 0, Mathf.Cos(n.Facing));
@@ -1370,6 +1374,7 @@ namespace LaxeLore
         void CloseNpcMode()
         {
             if (NpcWin.Visible) { NpcWin.Visible = false; SetCinema(false); }
+            if (NpcQuestWin != null) NpcQuestWin.Visible = false;
             if (W?.Rig != null) W.Rig.CloseUp = null;
             W?.SetConversation(OpenNpc?.Id ?? -1, false);
         }

@@ -60,6 +60,8 @@ namespace LaxeLore
             Rig.Target = playerView;
             ApplyLightMode();
             Hud.RefreshInventory();
+            Hud.RefreshQuests();
+            RefreshQuestMarks();
             Hud.Log($"{map.Name}. Bem-vindo, {c.Name}!");
             Hud.ShowArea(map.Name);
             if (c.Level == 1 && c.Exp == 0) Hud.Log("Dica: fale com os NPCs (clique neles). O mestre de skills da sua classe ensina habilidades.");
@@ -257,7 +259,7 @@ namespace LaxeLore
             if (Sim.Events.Count == 0) return;
             var evs = Sim.Events.ToList();
             Sim.Events.Clear();
-            bool inv = false;
+            bool inv = false, questsDirty = false;
             foreach (var ev in evs)
             {
                 switch (ev.Type)
@@ -279,6 +281,7 @@ namespace LaxeLore
                     case EvType.LevelUp: FxAt(ev.Entity, ev.Fx, 0.03f, true); if (ev.Entity == Sim.Player?.Id) Sfx.I?.Ui("levelup", 1f); break;
                     case EvType.ItemPicked: if (ev.Entity == Sim.Player?.Id) Sfx.I?.Ui("pickup"); break;
                     case EvType.Inventory: inv = true; break;
+                    case EvType.Quest: questsDirty = true; break;
                     case EvType.Warehouse: Game.I.Save(); break;   // guarda na hora: item nunca some se o jogo fechar
                     case EvType.Stats:
                         if (ev.Entity == Sim.Player?.Id && playerView != null)
@@ -300,6 +303,7 @@ namespace LaxeLore
                 }
             }
             if (inv && Hud != null) Hud.RefreshInventory();
+            if ((questsDirty || inv) && Hud != null) { Hud.RefreshQuests(); RefreshQuestMarks(); }
         }
 
         /// <summary>
@@ -362,6 +366,13 @@ namespace LaxeLore
                         Modulate = new Color(0.75f, 1f, 0.75f),
                     };
                     av.AddChild(name);
+                    var mark = new Label3D
+                    {
+                        Text = "", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 72, PixelSize = 0.006f, OutlineSize = 14,
+                        Position = new Vector3(0, av.Height + 0.85f, 0), Modulate = new Color(1f, 0.85f, 0.2f), Visible = false,
+                    };
+                    av.AddChild(mark);
+                    questMarks[id] = mark;
                     v = av;
                     break;
                 }
@@ -380,6 +391,25 @@ namespace LaxeLore
             views[id] = v;
             if (!(e is GroundItem))
                 AddBlob(id, v, e is MonsterEntity mm ? Mathf.Clamp(mm.Radius * 1.1f, 0.45f, 2.5f) : 0.42f);
+        }
+
+        // ================================================================ marcas de quest nos NPCs
+        readonly Dictionary<int, Label3D> questMarks = new Dictionary<int, Label3D>();
+
+        /// <summary>! amarelo: tem quest nova · ? amarelo: quest pronta para entregar · ? cinza: quest em andamento que termina nele.</summary>
+        public void RefreshQuestMarks()
+        {
+            foreach (var kv in questMarks.ToList())
+            {
+                if (!IsInstanceValid(kv.Value)) { questMarks.Remove(kv.Key); continue; }
+                if (!Sim.Entities.TryGetValue(kv.Key, out var e) || !(e is NpcEntity n)) continue;
+                var list = Sim.QuestsAt(n.Def.Id);
+                string t = ""; var col = new Color(1f, 0.85f, 0.2f);
+                if (list.Any(x => x.st == Simulation.QuestState.Ready && x.q.End == n.Def.Id)) t = "?";
+                else if (list.Any(x => x.st == Simulation.QuestState.Available)) t = "!";
+                else if (list.Any(x => x.st == Simulation.QuestState.Active && x.q.End == n.Def.Id)) { t = "?"; col = new Color(0.75f, 0.75f, 0.75f); }
+                kv.Value.Text = t; kv.Value.Modulate = col; kv.Value.Visible = t != "";
+            }
         }
 
         // ================================================================ efeitos e textos
@@ -584,6 +614,7 @@ namespace LaxeLore
                     case Key.F10: Save(); Game.I.BackToMenu(); break;
                     case Key.O: Hud.Toggle(Hud.SettingsWin); break;
                     case Key.M: Hud.ToggleMap(); break;
+                    case Key.L: Hud.ToggleQuests(); break;
                     case Key.N: Hud.ToggleMinimap(); break;
                     case Key.Equal: case Key.KpAdd: Hud.Minimap.Zoom(-1); break;
                     case Key.Minus: case Key.KpSubtract: Hud.Minimap.Zoom(+1); break;

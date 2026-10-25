@@ -39,6 +39,9 @@ namespace LaxeLore.Core.Model
         public int HairColor = 1;
         public float X, Z;
         public float Hp = -1, Mp = -1;
+        /// <summary>Quests em andamento: id -> contadores (um por alvo de "derrotar", na ordem dos passos).</summary>
+        public Dictionary<int, int[]> QuestActive = new Dictionary<int, int[]>();
+        public HashSet<int> QuestDone = new HashSet<int>();
 
         // --------------------------------------------------------------- criação
         public static Character Create(GameDb db, string name, string gender, int classId, string face, string hair,
@@ -405,6 +408,11 @@ namespace LaxeLore.Core.Model
                 ["skills"] = Skills.ToDictionary(k => k.Key.ToString(), v => (object)v.Value),
                 ["hotbar"] = Hotbar.Select(x => (object)(x ?? "")).ToList(),
                 ["map"] = MapId, ["x"] = X, ["z"] = Z, ["hp"] = Hp, ["mp"] = Mp, ["world"] = World,
+                ["quests"] = new Dictionary<string, object>
+                {
+                    ["active"] = QuestActive.ToDictionary(k => k.Key.ToString(), v => (object)v.Value.Select(x => (object)x).ToList()),
+                    ["done"] = QuestDone.OrderBy(x => x).Select(x => (object)x).ToList(),
+                },
             };
         }
 
@@ -423,6 +431,13 @@ namespace LaxeLore.Core.Model
             if (eq != null) foreach (var kv in eq) c.Equip[kv.Key] = (string)kv.Value;
             var sk = J.Obj(o, "skills");
             if (sk != null) foreach (var kv in sk) c.Skills[int.Parse(kv.Key)] = (int)(double)kv.Value;
+            var qs = J.Obj(o, "quests");
+            if (qs != null)
+            {
+                var act = J.Obj(qs, "active");
+                if (act != null) foreach (var kv in act) if (int.TryParse(kv.Key, out int qid)) c.QuestActive[qid] = J.IntsOf(kv.Value).ToArray();
+                foreach (var d in J.Ints(qs, "done")) c.QuestDone.Add(d);
+            }
             var hb = J.Strs(o, "hotbar");
             for (int i = 0; i < Math.Min(HotbarSize, hb.Count); i++) c.Hotbar[i] = hb[i];
             return c;
