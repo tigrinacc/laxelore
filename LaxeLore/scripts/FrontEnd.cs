@@ -129,12 +129,43 @@ namespace LaxeLore
         {
             server = OrigView.Build("INTER_SERVER_GROUP");
             screen.AddChild(server);
-            ListLine(server.N("INTER_SERVER_SELECT_LIST_CONTROL"), "LaxeLore (local)");
+            // dois "servidores": jogar sozinho (o mundo roda no seu computador) ou online (servidor do LaxeLore, pasta server/)
+            var list = server.N("INTER_SERVER_SELECT_LIST_CONTROL");
+            if (list != null)
+            {
+                var hl = new ColorRect { Color = new Color(0.9f, 0.6f, 0.2f, 0.25f), Position = new Vector2(2, 2), Size = new Vector2(list.Size.X - 24, 18), MouseFilter = Control.MouseFilterEnum.Ignore };
+                list.AddChild(hl);
+                void Line(int i, string text)
+                {
+                    var b = new Button { Text = text, Flat = true, Alignment = HorizontalAlignment.Left, Position = new Vector2(4, 2 + i * 20), Size = new Vector2(list.Size.X - 26, 18), FocusMode = Control.FocusModeEnum.None, Name = "Server" + i };
+                    b.AddThemeFontOverride("font", OrigView.UiFont);
+                    b.AddThemeFontSizeOverride("font_size", 12);
+                    b.AddThemeColorOverride("font_color", new Color(1, 0.9f, 0.6f));
+                    b.Pressed += () => { online = i == 1; hl.Position = new Vector2(2, 2 + i * 20); if (addr != null) addr.Visible = online; };
+                    list.AddChild(b);
+                }
+                Line(0, "LaxeLore (sozinho)");
+                Line(1, "LaxeLore online");
+                addr = new LineEdit { Text = game.ServerAddress != "" ? game.ServerAddress : "127.0.0.1", Position = new Vector2(4, 46), Size = new Vector2(list.Size.X - 26, 20), PlaceholderText = "endereço do servidor (ex.: 127.0.0.1:7171)" };
+                addr.AddThemeFontSizeOverride("font_size", 11);
+                list.AddChild(addr);
+                online = game.ServerAddress != "";
+                hl.Position = new Vector2(2, 2 + (online ? 20 : 0));
+                addr.Visible = online;
+            }
             ListLine(server.N("INTER_CHANNEL_SELECT_LIST_CONTROL"), "Canal 1");
             foreach (var n in new[] { "INTER_SERVER_SELECT_SCROLL_BAR", "INTER_CHANNEL_SELECT_SCROLL_BAR" }) server.Show(n, false);
-            server.OnPress("INTER_SERVER_SELECT_CONNECT", () => Go(Mode.Select));
+            server.OnPress("INTER_SERVER_SELECT_CONNECT", () =>
+            {
+                game.ServerAddress = online ? (addr?.Text.Trim() ?? "") : "";
+                if (online && game.ServerAddress == "") { Sys("Escreva o endereço do servidor."); return; }
+                Go(Mode.Select);
+            });
             server.OnPress("INTER_SERVER_SELECT_BACK", () => Go(Mode.Login));
         }
+
+        bool online;
+        LineEdit addr;
 
         static void ListLine(Control list, string text)
         {

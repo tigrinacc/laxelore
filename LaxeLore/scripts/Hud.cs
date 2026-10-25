@@ -105,6 +105,7 @@ namespace LaxeLore
             BuildAging();
             BuildZones();
             BuildAdviser();
+            BuildOnline();
             BuildWear();
             BuildGauge();
             BuildSettings();
@@ -226,7 +227,7 @@ namespace LaxeLore
             var mp = root.GetViewport().GetMousePosition();
             var hover = root.GetViewport().GuiGetHoveredControl();
             if (hover != null && hover.MouseFilter != Control.MouseFilterEnum.Ignore && hover.IsVisibleInTree()) return true;
-            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin, AgingResWin, ZonesWin })
+            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin, AgingResWin, ZonesWin, tradeWin, commWin, askWin, playerMenu })
                 if (w != null && w.Visible && w.GetGlobalRect().HasPoint(mp) && w != NpcWin) return true;
             return false;
         }
@@ -564,6 +565,7 @@ namespace LaxeLore
             chatEdit.Text = "";
             chatEdit.ReleaseFocus();
             if (text == "") return;
+            if (SendChatOnline(text)) return;
             if (text.StartsWith("/"))
             {
                 // comandos de GM (lista: /ajuda)
@@ -596,7 +598,8 @@ namespace LaxeLore
             if (chatLines == null) return;
             for (int i = 0; i < ChatTabs.Length; i++)
                 if (ui.N<BaseButton>(ChatTabs[i]) is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(i == chatTab); b.QueueRedraw(); }
-            var lines = chat.Where(c => chatTab == 0 || (chatTab == 1 && c.kind != "combat") || (chatTab == 5 && c.kind == "combat")).ToList();
+            var lines = chat.Where(c => chatTab == 0 || (chatTab == 1 && c.kind != "combat") || (chatTab == 2 && c.kind == "whisper")
+                                        || (chatTab == 3 && c.kind == "party") || (chatTab == 4 && c.kind == "clan") || (chatTab == 5 && c.kind == "combat")).ToList();
             int max = 7;
             chatScroll = Mathf.Clamp(chatScroll, 0, Mathf.Max(0, lines.Count - max));
             var show = lines.Skip(Mathf.Max(0, lines.Count - max - chatScroll)).Take(max).ToList();
@@ -1410,6 +1413,7 @@ namespace LaxeLore
             if (AgingWin != null) AgingWin.Visible = false;
             if (AgingResWin != null) AgingResWin.Visible = false;
             if (ZonesWin != null) ZonesWin.Visible = false;
+            if (playerMenu != null) playerMenu.Visible = false;
             if (InvWin.Visible) RefreshInventory();
         }
 
@@ -1533,6 +1537,7 @@ namespace LaxeLore
             t += dt;
             TickCollect(dt);
             TickAdviser(dt);
+            TickOnline(dt);
             var p = Sim.Player;
             var s = p.Sheet;
             ui.SetText("INTER_MAIN_CHAR_NAME", C.Name);

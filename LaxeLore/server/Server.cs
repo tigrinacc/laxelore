@@ -195,8 +195,8 @@ namespace LaxeLore.Server
             w.Players.Add(s);
             foreach (var o in w.Players.Where(o => o != s))
             {
-                o.Send("pjoin", "id", s.Id, "char", s.C.ToJson(), "x", s.Proxy.X, "z", s.Proxy.Z, "clan", ClanOf(s.Name) ?? "");
-                s.Send("pjoin", "id", o.Id, "char", o.C.ToJson(), "x", o.Proxy.X, "z", o.Proxy.Z, "clan", ClanOf(o.Name) ?? "");
+                o.Send("pjoin", "id", s.Id, "char", s.C.ToJson(), "x", s.Proxy.X, "z", s.Proxy.Z, "clan", ClanOf(s.Name) ?? "", "map", w.Map.Id);
+                s.Send("pjoin", "id", o.Id, "char", o.C.ToJson(), "x", o.Proxy.X, "z", o.Proxy.Z, "clan", ClanOf(o.Name) ?? "", "map", w.Map.Id);
             }
         }
 
@@ -263,7 +263,7 @@ namespace LaxeLore.Server
             if (add.Count == 0 && upd.Count == 0 && gone.Count == 0 && pls.Count == 0) return;
             s.Link.Send(new Dictionary<string, object>
             {
-                ["t"] = "snap", ["add"] = add, ["upd"] = upd, ["rm"] = gone.Select(x => (object)(double)x).ToList(), ["pl"] = pls,
+                ["t"] = "snap", ["map"] = (double)s.World.Map.Id, ["add"] = add, ["upd"] = upd, ["rm"] = gone.Select(x => (object)(double)x).ToList(), ["pl"] = pls,
             });
         }
 

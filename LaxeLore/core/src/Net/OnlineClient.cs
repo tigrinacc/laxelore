@@ -143,6 +143,8 @@ namespace LaxeLore.Core.Net
         void Apply(Dictionary<string, object> m)
         {
             var sim = Sim;
+            // mensagem de outro mapa (chegou durante a viagem): ignora
+            if (m.ContainsKey("map") && J.Int(m, "map") != sim.Map.Id) return;
             switch (J.Str(m, "t"))
             {
                 case "snap":

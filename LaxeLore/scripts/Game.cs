@@ -24,6 +24,9 @@ namespace LaxeLore
         public static Game I { get; private set; }
         public GameDb Db;
         public Character Current;
+        /// <summary>Jogo online (PROJETO): endereço do servidor ("" = jogar sozinho) e a conexão.</summary>
+        public string ServerAddress = "";
+        public LaxeLore.Core.Net.OnlineClient Net;
         /// <summary>Para onde a tela de entrada volta ("select", "server" ou vazio = login).</summary>
         public string FrontStart = "";
         /// <summary>Armazém da conta: compartilhado por todos os personagens deste computador.</summary>
@@ -112,8 +115,37 @@ namespace LaxeLore
         public void BackToMenu()
         {
             Save();
+            Disconnect();
             GetTree().ChangeSceneToFile("res://scenes/main.tscn");
         }
+
+        public void Disconnect()
+        {
+            Net?.Dispose();
+            Net = null;
+        }
+
+        /// <summary>
+        /// Conecta ao servidor com o personagem atual (espera a resposta por até 4 s). "" = conectou; senão o motivo.
+        /// O endereço é "host" ou "host:porta" (porta padrão 7171).
+        /// </summary>
+        public string ConnectOnline()
+        {
+            if (ServerAddress == "") return "sem servidor";
+            if (Net != null && Net.Connected && Net.Sim?.Player?.C == Current) return "";
+            Disconnect();
+            string host = ServerAddress; int port = LaxeLore.Core.Net.NetLink.DefaultPort;
+            int k = host.LastIndexOf(':');
+            if (k > 0 && int.TryParse(host.Substring(k + 1), out int pp)) { port = pp; host = host.Substring(0, k); }
+            var net = new LaxeLore.Core.Net.OnlineClient(Db);
+            var why = net.Connect(host, port, Current);
+            if (why == "") why = net.WaitWelcome();
+            if (why != "") { net.Dispose(); return why; }
+            Net = net;
+            return "";
+        }
+
+        public override void _ExitTree() => Disconnect();
 
         // --------------------------------------------------------------- conta e carregamento
         const string AccountFile = "user://account.txt";

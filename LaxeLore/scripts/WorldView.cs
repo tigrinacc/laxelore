@@ -48,7 +48,10 @@ namespace LaxeLore
             AddChild(sky);
             sky.LoadSkies(J.Strs(map.Env, "skies"));
 
-            Sim = new Simulation(Db, map, Grid) { Storage = game.Storage };
+            // jogo online: conecta (ou continua conectado depois de uma viagem) antes de criar o mundo
+            string netWhy = game.ServerAddress != "" ? game.ConnectOnline() : "";
+            bool online = game.ServerAddress != "" && netWhy == "";
+            Sim = new Simulation(Db, map, Grid, 0, online ? SimRole.Client : SimRole.Local) { Storage = game.Storage };
             Sfx.I?.MapMusic(map.Id);
             Rig = new CameraRig();
             AddChild(Rig);
@@ -56,6 +59,7 @@ namespace LaxeLore
             Hud.Setup(this);
             AddChild(Hud);
             Sim.AddPlayer(c);
+            if (online) game.Net.Attach(Sim, game.Net.Sim != null);
             DrainEvents();
             Rig.Target = playerView;
             ApplyLightMode();
@@ -65,6 +69,8 @@ namespace LaxeLore
             Hud.Log($"{map.Name}. Bem-vindo, {c.Name}!");
             Hud.ShowArea(map.Name);
             if (c.Level == 1 && c.Exp == 0) Hud.Log("Dica: fale com os NPCs (clique neles). O mestre de skills da sua classe ensina habilidades.");
+            if (online) Hud.Log($"Online em {game.ServerAddress}: {game.Net.Online} jogador(es). Clique em outro jogador para grupo, troca ou duelo; P abre a comunidade.");
+            else if (game.ServerAddress != "") Hud.Log($"Não conectou ao servidor ({netWhy}). Jogando sozinho.");
             game.HideLoading();
         }
 
@@ -221,6 +227,7 @@ namespace LaxeLore
         {
             float dt = Mathf.Min((float)delta, 0.1f);
             ReadMovementKeys();
+            if (Sim.NetRole == SimRole.Client) Game.I.Net?.Update(dt);
             Sim.Tick(dt);
             DrainEvents();
             CullMonsters(dt);
@@ -286,6 +293,9 @@ namespace LaxeLore
                     case EvType.Durability: Hud.RefreshWear(); break;
                     case EvType.Gauge: Hud.RefreshGauge(); break;
                     case EvType.Warehouse: Game.I.Save(); break;   // guarda na hora: item nunca some se o jogo fechar
+                    case EvType.Stats when Sim.Entities.TryGetValue(ev.Entity, out var se) && se is PlayerEntity sp && sp.Remote:
+                        if (ViewOf(sp.Id) is CharacterView rcv) { rcv.Build(Db, sp.C); if (rcv.GetNodeOrNull<Label3D>("Tag") is Label3D tg) tg.Text = RemoteTag(sp); }
+                        break;
                     case EvType.Stats:
                         if (ev.Entity == Sim.Player?.Id && playerView != null)
                         {
@@ -341,6 +351,21 @@ namespace LaxeLore
             Node3D v;
             switch (e)
             {
+                case PlayerEntity rp when rp.Remote:
+                {
+                    // outro jogador (online): o mesmo boneco, com nome (e clã) em cima
+                    var ov = new CharacterView();
+                    AddChild(ov);
+                    ov.Build(Db, rp.C);
+                    var tag = new Label3D
+                    {
+                        Text = RemoteTag(rp), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, PixelSize = 0.006f, OutlineSize = 8,
+                        Position = new Vector3(0, 2.05f, 0), Modulate = new Color(0.75f, 0.9f, 1f), Name = "Tag",
+                    };
+                    ov.AddChild(tag);
+                    v = ov;
+                    break;
+                }
                 case PlayerEntity p:
                     playerView = new CharacterView();
                     AddChild(playerView);
@@ -597,7 +622,7 @@ namespace LaxeLore
             float bestD = PickRadiusPx;
             foreach (var e in Sim.Entities.Values)
             {
-                if (e is PlayerEntity || e.Dead || !e.Visible) continue;
+                if ((e is PlayerEntity pe && !pe.Remote) || e.Dead || !e.Visible) continue;
                 float up = e is GroundItem ? 0.3f : e is CollectNode ? 0.4f : Mathf.Min(1f, HeightOf(e.Id) * 0.5f);
                 var c = new Vector3(e.X, e.Y + up, e.Z);
                 if (cam.IsPositionBehind(c)) continue;
@@ -629,6 +654,7 @@ namespace LaxeLore
                     case Key.M: Hud.ToggleMap(); break;
                     case Key.L: Hud.ToggleQuests(); break;
                     case Key.N: Hud.ToggleMinimap(); break;
+                    case Key.P: Hud.ToggleCommunity(); break;
                     case Key.Equal: case Key.KpAdd: Hud.Minimap.Zoom(-1); break;
                     case Key.Minus: case Key.KpSubtract: Hud.Minimap.Zoom(+1); break;
                     case Key.Tab: TargetNext(); break;
@@ -693,6 +719,7 @@ namespace LaxeLore
             switch (hit)
             {
                 case MonsterEntity m: Select(m); Sim.CmdAttack(m.Id); break;
+                case PlayerEntity rp when rp.Remote: Hud.ShowPlayerMenu(rp); break;
                 case GroundItem g: Sim.CmdInteract(g.Id); break;
                 case NpcEntity n: Sim.CmdInteract(n.Id); break;
                 case CollectNode cn: Sim.CmdInteract(cn.Id); break;
@@ -749,6 +776,8 @@ namespace LaxeLore
             var why = Sim.CmdTravel(portId);
             if (why != "") Hud.Log(why);
         }
+
+        static string RemoteTag(PlayerEntity p) => p.Clan != "" ? $"{p.Name}\n<{p.Clan}>" : p.Name;
 
         void DoTravel()
         {
