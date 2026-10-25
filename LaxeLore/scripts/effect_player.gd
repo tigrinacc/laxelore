@@ -27,6 +27,8 @@ var follow: Node3D            # opcional: o efeito acompanha este nó
 var follow_offset := Vector3.ZERO
 var effect_scale := 1.0
 var loop := false
+var hold := false          # toca uma vez e fica parado (item no chão)
+var hold_at := 0.999       # fração da animação onde para
 var time := 0.0
 var end_time := 1.0
 var data := {}
@@ -208,7 +210,17 @@ func _process(delta: float) -> void:
 	time += delta
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position + follow_offset
+	if hold and time >= end_time * hold_at:
+		time = end_time * hold_at
+		_apply(time)
+		set_process(false)
+		return
 	if time >= end_time:
+		if hold:
+			time = end_time * hold_at
+			_apply(time)
+			set_process(false)
+			return
 		if loop:
 			time = 0.0
 			for s in _systems:

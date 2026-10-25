@@ -49,20 +49,35 @@ namespace LaxeLore
         }
     }
 
-    /// <summary>Item no chão: modelo original de drop (ClientRes Item +136) em loop.</summary>
+    /// <summary>
+    /// Item no chão: a animação original de drop (o item caindo e quicando) toca uma vez; depois fica
+    /// o ícone do item em pé sobre o chão (lido de longe, como no original), com o nome em cima.
+    /// </summary>
     public partial class ItemView : Node3D
     {
+        Node3D still;
+        float t;
+
         public void Setup(ItemDef it)
         {
-            Node3D fx = it != null && it.Ground != "" ? Fx.Spawn(this, it.Ground, Vector3.Zero, null, 1f, true) : null;
-            if (fx != null) fx.Position = Vector3.Zero;
-            else AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.3f, 0.3f, 0.3f) }, Position = new Vector3(0, 0.2f, 0) });
+            if (it != null && it.Ground != "") Fx.Spawn(this, it.Ground, Vector3.Zero, null, 1f, false);
+            still = new Node3D { Visible = false };
+            AddChild(still);
+            var tex = UiKit.ItemIcon(it);
+            if (tex != null) still.AddChild(new Sprite3D { Texture = tex, PixelSize = 0.0075f, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Position = new Vector3(0, 0.3f, 0), Shaded = false });
+            else still.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.3f, 0.3f, 0.3f) }, Position = new Vector3(0, 0.2f, 0) });
             AddChild(new Label3D
             {
                 Text = it?.Name ?? "?", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28,
-                PixelSize = 0.006f, OutlineSize = 6, Position = new Vector3(0, 0.9f, 0), NoDepthTest = true,
+                PixelSize = 0.006f, OutlineSize = 6, Position = new Vector3(0, 0.75f, 0), NoDepthTest = true,
                 Modulate = it != null && it.IsPotion ? new Color(0.85f, 1, 0.85f) : new Color(1, 0.92f, 0.55f),
             });
+        }
+
+        public override void _Process(double delta)
+        {
+            t += (float)delta;
+            if (!still.Visible && t > 0.55f) still.Visible = true;   // aparece quando a queda termina
         }
     }
 }

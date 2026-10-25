@@ -912,6 +912,31 @@ namespace LaxeLore
         readonly Dictionary<string, UiSlot> equipSlots = new Dictionary<string, UiSlot>();
         readonly List<UiSlot> bag = new List<UiSlot>();
         int invTab;
+
+        /// <summary>
+        /// O que cada espaço da mochila mostra: itens acumuláveis (poções, materiais...) iguais ficam num espaço só,
+        /// com a quantidade (até o limite de pilha do item). index = posição do primeiro deles na lista do personagem.
+        /// </summary>
+        List<(int index, int count)> BagView()
+        {
+            var outp = new List<(int, int)>();
+            var open = new Dictionary<string, int>();   // id -> posição em outp da pilha ainda não cheia
+            for (int i = 0; i < C.Inventory.Count; i++)
+            {
+                var id = C.Inventory[i];
+                int stack = Db.Item(id)?.Stack ?? 1;
+                if (stack > 1 && open.TryGetValue(id, out int at) && outp[at].Item2 < stack)
+                {
+                    outp[at] = (outp[at].Item1, outp[at].Item2 + 1);
+                    continue;
+                }
+                outp.Add((i, 1));
+                if (stack > 1) open[id] = outp.Count - 1;
+            }
+            return outp;
+        }
+
+        int BagIndex(int slot) { var v = BagView(); return slot < v.Count ? v[slot].index : -1; }
         SubViewport previewVp;
         Node3D previewRoot;
         CharacterView preview;
@@ -937,8 +962,8 @@ namespace LaxeLore
                 var s = ui.N<UiSlot>($"INTER_INVEN_SLOT_{i:000}");
                 if (s == null) continue;
                 int k = i;
-                s.RightClick += _ => BagAction(invTab * 20 + k);
-                s.DragPayload = () => invTab * 20 + k < C.Inventory.Count ? "inv:" + (invTab * 20 + k) : null;
+                s.RightClick += _ => { int bi = BagIndex(invTab * 20 + k); if (bi >= 0) BagAction(bi); };
+                s.DragPayload = () => { int bi = BagIndex(invTab * 20 + k); return bi >= 0 ? "inv:" + bi : null; };
                 s.Accepts = d => d.StartsWith("equip:") || d.StartsWith("wh:") || d.StartsWith("shop:");
                 s.Dropped = d =>
                 {
@@ -1012,11 +1037,13 @@ namespace LaxeLore
             }
             for (int t = 0; t < 3; t++)
                 if (ui.N<UiButton>($"INTER_INVEN_TAB_0{t + 1}") is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(t == invTab); b.QueueRedraw(); }
+            var view = BagView();
             for (int k = 0; k < bag.Count; k++)
             {
-                int i = invTab * 20 + k;
+                int vi = invTab * 20 + k;
                 var s = bag[k];
-                var it = i < C.Inventory.Count ? Db.Item(C.Inventory[i]) : null;
+                var it = vi < view.Count ? Db.Item(C.Inventory[view[vi].index]) : null;
+                s.Badge = vi < view.Count && view[vi].count > 1 ? view[vi].count.ToString() : "";
                 s.Icon = UiKit.ItemIcon(it);
                 s.Dim = it != null && it.IsEquip && Formulas.CanEquip(it, C.Level, C.Attrs, C.Class(Db)?.BaseClass ?? 0) != "";
                 string extra = "";
@@ -1043,7 +1070,7 @@ namespace LaxeLore
             }
             ui.SetText("INTER_INVEN_MONEY_TEXT", Money(C.Gold));
             int weight = C.Inventory.Sum(x => Db.Item(x)?.Weight ?? 0) + C.Equip.Values.Sum(x => Db.Item(x)?.Weight ?? 0);
-            ui.SetText("INTER_INVEN_WEIGHT_TEXT", $"Peso {weight}/{(Sim?.Player?.Sheet?.CarryLimit ?? 0):0}   ·   {C.Inventory.Count}/{Character.InventorySize}");
+            ui.SetText("INTER_INVEN_WEIGHT_TEXT", $"Peso {weight}/{(Sim?.Player?.Sheet?.CarryLimit ?? 0):0}   ·   {C.SlotsUsed(Db)}/{Character.InventorySize}");
             if (previewRoot != null)
             {
                 if (preview == null) { preview = new CharacterView(); previewRoot.AddChild(preview); }

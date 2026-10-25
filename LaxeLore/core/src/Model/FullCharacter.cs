@@ -44,6 +44,9 @@ namespace LaxeLore.Core.Model
             for (int i = 0; i < 5; i++) { int share = pool * wts[i] / total; c.Attrs[i] += share; c.Points -= share; }
             for (int i = 0; c.Points > 0; i = (i + 1) % 5) { c.Attrs[i]++; c.Points--; }
 
+            // armas que as outras skills da classe pedem (troca pelo inventário)
+            foreach (var id in SkillWeapons(db, c)) c.Inventory.Add(id);
+
             // poções mais fortes
             var hp = db.Items.Values.Where(i => i.IsPotion && i.Hp > 0).OrderByDescending(i => i.Hp).FirstOrDefault();
             var mp = db.Items.Values.Where(i => i.IsPotion && i.Mp > 0).OrderByDescending(i => i.Mp).FirstOrDefault();
@@ -55,9 +58,11 @@ namespace LaxeLore.Core.Model
 
             // barra de atalhos: skills ativas mais altas nas teclas 1..6, poções no 7 e 8
             for (int i = 0; i < c.Hotbar.Length; i++) c.Hotbar[i] = null;
-            var active = c.AvailableSkills(db).Where(s => !s.IsPassive && s.ClassId != 0)
-                          .OrderByDescending(s => s.Tier).ThenBy(s => s.Id).Take(6).ToList();
-            for (int i = 0; i < active.Count; i++) c.Hotbar[i] = "skill:" + active[i].Id;
+            // skills ativas nas teclas 1..6 e 9, 0 (7 e 8 = poções); o resto fica na janela de skills (K)
+            var active = c.AvailableSkills(db).Where(s => !s.IsPassive && !s.IsGauge && s.ClassId != 0)
+                          .OrderByDescending(s => s.Tier).ThenBy(s => s.Id).Take(8).ToList();
+            int[] keys = { 0, 1, 2, 3, 4, 5, 8, 9 };
+            for (int i = 0; i < active.Count; i++) c.Hotbar[keys[i]] = "skill:" + active[i].Id;
             if (hp != null) c.Hotbar[6] = "item:" + hp.Id;
             if (mp != null) c.Hotbar[7] = "item:" + mp.Id;
             c.Hp = c.Mp = -1;   // enche ao entrar
@@ -85,10 +90,32 @@ namespace LaxeLore.Core.Model
             var w0 = start.FirstOrDefault(i => i.Slot == "weapon");
             var weapon = w0 != null ? Best(i => i.Slot == "weapon" && i.Kind == w0.Kind, i => i.AtkMax + i.AtkMin + i.Magic) : null;
             if (weapon != null) outp.Add(weapon.Id);
-            bool shield = start.Any(i => i.Slot == "shield") && weapon != null && !weapon.TwoHanded;
+            // escudo: classes que começam com ele (Knight, Atalanta) e o Mechanician (maça de uma mão + escudo)
+            bool shield = (start.Any(i => i.Slot == "shield") || baseCls.Id == 2) && weapon != null && !weapon.TwoHanded;
             if (shield && Best(i => i.Slot == "shield", i => i.Defense + i.Block) is ItemDef sh) outp.Add(sh.Id);
-            foreach (var slot in new[] { "body", "arms", "feet", "head", "belt", "ring", "amulet" })
+            foreach (var slot in new[] { "body", "arms", "feet", "head", "belt", "ring", "amulet", "sheltom" })
                 if (Best(i => i.Slot == slot, i => i.Defense + i.Block + i.AddHp + i.Carry + i.HpRegen + i.Crit) is ItemDef it) outp.Add(it.Id);
+            return outp;
+        }
+
+        /// <summary>
+        /// Armas extras para o inventário do full: a melhor arma de cada tipo que alguma skill de 2008 da classe
+        /// exige e a arma equipada não atende (ex.: Fighter com machado leva espada e maça; Blade Runner leva foice).
+        /// </summary>
+        public static List<string> SkillWeapons(GameDb db, Character c)
+        {
+            var outp = new List<string>();
+            c.Equip.TryGetValue("shield", out var sid);
+            var held = new List<ItemDef> { c.Weapon(db) };
+            foreach (var s in c.AvailableSkills(db).Where(s => s.Is2008 && !s.IsPassive))
+            {
+                if (held.Any(w => Formulas.WeaponOk(s.WeaponMask, w, db.Item(sid)))) continue;
+                var best = db.Items.Values.Where(i => i.Slot == "weapon" && HasArt(i) && i.ReqLevel <= c.Level && Formulas.WeaponOk(s.WeaponMask, i, null))
+                             .OrderByDescending(i => i.ReqLevel).ThenByDescending(i => i.AtkMax + i.Magic).FirstOrDefault();
+                if (best == null) continue;
+                held.Add(best);
+                outp.Add(best.Id);
+            }
             return outp;
         }
     }

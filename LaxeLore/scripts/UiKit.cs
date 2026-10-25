@@ -218,6 +218,7 @@ namespace LaxeLore
         {
             var db = Game.I?.Db;
             var t = $"{it.Name}\n[{(KindPt.TryGetValue(it.Kind, out var k) ? k : it.Kind)}]";
+            if (it.Desc != "") t += "\n" + it.Desc;
             if (it.Effects.Count > 0 && db != null)
             {
                 if (it.AtkMax > 0) t += $"\nVel. ataque: {it.Speed / 100f:0.0}   Alcance: {it.Range}";

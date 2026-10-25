@@ -407,7 +407,7 @@ namespace LaxeLore.Core.World
         {
             if (!NearWarehouse()) return WarehouseResult("Fale com o guardião do armazém.", "");
             string name = index >= 0 && index < Storage.Items.Count ? Db.Item(Storage.Items[index])?.Name : "";
-            return WarehouseResult(Storage.TakeOut(Player.C, index), $"Retirou {name} do armazém.");
+            return WarehouseResult(Storage.TakeOut(Player.C, index, Db), $"Retirou {name} do armazém.");
         }
 
         public string CmdDepositGold(long amount)

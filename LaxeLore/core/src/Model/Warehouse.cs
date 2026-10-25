@@ -31,10 +31,10 @@ namespace LaxeLore.Core.Model
             return "";
         }
 
-        public string TakeOut(Character c, int index)
+        public string TakeOut(Character c, int index, GameDb db = null)
         {
             if (index < 0 || index >= Items.Count) return "Item inválido.";
-            if (c.Inventory.Count >= Character.InventorySize) return "Inventário cheio.";
+            if (!c.CanTake(db, Items[index])) return "Inventário cheio.";
             c.Inventory.Add(Items[index]);
             Items.RemoveAt(index);
             return "";

@@ -38,7 +38,7 @@ sys.path.insert(0, HERE)
 from nif2gltf import Converter, FileIndex   # noqa: E402
 from map2gltf import find_ci   # noqa: E402
 from build_2008 import Tables, ko, u32   # noqa: E402
-from item_names_2008_pt import item_name   # noqa: E402
+from item_names_2008_pt import item_name, DESC_PT   # noqa: E402
 
 # (classe do item, tipo) -> (kind, slot, attack_type, stance, duas mãos)
 EQUIP = {
@@ -215,7 +215,8 @@ def main():
         if name_ko.startswith("드랍용") or iid == 0:   # modelos genéricos de item no chão, "mãos vazias"
             continue
         group, cls, typ = r[11], r[12], r[13]
-        it = {"name": item_name(name_ko), "name_ko": name_ko, "desc_ko": ko(row[72:584]),
+        dko = ko(row[72:584])
+        it = {"name": item_name(name_ko), "name_ko": name_ko, "desc_ko": dko, "desc_pt": DESC_PT.get(dko, ""),
               "req_level": struct.unpack_from("<H", r, 8)[0], "durability": struct.unpack_from("<H", r, 18)[0],
               "stack": r[20], "price": u32(r, 24), "weight": struct.unpack_from("<H", r, 40)[0],
               "category": u32(row, 592), "group": group, "class_code": cls, "type_code": typ,

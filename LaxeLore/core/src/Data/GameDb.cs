@@ -35,7 +35,7 @@ namespace LaxeLore.Core.Data
         public List<int> Classes = new List<int>();
         /// <summary>Atributos como vêm do ITEM_N: [código StateEffect, 1 = opção em %, valor, 2º valor].</summary>
         public List<int[]> Effects = new List<int[]>();
-        public string NameKo = "", DescKo = "";
+        public string NameKo = "", DescKo = "", Desc = "";
         public bool IsPotion => Slot == "potion";
         public bool IsEquip => Slot != "" && Slot != "potion";
     }
@@ -284,7 +284,7 @@ namespace LaxeLore.Core.Data
                 itd.MoveSpeed = J.Int(o, "move_speed"); itd.HpRegen = J.Int(o, "hp_regen"); itd.MpRegen = J.Int(o, "mp_regen");
                 itd.TeleportMap = J.Int(o, "teleport_map"); itd.Stack = Math.Max(1, J.Int(o, "stack", 1));
                 itd.Classes = J.Ints(o, "classes");
-                itd.NameKo = J.Str(o, "name_ko"); itd.DescKo = J.Str(o, "desc_ko");
+                itd.NameKo = J.Str(o, "name_ko"); itd.DescKo = J.Str(o, "desc_ko"); itd.Desc = J.Str(o, "desc_pt");
                 var ef = J.Arr(o, "effects");
                 if (ef != null) foreach (var e in ef) itd.Effects.Add(J.IntsOf(e).ToArray());
             }

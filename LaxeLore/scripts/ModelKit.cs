@@ -114,7 +114,7 @@ namespace LaxeLore
             {
                 var m = (MeshInstance3D)n;
                 if (m.Mesh == null || !m.Visible || m.Skin == null) continue;
-                var nm = new MeshInstance3D { Mesh = m.Mesh, Skin = m.Skin, Name = "Part_" + partPath.GetFile().GetBaseName() };
+                var nm = new MeshInstance3D { Mesh = m.Mesh, Skin = FixBinds(m.Skin, sk), Name = "Part_" + partPath.GetFile().GetBaseName() };
                 sk.AddChild(nm);
                 nm.Skeleton = new NodePath("..");
                 outp.Add(nm);
@@ -122,6 +122,27 @@ namespace LaxeLore
             inst.Free();
             foreach (var nm in outp) { FixMaterials(nm); nm.CastShadow = GeometryInstance3D.ShadowCastingSetting.On; }
             return outp;
+        }
+
+        /// <summary>
+        /// A importação do glb renomeia ossos de nome repetido (fskirt01 → fskirt01_2, mantle01_2, breast01_2...).
+        /// Sem consertar, esses vértices ficam presos na origem e viram "fitas" esticadas (saias, mantos, robe da Priest).
+        /// Aqui cada nome que o esqueleto do personagem não tem volta para o nome original.
+        /// </summary>
+        static Skin FixBinds(Skin skin, Skeleton3D sk)
+        {
+            if (skin == null) return null;
+            Skin outp = null;
+            for (int i = 0; i < skin.GetBindCount(); i++)
+            {
+                string n = skin.GetBindName(i);
+                if (string.IsNullOrEmpty(n) || sk.FindBone(n) >= 0) continue;
+                var m = System.Text.RegularExpressions.Regex.Match(n, @"^(.*)_\d+$");
+                if (!m.Success || sk.FindBone(m.Groups[1].Value) < 0) continue;
+                outp ??= (Skin)skin.Duplicate();
+                outp.SetBindName(i, m.Groups[1].Value);
+            }
+            return outp ?? skin;
         }
 
         public static void SetLoop(AnimationPlayer ap, string anim, bool loop)

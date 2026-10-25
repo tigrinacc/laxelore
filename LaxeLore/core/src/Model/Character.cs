@@ -141,9 +141,33 @@ namespace LaxeLore.Core.Model
         public int AttackType(GameDb db) => Weapon(db)?.AttackType ?? 1;
 
         // --------------------------------------------------------------- inventário
+        /// <summary>Espaços ocupados na mochila: itens acumuláveis iguais dividem um espaço (até o limite de pilha).</summary>
+        public int SlotsUsed(GameDb db)
+        {
+            int used = 0;
+            var open = new Dictionary<string, int>();
+            foreach (var id in Inventory)
+            {
+                int stack = db.Item(id)?.Stack ?? 1;
+                if (stack > 1 && open.TryGetValue(id, out int n) && n < stack) { open[id] = n + 1; continue; }
+                used++;
+                if (stack > 1) open[id] = 1;
+            }
+            return used;
+        }
+
+        /// <summary>Cabe mais um deste item? (junta numa pilha aberta, ou há espaço livre)</summary>
+        public bool CanTake(GameDb db, string id)
+        {
+            if (db == null) return Inventory.Count < InventorySize;
+            int st = db.Item(id)?.Stack ?? 1;
+            bool joins = st > 1 && Inventory.Count(x => x == id) % st != 0;
+            return joins || SlotsUsed(db) < InventorySize;
+        }
+
         public string Give(GameDb db, string id)
         {
-            if (Inventory.Count >= InventorySize) return "Inventário cheio.";
+            if (!CanTake(db, id)) return "Inventário cheio.";
             Inventory.Add(id);
             return "";
         }
@@ -352,7 +376,7 @@ namespace LaxeLore.Core.Model
             var it = db.Item(itemId);
             if (it == null) return "item inválido";
             if (Gold < it.Price) return $"Ouro insuficiente ({it.Price}).";
-            if (Inventory.Count >= InventorySize) return "Inventário cheio.";
+            if (!CanTake(db, itemId)) return "Inventário cheio.";
             Gold -= it.Price;
             Inventory.Add(itemId);
             return "";
