@@ -8142,7 +8142,7 @@
   "ground": "42108608"
  },
  "1114401": {
-  "name": "Claw_1_04",
+  "name": "Garra 1-4",
   "name_ko": "Claw_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -8184,7 +8184,7 @@
   "ground": "42108608"
  },
  "1114402": {
-  "name": "Claw_2_04",
+  "name": "Garra 2-4",
   "name_ko": "Claw_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -8226,7 +8226,7 @@
   "ground": "42108608"
  },
  "1114403": {
-  "name": "Claw_3_04",
+  "name": "Garra 3-4",
   "name_ko": "Claw_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -8268,7 +8268,7 @@
   "ground": "42108608"
  },
  "1114404": {
-  "name": "Claw_4_04",
+  "name": "Garra 4-4",
   "name_ko": "Claw_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -8310,7 +8310,7 @@
   "ground": "42108608"
  },
  "1114405": {
-  "name": "Claw_5_04",
+  "name": "Garra 5-4",
   "name_ko": "Claw_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -8352,7 +8352,7 @@
   "ground": "42108608"
  },
  "1114406": {
-  "name": "Claw_6_04",
+  "name": "Garra 6-4",
   "name_ko": "Claw_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -8394,7 +8394,7 @@
   "ground": "42108608"
  },
  "1114407": {
-  "name": "Claw_7_04",
+  "name": "Garra 7-4",
   "name_ko": "Claw_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -8436,7 +8436,7 @@
   "ground": "42108608"
  },
  "1114408": {
-  "name": "Claw_8_04",
+  "name": "Garra 8-4",
   "name_ko": "Claw_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -17616,7 +17616,7 @@
   "ground": "42108610"
  },
  "1131401": {
-  "name": "Javelin_1_04",
+  "name": "Lança 1-4",
   "name_ko": "Javelin_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -17658,7 +17658,7 @@
   "ground": "42108610"
  },
  "1131402": {
-  "name": "Javelin_2_04",
+  "name": "Lança 2-4",
   "name_ko": "Javelin_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -17700,7 +17700,7 @@
   "ground": "42108610"
  },
  "1131403": {
-  "name": "Javelin_3_04",
+  "name": "Lança 3-4",
   "name_ko": "Javelin_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -17742,7 +17742,7 @@
   "ground": "42108610"
  },
  "1131404": {
-  "name": "Javelin_4_04",
+  "name": "Lança 4-4",
   "name_ko": "Javelin_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -17784,7 +17784,7 @@
   "ground": "42108610"
  },
  "1131405": {
-  "name": "Javelin_5_04",
+  "name": "Lança 5-4",
   "name_ko": "Javelin_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -17826,7 +17826,7 @@
   "ground": "42108610"
  },
  "1131406": {
-  "name": "Javelin_6_04",
+  "name": "Lança 6-4",
   "name_ko": "Javelin_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -17868,7 +17868,7 @@
   "ground": "42108610"
  },
  "1131407": {
-  "name": "Javelin_7_04",
+  "name": "Lança 7-4",
   "name_ko": "Javelin_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -17910,7 +17910,7 @@
   "ground": "42108610"
  },
  "1131408": {
-  "name": "Javelin_8_04",
+  "name": "Lança 8-4",
   "name_ko": "Javelin_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -23602,7 +23602,7 @@
   "ground": "42108613"
  },
  "1191401": {
-  "name": "Shield_1_04",
+  "name": "Escudo 1-4",
   "name_ko": "Shield_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -23638,7 +23638,7 @@
   "ground": "42108613"
  },
  "1191402": {
-  "name": "Shield_2_04",
+  "name": "Escudo 2-4",
   "name_ko": "Shield_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -23674,7 +23674,7 @@
   "ground": "42108613"
  },
  "1191403": {
-  "name": "Shield_3_04",
+  "name": "Escudo 3-4",
   "name_ko": "Shield_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -23710,7 +23710,7 @@
   "ground": "42108613"
  },
  "1191404": {
-  "name": "Shield_4_04",
+  "name": "Escudo 4-4",
   "name_ko": "Shield_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -23746,7 +23746,7 @@
   "ground": "42108613"
  },
  "1191405": {
-  "name": "Shield_5_04",
+  "name": "Escudo 5-4",
   "name_ko": "Shield_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -23782,7 +23782,7 @@
   "ground": "42108613"
  },
  "1191406": {
-  "name": "Shield_6_04",
+  "name": "Escudo 6-4",
   "name_ko": "Shield_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -23818,7 +23818,7 @@
   "ground": "42108613"
  },
  "1191407": {
-  "name": "Shield_7_04",
+  "name": "Escudo 7-4",
   "name_ko": "Shield_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -23854,7 +23854,7 @@
   "ground": "42108613"
  },
  "1191408": {
-  "name": "Shield_8_04",
+  "name": "Escudo 8-4",
   "name_ko": "Shield_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -24546,7 +24546,7 @@
   "ground": "42108602"
  },
  "2111201": {
-  "name": "Armor_01_02",
+  "name": "Armadura 1-2",
   "name_ko": "Armor_01_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -24587,7 +24587,7 @@
   "ground": "42108602"
  },
  "2111202": {
-  "name": "Armor_02_02",
+  "name": "Armadura 2-2",
   "name_ko": "Armor_02_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -24628,7 +24628,7 @@
   "ground": "42108602"
  },
  "2111203": {
-  "name": "Armor_03_02",
+  "name": "Armadura 3-2",
   "name_ko": "Armor_03_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -24669,7 +24669,7 @@
   "ground": "42108602"
  },
  "2111204": {
-  "name": "Armor_04_02",
+  "name": "Armadura 4-2",
   "name_ko": "Armor_04_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -24710,7 +24710,7 @@
   "ground": "42108602"
  },
  "2111205": {
-  "name": "Armor_05_02",
+  "name": "Armadura 5-2",
   "name_ko": "Armor_05_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -24751,7 +24751,7 @@
   "ground": "42108602"
  },
  "2111206": {
-  "name": "Armor_06_02",
+  "name": "Armadura 6-2",
   "name_ko": "Armor_06_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -24792,7 +24792,7 @@
   "ground": "42108602"
  },
  "2111207": {
-  "name": "Armor_07_02",
+  "name": "Armadura 7-2",
   "name_ko": "Armor_07_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -24833,7 +24833,7 @@
   "ground": "42108602"
  },
  "2111208": {
-  "name": "Armor_08_02",
+  "name": "Armadura 8-2",
   "name_ko": "Armor_08_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -25530,7 +25530,7 @@
   "ground": "42108603"
  },
  "2112201": {
-  "name": "Gauntlet_01_02",
+  "name": "Manopla 1-2",
   "name_ko": "Gauntlet_01_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -25571,7 +25571,7 @@
   "ground": "42108603"
  },
  "2112202": {
-  "name": "Gauntlet_02_02",
+  "name": "Manopla 2-2",
   "name_ko": "Gauntlet_02_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -25612,7 +25612,7 @@
   "ground": "42108603"
  },
  "2112203": {
-  "name": "Gauntlet_03_02",
+  "name": "Manopla 3-2",
   "name_ko": "Gauntlet_03_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -25653,7 +25653,7 @@
   "ground": "42108603"
  },
  "2112204": {
-  "name": "Gauntlet_04_02",
+  "name": "Manopla 4-2",
   "name_ko": "Gauntlet_04_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -25694,7 +25694,7 @@
   "ground": "42108603"
  },
  "2112205": {
-  "name": "Gauntlet_05_02",
+  "name": "Manopla 5-2",
   "name_ko": "Gauntlet_05_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -25735,7 +25735,7 @@
   "ground": "42108603"
  },
  "2112206": {
-  "name": "Gauntlet_06_02",
+  "name": "Manopla 6-2",
   "name_ko": "Gauntlet_06_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -25776,7 +25776,7 @@
   "ground": "42108603"
  },
  "2112207": {
-  "name": "Gauntlet_07_02",
+  "name": "Manopla 7-2",
   "name_ko": "Gauntlet_07_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -25817,7 +25817,7 @@
   "ground": "42108603"
  },
  "2112208": {
-  "name": "Gauntlet_08_02",
+  "name": "Manopla 8-2",
   "name_ko": "Gauntlet_08_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26514,7 +26514,7 @@
   "ground": "42108604"
  },
  "2113201": {
-  "name": "Sabaton_01_02",
+  "name": "Sabaton 1-2",
   "name_ko": "Sabaton_01_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26555,7 +26555,7 @@
   "ground": "42108604"
  },
  "2113202": {
-  "name": "Sabaton_02_02",
+  "name": "Sabaton 2-2",
   "name_ko": "Sabaton_02_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26596,7 +26596,7 @@
   "ground": "42108604"
  },
  "2113203": {
-  "name": "Sabaton_03_02",
+  "name": "Sabaton 3-2",
   "name_ko": "Sabaton_03_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26637,7 +26637,7 @@
   "ground": "42108604"
  },
  "2113204": {
-  "name": "Sabaton_04_02",
+  "name": "Sabaton 4-2",
   "name_ko": "Sabaton_04_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26678,7 +26678,7 @@
   "ground": "42108604"
  },
  "2113205": {
-  "name": "Sabaton_05_02",
+  "name": "Sabaton 5-2",
   "name_ko": "Sabaton_05_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26719,7 +26719,7 @@
   "ground": "42108604"
  },
  "2113206": {
-  "name": "Sabaton_06_02",
+  "name": "Sabaton 6-2",
   "name_ko": "Sabaton_06_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26760,7 +26760,7 @@
   "ground": "42108604"
  },
  "2113207": {
-  "name": "Sabaton_07_02",
+  "name": "Sabaton 7-2",
   "name_ko": "Sabaton_07_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26801,7 +26801,7 @@
   "ground": "42108604"
  },
  "2113208": {
-  "name": "Sabaton_08_02",
+  "name": "Sabaton 8-2",
   "name_ko": "Sabaton_08_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -26879,6 +26879,7 @@
    ]
   ],
   "icon": "13212301",
+  "part_code": "2301",
   "ground": "42108602"
  },
  "2121002": {
@@ -26919,6 +26920,7 @@
    ]
   ],
   "icon": "13212302",
+  "part_code": "2302",
   "ground": "42108602"
  },
  "2121003": {
@@ -26959,6 +26961,7 @@
    ]
   ],
   "icon": "13212303",
+  "part_code": "2303",
   "ground": "42108602"
  },
  "2121004": {
@@ -26999,6 +27002,7 @@
    ]
   ],
   "icon": "13212304",
+  "part_code": "2304",
   "ground": "42108602"
  },
  "2121005": {
@@ -27039,6 +27043,7 @@
    ]
   ],
   "icon": "13212305",
+  "part_code": "2305",
   "ground": "42108602"
  },
  "2121006": {
@@ -27119,6 +27124,7 @@
    ]
   ],
   "icon": "13212307",
+  "part_code": "2307",
   "ground": "42108602"
  },
  "2121008": {
@@ -27198,6 +27204,7 @@
    ]
   ],
   "icon": "13214301",
+  "part_code": "4301",
   "ground": "42108603"
  },
  "2122002": {
@@ -27238,6 +27245,7 @@
    ]
   ],
   "icon": "13214302",
+  "part_code": "4302",
   "ground": "42108603"
  },
  "2122003": {
@@ -27278,6 +27286,7 @@
    ]
   ],
   "icon": "13214303",
+  "part_code": "4303",
   "ground": "42108603"
  },
  "2122004": {
@@ -27318,6 +27327,7 @@
    ]
   ],
   "icon": "13214304",
+  "part_code": "4304",
   "ground": "42108603"
  },
  "2122005": {
@@ -27358,6 +27368,7 @@
    ]
   ],
   "icon": "13214305",
+  "part_code": "4305",
   "ground": "42108603"
  },
  "2122006": {
@@ -27438,6 +27449,7 @@
    ]
   ],
   "icon": "13214307",
+  "part_code": "4307",
   "ground": "42108603"
  },
  "2122008": {
@@ -27517,6 +27529,7 @@
    ]
   ],
   "icon": "13216301",
+  "part_code": "6301",
   "ground": "42108604"
  },
  "2123002": {
@@ -27557,6 +27570,7 @@
    ]
   ],
   "icon": "13216302",
+  "part_code": "6302",
   "ground": "42108604"
  },
  "2123003": {
@@ -27597,6 +27611,7 @@
    ]
   ],
   "icon": "13216303",
+  "part_code": "6303",
   "ground": "42108604"
  },
  "2123004": {
@@ -27637,6 +27652,7 @@
    ]
   ],
   "icon": "13216304",
+  "part_code": "6304",
   "ground": "42108604"
  },
  "2123005": {
@@ -27677,6 +27693,7 @@
    ]
   ],
   "icon": "13216305",
+  "part_code": "6305",
   "ground": "42108604"
  },
  "2123006": {
@@ -27757,6 +27774,7 @@
    ]
   ],
   "icon": "13216307",
+  "part_code": "6307",
   "ground": "42108604"
  },
  "2123008": {
@@ -28119,7 +28137,7 @@
   "ground": "42108602"
  },
  "2131101": {
-  "name": "Robe_01_01",
+  "name": "Robe 1-1",
   "name_ko": "Robe_01_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -28159,7 +28177,7 @@
   "ground": "42108602"
  },
  "2131102": {
-  "name": "Robe_02_01",
+  "name": "Robe 2-1",
   "name_ko": "Robe_02_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -28199,7 +28217,7 @@
   "ground": "42108602"
  },
  "2131103": {
-  "name": "Robe_03_01",
+  "name": "Robe 3-1",
   "name_ko": "Robe_03_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -28239,7 +28257,7 @@
   "ground": "42108602"
  },
  "2131104": {
-  "name": "Robe_04_01",
+  "name": "Robe 4-1",
   "name_ko": "Robe_04_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -28279,7 +28297,7 @@
   "ground": "42108602"
  },
  "2131105": {
-  "name": "Robe_05_01",
+  "name": "Robe 5-1",
   "name_ko": "Robe_05_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -28319,7 +28337,7 @@
   "ground": "42108602"
  },
  "2131106": {
-  "name": "Robe_06_01",
+  "name": "Robe 6-1",
   "name_ko": "Robe_06_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -28359,7 +28377,7 @@
   "ground": "42108602"
  },
  "2131107": {
-  "name": "Robe_07_01",
+  "name": "Robe 7-1",
   "name_ko": "Robe_07_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -28399,7 +28417,7 @@
   "ground": "42108602"
  },
  "2131108": {
-  "name": "Robe_08_01",
+  "name": "Robe 8-1",
   "name_ko": "Robe_08_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -28439,7 +28457,7 @@
   "ground": "42108602"
  },
  "2131201": {
-  "name": "Robe_01_02",
+  "name": "Robe 1-2",
   "name_ko": "Robe_01_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -28479,7 +28497,7 @@
   "ground": "42108602"
  },
  "2131202": {
-  "name": "Robe_02_02",
+  "name": "Robe 2-2",
   "name_ko": "Robe_02_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -28519,7 +28537,7 @@
   "ground": "42108602"
  },
  "2131203": {
-  "name": "Robe_03_02",
+  "name": "Robe 3-2",
   "name_ko": "Robe_03_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -28559,7 +28577,7 @@
   "ground": "42108602"
  },
  "2131204": {
-  "name": "Robe_04_02",
+  "name": "Robe 4-2",
   "name_ko": "Robe_04_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -28599,7 +28617,7 @@
   "ground": "42108602"
  },
  "2131205": {
-  "name": "Robe_05_02",
+  "name": "Robe 5-2",
   "name_ko": "Robe_05_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -28639,7 +28657,7 @@
   "ground": "42108602"
  },
  "2131206": {
-  "name": "Robe_06_02",
+  "name": "Robe 6-2",
   "name_ko": "Robe_06_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -28679,7 +28697,7 @@
   "ground": "42108602"
  },
  "2131207": {
-  "name": "Robe_07_02",
+  "name": "Robe 7-2",
   "name_ko": "Robe_07_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -28719,7 +28737,7 @@
   "ground": "42108602"
  },
  "2131208": {
-  "name": "Robe_08_02",
+  "name": "Robe 8-2",
   "name_ko": "Robe_08_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -29079,7 +29097,7 @@
   "ground": "42108603"
  },
  "2132101": {
-  "name": "Glove_01_01",
+  "name": "Luvas 1-1",
   "name_ko": "Glove_01_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -29119,7 +29137,7 @@
   "ground": "42108603"
  },
  "2132102": {
-  "name": "Glove_02_01",
+  "name": "Luvas 2-1",
   "name_ko": "Glove_02_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -29159,7 +29177,7 @@
   "ground": "42108603"
  },
  "2132103": {
-  "name": "Glove_03_01",
+  "name": "Luvas 3-1",
   "name_ko": "Glove_03_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -29199,7 +29217,7 @@
   "ground": "42108603"
  },
  "2132104": {
-  "name": "Glove_04_01",
+  "name": "Luvas 4-1",
   "name_ko": "Glove_04_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -29239,7 +29257,7 @@
   "ground": "42108603"
  },
  "2132105": {
-  "name": "Glove_05_01",
+  "name": "Luvas 5-1",
   "name_ko": "Glove_05_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -29279,7 +29297,7 @@
   "ground": "42108603"
  },
  "2132106": {
-  "name": "Glove_06_01",
+  "name": "Luvas 6-1",
   "name_ko": "Glove_06_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -29319,7 +29337,7 @@
   "ground": "42108603"
  },
  "2132107": {
-  "name": "Glove_07_01",
+  "name": "Luvas 7-1",
   "name_ko": "Glove_07_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -29359,7 +29377,7 @@
   "ground": "42108603"
  },
  "2132108": {
-  "name": "Glove_08_01",
+  "name": "Luvas 8-1",
   "name_ko": "Glove_08_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -29399,7 +29417,7 @@
   "ground": "42108603"
  },
  "2132201": {
-  "name": "Glove_01_02",
+  "name": "Luvas 1-2",
   "name_ko": "Glove_01_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -29439,7 +29457,7 @@
   "ground": "42108603"
  },
  "2132202": {
-  "name": "Glove_02_02",
+  "name": "Luvas 2-2",
   "name_ko": "Glove_02_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -29479,7 +29497,7 @@
   "ground": "42108603"
  },
  "2132203": {
-  "name": "Glove_03_02",
+  "name": "Luvas 3-2",
   "name_ko": "Glove_03_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -29515,11 +29533,10 @@
    ]
   ],
   "icon": "13215036",
-  "part_code": "5036",
   "ground": "42108603"
  },
  "2132204": {
-  "name": "Glove_04_02",
+  "name": "Luvas 4-2",
   "name_ko": "Glove_04_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -29559,7 +29576,7 @@
   "ground": "42108603"
  },
  "2132205": {
-  "name": "Glove_05_02",
+  "name": "Luvas 5-2",
   "name_ko": "Glove_05_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -29599,7 +29616,7 @@
   "ground": "42108603"
  },
  "2132206": {
-  "name": "Glove_06_02",
+  "name": "Luvas 6-2",
   "name_ko": "Glove_06_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -29639,7 +29656,7 @@
   "ground": "42108603"
  },
  "2132207": {
-  "name": "Glove_07_02",
+  "name": "Luvas 7-2",
   "name_ko": "Glove_07_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -29679,7 +29696,7 @@
   "ground": "42108603"
  },
  "2132208": {
-  "name": "Glove_08_02",
+  "name": "Luvas 8-2",
   "name_ko": "Glove_08_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30039,7 +30056,7 @@
   "ground": "42108604"
  },
  "2133101": {
-  "name": "Boots_01_01",
+  "name": "Botas 1-1",
   "name_ko": "Boots_01_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30079,7 +30096,7 @@
   "ground": "42108604"
  },
  "2133102": {
-  "name": "Boots_02_01",
+  "name": "Botas 2-1",
   "name_ko": "Boots_02_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30119,7 +30136,7 @@
   "ground": "42108604"
  },
  "2133103": {
-  "name": "Boots_03_01",
+  "name": "Botas 3-1",
   "name_ko": "Boots_03_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30159,7 +30176,7 @@
   "ground": "42108604"
  },
  "2133104": {
-  "name": "Boots_04_01",
+  "name": "Botas 4-1",
   "name_ko": "Boots_04_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30199,7 +30216,7 @@
   "ground": "42108604"
  },
  "2133105": {
-  "name": "Boots_05_01",
+  "name": "Botas 5-1",
   "name_ko": "Boots_05_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30239,7 +30256,7 @@
   "ground": "42108604"
  },
  "2133106": {
-  "name": "Boots_06_01",
+  "name": "Botas 6-1",
   "name_ko": "Boots_06_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30279,7 +30296,7 @@
   "ground": "42108604"
  },
  "2133107": {
-  "name": "Boots_07_01",
+  "name": "Botas 7-1",
   "name_ko": "Boots_07_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30319,7 +30336,7 @@
   "ground": "42108604"
  },
  "2133108": {
-  "name": "Boots_08_01",
+  "name": "Botas 8-1",
   "name_ko": "Boots_08_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30359,7 +30376,7 @@
   "ground": "42108604"
  },
  "2133201": {
-  "name": "Boots_01_02",
+  "name": "Botas 1-2",
   "name_ko": "Boots_01_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30399,7 +30416,7 @@
   "ground": "42108604"
  },
  "2133202": {
-  "name": "Boots_02_02",
+  "name": "Botas 2-2",
   "name_ko": "Boots_02_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30439,7 +30456,7 @@
   "ground": "42108604"
  },
  "2133203": {
-  "name": "Boots_03_02",
+  "name": "Botas 3-2",
   "name_ko": "Boots_03_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30479,7 +30496,7 @@
   "ground": "42108604"
  },
  "2133204": {
-  "name": "Boots_04_02",
+  "name": "Botas 4-2",
   "name_ko": "Boots_04_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30519,7 +30536,7 @@
   "ground": "42108604"
  },
  "2133205": {
-  "name": "Boots_05_02",
+  "name": "Botas 5-2",
   "name_ko": "Boots_05_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30559,7 +30576,7 @@
   "ground": "42108604"
  },
  "2133206": {
-  "name": "Boots_06_02",
+  "name": "Botas 6-2",
   "name_ko": "Boots_06_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30599,7 +30616,7 @@
   "ground": "42108604"
  },
  "2133207": {
-  "name": "Boots_07_02",
+  "name": "Botas 7-2",
   "name_ko": "Boots_07_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30639,7 +30656,7 @@
   "ground": "42108604"
  },
  "2133208": {
-  "name": "Boots_08_02",
+  "name": "Botas 8-2",
   "name_ko": "Boots_08_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -30959,7 +30976,7 @@
   "ground": "42108601"
  },
  "2191001": {
-  "name": "Mantle_FI_Lv01",
+  "name": "Manto do Fighter 1",
   "name_ko": "Mantle_FI_Lv01",
   "desc_ko": "0",
   "req_level": 0,
@@ -30994,7 +31011,7 @@
   "ground": "42108614"
  },
  "2191002": {
-  "name": "Mantle_FI_Lv02",
+  "name": "Manto do Fighter 2",
   "name_ko": "Mantle_FI_Lv02",
   "desc_ko": "0",
   "req_level": 0,
@@ -31029,7 +31046,7 @@
   "ground": "42108614"
  },
  "2191003": {
-  "name": "Mantle_FI_Lv03",
+  "name": "Manto do Fighter 3",
   "name_ko": "Mantle_FI_Lv03",
   "desc_ko": "0",
   "req_level": 0,
@@ -31064,7 +31081,7 @@
   "ground": "42108614"
  },
  "2191004": {
-  "name": "Mantle_FI_Lv04",
+  "name": "Manto do Fighter 4",
   "name_ko": "Mantle_FI_Lv04",
   "desc_ko": "0",
   "req_level": 0,
@@ -31099,7 +31116,7 @@
   "ground": "42108614"
  },
  "2192001": {
-  "name": "Mantle_ME_Lv01",
+  "name": "Manto do Mechanician 1",
   "name_ko": "Mantle_ME_Lv01",
   "desc_ko": "0",
   "req_level": 0,
@@ -31134,7 +31151,7 @@
   "ground": "42108614"
  },
  "2192002": {
-  "name": "Mantle_ME_Lv02",
+  "name": "Manto do Mechanician 2",
   "name_ko": "Mantle_ME_Lv02",
   "desc_ko": "0",
   "req_level": 0,
@@ -31169,7 +31186,7 @@
   "ground": "42108614"
  },
  "2192003": {
-  "name": "Mantle_ME_Lv03",
+  "name": "Manto do Mechanician 3",
   "name_ko": "Mantle_ME_Lv03",
   "desc_ko": "0",
   "req_level": 0,
@@ -31204,7 +31221,7 @@
   "ground": "42108614"
  },
  "2192004": {
-  "name": "Mantle_ME_Lv04",
+  "name": "Manto do Mechanician 4",
   "name_ko": "Mantle_ME_Lv04",
   "desc_ko": "0",
   "req_level": 0,
@@ -31239,7 +31256,7 @@
   "ground": "42108614"
  },
  "2193001": {
-  "name": "Mantle_BL_Lv01",
+  "name": "Manto do Blade Runner 1",
   "name_ko": "Mantle_BL_Lv01",
   "desc_ko": "0",
   "req_level": 0,
@@ -31274,7 +31291,7 @@
   "ground": "42108614"
  },
  "2193002": {
-  "name": "Mantle_BL_Lv02",
+  "name": "Manto do Blade Runner 2",
   "name_ko": "Mantle_BL_Lv02",
   "desc_ko": "0",
   "req_level": 0,
@@ -31309,7 +31326,7 @@
   "ground": "42108614"
  },
  "2193003": {
-  "name": "Mantle_BL_Lv03",
+  "name": "Manto do Blade Runner 3",
   "name_ko": "Mantle_BL_Lv03",
   "desc_ko": "0",
   "req_level": 0,
@@ -31344,7 +31361,7 @@
   "ground": "42108614"
  },
  "2193004": {
-  "name": "Mantle_BL_Lv04",
+  "name": "Manto do Blade Runner 4",
   "name_ko": "Mantle_BL_Lv04",
   "desc_ko": "0",
   "req_level": 0,
@@ -31379,7 +31396,7 @@
   "ground": "42108614"
  },
  "2194001": {
-  "name": "Mantle_RA_Lv01",
+  "name": "Manto do Ranger 1",
   "name_ko": "Mantle_RA_Lv01",
   "desc_ko": "0",
   "req_level": 0,
@@ -31414,7 +31431,7 @@
   "ground": "42108614"
  },
  "2194002": {
-  "name": "Mantle_RA_Lv02",
+  "name": "Manto do Ranger 2",
   "name_ko": "Mantle_RA_Lv02",
   "desc_ko": "0",
   "req_level": 0,
@@ -31449,7 +31466,7 @@
   "ground": "42108614"
  },
  "2194003": {
-  "name": "Mantle_RA_Lv03",
+  "name": "Manto do Ranger 3",
   "name_ko": "Mantle_RA_Lv03",
   "desc_ko": "0",
   "req_level": 0,
@@ -31484,7 +31501,7 @@
   "ground": "42108614"
  },
  "2194004": {
-  "name": "Mantle_RA_Lv04",
+  "name": "Manto do Ranger 4",
   "name_ko": "Mantle_RA_Lv04",
   "desc_ko": "0",
   "req_level": 0,
@@ -31519,7 +31536,7 @@
   "ground": "42108614"
  },
  "2195001": {
-  "name": "Mantle_KN_Lv01",
+  "name": "Manto do Knight 1",
   "name_ko": "Mantle_KN_Lv01",
   "desc_ko": "0",
   "req_level": 0,
@@ -31554,7 +31571,7 @@
   "ground": "42108614"
  },
  "2195002": {
-  "name": "Mantle_KN_Lv02",
+  "name": "Manto do Knight 2",
   "name_ko": "Mantle_KN_Lv02",
   "desc_ko": "0",
   "req_level": 0,
@@ -31589,7 +31606,7 @@
   "ground": "42108614"
  },
  "2195003": {
-  "name": "Mantle_KN_Lv03",
+  "name": "Manto do Knight 3",
   "name_ko": "Mantle_KN_Lv03",
   "desc_ko": "0",
   "req_level": 0,
@@ -31624,7 +31641,7 @@
   "ground": "42108614"
  },
  "2195004": {
-  "name": "Mantle_KN_Lv04",
+  "name": "Manto do Knight 4",
   "name_ko": "Mantle_KN_Lv04",
   "desc_ko": "0",
   "req_level": 0,
@@ -31659,7 +31676,7 @@
   "ground": "42108614"
  },
  "2196001": {
-  "name": "Mantle_AT_Lv01",
+  "name": "Manto do Atalanta 1",
   "name_ko": "Mantle_AT_Lv01",
   "desc_ko": "0",
   "req_level": 0,
@@ -31694,7 +31711,7 @@
   "ground": "42108614"
  },
  "2196002": {
-  "name": "Mantle_AT_Lv02",
+  "name": "Manto do Atalanta 2",
   "name_ko": "Mantle_AT_Lv02",
   "desc_ko": "0",
   "req_level": 0,
@@ -31729,7 +31746,7 @@
   "ground": "42108614"
  },
  "2196003": {
-  "name": "Mantle_AT_Lv03",
+  "name": "Manto do Atalanta 3",
   "name_ko": "Mantle_AT_Lv03",
   "desc_ko": "0",
   "req_level": 0,
@@ -31764,7 +31781,7 @@
   "ground": "42108614"
  },
  "2196004": {
-  "name": "Mantle_AT_Lv04",
+  "name": "Manto do Atalanta 4",
   "name_ko": "Mantle_AT_Lv04",
   "desc_ko": "0",
   "req_level": 0,
@@ -31799,7 +31816,7 @@
   "ground": "42108614"
  },
  "2197001": {
-  "name": "Mantle_MG_Lv01",
+  "name": "Manto do Magician 1",
   "name_ko": "Mantle_MG_Lv01",
   "desc_ko": "0",
   "req_level": 0,
@@ -31834,7 +31851,7 @@
   "ground": "42108614"
  },
  "2197002": {
-  "name": "Mantle_MG_Lv02",
+  "name": "Manto do Magician 2",
   "name_ko": "Mantle_MG_Lv02",
   "desc_ko": "0",
   "req_level": 0,
@@ -31869,7 +31886,7 @@
   "ground": "42108614"
  },
  "2197003": {
-  "name": "Mantle_MG_Lv03",
+  "name": "Manto do Magician 3",
   "name_ko": "Mantle_MG_Lv03",
   "desc_ko": "0",
   "req_level": 0,
@@ -31904,7 +31921,7 @@
   "ground": "42108614"
  },
  "2197004": {
-  "name": "Mantle_MG_Lv04",
+  "name": "Manto do Magician 4",
   "name_ko": "Mantle_MG_Lv04",
   "desc_ko": "0",
   "req_level": 0,
@@ -31939,7 +31956,7 @@
   "ground": "42108614"
  },
  "2198001": {
-  "name": "Mantle_PR_Lv01",
+  "name": "Manto do Priest 1",
   "name_ko": "Mantle_PR_Lv01",
   "desc_ko": "0",
   "req_level": 0,
@@ -31974,7 +31991,7 @@
   "ground": "42108614"
  },
  "2198002": {
-  "name": "Mantle_PR_Lv02",
+  "name": "Manto do Priest 2",
   "name_ko": "Mantle_PR_Lv02",
   "desc_ko": "0",
   "req_level": 0,
@@ -32009,7 +32026,7 @@
   "ground": "42108614"
  },
  "2198003": {
-  "name": "Mantle_PR_Lv03",
+  "name": "Manto do Priest 3",
   "name_ko": "Mantle_PR_Lv03",
   "desc_ko": "0",
   "req_level": 0,
@@ -32044,7 +32061,7 @@
   "ground": "42108614"
  },
  "2198004": {
-  "name": "Mantle_PR_Lv04",
+  "name": "Manto do Priest 4",
   "name_ko": "Mantle_PR_Lv04",
   "desc_ko": "0",
   "req_level": 0,
@@ -32639,7 +32656,7 @@
   "ground": "42108614"
  },
  "3121001": {
-  "name": "Ring_1_01",
+  "name": "Anel 1-1",
   "name_ko": "Ring_1_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -32674,7 +32691,7 @@
   "ground": "42108614"
  },
  "3121002": {
-  "name": "Ring_2_01",
+  "name": "Anel 2-1",
   "name_ko": "Ring_2_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -32709,7 +32726,7 @@
   "ground": "42108614"
  },
  "3121003": {
-  "name": "Ring_3_01",
+  "name": "Anel 3-1",
   "name_ko": "Ring_3_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -32744,7 +32761,7 @@
   "ground": "42108614"
  },
  "3121004": {
-  "name": "Ring_4_01",
+  "name": "Anel 4-1",
   "name_ko": "Ring_4_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -32779,7 +32796,7 @@
   "ground": "42108614"
  },
  "3121005": {
-  "name": "Ring_5_01",
+  "name": "Anel 5-1",
   "name_ko": "Ring_5_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -32814,7 +32831,7 @@
   "ground": "42108614"
  },
  "3121006": {
-  "name": "Ring_6_01",
+  "name": "Anel 6-1",
   "name_ko": "Ring_6_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -32849,7 +32866,7 @@
   "ground": "42108614"
  },
  "3121007": {
-  "name": "Ring_7_01",
+  "name": "Anel 7-1",
   "name_ko": "Ring_7_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -32884,7 +32901,7 @@
   "ground": "42108614"
  },
  "3121008": {
-  "name": "Ring_8_01",
+  "name": "Anel 8-1",
   "name_ko": "Ring_8_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -32919,7 +32936,7 @@
   "ground": "42108614"
  },
  "3122001": {
-  "name": "Ring_1_02",
+  "name": "Anel 1-2",
   "name_ko": "Ring_1_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -32954,7 +32971,7 @@
   "ground": "42108614"
  },
  "3122002": {
-  "name": "Ring_2_02",
+  "name": "Anel 2-2",
   "name_ko": "Ring_2_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -32989,7 +33006,7 @@
   "ground": "42108614"
  },
  "3122003": {
-  "name": "Ring_3_02",
+  "name": "Anel 3-2",
   "name_ko": "Ring_3_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -33024,7 +33041,7 @@
   "ground": "42108614"
  },
  "3122004": {
-  "name": "Ring_4_02",
+  "name": "Anel 4-2",
   "name_ko": "Ring_4_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -33059,7 +33076,7 @@
   "ground": "42108614"
  },
  "3122005": {
-  "name": "Ring_5_02",
+  "name": "Anel 5-2",
   "name_ko": "Ring_5_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -33094,7 +33111,7 @@
   "ground": "42108614"
  },
  "3122006": {
-  "name": "Ring_6_02",
+  "name": "Anel 6-2",
   "name_ko": "Ring_6_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -33129,7 +33146,7 @@
   "ground": "42108614"
  },
  "3122007": {
-  "name": "Ring_7_02",
+  "name": "Anel 7-2",
   "name_ko": "Ring_7_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -33164,7 +33181,7 @@
   "ground": "42108614"
  },
  "3122008": {
-  "name": "Ring_8_02",
+  "name": "Anel 8-2",
   "name_ko": "Ring_8_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -33199,7 +33216,7 @@
   "ground": "42108614"
  },
  "3123001": {
-  "name": "Ring_1_03",
+  "name": "Anel 1-3",
   "name_ko": "Ring_1_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -33234,7 +33251,7 @@
   "ground": "42108614"
  },
  "3123002": {
-  "name": "Ring_2_03",
+  "name": "Anel 2-3",
   "name_ko": "Ring_2_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -33269,7 +33286,7 @@
   "ground": "42108614"
  },
  "3123003": {
-  "name": "Ring_3_03",
+  "name": "Anel 3-3",
   "name_ko": "Ring_3_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -33304,7 +33321,7 @@
   "ground": "42108614"
  },
  "3123004": {
-  "name": "Ring_4_03",
+  "name": "Anel 4-3",
   "name_ko": "Ring_4_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -33339,7 +33356,7 @@
   "ground": "42108614"
  },
  "3123005": {
-  "name": "Ring_5_03",
+  "name": "Anel 5-3",
   "name_ko": "Ring_5_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -33374,7 +33391,7 @@
   "ground": "42108614"
  },
  "3123006": {
-  "name": "Ring_6_03",
+  "name": "Anel 6-3",
   "name_ko": "Ring_6_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -33409,7 +33426,7 @@
   "ground": "42108614"
  },
  "3123007": {
-  "name": "Ring_7_03",
+  "name": "Anel 7-3",
   "name_ko": "Ring_7_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -33444,7 +33461,7 @@
   "ground": "42108614"
  },
  "3123008": {
-  "name": "Ring_8_03",
+  "name": "Anel 8-3",
   "name_ko": "Ring_8_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -33759,7 +33776,7 @@
   "ground": "42108614"
  },
  "3130009": {
-  "name": "Amulet_09",
+  "name": "Amuleto 9",
   "name_ko": "Amulet_09",
   "desc_ko": "0",
   "req_level": 0,
@@ -33794,7 +33811,7 @@
   "ground": "42108614"
  },
  "3130010": {
-  "name": "Amulet_10",
+  "name": "Amuleto 10",
   "name_ko": "Amulet_10",
   "desc_ko": "0",
   "req_level": 0,
@@ -33829,7 +33846,7 @@
   "ground": "42108614"
  },
  "3130011": {
-  "name": "Amulet_11",
+  "name": "Amuleto 11",
   "name_ko": "Amulet_11",
   "desc_ko": "0",
   "req_level": 0,
@@ -33864,7 +33881,7 @@
   "ground": "42108614"
  },
  "3130012": {
-  "name": "Amulet_12",
+  "name": "Amuleto 12",
   "name_ko": "Amulet_12",
   "desc_ko": "0",
   "req_level": 0,
@@ -33899,7 +33916,7 @@
   "ground": "42108614"
  },
  "3131001": {
-  "name": "Amulet_1_01",
+  "name": "Amuleto 1-1",
   "name_ko": "Amulet_1_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -33934,7 +33951,7 @@
   "ground": "42108614"
  },
  "3131002": {
-  "name": "Amulet_2_01",
+  "name": "Amuleto 2-1",
   "name_ko": "Amulet_2_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -33969,7 +33986,7 @@
   "ground": "42108614"
  },
  "3131003": {
-  "name": "Amulet_3_01",
+  "name": "Amuleto 3-1",
   "name_ko": "Amulet_3_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34004,7 +34021,7 @@
   "ground": "42108614"
  },
  "3131004": {
-  "name": "Amulet_4_01",
+  "name": "Amuleto 4-1",
   "name_ko": "Amulet_4_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34039,7 +34056,7 @@
   "ground": "42108614"
  },
  "3131005": {
-  "name": "Amulet_5_01",
+  "name": "Amuleto 5-1",
   "name_ko": "Amulet_5_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34074,7 +34091,7 @@
   "ground": "42108614"
  },
  "3131006": {
-  "name": "Amulet_6_01",
+  "name": "Amuleto 6-1",
   "name_ko": "Amulet_6_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34109,7 +34126,7 @@
   "ground": "42108614"
  },
  "3131007": {
-  "name": "Amulet_7_01",
+  "name": "Amuleto 7-1",
   "name_ko": "Amulet_7_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34144,7 +34161,7 @@
   "ground": "42108614"
  },
  "3131008": {
-  "name": "Amulet_8_01",
+  "name": "Amuleto 8-1",
   "name_ko": "Amulet_8_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34179,7 +34196,7 @@
   "ground": "42108614"
  },
  "3131009": {
-  "name": "Amulet_9_01",
+  "name": "Amuleto 9-1",
   "name_ko": "Amulet_9_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34214,7 +34231,7 @@
   "ground": "42108614"
  },
  "3131010": {
-  "name": "Amulet_10_01",
+  "name": "Amuleto 10-1",
   "name_ko": "Amulet_10_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34249,7 +34266,7 @@
   "ground": "42108614"
  },
  "3131011": {
-  "name": "Amulet_11_01",
+  "name": "Amuleto 11-1",
   "name_ko": "Amulet_11_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34284,7 +34301,7 @@
   "ground": "42108614"
  },
  "3131012": {
-  "name": "Amulet_12_01",
+  "name": "Amuleto 12-1",
   "name_ko": "Amulet_12_01",
   "desc_ko": "0",
   "req_level": 0,
@@ -34319,7 +34336,7 @@
   "ground": "42108614"
  },
  "3132001": {
-  "name": "Amulet_1_02",
+  "name": "Amuleto 1-2",
   "name_ko": "Amulet_1_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34354,7 +34371,7 @@
   "ground": "42108614"
  },
  "3132002": {
-  "name": "Amulet_2_02",
+  "name": "Amuleto 2-2",
   "name_ko": "Amulet_2_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34389,7 +34406,7 @@
   "ground": "42108614"
  },
  "3132003": {
-  "name": "Amulet_3_02",
+  "name": "Amuleto 3-2",
   "name_ko": "Amulet_3_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34424,7 +34441,7 @@
   "ground": "42108614"
  },
  "3132004": {
-  "name": "Amulet_4_02",
+  "name": "Amuleto 4-2",
   "name_ko": "Amulet_4_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34459,7 +34476,7 @@
   "ground": "42108614"
  },
  "3132005": {
-  "name": "Amulet_5_02",
+  "name": "Amuleto 5-2",
   "name_ko": "Amulet_5_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34494,7 +34511,7 @@
   "ground": "42108614"
  },
  "3132006": {
-  "name": "Amulet_6_02",
+  "name": "Amuleto 6-2",
   "name_ko": "Amulet_6_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34529,7 +34546,7 @@
   "ground": "42108614"
  },
  "3132007": {
-  "name": "Amulet_7_02",
+  "name": "Amuleto 7-2",
   "name_ko": "Amulet_7_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34564,7 +34581,7 @@
   "ground": "42108614"
  },
  "3132008": {
-  "name": "Amulet_8_02",
+  "name": "Amuleto 8-2",
   "name_ko": "Amulet_8_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34599,7 +34616,7 @@
   "ground": "42108614"
  },
  "3132009": {
-  "name": "Amulet_9_02",
+  "name": "Amuleto 9-2",
   "name_ko": "Amulet_9_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34634,7 +34651,7 @@
   "ground": "42108614"
  },
  "3132010": {
-  "name": "Amulet_10_02",
+  "name": "Amuleto 10-2",
   "name_ko": "Amulet_10_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34669,7 +34686,7 @@
   "ground": "42108614"
  },
  "3132011": {
-  "name": "Amulet_11_02",
+  "name": "Amuleto 11-2",
   "name_ko": "Amulet_11_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34704,7 +34721,7 @@
   "ground": "42108614"
  },
  "3132012": {
-  "name": "Amulet_12_02",
+  "name": "Amuleto 12-2",
   "name_ko": "Amulet_12_02",
   "desc_ko": "0",
   "req_level": 0,
@@ -34739,7 +34756,7 @@
   "ground": "42108614"
  },
  "3133001": {
-  "name": "Amulet_1_03",
+  "name": "Amuleto 1-3",
   "name_ko": "Amulet_1_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -34774,7 +34791,7 @@
   "ground": "42108614"
  },
  "3133002": {
-  "name": "Amulet_2_03",
+  "name": "Amuleto 2-3",
   "name_ko": "Amulet_2_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -34809,7 +34826,7 @@
   "ground": "42108614"
  },
  "3133003": {
-  "name": "Amulet_3_03",
+  "name": "Amuleto 3-3",
   "name_ko": "Amulet_3_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -34844,7 +34861,7 @@
   "ground": "42108614"
  },
  "3133004": {
-  "name": "Amulet_4_03",
+  "name": "Amuleto 4-3",
   "name_ko": "Amulet_4_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -34879,7 +34896,7 @@
   "ground": "42108614"
  },
  "3133005": {
-  "name": "Amulet_5_03",
+  "name": "Amuleto 5-3",
   "name_ko": "Amulet_5_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -34914,7 +34931,7 @@
   "ground": "42108614"
  },
  "3133006": {
-  "name": "Amulet_6_03",
+  "name": "Amuleto 6-3",
   "name_ko": "Amulet_6_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -34949,7 +34966,7 @@
   "ground": "42108614"
  },
  "3133007": {
-  "name": "Amulet_7_03",
+  "name": "Amuleto 7-3",
   "name_ko": "Amulet_7_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -34984,7 +35001,7 @@
   "ground": "42108614"
  },
  "3133008": {
-  "name": "Amulet_8_03",
+  "name": "Amuleto 8-3",
   "name_ko": "Amulet_8_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -35019,7 +35036,7 @@
   "ground": "42108614"
  },
  "3133009": {
-  "name": "Amulet_9_03",
+  "name": "Amuleto 9-3",
   "name_ko": "Amulet_9_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -35054,7 +35071,7 @@
   "ground": "42108614"
  },
  "3133010": {
-  "name": "Amulet_10_03",
+  "name": "Amuleto 10-3",
   "name_ko": "Amulet_10_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -35089,7 +35106,7 @@
   "ground": "42108614"
  },
  "3133011": {
-  "name": "Amulet_11_03",
+  "name": "Amuleto 11-3",
   "name_ko": "Amulet_11_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -35124,7 +35141,7 @@
   "ground": "42108614"
  },
  "3133012": {
-  "name": "Amulet_12_03",
+  "name": "Amuleto 12-3",
   "name_ko": "Amulet_12_03",
   "desc_ko": "0",
   "req_level": 0,
@@ -39438,7 +39455,7 @@
   "ground": "42108623"
  },
  "5199001": {
-  "name": "빈 캡슐(1레벨)",
+  "name": "Cápsula vazia (nível 1)",
   "name_ko": "빈 캡슐(1레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39464,7 +39481,7 @@
   "ground": "42108623"
  },
  "5199002": {
-  "name": "빈 캡슐(2레벨)",
+  "name": "Cápsula vazia (nível 2)",
   "name_ko": "빈 캡슐(2레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39490,7 +39507,7 @@
   "ground": "42108623"
  },
  "5199003": {
-  "name": "빈 캡슐(3레벨)",
+  "name": "Cápsula vazia (nível 3)",
   "name_ko": "빈 캡슐(3레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39516,7 +39533,7 @@
   "ground": "42108623"
  },
  "5199004": {
-  "name": "빈 캡슐(4레벨)",
+  "name": "Cápsula vazia (nível 4)",
   "name_ko": "빈 캡슐(4레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39542,7 +39559,7 @@
   "ground": "42108623"
  },
  "5199005": {
-  "name": "빈 캡슐(5레벨)",
+  "name": "Cápsula vazia (nível 5)",
   "name_ko": "빈 캡슐(5레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39568,7 +39585,7 @@
   "ground": "42108623"
  },
  "5199011": {
-  "name": "빈 스크롤(1레벨)",
+  "name": "Pergaminho vazio (nível 1)",
   "name_ko": "빈 스크롤(1레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39594,7 +39611,7 @@
   "ground": "42108623"
  },
  "5199012": {
-  "name": "빈 스크롤(2레벨)",
+  "name": "Pergaminho vazio (nível 2)",
   "name_ko": "빈 스크롤(2레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39620,7 +39637,7 @@
   "ground": "42108623"
  },
  "5199013": {
-  "name": "빈 스크롤(3레벨)",
+  "name": "Pergaminho vazio (nível 3)",
   "name_ko": "빈 스크롤(3레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39646,7 +39663,7 @@
   "ground": "42108623"
  },
  "5199014": {
-  "name": "빈 스크롤(4레벨)",
+  "name": "Pergaminho vazio (nível 4)",
   "name_ko": "빈 스크롤(4레벨)",
   "desc_ko": "0",
   "req_level": 0,
@@ -39672,7 +39689,7 @@
   "ground": "42108623"
  },
  "5199015": {
-  "name": "빈 스크롤(5레벨)",
+  "name": "Pergaminho vazio (nível 5)",
   "name_ko": "빈 스크롤(5레벨)",
   "desc_ko": "0",
   "req_level": 0,

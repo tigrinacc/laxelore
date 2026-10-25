@@ -36,6 +36,9 @@ namespace LaxeLore.Tests
             var c = Character.Create(db, "Hud", "woman", 6, db.Genders["woman"].Faces[0], db.Genders["woman"].Hairs[1], 2);
             c.Gold = 25000;
             c.Level = 4; c.Points = 15;
+            c.MapId = 40006;   // Mioden: tem armazém, lojas e mestres
+            foreach (var id in new[] { "1131003", "2121003", "2122003", "2123003", "3111001", "3121001", "7111001" })
+                if (db.Item(id) != null) c.Inventory.Add(id);
             game.Current = c;
             var world = GD.Load<PackedScene>("res://scenes/world.tscn").Instantiate<WorldView>();
             Root.AddChild(world);

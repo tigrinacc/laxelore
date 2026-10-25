@@ -17,7 +17,8 @@ Tabelas (offsets em bytes, little-endian):
       +88: até 5 blocos de 24 bytes de atributo: u16 código (StateEffect), u8 1 = valor base / 0 = opção em %,
       +6 i32 valor, +10 i32 2º valor (máximo do dano), +20 u32 duração em ms (comidas).
   IconImage (16): +0 ícone, +8 célula (coluna | linha << 16), +12 folha (UI/Item/<folha>.DDS, 1024 px, 64 px por ícone).
-  SkinModel (20): +0 código, +8 peça masculina (Object/PC/1121xxxx), +12 feminina (1221xxxx), +16 ícone.
+  SkinModel (20): +0 código (x0xx homem, x1xx mulher), +8 malha (Object/PC/1121xxxx homem, 1122xxxx mulher),
+  +12 textura (1221xxxx/1222xxxx), +16 ícone (às vezes 0). A peça sai do ícone do item: 1321dddd -> 1121dddd/1122dddd.
   NPCShop (412): +0 id da loja, +12 pares (u32 item, u32 quantidade).
   StateEffect (556): +0 código, +12 nome (32), +44 texto em %, +300 texto do valor fixo.
   CreateCharacter (56): +0 classe, +12/+24/+36 itens iniciais.
@@ -204,11 +205,6 @@ def main():
     T = Tables(res)
     files = FileIndex(res)
     names = {u32(r, 0): r for r in T.rows("Item")}
-    skin_by_icon = {}
-    for r in T.rows("SkinModel"):
-        code, man, woman, icon = u32(r, 0), u32(r, 8), u32(r, 12), u32(r, 16)
-        if icon:
-            skin_by_icon[icon] = (code, str(man), str(woman))
     items = {}
     for r in T.rows("ITEM_N"):
         iid = u32(r, 0)
@@ -250,10 +246,10 @@ def main():
             bone = ko(row[596:628])
             if bone and bone != "0":
                 it["bone"] = bone
-        if icon in skin_by_icon and it["slot"] in ("body", "arms", "feet", "head"):
-            code, man, woman = skin_by_icon[icon]
-            it["part_code"] = man[4:]
-            it["part_models"] = [man, woman]
+        if it["slot"] in ("body", "arms", "feet") and str(icon).startswith("1321"):
+            code = str(icon)[4:]
+            it["part_code"] = code
+            it["part_models"] = ["1121" + code, "1122" + code]
         if it["kind"] in GROUND:
             it["ground"] = GROUND[it["kind"]]
         else:
@@ -281,7 +277,7 @@ def main():
                 except Exception as e:   # noqa: BLE001
                     print("  modelo", m, "falhou:", e)
         parts = {p for v in items.values() for p in v.get("part_models", [])}
-        parts |= {"11212000", "11214000", "11216000", "12212000", "12214000", "12216000"}   # sem armadura
+        parts |= {"11212000", "11214000", "11216000", "11222000", "11224000", "11226000"}   # sem armadura
         for p in sorted(parts):
             out = os.path.join(proj, "assets", "parts", f"{p}.glb")
             nif = files.find(f"{p}.nif", near=pdir)
@@ -344,8 +340,8 @@ def main():
     cr = json.load(open(cpath))
     for c in cr["classes"]:
         c["start_items"] = start.get(c["id"], []) + ([hp] * 3 if hp else []) + ([mp] * 2 if mp else [])
-    cr["genders"]["woman"]["part_prefix"] = "1221"
-    cr["genders"]["woman"]["body"] = {"body": "12212000", "arms": "12214000", "feet": "12216000"}
+    cr["genders"]["woman"]["part_prefix"] = "1122"
+    cr["genders"]["woman"]["body"] = {"body": "11222000", "arms": "11224000", "feet": "11226000"}
     cr["genders"]["man"]["part_prefix"] = "1121"
     cr["genders"]["man"]["body"] = {"body": "11212000", "arms": "11214000", "feet": "11216000"}
     json.dump(cr, open(cpath, "w"), indent=1, ensure_ascii=False)

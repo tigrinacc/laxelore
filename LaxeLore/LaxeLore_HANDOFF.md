@@ -193,6 +193,7 @@ Por decifrar: `SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTa
 - `+8` u16 nível exigido, `+12` classe do item (2 lança, 3 duas mãos, 4 uma mão, 5 escudo, 6 acessório, 7 pesada, 8 leve, 9 robe, 10 joia, 11 consumível, 12 quest, 14 material), `+18` durabilidade, `+20` pilha, `+24` preço, `+40` peso.
 - 5 blocos de efeito a partir de `+88` (24 bytes): u16 código `StateEffect`, u8 1 = base / 0 = %, `+6` valor mín., `+10` valor máx., `+20` duração em ms.
 - Ícones: `IconImage` aponta para folhas `UI/Item/*.DDS` de 1024 px em células de 64 px (`col | lin<<16`).
+- Peças de armadura: o ícone `1321dddd` dá a malha `Object/PC/1121dddd` (homem) e `1122dddd` (mulher). `1221`/`1222` são só as texturas (o `SkinModel` lista malha, textura e ícone; blocos x0xx homem, x1xx mulher).
 
 ### Tabelas `.PDA`
 - **Cabeçalho:** `u8 versão | u32 n | nome[256] | u32 (linhas<<8 | colunas) | u8 | linhas`.

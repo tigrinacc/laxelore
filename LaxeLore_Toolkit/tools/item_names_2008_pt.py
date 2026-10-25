@@ -250,4 +250,20 @@ def item_name(ko):
     if m:
         sk = SKILLS.get(m.group(1).strip(), m.group(1).strip())
         return f"Livro: {sk}" + (f" (nível {m.group(2)})" if m.group(2) else "")
+    m = re.fullmatch(r"빈 (캡슐|스크롤)\((\d+)레벨\)", ko)
+    if m:
+        return ("Cápsula vazia" if m.group(1) == "캡슐" else "Pergaminho vazio") + f" (nível {m.group(2)})"
+    # nomes provisórios em inglês que o próprio cliente traz (Ring_8_03, Mantle_PR_Lv04...)
+    m = re.fullmatch(r"Mantle_([A-Z]{2})_Lv(\d+)", ko)
+    if m:
+        return f"Manto do {MANTLE_CLASS.get(m.group(1), m.group(1))} {int(m.group(2))}"
+    m = re.fullmatch(r"([A-Za-z]+)_(\d+)(?:_(\d+))?", ko)
+    if m and m.group(1) in DEV_KIND:
+        return f"{DEV_KIND[m.group(1)]} {int(m.group(2))}" + (f"-{int(m.group(3))}" if m.group(3) else "")
     return ko
+
+
+MANTLE_CLASS = {"FI": "Fighter", "ME": "Mechanician", "BL": "Blade Runner", "RA": "Ranger", "KN": "Knight",
+                "AT": "Atalanta", "MG": "Magician", "PR": "Priest"}
+DEV_KIND = {"Amulet": "Amuleto", "Ring": "Anel", "Robe": "Robe", "Glove": "Luvas", "Boots": "Botas", "Claw": "Garra",
+            "Javelin": "Lança", "Shield": "Escudo", "Armor": "Armadura", "Gauntlet": "Manopla", "Sabaton": "Sabaton"}

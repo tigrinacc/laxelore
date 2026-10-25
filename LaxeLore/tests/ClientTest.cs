@@ -102,10 +102,10 @@ namespace LaxeLore.Tests
             float walked = new Vector2(p.X - wx, p.Z - wz).Length();
             await Shot("02a_wasd");
             Input.ParseInputEvent(new InputEventKey { Keycode = Key.W, PhysicalKeycode = Key.W, Pressed = false });
-            await Wait(0.3f);
+            await Wait(0.6f);
             var mv = new Vector2(p.X - wx, p.Z - wz).Normalized();
             Check(walked > 0.8f && mv.Dot(rig.Forward2D()) > 0.7f, $"W anda para onde a câmera olha ({walked:0.0} m, alinhamento {mv.Dot(rig.Forward2D()):0.00})");
-            Check(p.Action == "idle", "soltou W e parou");
+            Check(p.Action == "idle", $"soltou W e parou ({p.Action})");
             world.Hud.Toggle(world.Hud.SettingsWin);
             await Wait(0.3f);
             await Shot("02c_opcoes_camera");
@@ -127,8 +127,9 @@ namespace LaxeLore.Tests
                 world.Select(mon);
                 sim.CmdAttack(mon.Id);
                 rig.Dist = 6; rig.Yaw = Mathf.DegToRad(160); rig.Pitch = Mathf.DegToRad(-20);
-                ulong t0 = Time.GetTicksMsec();
-                while (!mon.Dead && Time.GetTicksMsec() - t0 < 40000UL)
+                // até 60 s: no renderizador por software o jogo roda com poucos quadros e o tempo de jogo anda mais devagar
+                int steps = 0;
+                while (!mon.Dead && steps++ < 240)
                 {
                     if (p.Target == null && !mon.Dead) sim.CmdAttack(mon.Id);
                     if (p.Hp < p.Sheet.MaxHp * 0.3f) p.Hp = p.Sheet.MaxHp;
@@ -141,7 +142,8 @@ namespace LaxeLore.Tests
             var captain = sim.Entities.Values.OfType<NpcEntity>().First(n => n.Def.Role == "travel");
             p.X = captain.X + 1.2f; p.Z = captain.Z + 1.2f; p.Y = world.Grid.HeightAt(p.X, p.Z);
             sim.CmdInteract(captain.Id);
-            await Wait(1.2f);
+            for (int k = 0; k < 20 && !world.Hud.NpcWin.Visible; k++) await Wait(0.25f);
+            if (!world.Hud.NpcWin.Visible) GD.Print($"DBG capitão: ação {p.Action} dist {captain.Dist(p):0.0} alvo {p.Target}");
             Check(world.Hud.NpcWin.Visible, $"capitão {captain.Def.Name}");
             Check(sim.Map.Port.Destinations.Contains(50106), "rota para Mioden no capitão");
             world.Travel(50106);
