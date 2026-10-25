@@ -41,6 +41,9 @@ namespace LaxeLore.Core.World
         public float Radius = 0.5f;
         /// <summary>Animação atual: nome do .kf, velocidade e um contador que muda quando ela recomeça.</summary>
         public string Anim = "";
+        /// <summary>Jogo online: posição que veio do servidor (o cliente anda até ela suavemente).</summary>
+        public float NetX, NetZ;
+        public bool NetPos;
         public float AnimSpeed = 1f;
         public int AnimSerial;
         public bool AnimLoop = true;
@@ -102,11 +105,18 @@ namespace LaxeLore.Core.World
         public float JumpT, JumpVX, JumpVZ;
         public bool Jumping => JumpT > 0;
         public override string Name => C.Name;
+        /// <summary>Jogo online: outro jogador (só desenhado; quem simula é o cliente dele) e o que se sabe dele.</summary>
+        public bool Remote;
+        public string Clan = "";
+        /// <summary>Jogo online: id do jogador no servidor (para grupo, troca, duelo).</summary>
+        public int NetId;
     }
 
     public sealed class MonsterEntity : Entity
     {
         public MonsterDef Def;
+        /// <summary>Jogador que o monstro está perseguindo (com vários jogadores no mapa).</summary>
+        public PlayerEntity Aggro;
         public Sheet Sheet;
         public float Hp;
         public string State = "wander";
@@ -167,12 +177,14 @@ namespace LaxeLore.Core.World
         public LaxeLore.Core.Model.Warehouse Storage = new LaxeLore.Core.Model.Warehouse();
         int nextId = 1;
 
-        public Simulation(GameDb db, MapDef map, TerrainGrid grid, int seed = 0)
+        public Simulation(GameDb db, MapDef map, TerrainGrid grid, int seed = 0, SimRole role = SimRole.Local)
         {
-            Db = db; Map = map; Grid = grid;
+            Db = db; Map = map; Grid = grid; NetRole = role;
             Rng = seed == 0 ? new Random() : new Random(seed);
-            foreach (var p in map.Npcs) SpawnNpc(p);
-            SpawnCollect();
+            if (role != SimRole.Server) foreach (var p in map.Npcs) SpawnNpc(p);
+            if (role != SimRole.Server) SpawnCollect();
+            // online, os monstros são do servidor: o cliente só recebe
+            if (role != SimRole.Client)
             foreach (var s in map.Spawns)
             {
                 if (!db.Monsters.ContainsKey(s.MonsterId)) continue;
@@ -510,14 +522,14 @@ namespace LaxeLore.Core.World
         // =============================================================== loop
         public void Tick(float dt)
         {
-            if (Player != null) TickPlayer(Player, dt);
-            TickQuests(dt);
-            TickCollectRespawn(dt);
+            if (Player != null && NetRole != SimRole.Server) TickPlayer(Player, dt);
+            if (NetRole != SimRole.Server) { TickQuests(dt); TickCollectRespawn(dt); }
             foreach (var e in Entities.Values.ToList())
             {
                 switch (e)
                 {
-                    case MonsterEntity m: TickMonster(m, dt); break;
+                    case MonsterEntity m: if (NetRole == SimRole.Client) TickMirror(m, dt); else TickMonster(m, dt); break;
+                    case PlayerEntity rp when rp.Remote: TickMirror(rp, dt); break;
                     case GroundItem g:
                         g.Life -= dt;
                         if (g.Life <= 0) Remove(g);
@@ -647,6 +659,17 @@ namespace LaxeLore.Core.World
                     if (p.Path.Count == 0) p.Target = null;
                 }
             }
+            else if (t is PlayerEntity foe && foe.Remote)
+            {
+                // duelo (online): só ataque normal, e só contra quem aceitou o duelo
+                if (!CanPvp(foe)) { p.Target = null; p.Path.Clear(); }
+                else if (p.Dist(foe) <= p.Sheet.Range + foe.Radius) { p.Path.Clear(); p.PendingSkill = 0; StartAttack(p, foe); return; }
+                else if (p.Path.Count == 0 || Dist2(p.Path[p.Path.Count - 1], foe.X, foe.Z) > 1f)
+                {
+                    p.Path = Grid.FindPath(p.X, p.Z, foe.X, foe.Z);
+                    if (p.Path.Count == 0) p.Target = null;
+                }
+            }
             FollowPath(p, dt, st);
         }
 
@@ -756,8 +779,9 @@ namespace LaxeLore.Core.World
             return cur + diff * Math.Min(1f, k);
         }
 
-        void StartAttack(PlayerEntity p, MonsterEntity m)
+        void StartAttack(PlayerEntity p, Entity m)
         {
+            var defSheet = m is MonsterEntity mm ? mm.Sheet : (m as PlayerEntity)?.Sheet;
             Db.Attacks.TryGetValue(p.C.AttackType(Db), out var set);
             var anims = new List<string>();
             if (set != null) { anims.AddRange(set.Main); anims.AddRange(set.Sub); }
@@ -765,7 +789,7 @@ namespace LaxeLore.Core.World
             if (anims.Count == 0) anims.Add("81100510");
             string a = anims[p.AttackIndex % Math.Min(anims.Count, 2)];
             p.AttackIndex++;
-            p.Pending = Formulas.Roll(p.Sheet, m.Sheet, Rng);
+            p.Pending = Formulas.Roll(p.Sheet, defSheet, Rng);
             p.HiddenT = 0;
             if (p.Pending.Crit && set != null && Len(p, set.Critical, -1) > 0) a = set.Critical;
             float rate = AttackAnimRate * p.Sheet.Speed;
@@ -782,11 +806,14 @@ namespace LaxeLore.Core.World
         {
             p.ActionT += dt;
             var m = p.Target as MonsterEntity;
+            var rp = p.Target as PlayerEntity;
             if (m != null) p.Facing = TurnTo(p.Facing, (float)Math.Atan2(m.X - p.X, m.Z - p.Z), 10 * dt);
+            if (rp != null) p.Facing = TurnTo(p.Facing, (float)Math.Atan2(rp.X - p.X, rp.Z - p.Z), 10 * dt);
             if (p.HitIndex < p.HitTimes.Count && p.ActionT >= p.HitTimes[p.HitIndex])
             {
                 p.HitIndex++;
                 if (m != null && !m.Dead) DamageMonster(p, m, p.Pending, "");
+                if (rp != null && !rp.Dead) PvpHit(p, rp, p.Pending);
             }
             if (p.ActionT >= p.ActionLen)
             {
@@ -921,6 +948,15 @@ namespace LaxeLore.Core.World
         // --------------------------------------------------------------- dano / morte
         void DamageMonster(PlayerEntity p, MonsterEntity m, HitResult r, string fx)
         {
+            if (NetRole == SimRole.Client)
+            {
+                // online: o servidor é quem tira a vida do monstro; aqui só o golpe na tela e o desgaste da arma
+                Events.Add(new SimEvent { Type = EvType.Hit, Entity = p.Id, Target = m.Id, Hit = r, Fx = fx });
+                if (r.Hit && !r.Block) { WearWeapon(p); if (m.ActT < 0) m.Play(Role(m, "hit"), false, 1, true); }
+                NetSend("hit", "m", m.Id - NetIdBase, "h", r.Hit, "b", r.Block, "c", r.Crit, "d", r.Damage, "fx", fx);
+                return;
+            }
+            m.Aggro = p;
             if (m.State != "return") m.State = "chase";
             Events.Add(new SimEvent { Type = EvType.Hit, Entity = p.Id, Target = m.Id, Hit = r, Fx = fx });
             if (!r.Hit || r.Block) return;
@@ -938,13 +974,31 @@ namespace LaxeLore.Core.World
             m.Play(Role(m, "die"), false, 1, true);
             Emit(EvType.Died, m.Id);
             if (Rng.NextDouble() < 0.35) MonsterSay(m, 3);
-            int lvl = m.Def.Level;
-            var rw = Db.MonsterReward.TryGetValue(lvl, out var x) ? x : (10 + lvl * 4, 5 + lvl * 2);
-            if (p.ExpBonusT > 0) rw.Item1 = (int)(rw.Item1 * (1f + p.ExpBonusPct / 100f));
-            GaugeKill(p, m);
-            p.C.Gold += rw.Item2;
-            Emit(EvType.Message, p.Id, text: $"{m.Def.Name} derrotado: +{rw.Item1} EXP, +{rw.Item2} ouro");
-            int ups = p.C.AddExp(Db, rw.Item1);
+            if (NetRole == SimRole.Server)
+            {
+                // online: a recompensa vai para o cliente de quem matou (e o grupo); os drops ficam no mapa do servidor
+                OnServerKill?.Invoke(p, m);
+                foreach (var id in Formulas.RollDrops(Db, m.Def, Rng))
+                    DropItem(id, m.X + (float)(Rng.NextDouble() - 0.5), m.Z + (float)(Rng.NextDouble() - 0.5));
+                return;
+            }
+            var rw = Reward(m.Def.Level);
+            if (p.ExpBonusT > 0) rw.exp = (int)(rw.exp * (1f + p.ExpBonusPct / 100f));
+            GiveReward(p, m, rw.exp, rw.gold, true);
+            foreach (var id in Formulas.RollDrops(Db, m.Def, Rng))
+                DropItem(id, m.X + (float)(Rng.NextDouble() - 0.5), m.Z + (float)(Rng.NextDouble() - 0.5));
+        }
+
+        /// <summary>EXP e ouro de um monstro do nível (tabela do jogo).</summary>
+        public (int exp, int gold) Reward(int lvl) => Db.MonsterReward.TryGetValue(lvl, out var x) ? (x.Item1, x.Item2) : (10 + lvl * 4, 5 + lvl * 2);
+
+        /// <summary>Dá EXP e ouro ao jogador. own = foi ele que matou (barra de combate e quests contam só para quem matou).</summary>
+        public void GiveReward(PlayerEntity p, MonsterEntity m, int exp, int gold, bool own)
+        {
+            if (own && m != null) GaugeKill(p, m);
+            p.C.Gold += gold;
+            Emit(EvType.Message, p.Id, text: own ? $"{m?.Def.Name ?? "Monstro"} derrotado: +{exp} EXP{(gold > 0 ? $", +{gold} ouro" : "")}" : $"Grupo: +{exp} EXP");
+            int ups = p.C.AddExp(Db, exp);
             if (ups > 0)
             {
                 Recalc(p);
@@ -952,9 +1006,7 @@ namespace LaxeLore.Core.World
                 Emit(EvType.LevelUp, p.Id, value: p.C.Level, fx: "42108210");
                 Emit(EvType.Message, p.Id, text: $"Subiu para o nível {p.C.Level}! (+{(p.C.Class(Db)?.PointsPerLevel ?? 5) * ups} pontos — tecla C)");
             }
-            QuestKill(p, m);
-            foreach (var id in Formulas.RollDrops(Db, m.Def, Rng))
-                DropItem(id, m.X + (float)(Rng.NextDouble() - 0.5), m.Z + (float)(Rng.NextDouble() - 0.5));
+            if (own && m != null) QuestKill(p, m);
             Emit(EvType.Stats, p.Id);
         }
 
@@ -978,6 +1030,12 @@ namespace LaxeLore.Core.World
         void FinishPickup(PlayerEntity p)
         {
             p.Action = "idle";
+            if (NetRole == SimRole.Client && p.Target is GroundItem ng && Entities.ContainsKey(ng.Id) && ng.Id >= NetIdBase)
+            {
+                NetSend("pickup", "g", ng.Id - NetIdBase);   // o servidor responde "picked" para quem pegou primeiro
+                p.Target = null;
+                return;
+            }
             if (p.Target is GroundItem g && Entities.ContainsKey(g.Id))
             {
                 var why = p.C.Give(Db, g.ItemId);
@@ -995,6 +1053,12 @@ namespace LaxeLore.Core.World
 
         void HurtPlayer(PlayerEntity p, HitResult r, MonsterEntity from)
         {
+            if (NetRole == SimRole.Server)
+            {
+                Events.Add(new SimEvent { Type = EvType.Hit, Entity = from.Id, Target = p.Id, Hit = r, Fx = "42103202" });
+                OnServerHurt?.Invoke(p, r, from);
+                return;
+            }
             if ((p.InvincibleT > 0 || p.God) && r.Hit) r.Damage = 0;
             if (from.DisarmT > 0 && r.Hit) r.Damage = (int)Math.Ceiling(r.Damage * 0.5f);
             Events.Add(new SimEvent { Type = EvType.Hit, Entity = from.Id, Target = p.Id, Hit = r, Fx = "42103202" });
@@ -1094,7 +1158,7 @@ namespace LaxeLore.Core.World
             if (m.StunT > 0) { m.StunT -= dt; m.Play(Role(m, "idle"), true); return; }
             if (m.HurtT > 0) { m.HurtT -= dt; return; }
             m.Cool -= dt;
-            var p = Player;
+            var p = TargetOf(m);
             if (m.ActT >= 0)
             {
                 m.ActT += dt;
@@ -1110,7 +1174,7 @@ namespace LaxeLore.Core.World
             switch (m.State)
             {
                 case "wander":
-                    if (!pdead && p.HiddenT <= 0 && m.Def.Level >= 6 && m.Dist(p) < AggroRange) m.State = "chase";
+                    if (!pdead && p.HiddenT <= 0 && m.Def.Level >= 6 && m.Dist(p) < AggroRange) { m.State = "chase"; m.Aggro = p; }
                     Wander(m, dt);
                     break;
                 case "chase":

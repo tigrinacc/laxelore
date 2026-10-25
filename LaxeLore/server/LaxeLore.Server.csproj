@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Servidor do jogo online (PROJETO): roda os mapas com o mesmo núcleo do cliente. uso: dotnet run [pasta do projeto] [porta] -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <RootNamespace>LaxeLore.Server</RootNamespace>
+    <AssemblyName>LaxeLoreServer</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <ProjectReference Include="../core/LaxeLore.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -8,6 +8,7 @@
   <ItemGroup>
     <!-- o núcleo é um projeto à parte (portável para Unity e para o servidor) -->
     <Compile Remove="core/**" />
+    <Compile Remove="server/**" />
     <ProjectReference Include="core/LaxeLore.Core.csproj" />
   </ItemGroup>
 </Project>

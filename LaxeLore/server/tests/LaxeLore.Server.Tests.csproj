@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Teste do jogo online: servidor + dois clientes no mesmo processo (dotnet run, pasta server/tests) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LaxeLore.Server.csproj" />
+    <ProjectReference Include="../../core/LaxeLore.Core.csproj" />
+  </ItemGroup>
+</Project>
