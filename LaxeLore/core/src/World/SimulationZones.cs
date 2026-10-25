@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using LaxeLore.Core.Data;
 
@@ -10,6 +11,25 @@ namespace LaxeLore.Core.World
     public partial class Simulation
     {
         public const int ZoneHub = 40006;   // Mioden
+
+        /// <summary>
+        /// PROJETO: loja do Guardião dos Abismos. De cada linha de equipamento de nível alto (41 a 100), vende o
+        /// melhor item que o jogador já pode usar ou vai poder em até 4 níveis. Os itens mudam conforme o nível.
+        /// </summary>
+        public static List<string> HighLevelShop(GameDb db, int level)
+        {
+            return db.Items.Values
+                .Where(i => i.Tint != null && i.ReqLevel <= level + 4 && i.Id.Length == 7)
+                .GroupBy(i => i.Id.Substring(0, 5))
+                .Select(g => g.OrderByDescending(i => i.ReqLevel).First())
+                .OrderBy(i => SlotOrder(i.Slot)).ThenBy(i => i.Kind).ThenBy(i => i.Id)
+                .Select(i => i.Id).Take(135).ToList();
+        }
+
+        static int SlotOrder(string slot) => slot switch
+        {
+            "weapon" => 0, "shield" => 1, "body" => 2, "head" => 3, "arms" => 4, "feet" => 5, "belt" => 6, "ring" => 7, "amulet" => 8, _ => 9,
+        };
 
         /// <summary>"" se pode entrar; senão o motivo.</summary>
         public string CanEnterZone(MapDef m)

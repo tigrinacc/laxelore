@@ -1138,7 +1138,8 @@ namespace LaxeLore
             ui.OnPress("INTER_STORE_ALL_REPAIR_BUTTON", () => Log("Seus itens não precisam de conserto (desgaste ainda não existe)."));
         }
 
-        List<string> ShopList() => OpenNpc?.Def.Shop.Where(i => Db.Item(i) != null).ToList() ?? new List<string>();
+        List<string> ShopList() => OpenNpc?.Def.Role == "zones" ? Simulation.HighLevelShop(Db, C.Level)
+            : OpenNpc?.Def.Shop.Where(i => Db.Item(i) != null).ToList() ?? new List<string>();
 
         string ShopItem(int k)
         {
@@ -1150,8 +1151,8 @@ namespace LaxeLore
         void RefreshShop()
         {
             var role = OpenNpc?.Def.Role ?? "";
-            ui.Show("INTER_STORE_ICON_WEAPON", role == "weapon" || role == "armor");
-            ui.Show("INTER_STORE_ICON_POTION", role != "weapon" && role != "armor" && role != "accessory");
+            ui.Show("INTER_STORE_ICON_WEAPON", role == "weapon" || role == "armor" || role == "zones");
+            ui.Show("INTER_STORE_ICON_POTION", role != "weapon" && role != "armor" && role != "accessory" && role != "zones");
             ui.Show("INTER_STORE_ICON_ACCESSORY", role == "accessory");
             for (int t = 0; t < 3; t++)
                 if (ui.N<UiButton>($"INTER_STORE_TAB_0{t + 1}") is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(t == shopTab); b.Visible = t * 45 < Math.Max(1, ShopList().Count); b.QueueRedraw(); }
@@ -1372,6 +1373,7 @@ namespace LaxeLore
             if (d.Role == "warehouse") npcButtons.AddChild(NpcOption("Armazém", OpenWarehouse));
             if (d.Role == "craft") npcButtons.AddChild(NpcOption("Criar itens", OpenCraft));
             if (d.Role == "intensify") npcButtons.AddChild(NpcOption("Refinar", OpenAging));
+            if (d.Role == "zones") npcButtons.AddChild(NpcOption("Loja", () => { CloseNpcMode(); shopTab = 0; ShopWin.Visible = true; InvWin.Visible = true; ShopWin.MoveToFront(); RefreshInventory(); }));
             if (d.Role == "zones") npcButtons.AddChild(NpcOption(Sim.Map.HighZone ? "Zonas / voltar" : "Zonas de nível alto", OpenZones));
             AddRepairOption(d);
             NpcWin.Visible = true;

@@ -44,6 +44,15 @@ namespace LaxeLore.Tests
             w.Hud.ShowNpc(guard);
             await Wait(1.0f);
             await Shot("zones_0_guardiao");
+            var shopBtn = w.Hud.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.Text == "Loja");
+            Check(shopBtn != null, "guardião tem loja");
+            shopBtn?.EmitSignal(BaseButton.SignalName.Pressed);
+            await Wait(0.8f);
+            Check(w.Hud.ShopWin.Visible, "loja de nível alto aberta");
+            await Shot("zones_0b_loja");
+            w.Hud.CloseNpcWindows();
+            w.Hud.ShowNpc(guard);
+            await Wait(0.6f);
             var btn = w.Hud.FindChildren("*", "Button", true, false).OfType<Button>().FirstOrDefault(b => b.Text == "Zonas de nível alto");
             Check(btn != null, "guardião oferece \"Zonas de nível alto\"");
             btn?.EmitSignal(BaseButton.SignalName.Pressed);

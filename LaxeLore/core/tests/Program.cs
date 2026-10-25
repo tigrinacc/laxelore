@@ -656,6 +656,12 @@ static class Program
                 Check(toKill < 11 && toDie > toKill * 2 && (lv == 40 || toDie < 80), $"nível {lv}: luta equilibrada ({toKill:0.0} golpes para matar, {toDie:0.0} para morrer)");
             }
 
+            // loja do guardião: o equipamento acompanha o nível
+            var shop60 = Simulation.HighLevelShop(db, 60);
+            var shop96 = Simulation.HighLevelShop(db, 96);
+            Check(shop60.Count > 50 && shop60.All(id => db.Item(id).ReqLevel <= 64) && shop96.Any(id => db.Item(id).ReqLevel >= 96) && Simulation.HighLevelShop(db, 30).Count == 0,
+                  $"loja do Guardião: {shop60.Count} itens no nível 60 (até nível {shop60.Max(id => db.Item(id).ReqLevel)}), {shop96.Count} no 96, nenhum no 30");
+
             // entrada pelo Guardião dos Abismos
             var hm = db.Maps[40006];
             var hs = new Simulation(db, hm, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{hm.Folder}.grid"))), 3);
