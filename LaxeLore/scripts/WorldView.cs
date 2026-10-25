@@ -282,6 +282,9 @@ namespace LaxeLore
                     case EvType.ItemPicked: if (ev.Entity == Sim.Player?.Id) Sfx.I?.Ui("pickup"); break;
                     case EvType.Inventory: inv = true; break;
                     case EvType.Quest: questsDirty = true; break;
+                    case EvType.Collect: Hud.CollectEvent(ev); break;
+                    case EvType.Durability: Hud.RefreshWear(); break;
+                    case EvType.Gauge: Hud.RefreshGauge(); break;
                     case EvType.Warehouse: Game.I.Save(); break;   // guarda na hora: item nunca some se o jogo fechar
                     case EvType.Stats:
                         if (ev.Entity == Sim.Player?.Id && playerView != null)
@@ -376,6 +379,15 @@ namespace LaxeLore
                     v = av;
                     break;
                 }
+                case CollectNode cn:
+                {
+                    var cv = new CollectView();
+                    AddChild(cv);
+                    cv.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
+                    cv.Setup(cn);
+                    v = cv;
+                    break;
+                }
                 case GroundItem g:
                 {
                     var iv = new ItemView();
@@ -389,7 +401,7 @@ namespace LaxeLore
             }
             v.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
             views[id] = v;
-            if (!(e is GroundItem))
+            if (!(e is GroundItem) && !(e is CollectNode))
                 AddBlob(id, v, e is MonsterEntity mm ? Mathf.Clamp(mm.Radius * 1.1f, 0.45f, 2.5f) : 0.42f);
         }
 
@@ -585,7 +597,7 @@ namespace LaxeLore
             foreach (var e in Sim.Entities.Values)
             {
                 if (e is PlayerEntity || e.Dead || !e.Visible) continue;
-                float up = e is GroundItem ? 0.3f : Mathf.Min(1f, HeightOf(e.Id) * 0.5f);
+                float up = e is GroundItem ? 0.3f : e is CollectNode ? 0.4f : Mathf.Min(1f, HeightOf(e.Id) * 0.5f);
                 var c = new Vector3(e.X, e.Y + up, e.Z);
                 if (cam.IsPositionBehind(c)) continue;
                 float d = cam.UnprojectPosition(c).DistanceTo(screen);
@@ -667,7 +679,7 @@ namespace LaxeLore
         {
             var p = Sim.Player;
             if (selected is MonsterEntity m && !m.Dead) { Sim.CmdAttack(m.Id); return; }
-            var near = Sim.Entities.Values.Where(e => (e is NpcEntity || e is GroundItem) && p.Dist(e) < 4)
+            var near = Sim.Entities.Values.Where(e => (e is NpcEntity || e is GroundItem || e is CollectNode) && p.Dist(e) < 4)
                 .OrderBy(e => p.Dist(e)).FirstOrDefault();
             if (near != null) { Sim.CmdInteract(near.Id); return; }
             TargetNext();
@@ -682,6 +694,7 @@ namespace LaxeLore
                 case MonsterEntity m: Select(m); Sim.CmdAttack(m.Id); break;
                 case GroundItem g: Sim.CmdInteract(g.Id); break;
                 case NpcEntity n: Sim.CmdInteract(n.Id); break;
+                case CollectNode cn: Sim.CmdInteract(cn.Id); break;
                 default:
                     var cam = GetViewport().GetCamera3D();
                     var p = RaycastGround(cam.ProjectRayOrigin(screen), cam.ProjectRayNormal(screen));

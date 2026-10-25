@@ -534,7 +534,151 @@
   "34903": "res://assets/sound/bgm/34903.mp3",
   "34910": "res://assets/sound/bgm/34910.mp3",
   "34901": "res://assets/sound/bgm/34901.mp3",
-  "34099": "res://assets/sound/bgm/34099.mp3"
+  "34099": "res://assets/sound/bgm/34099.mp3",
+  "m8_Bring_Attack1": "res://assets/sound/monster2008/Bring_Attack1.ogg",
+  "m8_Bring_Attack2": "res://assets/sound/monster2008/Bring_Attack2.ogg",
+  "m8_Bring_Damage1": "res://assets/sound/monster2008/Bring_Damage1.ogg",
+  "m8_Bring_Dead1": "res://assets/sound/monster2008/Bring_Dead1.ogg",
+  "m8_Bring_Dead2": "res://assets/sound/monster2008/Bring_Dead2.ogg",
+  "m8_Digs_Attack1": "res://assets/sound/monster2008/Digs_Attack1.ogg",
+  "m8_Digs_Attack2": "res://assets/sound/monster2008/Digs_Attack2.ogg",
+  "m8_Digs_Damage1": "res://assets/sound/monster2008/Digs_Damage1.ogg",
+  "m8_Digs_Dead1": "res://assets/sound/monster2008/Digs_Dead1.ogg",
+  "m8_Digs_Dead2": "res://assets/sound/monster2008/Digs_Dead2.ogg",
+  "m8_WoodEater_Neutral1": "res://assets/sound/monster2008/WoodEater_Neutral1.ogg",
+  "m8_WoodEater_Attack1": "res://assets/sound/monster2008/WoodEater_Attack1.ogg",
+  "m8_WoodEater_Attack2": "res://assets/sound/monster2008/WoodEater_Attack2.ogg",
+  "m8_WoodEater_Damage1": "res://assets/sound/monster2008/WoodEater_Damage1.ogg",
+  "m8_WoodEater_Dead1": "res://assets/sound/monster2008/WoodEater_Dead1.ogg",
+  "m8_Rafflesia_Neutral1": "res://assets/sound/monster2008/Rafflesia_Neutral1.ogg",
+  "m8_Rafflesia_Attack1": "res://assets/sound/monster2008/Rafflesia_Attack1.ogg",
+  "m8_Rafflesia_Attack2": "res://assets/sound/monster2008/Rafflesia_Attack2.ogg",
+  "m8_Rafflesia_Damage1": "res://assets/sound/monster2008/Rafflesia_Damage1.ogg",
+  "m8_Rafflesia_Damage2": "res://assets/sound/monster2008/Rafflesia_Damage2.ogg",
+  "m8_Rafflesia_Dead1": "res://assets/sound/monster2008/Rafflesia_Dead1.ogg",
+  "m8_Rafflesia_Dead2": "res://assets/sound/monster2008/Rafflesia_Dead2.ogg",
+  "m8_Mush_Neutral1": "res://assets/sound/monster2008/Mush_Neutral1.ogg",
+  "m8_Mush_Attack1": "res://assets/sound/monster2008/Mush_Attack1.ogg",
+  "m8_Mush_Attack2": "res://assets/sound/monster2008/Mush_Attack2.ogg",
+  "m8_Mush_Damage1": "res://assets/sound/monster2008/Mush_Damage1.ogg",
+  "m8_Mush_Dead1": "res://assets/sound/monster2008/Mush_Dead1.ogg",
+  "m8_Mush_Dead2": "res://assets/sound/monster2008/Mush_Dead2.ogg",
+  "m8_GiantFrog_Neutral1": "res://assets/sound/monster2008/GiantFrog_Neutral1.ogg",
+  "m8_GiantFrog_Attack1": "res://assets/sound/monster2008/GiantFrog_Attack1.ogg",
+  "m8_GiantFrog_Attack2": "res://assets/sound/monster2008/GiantFrog_Attack2.ogg",
+  "m8_GiantFrog_Damage1": "res://assets/sound/monster2008/GiantFrog_Damage1.ogg",
+  "m8_GiantFrog_Dead1": "res://assets/sound/monster2008/GiantFrog_Dead1.ogg",
+  "m8_Wolf_Neutral1": "res://assets/sound/monster2008/Wolf_Neutral1.ogg",
+  "m8_Wolf_Neutral2": "res://assets/sound/monster2008/Wolf_Neutral2.ogg",
+  "m8_Wolf_Attack1": "res://assets/sound/monster2008/Wolf_Attack1.ogg",
+  "m8_Wolf_Attack2": "res://assets/sound/monster2008/Wolf_Attack2.ogg",
+  "m8_Wolf_Damage1": "res://assets/sound/monster2008/Wolf_Damage1.ogg",
+  "m8_Wolf_Damage2": "res://assets/sound/monster2008/Wolf_Damage2.ogg",
+  "m8_Wolf_Dead1": "res://assets/sound/monster2008/Wolf_Dead1.ogg",
+  "m8_Wolf_Dead2": "res://assets/sound/monster2008/Wolf_Dead2.ogg",
+  "m8_LongarmMonkey_Neutral1": "res://assets/sound/monster2008/LongarmMonkey_Neutral1.ogg",
+  "m8_LongarmMonkey_Attack1": "res://assets/sound/monster2008/LongarmMonkey_Attack1.ogg",
+  "m8_LongarmMonkey_Attack2": "res://assets/sound/monster2008/LongarmMonkey_Attack2.ogg",
+  "m8_LongarmMonkey_Damage1": "res://assets/sound/monster2008/LongarmMonkey_Damage1.ogg",
+  "m8_LongarmMonkey_Dead1": "res://assets/sound/monster2008/LongarmMonkey_Dead1.ogg",
+  "m8_JungleTiger_Neutral1": "res://assets/sound/monster2008/JungleTiger_Neutral1.ogg",
+  "m8_JungleTiger_Attack1": "res://assets/sound/monster2008/JungleTiger_Attack1.ogg",
+  "m8_JungleTiger_Attack2": "res://assets/sound/monster2008/JungleTiger_Attack2.ogg",
+  "m8_JungleTiger_Damage1": "res://assets/sound/monster2008/JungleTiger_Damage1.ogg",
+  "m8_JungleTiger_Dead1": "res://assets/sound/monster2008/JungleTiger_Dead1.ogg",
+  "m8_JungleTiger_Dead2": "res://assets/sound/monster2008/JungleTiger_Dead2.ogg",
+  "m8_Gorilla_Neutral1": "res://assets/sound/monster2008/Gorilla_Neutral1.ogg",
+  "m8_Gorilla_Attack1": "res://assets/sound/monster2008/Gorilla_Attack1.ogg",
+  "m8_Gorilla_Attack2": "res://assets/sound/monster2008/Gorilla_Attack2.ogg",
+  "m8_Gorilla_Damage1": "res://assets/sound/monster2008/Gorilla_Damage1.ogg",
+  "m8_Gorilla_Damage2": "res://assets/sound/monster2008/Gorilla_Damage2.ogg",
+  "m8_Gorilla_Dead1": "res://assets/sound/monster2008/Gorilla_Dead1.ogg",
+  "m8_Gorilla_Dead2": "res://assets/sound/monster2008/Gorilla_Dead2.ogg",
+  "m8_Slime_Attack1": "res://assets/sound/monster2008/Slime_Attack1.ogg",
+  "m8_Slime_Attack2": "res://assets/sound/monster2008/Slime_Attack2.ogg",
+  "m8_Slime_Damage1": "res://assets/sound/monster2008/Slime_Damage1.ogg",
+  "m8_Slime_Dead1": "res://assets/sound/monster2008/Slime_Dead1.ogg",
+  "m8_Marid_Neutral1": "res://assets/sound/monster2008/Marid_Neutral1.ogg",
+  "m8_Marid_Attack1": "res://assets/sound/monster2008/Marid_Attack1.ogg",
+  "m8_Marid_Attack2": "res://assets/sound/monster2008/Marid_Attack2.ogg",
+  "m8_Marid_Damage1": "res://assets/sound/monster2008/Marid_Damage1.ogg",
+  "m8_Marid_Dead1": "res://assets/sound/monster2008/Marid_Dead1.ogg",
+  "m8_Marid_Dead2": "res://assets/sound/monster2008/Marid_Dead2.ogg",
+  "m8_Minig_Neutral1": "res://assets/sound/monster2008/Minig_Neutral1.ogg",
+  "m8_Minig_Attack1": "res://assets/sound/monster2008/Minig_Attack1.ogg",
+  "m8_Minig_Attack2": "res://assets/sound/monster2008/Minig_Attack2.ogg",
+  "m8_Minig_Damage1": "res://assets/sound/monster2008/Minig_Damage1.ogg",
+  "m8_BearGoblin_Neutral1": "res://assets/sound/monster2008/BearGoblin_Neutral1.ogg",
+  "m8_BearGoblin_Neutral2": "res://assets/sound/monster2008/BearGoblin_Neutral2.ogg",
+  "m8_BearGoblin_Attack1": "res://assets/sound/monster2008/BearGoblin_Attack1.ogg",
+  "m8_BearGoblin_Attack2": "res://assets/sound/monster2008/BearGoblin_Attack2.ogg",
+  "m8_BearGoblin_Damage1": "res://assets/sound/monster2008/BearGoblin_Damage1.ogg",
+  "m8_BearGoblin_Dead1": "res://assets/sound/monster2008/BearGoblin_Dead1.ogg",
+  "m8_Ghost_Neutral1": "res://assets/sound/monster2008/Ghost_Neutral1.ogg",
+  "m8_Ghost_Attack1": "res://assets/sound/monster2008/Ghost_Attack1.ogg",
+  "m8_Ghost_Attack2": "res://assets/sound/monster2008/Ghost_Attack2.ogg",
+  "m8_Ghost_Damage1": "res://assets/sound/monster2008/Ghost_Damage1.ogg",
+  "m8_Ghost_Dead1": "res://assets/sound/monster2008/Ghost_Dead1.ogg",
+  "m8_Ghost_Dead2": "res://assets/sound/monster2008/Ghost_Dead2.ogg",
+  "m8_Skeleton_Neutral1": "res://assets/sound/monster2008/Skeleton_Neutral1.ogg",
+  "m8_Skeleton_Attack1": "res://assets/sound/monster2008/Skeleton_Attack1.ogg",
+  "m8_Skeleton_Attack2": "res://assets/sound/monster2008/Skeleton_Attack2.ogg",
+  "m8_Skeleton_Damage1": "res://assets/sound/monster2008/Skeleton_Damage1.ogg",
+  "m8_Skeleton_Damage2": "res://assets/sound/monster2008/Skeleton_Damage2.ogg",
+  "m8_Skeleton_Dead1": "res://assets/sound/monster2008/Skeleton_Dead1.ogg",
+  "m8_Skeleton_Dead2": "res://assets/sound/monster2008/Skeleton_Dead2.ogg",
+  "m8_StoneWindSpirit_Neutral1": "res://assets/sound/monster2008/StoneWindSpirit_Neutral1.ogg",
+  "m8_StoneWindSpirit_Attack1": "res://assets/sound/monster2008/StoneWindSpirit_Attack1.ogg",
+  "m8_StoneWindSpirit_Attack2": "res://assets/sound/monster2008/StoneWindSpirit_Attack2.ogg",
+  "m8_StoneWindSpirit_Damage1": "res://assets/sound/monster2008/StoneWindSpirit_Damage1.ogg",
+  "m8_StoneWindSpirit_Dead1": "res://assets/sound/monster2008/StoneWindSpirit_Dead1.ogg",
+  "m8_StoneWindSpirit_Dead2": "res://assets/sound/monster2008/StoneWindSpirit_Dead2.ogg",
+  "m8_Gremlin_Neutral1": "res://assets/sound/monster2008/Gremlin_Neutral1.ogg",
+  "m8_Gremlin_Attack1": "res://assets/sound/monster2008/Gremlin_Attack1.ogg",
+  "m8_Gremlin_Attack2": "res://assets/sound/monster2008/Gremlin_Attack2.ogg",
+  "m8_Gremlin_Damage1": "res://assets/sound/monster2008/Gremlin_Damage1.ogg",
+  "m8_Gremlin_Damage2": "res://assets/sound/monster2008/Gremlin_Damage2.ogg",
+  "m8_Gremlin_Dead1": "res://assets/sound/monster2008/Gremlin_Dead1.ogg",
+  "m8_Mimesis_Neutral1": "res://assets/sound/monster2008/Mimesis_Neutral1.ogg",
+  "m8_Mimesis_Attack1": "res://assets/sound/monster2008/Mimesis_Attack1.ogg",
+  "m8_Mimesis_Attack2": "res://assets/sound/monster2008/Mimesis_Attack2.ogg",
+  "m8_Mimesis_Damage1": "res://assets/sound/monster2008/Mimesis_Damage1.ogg",
+  "m8_Mimesis_Damage2": "res://assets/sound/monster2008/Mimesis_Damage2.ogg",
+  "m8_Mimesis_Dead1": "res://assets/sound/monster2008/Mimesis_Dead1.ogg",
+  "m8_Dune_Neutral1": "res://assets/sound/monster2008/Dune_Neutral1.ogg",
+  "m8_Dune_Attack1": "res://assets/sound/monster2008/Dune_Attack1.ogg",
+  "m8_Dune_Attack2": "res://assets/sound/monster2008/Dune_Attack2.ogg",
+  "m8_Dune_Damage1": "res://assets/sound/monster2008/Dune_Damage1.ogg",
+  "m8_Dune_Dead1": "res://assets/sound/monster2008/Dune_Dead1.ogg",
+  "m8_Dune_Dead2": "res://assets/sound/monster2008/Dune_Dead2.ogg",
+  "m8_Crocodile_Neutral1": "res://assets/sound/monster2008/Crocodile_Neutral1.ogg",
+  "m8_Crocodile_Attack1": "res://assets/sound/monster2008/Crocodile_Attack1.ogg",
+  "m8_Crocodile_Attack2": "res://assets/sound/monster2008/Crocodile_Attack2.ogg",
+  "m8_Crocodile_Damage1": "res://assets/sound/monster2008/Crocodile_Damage1.ogg",
+  "m8_Crocodile_Dead1": "res://assets/sound/monster2008/Crocodile_Dead1.ogg",
+  "m8_Crocodile_Dead2": "res://assets/sound/monster2008/Crocodile_Dead2.ogg",
+  "m8_Sprit_Neutral1": "res://assets/sound/monster2008/Sprit_Neutral1.ogg",
+  "m8_Sprit_Attack1": "res://assets/sound/monster2008/Sprit_Attack1.ogg",
+  "m8_Sprit_Attack2": "res://assets/sound/monster2008/Sprit_Attack2.ogg",
+  "m8_Sprit_Damage1": "res://assets/sound/monster2008/Sprit_Damage1.ogg",
+  "m8_Sprit_Dead1": "res://assets/sound/monster2008/Sprit_Dead1.ogg",
+  "m8_Sprit_Dead2": "res://assets/sound/monster2008/Sprit_Dead2.ogg",
+  "m8_EagleSoldier_Neutral1": "res://assets/sound/monster2008/EagleSoldier_Neutral1.ogg",
+  "m8_EagleSoldier_Attack1": "res://assets/sound/monster2008/EagleSoldier_Attack1.ogg",
+  "m8_EagleSoldier_Attack2": "res://assets/sound/monster2008/EagleSoldier_Attack2.ogg",
+  "m8_EagleSoldier_Damage1": "res://assets/sound/monster2008/EagleSoldier_Damage1.ogg",
+  "m8_EagleSoldier_Dead1": "res://assets/sound/monster2008/EagleSoldier_Dead1.ogg",
+  "m8_WhiteFang_Neutral1": "res://assets/sound/monster2008/WhiteFang_Neutral1.ogg",
+  "m8_WhiteFang_Attack1": "res://assets/sound/monster2008/WhiteFang_Attack1.ogg",
+  "m8_WhiteFang_Attack2": "res://assets/sound/monster2008/WhiteFang_Attack2.ogg",
+  "m8_WhiteFang_Damage1": "res://assets/sound/monster2008/WhiteFang_Damage1.ogg",
+  "m8_WhiteFang_Dead1": "res://assets/sound/monster2008/WhiteFang_Dead1.ogg",
+  "m8_MaridWarChief_Neutral1": "res://assets/sound/monster2008/MaridWarChief_Neutral1.ogg",
+  "m8_MaridWarChief_Attack1": "res://assets/sound/monster2008/MaridWarChief_Attack1.ogg",
+  "m8_MaridWarChief_Attack2": "res://assets/sound/monster2008/MaridWarChief_Attack2.ogg",
+  "m8_MaridWarChief_Damage1": "res://assets/sound/monster2008/MaridWarChief_Damage1.ogg",
+  "m8_MaridWarChief_Damage2": "res://assets/sound/monster2008/MaridWarChief_Damage2.ogg",
+  "m8_MaridWarChief_Dead1": "res://assets/sound/monster2008/MaridWarChief_Dead1.ogg"
  },
  "bgm": {
   "front": 32901,
@@ -701,156 +845,136 @@
  },
  "monsters": {
   "10011": {
-   "idle": [
-    "m314"
-   ],
    "attack": [
-    "m308",
-    "m309"
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
    ],
    "hurt": [
-    "m310",
-    "m311"
+    "m8_Bring_Damage1"
    ],
    "die": [
-    "m312",
-    "m313"
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
    ]
   },
   "10021": {
-   "idle": [
-    "m314"
-   ],
    "attack": [
-    "m308",
-    "m309"
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
    ],
    "hurt": [
-    "m310",
-    "m311"
+    "m8_Bring_Damage1"
    ],
    "die": [
-    "m312",
-    "m313"
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
    ]
   },
   "10031": {
-   "idle": [
-    "m716"
-   ],
    "attack": [
-    "m712",
-    "m713"
+    "m8_Digs_Attack1",
+    "m8_Digs_Attack2"
    ],
    "hurt": [
-    "m718",
-    "m719"
+    "m8_Digs_Damage1"
    ],
    "die": [
-    "m714",
-    "m715"
+    "m8_Digs_Dead1",
+    "m8_Digs_Dead2"
    ]
   },
   "10041": {
-   "idle": [
-    "m716"
-   ],
    "attack": [
-    "m712",
-    "m713"
+    "m8_Digs_Attack1",
+    "m8_Digs_Attack2"
    ],
    "hurt": [
-    "m718",
-    "m719"
+    "m8_Digs_Damage1"
    ],
    "die": [
-    "m714",
-    "m715"
+    "m8_Digs_Dead1",
+    "m8_Digs_Dead2"
    ]
   },
   "10051": {
    "idle": [
-    "m471"
+    "m8_WoodEater_Neutral1"
    ],
    "attack": [
-    "m465",
-    "m466"
+    "m8_WoodEater_Attack1",
+    "m8_WoodEater_Attack2"
    ],
    "hurt": [
-    "m467",
-    "m468"
+    "m8_WoodEater_Damage1"
    ],
    "die": [
-    "m469",
-    "m470"
+    "m8_WoodEater_Dead1"
    ]
   },
   "10061": {
    "idle": [
-    "m471"
+    "m8_Rafflesia_Neutral1"
    ],
    "attack": [
-    "m465",
-    "m466"
+    "m8_Rafflesia_Attack1",
+    "m8_Rafflesia_Attack2"
    ],
    "hurt": [
-    "m467",
-    "m468"
+    "m8_Rafflesia_Damage1",
+    "m8_Rafflesia_Damage2"
    ],
    "die": [
-    "m469",
-    "m470"
+    "m8_Rafflesia_Dead1",
+    "m8_Rafflesia_Dead2"
    ]
   },
   "10071": {
    "idle": [
-    "m439"
+    "m8_Mush_Neutral1"
    ],
    "attack": [
-    "m433",
-    "m434"
+    "m8_Mush_Attack1",
+    "m8_Mush_Attack2"
    ],
    "hurt": [
-    "m435",
-    "m436"
+    "m8_Mush_Damage1"
    ],
    "die": [
-    "m437",
-    "m438"
+    "m8_Mush_Dead1",
+    "m8_Mush_Dead2"
    ]
   },
   "10081": {
    "idle": [
-    "m19"
+    "m8_GiantFrog_Neutral1"
    ],
    "attack": [
-    "m13",
-    "m14"
+    "m8_GiantFrog_Attack1",
+    "m8_GiantFrog_Attack2"
    ],
    "hurt": [
-    "m15",
-    "m16"
+    "m8_GiantFrog_Damage1"
    ],
    "die": [
-    "m17",
-    "m18"
+    "m8_GiantFrog_Dead1"
    ]
   },
   "10091": {
    "idle": [
-    "m614"
+    "m8_Wolf_Neutral1",
+    "m8_Wolf_Neutral2"
    ],
    "attack": [
-    "m608",
-    "m609"
+    "m8_Wolf_Attack1",
+    "m8_Wolf_Attack2"
    ],
    "hurt": [
-    "m610",
-    "m611"
+    "m8_Wolf_Damage1",
+    "m8_Wolf_Damage2"
    ],
    "die": [
-    "m612",
-    "m613"
+    "m8_Wolf_Dead1",
+    "m8_Wolf_Dead2"
    ]
   },
   "10101": {
@@ -906,188 +1030,164 @@
   },
   "10111": {
    "idle": [
-    "m238"
+    "m8_LongarmMonkey_Neutral1"
    ],
    "attack": [
-    "m232",
-    "m233"
+    "m8_LongarmMonkey_Attack1",
+    "m8_LongarmMonkey_Attack2"
    ],
    "hurt": [
-    "m234",
-    "m235"
+    "m8_LongarmMonkey_Damage1"
    ],
    "die": [
-    "m236",
-    "m237"
+    "m8_LongarmMonkey_Dead1"
    ]
   },
   "10121": {
    "idle": [
-    "m397"
+    "m8_JungleTiger_Neutral1"
    ],
    "attack": [
-    "m391",
-    "m392"
+    "m8_JungleTiger_Attack1",
+    "m8_JungleTiger_Attack2"
    ],
    "hurt": [
-    "m393",
-    "m394"
+    "m8_JungleTiger_Damage1"
    ],
    "die": [
-    "m395",
-    "m396"
+    "m8_JungleTiger_Dead1",
+    "m8_JungleTiger_Dead2"
    ]
   },
   "10131": {
    "idle": [
-    "m346"
+    "m8_Gorilla_Neutral1"
    ],
    "attack": [
-    "m340",
-    "m341"
+    "m8_Gorilla_Attack1",
+    "m8_Gorilla_Attack2"
    ],
    "hurt": [
-    "m342",
-    "m343"
+    "m8_Gorilla_Damage1",
+    "m8_Gorilla_Damage2"
    ],
    "die": [
-    "m344",
-    "m345"
+    "m8_Gorilla_Dead1",
+    "m8_Gorilla_Dead2"
    ]
   },
   "10132": {
    "idle": [
-    "m346"
+    "m8_Gorilla_Neutral1"
    ],
    "attack": [
-    "m340",
-    "m341"
+    "m8_Gorilla_Attack1",
+    "m8_Gorilla_Attack2"
    ],
    "hurt": [
-    "m342",
-    "m343"
+    "m8_Gorilla_Damage1",
+    "m8_Gorilla_Damage2"
    ],
    "die": [
-    "m344",
-    "m345"
+    "m8_Gorilla_Dead1",
+    "m8_Gorilla_Dead2"
    ]
   },
   "10133": {
    "idle": [
-    "m346"
+    "m8_Gorilla_Neutral1"
    ],
    "attack": [
-    "m340",
-    "m341"
+    "m8_Gorilla_Attack1",
+    "m8_Gorilla_Attack2"
    ],
    "hurt": [
-    "m342",
-    "m343"
+    "m8_Gorilla_Damage1",
+    "m8_Gorilla_Damage2"
    ],
    "die": [
-    "m344",
-    "m345"
+    "m8_Gorilla_Dead1",
+    "m8_Gorilla_Dead2"
    ]
   },
   "10141": {
-   "idle": [
-    "m523"
-   ],
    "attack": [
-    "m517",
-    "m518"
+    "m8_Slime_Attack1",
+    "m8_Slime_Attack2"
    ],
    "hurt": [
-    "m519",
-    "m520"
+    "m8_Slime_Damage1"
    ],
    "die": [
-    "m521",
-    "m522"
+    "m8_Slime_Dead1"
    ]
   },
   "10151": {
    "idle": [
-    "m184"
+    "m8_Marid_Neutral1"
    ],
    "attack": [
-    "m178",
-    "m179"
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
    ],
    "hurt": [
-    "m180",
-    "m181"
+    "m8_Marid_Damage1"
    ],
    "die": [
-    "m182",
-    "m183"
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
    ]
   },
   "10161": {
    "idle": [
-    "m791"
+    "m8_Marid_Neutral1"
    ],
    "attack": [
-    "m788",
-    "m789"
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
    ],
    "hurt": [
-    "m793",
-    "m794"
+    "m8_Marid_Damage1"
    ],
    "die": [
-    "m790"
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
    ]
   },
   "10171": {
    "idle": [
-    "m306"
+    "m8_Minig_Neutral1"
    ],
    "attack": [
-    "m300",
-    "m301"
+    "m8_Minig_Attack1",
+    "m8_Minig_Attack2"
    ],
    "hurt": [
-    "m302",
-    "m303"
-   ],
-   "die": [
-    "m304",
-    "m305"
+    "m8_Minig_Damage1"
    ]
   },
   "10172": {
    "idle": [
-    "m306"
+    "m8_Minig_Neutral1"
    ],
    "attack": [
-    "m300",
-    "m301"
+    "m8_Minig_Attack1",
+    "m8_Minig_Attack2"
    ],
    "hurt": [
-    "m302",
-    "m303"
-   ],
-   "die": [
-    "m304",
-    "m305"
+    "m8_Minig_Damage1"
    ]
   },
   "10173": {
    "idle": [
-    "m306"
+    "m8_Minig_Neutral1"
    ],
    "attack": [
-    "m300",
-    "m301"
+    "m8_Minig_Attack1",
+    "m8_Minig_Attack2"
    ],
    "hurt": [
-    "m302",
-    "m303"
-   ],
-   "die": [
-    "m304",
-    "m305"
+    "m8_Minig_Damage1"
    ]
   },
   "10181": {
@@ -1160,53 +1260,51 @@
   },
   "10191": {
    "idle": [
-    "m647"
+    "m8_BearGoblin_Neutral1",
+    "m8_BearGoblin_Neutral2"
    ],
    "attack": [
-    "m641",
-    "m642"
+    "m8_BearGoblin_Attack1",
+    "m8_BearGoblin_Attack2"
    ],
    "hurt": [
-    "m643",
-    "m644"
+    "m8_BearGoblin_Damage1"
    ],
    "die": [
-    "m645",
-    "m646"
+    "m8_BearGoblin_Dead1"
    ]
   },
   "10201": {
    "idle": [
-    "m647"
+    "m8_Ghost_Neutral1"
    ],
    "attack": [
-    "m641",
-    "m642"
+    "m8_Ghost_Attack1",
+    "m8_Ghost_Attack2"
    ],
    "hurt": [
-    "m643",
-    "m644"
+    "m8_Ghost_Damage1"
    ],
    "die": [
-    "m645",
-    "m646"
+    "m8_Ghost_Dead1",
+    "m8_Ghost_Dead2"
    ]
   },
   "10211": {
    "idle": [
-    "m143"
+    "m8_Skeleton_Neutral1"
    ],
    "attack": [
-    "m138",
-    "m139"
+    "m8_Skeleton_Attack1",
+    "m8_Skeleton_Attack2"
    ],
    "hurt": [
-    "m140",
-    "m141"
+    "m8_Skeleton_Damage1",
+    "m8_Skeleton_Damage2"
    ],
    "die": [
-    "m142",
-    "m143"
+    "m8_Skeleton_Dead1",
+    "m8_Skeleton_Dead2"
    ]
   },
   "10221": {
@@ -1228,104 +1326,98 @@
   },
   "10231": {
    "idle": [
-    "m598"
+    "m8_StoneWindSpirit_Neutral1"
    ],
    "attack": [
-    "m592",
-    "m593"
+    "m8_StoneWindSpirit_Attack1",
+    "m8_StoneWindSpirit_Attack2"
    ],
    "hurt": [
-    "m594",
-    "m595"
+    "m8_StoneWindSpirit_Damage1"
    ],
    "die": [
-    "m596",
-    "m597"
+    "m8_StoneWindSpirit_Dead1",
+    "m8_StoneWindSpirit_Dead2"
    ]
   },
   "10241": {
    "idle": [
-    "m699"
+    "m8_Gremlin_Neutral1"
    ],
    "attack": [
-    "m693",
-    "m694"
+    "m8_Gremlin_Attack1",
+    "m8_Gremlin_Attack2"
    ],
    "hurt": [
-    "m695",
-    "m696"
+    "m8_Gremlin_Damage1",
+    "m8_Gremlin_Damage2"
    ],
    "die": [
-    "m697",
-    "m698"
+    "m8_Gremlin_Dead1"
    ]
   },
   "10261": {
    "idle": [
-    "m346"
+    "m8_Dune_Neutral1"
    ],
    "attack": [
-    "m340",
-    "m341"
+    "m8_Dune_Attack1",
+    "m8_Dune_Attack2"
    ],
    "hurt": [
-    "m342",
-    "m343"
+    "m8_Dune_Damage1"
    ],
    "die": [
-    "m344",
-    "m345"
+    "m8_Dune_Dead1",
+    "m8_Dune_Dead2"
    ]
   },
   "10271": {
    "idle": [
-    "m598"
+    "m8_Crocodile_Neutral1"
    ],
    "attack": [
-    "m592",
-    "m593"
+    "m8_Crocodile_Attack1",
+    "m8_Crocodile_Attack2"
    ],
    "hurt": [
-    "m594",
-    "m595"
+    "m8_Crocodile_Damage1"
    ],
    "die": [
-    "m596",
-    "m597"
+    "m8_Crocodile_Dead1",
+    "m8_Crocodile_Dead2"
    ]
   },
   "10281": {
    "idle": [
-    "m397"
+    "m8_Crocodile_Neutral1"
    ],
    "attack": [
-    "m391",
-    "m392"
+    "m8_Crocodile_Attack1",
+    "m8_Crocodile_Attack2"
    ],
    "hurt": [
-    "m393",
-    "m394"
+    "m8_Crocodile_Damage1"
    ],
    "die": [
-    "m395",
-    "m396"
+    "m8_Crocodile_Dead1",
+    "m8_Crocodile_Dead2"
    ]
   },
   "10291": {
    "idle": [
-    "m143"
+    "m8_Sprit_Neutral1"
    ],
    "attack": [
-    "m138",
-    "m139"
+    "m8_Sprit_Attack1",
+    "m8_Sprit_Attack2"
    ],
    "hurt": [
-    "m140",
-    "m141"
+    "m8_Sprit_Damage1"
    ],
    "die": [
-    "m142",
-    "m143"
+    "m8_Sprit_Dead1",
+    "m8_Sprit_Dead2"
    ]
   },
   "10301": {
@@ -1347,36 +1439,29 @@
   },
   "10321": {
    "idle": [
-    "m176"
+    "m8_Minig_Neutral1"
    ],
    "attack": [
-    "m170",
-    "m171"
+    "m8_Minig_Attack1",
+    "m8_Minig_Attack2"
    ],
    "hurt": [
-    "m172",
-    "m173"
-   ],
-   "die": [
-    "m174",
-    "m175"
+    "m8_Minig_Damage1"
    ]
   },
   "10331": {
    "idle": [
-    "m622"
+    "m8_EagleSoldier_Neutral1"
    ],
    "attack": [
-    "m616",
-    "m617"
+    "m8_EagleSoldier_Attack1",
+    "m8_EagleSoldier_Attack2"
    ],
    "hurt": [
-    "m618",
-    "m619"
+    "m8_EagleSoldier_Damage1"
    ],
    "die": [
-    "m620",
-    "m621"
+    "m8_EagleSoldier_Dead1"
    ]
   },
   "10332": {
@@ -2031,6 +2116,1632 @@
    ],
    "die": [
     "m770"
+   ]
+  },
+  "10010": {
+   "attack": [
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
+   ],
+   "hurt": [
+    "m8_Bring_Damage1"
+   ],
+   "die": [
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
+   ]
+  },
+  "10012": {
+   "attack": [
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
+   ],
+   "hurt": [
+    "m8_Bring_Damage1"
+   ],
+   "die": [
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
+   ]
+  },
+  "10013": {
+   "attack": [
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
+   ],
+   "hurt": [
+    "m8_Bring_Damage1"
+   ],
+   "die": [
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
+   ]
+  },
+  "10014": {
+   "attack": [
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
+   ],
+   "hurt": [
+    "m8_Bring_Damage1"
+   ],
+   "die": [
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
+   ]
+  },
+  "10020": {
+   "attack": [
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
+   ],
+   "hurt": [
+    "m8_Bring_Damage1"
+   ],
+   "die": [
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
+   ]
+  },
+  "10022": {
+   "attack": [
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
+   ],
+   "hurt": [
+    "m8_Bring_Damage1"
+   ],
+   "die": [
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
+   ]
+  },
+  "10023": {
+   "attack": [
+    "m8_Bring_Attack1",
+    "m8_Bring_Attack2"
+   ],
+   "hurt": [
+    "m8_Bring_Damage1"
+   ],
+   "die": [
+    "m8_Bring_Dead1",
+    "m8_Bring_Dead2"
+   ]
+  },
+  "10030": {
+   "attack": [
+    "m8_Digs_Attack1",
+    "m8_Digs_Attack2"
+   ],
+   "hurt": [
+    "m8_Digs_Damage1"
+   ],
+   "die": [
+    "m8_Digs_Dead1",
+    "m8_Digs_Dead2"
+   ]
+  },
+  "10032": {
+   "attack": [
+    "m8_Digs_Attack1",
+    "m8_Digs_Attack2"
+   ],
+   "hurt": [
+    "m8_Digs_Damage1"
+   ],
+   "die": [
+    "m8_Digs_Dead1",
+    "m8_Digs_Dead2"
+   ]
+  },
+  "10033": {
+   "attack": [
+    "m8_Digs_Attack1",
+    "m8_Digs_Attack2"
+   ],
+   "hurt": [
+    "m8_Digs_Damage1"
+   ],
+   "die": [
+    "m8_Digs_Dead1",
+    "m8_Digs_Dead2"
+   ]
+  },
+  "10040": {
+   "attack": [
+    "m8_Digs_Attack1",
+    "m8_Digs_Attack2"
+   ],
+   "hurt": [
+    "m8_Digs_Damage1"
+   ],
+   "die": [
+    "m8_Digs_Dead1",
+    "m8_Digs_Dead2"
+   ]
+  },
+  "10042": {
+   "attack": [
+    "m8_Digs_Attack1",
+    "m8_Digs_Attack2"
+   ],
+   "hurt": [
+    "m8_Digs_Damage1"
+   ],
+   "die": [
+    "m8_Digs_Dead1",
+    "m8_Digs_Dead2"
+   ]
+  },
+  "10043": {
+   "attack": [
+    "m8_Digs_Attack1",
+    "m8_Digs_Attack2"
+   ],
+   "hurt": [
+    "m8_Digs_Damage1"
+   ],
+   "die": [
+    "m8_Digs_Dead1",
+    "m8_Digs_Dead2"
+   ]
+  },
+  "10050": {
+   "idle": [
+    "m8_WoodEater_Neutral1"
+   ],
+   "attack": [
+    "m8_WoodEater_Attack1",
+    "m8_WoodEater_Attack2"
+   ],
+   "hurt": [
+    "m8_WoodEater_Damage1"
+   ],
+   "die": [
+    "m8_WoodEater_Dead1"
+   ]
+  },
+  "10052": {
+   "idle": [
+    "m8_WoodEater_Neutral1"
+   ],
+   "attack": [
+    "m8_WoodEater_Attack1",
+    "m8_WoodEater_Attack2"
+   ],
+   "hurt": [
+    "m8_WoodEater_Damage1"
+   ],
+   "die": [
+    "m8_WoodEater_Dead1"
+   ]
+  },
+  "10053": {
+   "idle": [
+    "m8_WoodEater_Neutral1"
+   ],
+   "attack": [
+    "m8_WoodEater_Attack1",
+    "m8_WoodEater_Attack2"
+   ],
+   "hurt": [
+    "m8_WoodEater_Damage1"
+   ],
+   "die": [
+    "m8_WoodEater_Dead1"
+   ]
+  },
+  "10060": {
+   "idle": [
+    "m8_Rafflesia_Neutral1"
+   ],
+   "attack": [
+    "m8_Rafflesia_Attack1",
+    "m8_Rafflesia_Attack2"
+   ],
+   "hurt": [
+    "m8_Rafflesia_Damage1",
+    "m8_Rafflesia_Damage2"
+   ],
+   "die": [
+    "m8_Rafflesia_Dead1",
+    "m8_Rafflesia_Dead2"
+   ]
+  },
+  "10062": {
+   "idle": [
+    "m8_Rafflesia_Neutral1"
+   ],
+   "attack": [
+    "m8_Rafflesia_Attack1",
+    "m8_Rafflesia_Attack2"
+   ],
+   "hurt": [
+    "m8_Rafflesia_Damage1",
+    "m8_Rafflesia_Damage2"
+   ],
+   "die": [
+    "m8_Rafflesia_Dead1",
+    "m8_Rafflesia_Dead2"
+   ]
+  },
+  "10063": {
+   "idle": [
+    "m8_Rafflesia_Neutral1"
+   ],
+   "attack": [
+    "m8_Rafflesia_Attack1",
+    "m8_Rafflesia_Attack2"
+   ],
+   "hurt": [
+    "m8_Rafflesia_Damage1",
+    "m8_Rafflesia_Damage2"
+   ],
+   "die": [
+    "m8_Rafflesia_Dead1",
+    "m8_Rafflesia_Dead2"
+   ]
+  },
+  "10070": {
+   "idle": [
+    "m8_Mush_Neutral1"
+   ],
+   "attack": [
+    "m8_Mush_Attack1",
+    "m8_Mush_Attack2"
+   ],
+   "hurt": [
+    "m8_Mush_Damage1"
+   ],
+   "die": [
+    "m8_Mush_Dead1",
+    "m8_Mush_Dead2"
+   ]
+  },
+  "10072": {
+   "idle": [
+    "m8_Mush_Neutral1"
+   ],
+   "attack": [
+    "m8_Mush_Attack1",
+    "m8_Mush_Attack2"
+   ],
+   "hurt": [
+    "m8_Mush_Damage1"
+   ],
+   "die": [
+    "m8_Mush_Dead1",
+    "m8_Mush_Dead2"
+   ]
+  },
+  "10073": {
+   "idle": [
+    "m8_Mush_Neutral1"
+   ],
+   "attack": [
+    "m8_Mush_Attack1",
+    "m8_Mush_Attack2"
+   ],
+   "hurt": [
+    "m8_Mush_Damage1"
+   ],
+   "die": [
+    "m8_Mush_Dead1",
+    "m8_Mush_Dead2"
+   ]
+  },
+  "10074": {
+   "idle": [
+    "m8_Mush_Neutral1"
+   ],
+   "attack": [
+    "m8_Mush_Attack1",
+    "m8_Mush_Attack2"
+   ],
+   "hurt": [
+    "m8_Mush_Damage1"
+   ],
+   "die": [
+    "m8_Mush_Dead1",
+    "m8_Mush_Dead2"
+   ]
+  },
+  "10075": {
+   "idle": [
+    "m8_Mush_Neutral1"
+   ],
+   "attack": [
+    "m8_Mush_Attack1",
+    "m8_Mush_Attack2"
+   ],
+   "hurt": [
+    "m8_Mush_Damage1"
+   ],
+   "die": [
+    "m8_Mush_Dead1",
+    "m8_Mush_Dead2"
+   ]
+  },
+  "10076": {
+   "idle": [
+    "m8_Mush_Neutral1"
+   ],
+   "attack": [
+    "m8_Mush_Attack1",
+    "m8_Mush_Attack2"
+   ],
+   "hurt": [
+    "m8_Mush_Damage1"
+   ],
+   "die": [
+    "m8_Mush_Dead1",
+    "m8_Mush_Dead2"
+   ]
+  },
+  "10077": {
+   "idle": [
+    "m8_Mush_Neutral1"
+   ],
+   "attack": [
+    "m8_Mush_Attack1",
+    "m8_Mush_Attack2"
+   ],
+   "hurt": [
+    "m8_Mush_Damage1"
+   ],
+   "die": [
+    "m8_Mush_Dead1",
+    "m8_Mush_Dead2"
+   ]
+  },
+  "10080": {
+   "idle": [
+    "m8_GiantFrog_Neutral1"
+   ],
+   "attack": [
+    "m8_GiantFrog_Attack1",
+    "m8_GiantFrog_Attack2"
+   ],
+   "hurt": [
+    "m8_GiantFrog_Damage1"
+   ],
+   "die": [
+    "m8_GiantFrog_Dead1"
+   ]
+  },
+  "10082": {
+   "idle": [
+    "m8_GiantFrog_Neutral1"
+   ],
+   "attack": [
+    "m8_GiantFrog_Attack1",
+    "m8_GiantFrog_Attack2"
+   ],
+   "hurt": [
+    "m8_GiantFrog_Damage1"
+   ],
+   "die": [
+    "m8_GiantFrog_Dead1"
+   ]
+  },
+  "10083": {
+   "idle": [
+    "m8_GiantFrog_Neutral1"
+   ],
+   "attack": [
+    "m8_GiantFrog_Attack1",
+    "m8_GiantFrog_Attack2"
+   ],
+   "hurt": [
+    "m8_GiantFrog_Damage1"
+   ],
+   "die": [
+    "m8_GiantFrog_Dead1"
+   ]
+  },
+  "10090": {
+   "idle": [
+    "m8_Wolf_Neutral1",
+    "m8_Wolf_Neutral2"
+   ],
+   "attack": [
+    "m8_Wolf_Attack1",
+    "m8_Wolf_Attack2"
+   ],
+   "hurt": [
+    "m8_Wolf_Damage1",
+    "m8_Wolf_Damage2"
+   ],
+   "die": [
+    "m8_Wolf_Dead1",
+    "m8_Wolf_Dead2"
+   ]
+  },
+  "10092": {
+   "idle": [
+    "m8_Wolf_Neutral1",
+    "m8_Wolf_Neutral2"
+   ],
+   "attack": [
+    "m8_Wolf_Attack1",
+    "m8_Wolf_Attack2"
+   ],
+   "hurt": [
+    "m8_Wolf_Damage1",
+    "m8_Wolf_Damage2"
+   ],
+   "die": [
+    "m8_Wolf_Dead1",
+    "m8_Wolf_Dead2"
+   ]
+  },
+  "10093": {
+   "idle": [
+    "m8_Wolf_Neutral1",
+    "m8_Wolf_Neutral2"
+   ],
+   "attack": [
+    "m8_Wolf_Attack1",
+    "m8_Wolf_Attack2"
+   ],
+   "hurt": [
+    "m8_Wolf_Damage1",
+    "m8_Wolf_Damage2"
+   ],
+   "die": [
+    "m8_Wolf_Dead1",
+    "m8_Wolf_Dead2"
+   ]
+  },
+  "10110": {
+   "idle": [
+    "m8_LongarmMonkey_Neutral1"
+   ],
+   "attack": [
+    "m8_LongarmMonkey_Attack1",
+    "m8_LongarmMonkey_Attack2"
+   ],
+   "hurt": [
+    "m8_LongarmMonkey_Damage1"
+   ],
+   "die": [
+    "m8_LongarmMonkey_Dead1"
+   ]
+  },
+  "10112": {
+   "idle": [
+    "m8_LongarmMonkey_Neutral1"
+   ],
+   "attack": [
+    "m8_LongarmMonkey_Attack1",
+    "m8_LongarmMonkey_Attack2"
+   ],
+   "hurt": [
+    "m8_LongarmMonkey_Damage1"
+   ],
+   "die": [
+    "m8_LongarmMonkey_Dead1"
+   ]
+  },
+  "10113": {
+   "idle": [
+    "m8_LongarmMonkey_Neutral1"
+   ],
+   "attack": [
+    "m8_LongarmMonkey_Attack1",
+    "m8_LongarmMonkey_Attack2"
+   ],
+   "hurt": [
+    "m8_LongarmMonkey_Damage1"
+   ],
+   "die": [
+    "m8_LongarmMonkey_Dead1"
+   ]
+  },
+  "10120": {
+   "idle": [
+    "m8_JungleTiger_Neutral1"
+   ],
+   "attack": [
+    "m8_JungleTiger_Attack1",
+    "m8_JungleTiger_Attack2"
+   ],
+   "hurt": [
+    "m8_JungleTiger_Damage1"
+   ],
+   "die": [
+    "m8_JungleTiger_Dead1",
+    "m8_JungleTiger_Dead2"
+   ]
+  },
+  "10122": {
+   "idle": [
+    "m8_JungleTiger_Neutral1"
+   ],
+   "attack": [
+    "m8_JungleTiger_Attack1",
+    "m8_JungleTiger_Attack2"
+   ],
+   "hurt": [
+    "m8_JungleTiger_Damage1"
+   ],
+   "die": [
+    "m8_JungleTiger_Dead1",
+    "m8_JungleTiger_Dead2"
+   ]
+  },
+  "10123": {
+   "idle": [
+    "m8_JungleTiger_Neutral1"
+   ],
+   "attack": [
+    "m8_JungleTiger_Attack1",
+    "m8_JungleTiger_Attack2"
+   ],
+   "hurt": [
+    "m8_JungleTiger_Damage1"
+   ],
+   "die": [
+    "m8_JungleTiger_Dead1",
+    "m8_JungleTiger_Dead2"
+   ]
+  },
+  "10130": {
+   "idle": [
+    "m8_Gorilla_Neutral1"
+   ],
+   "attack": [
+    "m8_Gorilla_Attack1",
+    "m8_Gorilla_Attack2"
+   ],
+   "hurt": [
+    "m8_Gorilla_Damage1",
+    "m8_Gorilla_Damage2"
+   ],
+   "die": [
+    "m8_Gorilla_Dead1",
+    "m8_Gorilla_Dead2"
+   ]
+  },
+  "10140": {
+   "attack": [
+    "m8_Slime_Attack1",
+    "m8_Slime_Attack2"
+   ],
+   "hurt": [
+    "m8_Slime_Damage1"
+   ],
+   "die": [
+    "m8_Slime_Dead1"
+   ]
+  },
+  "10142": {
+   "attack": [
+    "m8_Slime_Attack1",
+    "m8_Slime_Attack2"
+   ],
+   "hurt": [
+    "m8_Slime_Damage1"
+   ],
+   "die": [
+    "m8_Slime_Dead1"
+   ]
+  },
+  "10143": {
+   "attack": [
+    "m8_Slime_Attack1",
+    "m8_Slime_Attack2"
+   ],
+   "hurt": [
+    "m8_Slime_Damage1"
+   ],
+   "die": [
+    "m8_Slime_Dead1"
+   ]
+  },
+  "10150": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10152": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10153": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10154": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10155": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10156": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10157": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10160": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10162": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10163": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10164": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10165": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10166": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10167": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10170": {
+   "idle": [
+    "m8_Minig_Neutral1"
+   ],
+   "attack": [
+    "m8_Minig_Attack1",
+    "m8_Minig_Attack2"
+   ],
+   "hurt": [
+    "m8_Minig_Damage1"
+   ]
+  },
+  "10190": {
+   "idle": [
+    "m8_BearGoblin_Neutral1",
+    "m8_BearGoblin_Neutral2"
+   ],
+   "attack": [
+    "m8_BearGoblin_Attack1",
+    "m8_BearGoblin_Attack2"
+   ],
+   "hurt": [
+    "m8_BearGoblin_Damage1"
+   ],
+   "die": [
+    "m8_BearGoblin_Dead1"
+   ]
+  },
+  "10192": {
+   "idle": [
+    "m8_BearGoblin_Neutral1",
+    "m8_BearGoblin_Neutral2"
+   ],
+   "attack": [
+    "m8_BearGoblin_Attack1",
+    "m8_BearGoblin_Attack2"
+   ],
+   "hurt": [
+    "m8_BearGoblin_Damage1"
+   ],
+   "die": [
+    "m8_BearGoblin_Dead1"
+   ]
+  },
+  "10193": {
+   "idle": [
+    "m8_BearGoblin_Neutral1",
+    "m8_BearGoblin_Neutral2"
+   ],
+   "attack": [
+    "m8_BearGoblin_Attack1",
+    "m8_BearGoblin_Attack2"
+   ],
+   "hurt": [
+    "m8_BearGoblin_Damage1"
+   ],
+   "die": [
+    "m8_BearGoblin_Dead1"
+   ]
+  },
+  "10194": {
+   "idle": [
+    "m8_BearGoblin_Neutral1",
+    "m8_BearGoblin_Neutral2"
+   ],
+   "attack": [
+    "m8_BearGoblin_Attack1",
+    "m8_BearGoblin_Attack2"
+   ],
+   "hurt": [
+    "m8_BearGoblin_Damage1"
+   ],
+   "die": [
+    "m8_BearGoblin_Dead1"
+   ]
+  },
+  "10195": {
+   "idle": [
+    "m8_BearGoblin_Neutral1",
+    "m8_BearGoblin_Neutral2"
+   ],
+   "attack": [
+    "m8_BearGoblin_Attack1",
+    "m8_BearGoblin_Attack2"
+   ],
+   "hurt": [
+    "m8_BearGoblin_Damage1"
+   ],
+   "die": [
+    "m8_BearGoblin_Dead1"
+   ]
+  },
+  "10200": {
+   "idle": [
+    "m8_Ghost_Neutral1"
+   ],
+   "attack": [
+    "m8_Ghost_Attack1",
+    "m8_Ghost_Attack2"
+   ],
+   "hurt": [
+    "m8_Ghost_Damage1"
+   ],
+   "die": [
+    "m8_Ghost_Dead1",
+    "m8_Ghost_Dead2"
+   ]
+  },
+  "10210": {
+   "idle": [
+    "m8_Skeleton_Neutral1"
+   ],
+   "attack": [
+    "m8_Skeleton_Attack1",
+    "m8_Skeleton_Attack2"
+   ],
+   "hurt": [
+    "m8_Skeleton_Damage1",
+    "m8_Skeleton_Damage2"
+   ],
+   "die": [
+    "m8_Skeleton_Dead1",
+    "m8_Skeleton_Dead2"
+   ]
+  },
+  "10212": {
+   "idle": [
+    "m8_Skeleton_Neutral1"
+   ],
+   "attack": [
+    "m8_Skeleton_Attack1",
+    "m8_Skeleton_Attack2"
+   ],
+   "hurt": [
+    "m8_Skeleton_Damage1",
+    "m8_Skeleton_Damage2"
+   ],
+   "die": [
+    "m8_Skeleton_Dead1",
+    "m8_Skeleton_Dead2"
+   ]
+  },
+  "10213": {
+   "idle": [
+    "m8_Skeleton_Neutral1"
+   ],
+   "attack": [
+    "m8_Skeleton_Attack1",
+    "m8_Skeleton_Attack2"
+   ],
+   "hurt": [
+    "m8_Skeleton_Damage1",
+    "m8_Skeleton_Damage2"
+   ],
+   "die": [
+    "m8_Skeleton_Dead1",
+    "m8_Skeleton_Dead2"
+   ]
+  },
+  "10214": {
+   "idle": [
+    "m8_Skeleton_Neutral1"
+   ],
+   "attack": [
+    "m8_Skeleton_Attack1",
+    "m8_Skeleton_Attack2"
+   ],
+   "hurt": [
+    "m8_Skeleton_Damage1",
+    "m8_Skeleton_Damage2"
+   ],
+   "die": [
+    "m8_Skeleton_Dead1",
+    "m8_Skeleton_Dead2"
+   ]
+  },
+  "10215": {
+   "idle": [
+    "m8_Skeleton_Neutral1"
+   ],
+   "attack": [
+    "m8_Skeleton_Attack1",
+    "m8_Skeleton_Attack2"
+   ],
+   "hurt": [
+    "m8_Skeleton_Damage1",
+    "m8_Skeleton_Damage2"
+   ],
+   "die": [
+    "m8_Skeleton_Dead1",
+    "m8_Skeleton_Dead2"
+   ]
+  },
+  "10230": {
+   "idle": [
+    "m8_StoneWindSpirit_Neutral1"
+   ],
+   "attack": [
+    "m8_StoneWindSpirit_Attack1",
+    "m8_StoneWindSpirit_Attack2"
+   ],
+   "hurt": [
+    "m8_StoneWindSpirit_Damage1"
+   ],
+   "die": [
+    "m8_StoneWindSpirit_Dead1",
+    "m8_StoneWindSpirit_Dead2"
+   ]
+  },
+  "10240": {
+   "idle": [
+    "m8_Gremlin_Neutral1"
+   ],
+   "attack": [
+    "m8_Gremlin_Attack1",
+    "m8_Gremlin_Attack2"
+   ],
+   "hurt": [
+    "m8_Gremlin_Damage1",
+    "m8_Gremlin_Damage2"
+   ],
+   "die": [
+    "m8_Gremlin_Dead1"
+   ]
+  },
+  "10242": {
+   "idle": [
+    "m8_Gremlin_Neutral1"
+   ],
+   "attack": [
+    "m8_Gremlin_Attack1",
+    "m8_Gremlin_Attack2"
+   ],
+   "hurt": [
+    "m8_Gremlin_Damage1",
+    "m8_Gremlin_Damage2"
+   ],
+   "die": [
+    "m8_Gremlin_Dead1"
+   ]
+  },
+  "10243": {
+   "idle": [
+    "m8_Gremlin_Neutral1"
+   ],
+   "attack": [
+    "m8_Gremlin_Attack1",
+    "m8_Gremlin_Attack2"
+   ],
+   "hurt": [
+    "m8_Gremlin_Damage1",
+    "m8_Gremlin_Damage2"
+   ],
+   "die": [
+    "m8_Gremlin_Dead1"
+   ]
+  },
+  "10244": {
+   "idle": [
+    "m8_Gremlin_Neutral1"
+   ],
+   "attack": [
+    "m8_Gremlin_Attack1",
+    "m8_Gremlin_Attack2"
+   ],
+   "hurt": [
+    "m8_Gremlin_Damage1",
+    "m8_Gremlin_Damage2"
+   ],
+   "die": [
+    "m8_Gremlin_Dead1"
+   ]
+  },
+  "10245": {
+   "idle": [
+    "m8_Gremlin_Neutral1"
+   ],
+   "attack": [
+    "m8_Gremlin_Attack1",
+    "m8_Gremlin_Attack2"
+   ],
+   "hurt": [
+    "m8_Gremlin_Damage1",
+    "m8_Gremlin_Damage2"
+   ],
+   "die": [
+    "m8_Gremlin_Dead1"
+   ]
+  },
+  "10250": {
+   "idle": [
+    "m8_Mimesis_Neutral1"
+   ],
+   "attack": [
+    "m8_Mimesis_Attack1",
+    "m8_Mimesis_Attack2"
+   ],
+   "hurt": [
+    "m8_Mimesis_Damage1",
+    "m8_Mimesis_Damage2"
+   ],
+   "die": [
+    "m8_Mimesis_Dead1"
+   ]
+  },
+  "10251": {
+   "idle": [
+    "m8_Mimesis_Neutral1"
+   ],
+   "attack": [
+    "m8_Mimesis_Attack1",
+    "m8_Mimesis_Attack2"
+   ],
+   "hurt": [
+    "m8_Mimesis_Damage1",
+    "m8_Mimesis_Damage2"
+   ],
+   "die": [
+    "m8_Mimesis_Dead1"
+   ]
+  },
+  "10252": {
+   "idle": [
+    "m8_Mimesis_Neutral1"
+   ],
+   "attack": [
+    "m8_Mimesis_Attack1",
+    "m8_Mimesis_Attack2"
+   ],
+   "hurt": [
+    "m8_Mimesis_Damage1",
+    "m8_Mimesis_Damage2"
+   ],
+   "die": [
+    "m8_Mimesis_Dead1"
+   ]
+  },
+  "10253": {
+   "idle": [
+    "m8_Mimesis_Neutral1"
+   ],
+   "attack": [
+    "m8_Mimesis_Attack1",
+    "m8_Mimesis_Attack2"
+   ],
+   "hurt": [
+    "m8_Mimesis_Damage1",
+    "m8_Mimesis_Damage2"
+   ],
+   "die": [
+    "m8_Mimesis_Dead1"
+   ]
+  },
+  "10254": {
+   "idle": [
+    "m8_Mimesis_Neutral1"
+   ],
+   "attack": [
+    "m8_Mimesis_Attack1",
+    "m8_Mimesis_Attack2"
+   ],
+   "hurt": [
+    "m8_Mimesis_Damage1",
+    "m8_Mimesis_Damage2"
+   ],
+   "die": [
+    "m8_Mimesis_Dead1"
+   ]
+  },
+  "10255": {
+   "idle": [
+    "m8_Mimesis_Neutral1"
+   ],
+   "attack": [
+    "m8_Mimesis_Attack1",
+    "m8_Mimesis_Attack2"
+   ],
+   "hurt": [
+    "m8_Mimesis_Damage1",
+    "m8_Mimesis_Damage2"
+   ],
+   "die": [
+    "m8_Mimesis_Dead1"
+   ]
+  },
+  "10260": {
+   "idle": [
+    "m8_Dune_Neutral1"
+   ],
+   "attack": [
+    "m8_Dune_Attack1",
+    "m8_Dune_Attack2"
+   ],
+   "hurt": [
+    "m8_Dune_Damage1"
+   ],
+   "die": [
+    "m8_Dune_Dead1",
+    "m8_Dune_Dead2"
+   ]
+  },
+  "10262": {
+   "idle": [
+    "m8_Dune_Neutral1"
+   ],
+   "attack": [
+    "m8_Dune_Attack1",
+    "m8_Dune_Attack2"
+   ],
+   "hurt": [
+    "m8_Dune_Damage1"
+   ],
+   "die": [
+    "m8_Dune_Dead1",
+    "m8_Dune_Dead2"
+   ]
+  },
+  "10263": {
+   "idle": [
+    "m8_Dune_Neutral1"
+   ],
+   "attack": [
+    "m8_Dune_Attack1",
+    "m8_Dune_Attack2"
+   ],
+   "hurt": [
+    "m8_Dune_Damage1"
+   ],
+   "die": [
+    "m8_Dune_Dead1",
+    "m8_Dune_Dead2"
+   ]
+  },
+  "10264": {
+   "idle": [
+    "m8_Dune_Neutral1"
+   ],
+   "attack": [
+    "m8_Dune_Attack1",
+    "m8_Dune_Attack2"
+   ],
+   "hurt": [
+    "m8_Dune_Damage1"
+   ],
+   "die": [
+    "m8_Dune_Dead1",
+    "m8_Dune_Dead2"
+   ]
+  },
+  "10265": {
+   "idle": [
+    "m8_Dune_Neutral1"
+   ],
+   "attack": [
+    "m8_Dune_Attack1",
+    "m8_Dune_Attack2"
+   ],
+   "hurt": [
+    "m8_Dune_Damage1"
+   ],
+   "die": [
+    "m8_Dune_Dead1",
+    "m8_Dune_Dead2"
+   ]
+  },
+  "10266": {
+   "idle": [
+    "m8_Dune_Neutral1"
+   ],
+   "attack": [
+    "m8_Dune_Attack1",
+    "m8_Dune_Attack2"
+   ],
+   "hurt": [
+    "m8_Dune_Damage1"
+   ],
+   "die": [
+    "m8_Dune_Dead1",
+    "m8_Dune_Dead2"
+   ]
+  },
+  "10267": {
+   "idle": [
+    "m8_Dune_Neutral1"
+   ],
+   "attack": [
+    "m8_Dune_Attack1",
+    "m8_Dune_Attack2"
+   ],
+   "hurt": [
+    "m8_Dune_Damage1"
+   ],
+   "die": [
+    "m8_Dune_Dead1",
+    "m8_Dune_Dead2"
+   ]
+  },
+  "10270": {
+   "idle": [
+    "m8_Crocodile_Neutral1"
+   ],
+   "attack": [
+    "m8_Crocodile_Attack1",
+    "m8_Crocodile_Attack2"
+   ],
+   "hurt": [
+    "m8_Crocodile_Damage1"
+   ],
+   "die": [
+    "m8_Crocodile_Dead1",
+    "m8_Crocodile_Dead2"
+   ]
+  },
+  "10280": {
+   "idle": [
+    "m8_Crocodile_Neutral1"
+   ],
+   "attack": [
+    "m8_Crocodile_Attack1",
+    "m8_Crocodile_Attack2"
+   ],
+   "hurt": [
+    "m8_Crocodile_Damage1"
+   ],
+   "die": [
+    "m8_Crocodile_Dead1",
+    "m8_Crocodile_Dead2"
+   ]
+  },
+  "10290": {
+   "idle": [
+    "m8_Sprit_Neutral1"
+   ],
+   "attack": [
+    "m8_Sprit_Attack1",
+    "m8_Sprit_Attack2"
+   ],
+   "hurt": [
+    "m8_Sprit_Damage1"
+   ],
+   "die": [
+    "m8_Sprit_Dead1",
+    "m8_Sprit_Dead2"
+   ]
+  },
+  "10292": {
+   "idle": [
+    "m8_Sprit_Neutral1"
+   ],
+   "attack": [
+    "m8_Sprit_Attack1",
+    "m8_Sprit_Attack2"
+   ],
+   "hurt": [
+    "m8_Sprit_Damage1"
+   ],
+   "die": [
+    "m8_Sprit_Dead1",
+    "m8_Sprit_Dead2"
+   ]
+  },
+  "10293": {
+   "idle": [
+    "m8_Sprit_Neutral1"
+   ],
+   "attack": [
+    "m8_Sprit_Attack1",
+    "m8_Sprit_Attack2"
+   ],
+   "hurt": [
+    "m8_Sprit_Damage1"
+   ],
+   "die": [
+    "m8_Sprit_Dead1",
+    "m8_Sprit_Dead2"
+   ]
+  },
+  "10320": {
+   "idle": [
+    "m8_Minig_Neutral1"
+   ],
+   "attack": [
+    "m8_Minig_Attack1",
+    "m8_Minig_Attack2"
+   ],
+   "hurt": [
+    "m8_Minig_Damage1"
+   ]
+  },
+  "10330": {
+   "idle": [
+    "m8_EagleSoldier_Neutral1"
+   ],
+   "attack": [
+    "m8_EagleSoldier_Attack1",
+    "m8_EagleSoldier_Attack2"
+   ],
+   "hurt": [
+    "m8_EagleSoldier_Damage1"
+   ],
+   "die": [
+    "m8_EagleSoldier_Dead1"
+   ]
+  },
+  "10380": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10381": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10382": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10383": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10384": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "10385": {
+   "idle": [
+    "m8_Marid_Neutral1"
+   ],
+   "attack": [
+    "m8_Marid_Attack1",
+    "m8_Marid_Attack2"
+   ],
+   "hurt": [
+    "m8_Marid_Damage1"
+   ],
+   "die": [
+    "m8_Marid_Dead1",
+    "m8_Marid_Dead2"
+   ]
+  },
+  "20100": {
+   "idle": [
+    "m8_WhiteFang_Neutral1"
+   ],
+   "attack": [
+    "m8_WhiteFang_Attack1",
+    "m8_WhiteFang_Attack2"
+   ],
+   "hurt": [
+    "m8_WhiteFang_Damage1"
+   ],
+   "die": [
+    "m8_WhiteFang_Dead1"
+   ]
+  },
+  "20160": {
+   "idle": [
+    "m8_MaridWarChief_Neutral1"
+   ],
+   "attack": [
+    "m8_MaridWarChief_Attack1",
+    "m8_MaridWarChief_Attack2"
+   ],
+   "hurt": [
+    "m8_MaridWarChief_Damage1",
+    "m8_MaridWarChief_Damage2"
+   ],
+   "die": [
+    "m8_MaridWarChief_Dead1"
+   ]
+  },
+  "20161": {
+   "idle": [
+    "m8_MaridWarChief_Neutral1"
+   ],
+   "attack": [
+    "m8_MaridWarChief_Attack1",
+    "m8_MaridWarChief_Attack2"
+   ],
+   "hurt": [
+    "m8_MaridWarChief_Damage1",
+    "m8_MaridWarChief_Damage2"
+   ],
+   "die": [
+    "m8_MaridWarChief_Dead1"
+   ]
+  },
+  "20180": {
+   "idle": [
+    "m8_Ghost_Neutral1"
+   ],
+   "attack": [
+    "m8_Ghost_Attack1",
+    "m8_Ghost_Attack2"
+   ],
+   "hurt": [
+    "m8_Ghost_Damage1"
+   ],
+   "die": [
+    "m8_Ghost_Dead1",
+    "m8_Ghost_Dead2"
+   ]
+  },
+  "20220": {
+   "idle": [
+    "m8_Skeleton_Neutral1"
+   ],
+   "attack": [
+    "m8_Skeleton_Attack1",
+    "m8_Skeleton_Attack2"
+   ],
+   "hurt": [
+    "m8_Skeleton_Damage1",
+    "m8_Skeleton_Damage2"
+   ],
+   "die": [
+    "m8_Skeleton_Dead1",
+    "m8_Skeleton_Dead2"
    ]
   }
  },

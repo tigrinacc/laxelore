@@ -29,6 +29,7 @@ Gera (substitui os itens de 2007):
 """
 import argparse
 import json
+import re
 import os
 import struct
 import sys
@@ -235,6 +236,9 @@ def main():
             it.update(kind="health potion" if it.get("hp", 0) >= it.get("mp", 0) else "mana potion", slot="potion")
         elif typ == 25:
             it["kind"] = "skillbook"
+            m = re.match(r"Livro: (.+) \(nível (\d+)\)", it["name"])
+            if m and not it["desc_pt"]:
+                it["desc_pt"] = f"Ensina {m.group(1)} no nível {m.group(2)}."
         elif typ in (23, 26, 27) or cls == 14:
             it["kind"] = "material"
         elif cls == 12:

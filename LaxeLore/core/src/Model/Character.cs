@@ -93,6 +93,8 @@ namespace LaxeLore.Core.Model
         {
             var states = PassiveStates(db);
             if (buffStates != null) states.AddRange(buffStates);
+            foreach (var id in Equip.Values) if (!ItemRef.Broken(db, id)) states.AddRange(Intensify.Bonus(db, id));
+            states.AddRange(Intensify.SetBonus(db, Equip.Values));
             return Formulas.Make(db, Attrs, Level, Equip, false, dmgBonusPct, defBonusPct, MasteryBonus(db), states);
         }
 
@@ -313,7 +315,7 @@ namespace LaxeLore.Core.Model
         public string CanReadLevel(GameDb db, SkillDef s, int level)
         {
             var cls = Class(db);
-            if (s.IsGauge) return "a barra de combate ainda não existe no jogo";
+            if (s.IsGauge) return "não se aprende: use pela barra de combate";
             if (!s.AllowedFor(cls?.BaseClass ?? ClassId, cls?.Tier ?? 1))
                 return s.Classes.Any(c => c[0] == (cls?.BaseClass ?? ClassId)) ? "requer a 1ª evolução" : "não é para a sua classe";
             if (!s.IsPassive && !Uses2008(db)) return "a sua classe usa as skills dos mestres";

@@ -85,15 +85,16 @@ namespace LaxeLore.Core.Rules
         {
             equip.TryGetValue("weapon", out var wid);
             equip.TryGetValue("shield", out var sid);
-            var w = db.Item(wid);
-            var sh = db.Item(sid);
+            // peça quebrada (durabilidade 0) não conta
+            var w = ItemRef.Broken(db, wid) ? null : db.Item(wid);
+            var sh = ItemRef.Broken(db, sid) ? null : db.Item(sid);
             float defense = 0, hpBonus = 0, mpBonus = 0, ar = 0, magic = 0, absorb = 0, avoid = 0, carry = 0, crit = 0, move = 0;
             float hpRegen = 0, mpRegen = 0, itemDmgPct = 0, itemDefPct = 0;
             var resist = new float[4];
             // atributos extras do equipamento (cliente 2008) entram antes de tudo
             var eqAttrs = (int[])a.Clone();
             foreach (var kv in equip)
-                if (db.Item(kv.Value) is ItemDef ia)
+                if (!ItemRef.Broken(db, kv.Value) && db.Item(kv.Value) is ItemDef ia)
                     for (int i = 0; i < 5 && i < eqAttrs.Length; i++) eqAttrs[i] += ia.AttrBonus[i];
             // atributos por efeito (comida de 2008: chás): 10000 Força, 10020 Vitalidade, 10010 Agilidade, 10030 Inteligência, 10040 Espírito
             if (states != null)
@@ -107,7 +108,7 @@ namespace LaxeLore.Core.Rules
             foreach (var kv in equip)
             {
                 var it = db.Item(kv.Value);
-                if (it == null) continue;
+                if (it == null || ItemRef.Broken(db, kv.Value)) continue;
                 defense += it.Defense;
                 crit += it.Crit; move += it.MoveSpeed; hpRegen += it.HpRegen; mpRegen += it.MpRegen;
                 itemDmgPct += it.DamagePct; itemDefPct += it.DefensePct;

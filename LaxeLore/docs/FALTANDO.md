@@ -11,17 +11,18 @@ como fonte principal. Ele é bem mais completo que o instalador de 2007 (382 MB)
 | Monstros | **Feito.** 146 tipos com modelo e animação, nível e escala da tabela `Monster`; 4.200 grupos de nascimento (4.866 monstros) |
 | NPCs | **Feito.** 172 NPCs nos lugares e ângulos originais (`.MON` + `map.cfg [NPC]`), nomes e títulos traduzidos, falas da tabela `Speech` |
 | Navios | **Feito.** 4 portos da tabela `PORTAL` (Ilha ↔ Floresta do Vento, Floresta do Crepúsculo, Mioden) + 2 rotas PROJETO para as ilhas malignas |
-| Evolução de classe | **Feito (níveis).** Níveis oficiais 20/40/60/80 da tabela `Promotion`. A quest de evolução em Mioden ainda não |
+| Evolução de classe | **Feito.** Níveis oficiais 20/40/60/80 da tabela `Promotion`; a 1ª evolução exige o exame de promoção (quest no mestre da classe, em Mioden) |
 | Curva de EXP | **Feito.** `USEREXPERIENCE` de 2008 (100 níveis) |
-| Itens | **Feito (3.1).** 1.915 itens (`Item` + `ITEM_N`): nome traduzido, ícone, modelo, peças de homem e mulher, efeitos, nível e classe exigidos. 10 lojas originais (`NPCShop`) e equipamento inicial (`CreateCharacter`). Descrições em coreano ainda não traduzidas; as linhas "드랍용" (modelos de item no chão) não viram itens |
-| Skills | **Feito (3.2, híbrido).** 86 skills de 2008 (`SkillBase` + `SKILL_N` + `SkillTree` + `AniInfo`) com ícone, animação e efeitos; 810 livros ensinam. Fighter, Blade Runner, Ranger, Magician e Priest usam só as de 2008; Mechanician, Knight e Atalanta ficam com as de 2007 + as passivas de 2008. Faltam: grupo (skills de grupo valem só para si), Resurrection, barra de combate (5 skills), Basic Combination e Pet Control (o próprio cliente marca "a implementar") |
-| Quests | Pendente. `Quest` (182), `QuestContent` (2.155 textos), `QuestTask` (524), `NPCDialog`/`NPCDialogTask` |
-| Coleta e criação | Pendente. `Collect` (6 plantas/lenha, 840 pontos nos mapas, em `data/collect.json`), `Crafting` (296 receitas) |
-| Refinamento | Pendente. `Intensify`, `IntensifyEffect`, `IntensifyMaterail`, `SetItem` |
-| Personagens | Parcial. Peças de armadura de 2008 dos dois gêneros (`SkinModel`, 387 modelos) já no jogo. Faltam `Hair*` e os rostos/cabelos novos |
-| Sons | Parcial. Músicas de 2008 já no jogo; `Snd_*` de 2008 (monstros novos) ainda não |
-| Interface | Pendente. O `GameUI.UID` de 2008 tem janelas novas (quests, árvore de skills, criação, refinamento, PvP) |
-| Monstros falando | Dados prontos (`data/speech.json`: falas ao ficar parado, ao ser atacado, ao morrer). Falta mostrar no jogo |
+| Itens | **Feito (3.1).** 1.915 itens (`Item` + `ITEM_N`): nome traduzido, ícone, modelo, peças de homem e mulher, efeitos, nível e classe exigidos. 10 lojas originais (`NPCShop`) e equipamento inicial (`CreateCharacter`). Descrições traduzidas (consumíveis, materiais e os 810 livros; o cliente não tem descrição para armas e armaduras); as linhas "드랍용" (modelos de item no chão) não viram itens |
+| Skills | **Feito (3.2, híbrido).** 86 skills de 2008 (`SkillBase` + `SKILL_N` + `SkillTree` + `AniInfo`) com ícone, animação e efeitos; 810 livros ensinam. Fighter, Blade Runner, Ranger, Magician e Priest usam só as de 2008; Mechanician, Knight e Atalanta ficam com as de 2007 + as passivas de 2008. Barra de combate feita (5 skills, 3.5). Faltam: grupo (skills de grupo valem só para si), Resurrection, Basic Combination e Pet Control (o próprio cliente marca "a implementar") |
+| Quests | **Feito (3.4).** 178 quests (`Quest`, `QuestContent`, `QuestTask`, `NPCDialog`) com textos traduzidos, quadro do NPC, diário (L), rastreador, ! e ? nos NPCs. A 1ª evolução exige o exame da linha da classe (Knight e Mechanician usam o do Fighter; Atalanta o do Ranger) |
+| Coleta e criação | **Feito (3.5).** Pontos de planta e lenha nos mapas (`Collect`, modelos de `Object/Collect`), barra de coleta de 2008; 241 receitas (`Crafting`) na janela de criação de 2008 no Artesão (Dashima, Mioden): materiais, armas, armaduras, acessórios, chás e sopas (efeito de 10 min); técnicas de decompor (até o nível 40/80/100) e de juntar/desfazer pó. PROJETO: o que a decomposição devolve |
+| Refinamento | **Feito (3.5).** `Intensify` + `IntensifyMaterail` na janela de refino de 2008 (Christopher, Mioden): ataque físico, mágico, defesa, HP e MP, até +11, com pedras e acessórios. `SetItem`: 4 conjuntos com bônus por peças. PROJETO: chance, custo, falha (perde 1 nível) e quanto cada nível dá |
+| Personagens | **Feito.** Peças de armadura de 2008 dos dois gêneros (`SkinModel`), 10 rostos por gênero (5 novos de 2008) e 9 cabelos com 5 cores (`Hair`, `HairTex`). O 10º cabelo da `HairModel` não veio no cliente |
+| Sons | **Feito.** Músicas de 2008 e os sons das 26 famílias de monstro de 2008 (`Snd_Monster`, 137 de 146 monstros; a ligação monstro → família é PROJETO porque a `MonSound` de 2008 não veio) |
+| Interface | Parcial. Do `GameUI.UID` de 2008 (`data/ui2008.json`) já estão no jogo: criação, barra de coleta, refino, aviso de desgaste e a barra de combate. Faltam árvore de skills, PvP, conselheiro e as janelas de grupo/clã |
+| Desgaste do equipamento | **Feito (3.5).** Durabilidade da tabela `Item`; arma gasta ao acertar, armadura ao apanhar; quebrada não conta; conserto nos NPCs de arma, armadura e acessório. PROJETO: ritmo do desgaste e preço |
+| Monstros falando | **Feito (3.5).** Balões com as falas da tabela `Speech` (parado, apanhando, atacando, morrendo), 572 falas traduzidas |
 
 ## O que não veio nem no cliente de 2008
 

@@ -15,6 +15,10 @@ namespace LaxeLore.Core.World
         Collect,
         /// <summary>Criou, decompôs ou aprendeu técnica (value = id da receita).</summary>
         Craft,
+        /// <summary>Barra de combate mudou (value = lâmpadas acesas).</summary>
+        Gauge,
+        /// <summary>Durabilidade de uma peça equipada mudou de faixa (Text = slot; value 0 normal, 1 perigo, 2 quebrada).</summary>
+        Durability,
     }
 
     /// <summary>Evento que a simulação manda para quem desenha (cliente Godot hoje, Unity amanhã, rede depois).</summary>
@@ -88,6 +92,11 @@ namespace LaxeLore.Core.World
         public Dictionary<int, float> Cooldowns = new Dictionary<int, float>();
         public List<Buff> Buffs = new List<Buff>();
         public float ReviveT;
+        /// <summary>Golpes dados/recebidos desde o último desgaste (ver SimulationWear).</summary>
+        public int WearDealt, WearTaken;
+        /// <summary>Barra de combate (pontos 0..500; cada 100 = uma lâmpada) e bônus de EXP da skill Crescimento.</summary>
+        public float Gauge, ExpBonusT, ExpBonusPct;
+        public int Lamps => (int)(Gauge / 100f);
         public int AttackIndex;
         /// <summary>Pulo (não existe no original): tempo restante e velocidade horizontal.</summary>
         public float JumpT, JumpVX, JumpVZ;
@@ -104,6 +113,11 @@ namespace LaxeLore.Core.World
         public float HomeX, HomeZ, GoalX, GoalZ, Wait, Cool, ActT = -1, ActLen, DeadT, HurtT, StunT;
         /// <summary>Estados de skill de 2008: cego/enfraquecido (erra mais), lento, dano contínuo (dano/s, tempo).</summary>
         public float BlindT, WeakT, SlowT, WeakPct, DotAcc;
+        /// <summary>Barra de combate: desarmado (bate com metade) e rugido (leva mais dano: RoarPct %).</summary>
+        public float DisarmT, RoarT, RoarPct;
+        /// <summary>Falas: espera até a próxima e o estado anterior (para falar ao começar a atacar).</summary>
+        public float SpeechCd;
+        public string LastState = "";
         public List<(float dps, float left, int by)> Dots = new List<(float, float, int)>();
         public bool HitDone;
         public HitResult Pending;
@@ -260,6 +274,7 @@ namespace LaxeLore.Core.World
             var p = Player;
             if (p == null || p.Dead) return "";
             if (!Db.Skills.TryGetValue(skillId, out var s)) return "Skill desconhecida.";
+            if (s.IsGauge) return CmdGauge(skillId, targetId);
             if (!p.C.Skills.TryGetValue(skillId, out int lv) || lv <= 0) return $"{s.Name}: ainda não aprendida.";
             if (s.IsPassive) return $"{s.Name} é passiva (sempre ativa).";
             if (s.Is2008 && !Formulas.WeaponOk(s.WeaponMask, p.C.Weapon(Db), Db.Item(p.C.Equip.TryGetValue("shield", out var shid) ? shid : null)))
@@ -524,6 +539,7 @@ namespace LaxeLore.Core.World
             if (GmInvisible) p.HiddenT = float.MaxValue;
             else if (p.HiddenT > 0) { p.HiddenT -= dt; if (p.HiddenT <= 0) Emit(EvType.Message, p.Id, text: "Você voltou a ficar visível."); }
             if (p.InvincibleT > 0) p.InvincibleT -= dt;
+            if (p.ExpBonusT > 0) p.ExpBonusT -= dt;
             if (p.Buffs.Count > 0 && !p.Dead) TickBuffDrain(p, dt);
             if (p.Buffs.Count > 0)
             {
@@ -907,9 +923,12 @@ namespace LaxeLore.Core.World
             if (m.State != "return") m.State = "chase";
             Events.Add(new SimEvent { Type = EvType.Hit, Entity = p.Id, Target = m.Id, Hit = r, Fx = fx });
             if (!r.Hit || r.Block) return;
+            WearWeapon(p);
+            if (m.RoarT > 0) r.Damage = (int)Math.Round(r.Damage * (1f + m.RoarPct / 100f));
             m.Hp -= r.Damage;
-            if (m.Hp <= 0) KillMonster(p, m);
-            else if (m.ActT < 0) { m.HurtT = 0.3f; m.Play(Role(m, "hit"), false, 1, true); }
+            if (m.Hp <= 0) { KillMonster(p, m); return; }
+            if (m.SpeechCd <= 0 && Rng.NextDouble() * 100 < MonsterSpeechChance(m, 1)) MonsterSay(m, 1);
+            if (m.ActT < 0) { m.HurtT = 0.3f; m.Play(Role(m, "hit"), false, 1, true); }
         }
 
         void KillMonster(PlayerEntity p, MonsterEntity m)
@@ -917,8 +936,11 @@ namespace LaxeLore.Core.World
             m.Hp = 0; m.Dead = true; m.State = "dead"; m.ActT = -1; m.DeadT = 0;
             m.Play(Role(m, "die"), false, 1, true);
             Emit(EvType.Died, m.Id);
+            if (Rng.NextDouble() < 0.35) MonsterSay(m, 3);
             int lvl = m.Def.Level;
             var rw = Db.MonsterReward.TryGetValue(lvl, out var x) ? x : (10 + lvl * 4, 5 + lvl * 2);
+            if (p.ExpBonusT > 0) rw.Item1 = (int)(rw.Item1 * (1f + p.ExpBonusPct / 100f));
+            GaugeKill(p, m);
             p.C.Gold += rw.Item2;
             Emit(EvType.Message, p.Id, text: $"{m.Def.Name} derrotado: +{rw.Item1} EXP, +{rw.Item2} ouro");
             int ups = p.C.AddExp(Db, rw.Item1);
@@ -973,10 +995,12 @@ namespace LaxeLore.Core.World
         void HurtPlayer(PlayerEntity p, HitResult r, MonsterEntity from)
         {
             if ((p.InvincibleT > 0 || p.God) && r.Hit) r.Damage = 0;
+            if (from.DisarmT > 0 && r.Hit) r.Damage = (int)Math.Ceiling(r.Damage * 0.5f);
             Events.Add(new SimEvent { Type = EvType.Hit, Entity = from.Id, Target = p.Id, Hit = r, Fx = "42103202" });
             if (!r.Hit || r.Block || p.Dead) return;
             p.HiddenT = 0;
             OnPlayerHurt(p, from);
+            WearArmor(p);
             p.Hp -= r.Damage;
             if (p.Hp <= 0)
             {
@@ -1050,6 +1074,7 @@ namespace LaxeLore.Core.World
 
         void TickMonster(MonsterEntity m, float dt)
         {
+            MonsterChatter(m, dt);
             if (m.Dead)
             {
                 m.DeadT += dt;

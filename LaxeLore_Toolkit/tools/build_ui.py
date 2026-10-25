@@ -3,6 +3,7 @@
 build_ui.py — exporta a interface original (GameUI.UID) para o projeto Godot.
 
   python build_ui.py GAME_ROOT PROJETO
+  python build_ui.py LAXELORE_BIG PROJETO --2008     (só as janelas novas do cliente de 2008 -> data/ui2008.json)
 
 Gera:
   data/ui.json            todos os controles (posição, tamanho, pai/filhos, imagens com recorte,
@@ -83,6 +84,14 @@ def main():
     res = os.path.join(game, "resource")
     ui_dir = os.path.join(res, "UI")
     data = open(os.path.join(ui_dir, "GameUI.UID"), "rb").read()
+    out, used = convert(data)
+    save_textures(ui_dir, os.path.join(proj, "assets", "ui", "orig"), used | {"window_facemask.tga"},
+                  os.path.join(proj, "data", "ui.json"), out)
+    export_hair_colors(res, proj)
+
+
+def convert(data, id_offset=0, tex_prefix=""):
+    """Controles do .UID -> lista de dicionários do ui.json (e o conjunto de texturas usadas)."""
     hdr, fonts, controls, textures, _ = U.parse(data)
     font_table = {}
     for f in fonts:
@@ -146,8 +155,19 @@ def main():
                 used.add(s["file"])
         out.append(o)
 
-    used |= {"window_facemask.tga"}   # máscara redonda do retrato (usada pelo código, não pelo .UID)
-    dst = os.path.join(proj, "assets", "ui", "orig")
+    if id_offset or tex_prefix:
+        for o in out:
+            o["id"] += id_offset
+            for k in ("parent", "next", "child"):
+                if o[k] != -1:
+                    o[k] += id_offset
+            for im in [o.get("img"), o.get("nine")] + o.get("states", []):
+                if im and im.get("file"):
+                    im["file"] = tex_prefix + im["file"]
+    return out, used
+
+
+def save_textures(ui_dir, dst, used, json_path, out):
     os.makedirs(dst, exist_ok=True)
     missing = []
     for name in sorted(used):
@@ -170,11 +190,43 @@ def main():
             im.save(png)
         except Exception as e:  # noqa: BLE001
             missing.append(f"{name} ({e})")
-    json.dump({"screen": [1024, 768], "controls": out}, open(os.path.join(proj, "data", "ui.json"), "w"),
-              ensure_ascii=False, separators=(",", ":"))
-    export_hair_colors(res, proj)
-    print(f"ui: {len(out)} controles, {len(used)} texturas, faltando {len(missing)}: {missing[:20]}")
+    json.dump({"screen": [1024, 768], "controls": out}, open(json_path, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"{os.path.basename(json_path)}: {len(out)} controles, {len(used)} texturas, faltando {len(missing)}: {missing[:20]}")
+
+
+def export_2008(game2008, proj):
+    """Janelas que só existem no GameUI.UID de dez/2008 (criação, coleta, refinamento, aviso de desgaste...).
+    Vão para data/ui2008.json com ids +100000 e texturas em assets/ui/orig/2008/ (os nomes de arquivo
+    repetem os de 2007 com desenho diferente). A interface de 2007 continua sendo a base."""
+    ui_dir = os.path.join(game2008, "resource", "UI")
+    data = open(os.path.join(ui_dir, "GameUI.UID"), "rb").read()
+    out, _ = convert(data, 100000, "2008/")
+    old = {c["name"] for c in json.load(open(os.path.join(proj, "data", "ui.json")))["controls"]}
+    by = {o["id"]: o for o in out}
+    keep = set()
+
+    def walk(i):
+        while i != -1 and i in by and i not in keep:
+            keep.add(i)
+            walk(by[i]["child"])
+            i = by[i]["next"]
+    for o in out:
+        if o["kind"] == "window" and o["name"] not in old:
+            keep.add(o["id"])
+            walk(o["child"])
+    sel = [o for o in out if o["id"] in keep]
+    used = set()
+    for o in sel:
+        for im in [o.get("img"), o.get("nine")] + o.get("states", []):
+            if im and im.get("file"):
+                used.add(im["file"][5:])
+    # texturas desenhadas pelo código (não estão em nenhum controle): barra de combate
+    used |= {f.lower() for f in os.listdir(ui_dir) if f.upper().startswith("GAGE_BT_MAIN_")}
+    save_textures(ui_dir, os.path.join(proj, "assets", "ui", "orig", "2008"), used, os.path.join(proj, "data", "ui2008.json"), sel)
 
 
 if __name__ == "__main__":
-    main()
+    if "--2008" in sys.argv:
+        export_2008(sys.argv[1], sys.argv[2])
+    else:
+        main()

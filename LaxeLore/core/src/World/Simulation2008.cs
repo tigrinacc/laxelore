@@ -239,6 +239,8 @@ namespace LaxeLore.Core.World
             if (m.BlindT > 0) m.BlindT -= dt;
             if (m.WeakT > 0) m.WeakT -= dt;
             if (m.SlowT > 0) m.SlowT -= dt;
+            if (m.DisarmT > 0) m.DisarmT -= dt;
+            if (m.RoarT > 0) m.RoarT -= dt;
             if (m.Dots.Count == 0) return;
             float total = 0;
             int by = 0;

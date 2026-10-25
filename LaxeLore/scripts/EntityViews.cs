@@ -80,4 +80,25 @@ namespace LaxeLore
             if (!still.Visible && t > 0.55f) still.Visible = true;   // aparece quando a queda termina
         }
     }
+    /// <summary>Ponto de coleta (planta ou lenha, Object/Collect do cliente 2008) com o nome por perto.</summary>
+    public partial class CollectView : Node3D
+    {
+        public void Setup(LaxeLore.Core.World.CollectNode n)
+        {
+            RotationDegrees = new Vector3(0, Mathf.RadToDeg(n.Facing), 0);
+            string path = $"res://assets/collect/{n.Def.Model}.glb";
+            if (ResourceLoader.Exists(path))
+            {
+                var m = ModelKit.Instance(path);
+                AddChild(m);
+                ModelKit.FixMaterials(m);
+            }
+            else AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.25f, Height = 0.5f }, Position = new Vector3(0, 0.25f, 0) });
+            AddChild(new Label3D
+            {
+                Text = n.Def.Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 26, PixelSize = 0.006f, OutlineSize = 6,
+                Position = new Vector3(0, 1.0f, 0), Modulate = new Color(0.7f, 1f, 0.6f), VisibilityRangeEnd = 12f,
+            });
+        }
+    }
 }

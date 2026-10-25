@@ -43,6 +43,10 @@ namespace LaxeLore.Core.World
             ("/monstro", "<id ou nome> [qtd]", "cria monstros perto de você"),
             ("/matar", "[raio]", "derrota o alvo, ou todos os monstros no raio (padrão 10 m)"),
             ("/limpar", "", "esvazia o inventário"),
+            ("/barra", "[0-5]", "acende lâmpadas da barra de combate (padrão: 5)"),
+            ("/tecnicas", "", "aprende todas as técnicas do Artesão (decompor, juntar e desfazer pó)"),
+            ("/materiais", "[qtd]", "ganha materiais de criação e de refino (padrão: 20 de cada)"),
+            ("/consertar", "", "conserta todo o equipamento de graça"),
         };
 
         public bool GmInvisible;
@@ -317,6 +321,44 @@ namespace LaxeLore.Core.World
                     o.Add($"{list.Count} monstro(s) derrotado(s).");
                     break;
                 }
+
+                case "/barra":
+                {
+                    int n = parts.Length > 1 && int.TryParse(parts[1], out var bn) ? Math.Clamp(bn, 0, 5) : 5;
+                    p.Gauge = n * GaugePerLamp;
+                    Emit(EvType.Gauge, p.Id, value: p.Lamps);
+                    o.Add($"Barra de combate: {n} lâmpadas.");
+                    break;
+                }
+
+                case "/tecnicas":
+                    foreach (var r in Db.Recipes.Values.Where(r => r.IsTechnique)) c.CraftTechs.Add(r.Id);
+                    o.Add("Técnicas do Artesão aprendidas.");
+                    break;
+
+                case "/materiais":
+                {
+                    int q = parts.Length > 1 && int.TryParse(parts[1], out var mq) ? Math.Clamp(mq, 1, 250) : 20;
+                    var ids = Db.Items.Keys.Where(k => k.StartsWith("531") || k.StartsWith("5151") || k.StartsWith("314")).OrderBy(k => k).ToList();
+                    int given = 0;
+                    foreach (var id in ids)
+                        for (int k = 0; k < q; k++) { if (c.Give(Db, id) != "") break; given++; }
+                    Emit(EvType.Inventory, p.Id);
+                    o.Add($"Ganhou {given} materiais ({ids.Count} tipos; o inventário pode ter enchido).");
+                    break;
+                }
+
+                case "/consertar":
+                    foreach (var slot in c.Equip.Keys.ToList())
+                    {
+                        var (_, max) = LaxeLore.Core.Rules.ItemRef.Durability(Db, c.Equip[slot]);
+                        if (max > 0) c.Equip[slot] = LaxeLore.Core.Rules.ItemRef.WithDurability(Db, c.Equip[slot], max);
+                        Emit(EvType.Durability, p.Id, text: slot, value: 0);
+                    }
+                    Recalc(p);
+                    Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);
+                    o.Add("Equipamento consertado.");
+                    break;
 
                 case "/limpar":
                     c.Inventory.Clear();

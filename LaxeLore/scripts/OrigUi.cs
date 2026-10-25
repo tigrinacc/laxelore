@@ -51,7 +51,11 @@ namespace LaxeLore
                 foreach (var kv in J.Obj(CoreJson.Parse(FileAccess.GetFileAsString("res://data/ui_strings_pt.json")), "") ?? AsObj(CoreJson.Parse(FileAccess.GetFileAsString("res://data/ui_strings_pt.json"))))
                     strings[kv.Key] = kv.Value as string ?? "";
             if (!FileAccess.FileExists("res://data/ui.json")) { GD.PushWarning("data/ui.json não existe (rode tools/build_ui.py)"); return; }
-            var root = CoreJson.Parse(FileAccess.GetFileAsString("res://data/ui.json"));
+            // ui.json: interface de 2007 (base); ui2008.json: só as janelas novas do cliente de 2008 (ids +100000)
+            foreach (var file in new[] { "res://data/ui.json", "res://data/ui2008.json" })
+            {
+            if (!FileAccess.FileExists(file)) continue;
+            var root = CoreJson.Parse(FileAccess.GetFileAsString(file));
             foreach (var o in J.Arr(root, "controls"))
             {
                 var d = new UiDef
@@ -76,6 +80,7 @@ namespace LaxeLore
                 d.Outline = ReadColor(J.Arr(o, "outline"), new Color(0, 0, 0, 0));
                 byId[d.Id] = d;
                 if (!byName.ContainsKey(d.Name)) byName[d.Name] = d;
+            }
             }
         }
 
@@ -117,7 +122,8 @@ namespace LaxeLore
         {
             if (string.IsNullOrEmpty(file)) return null;
             if (texCache.TryGetValue(file, out var t)) return t;
-            string p = $"res://assets/ui/orig/{System.IO.Path.GetFileNameWithoutExtension(file)}.png";
+            string dir = System.IO.Path.GetDirectoryName(file)?.Replace('\\', '/') ?? "";
+            string p = $"res://assets/ui/orig/{(dir == "" ? "" : dir + "/")}{System.IO.Path.GetFileNameWithoutExtension(file)}.png";
             t = ResourceLoader.Exists(p) ? GD.Load<Texture2D>(p) : null;
             texCache[file] = t;
             return t;

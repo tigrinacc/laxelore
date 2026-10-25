@@ -101,6 +101,10 @@ namespace LaxeLore
             BuildPortal();
             BuildNpcMode();
             BuildQuests();
+            BuildCraft();
+            BuildAging();
+            BuildWear();
+            BuildGauge();
             BuildSettings();
             BuildHelp();
             WireCloseButtons();
@@ -211,7 +215,7 @@ namespace LaxeLore
 
         void AfterWindowChange()
         {
-            if (!ShopWin.Visible && !WarehouseWin.Visible && !MasterWin.Visible && !TravelWin.Visible && !NpcWin.Visible) OpenNpc = null;
+            if (!ShopWin.Visible && !WarehouseWin.Visible && !MasterWin.Visible && !TravelWin.Visible && !NpcWin.Visible && !CraftOpen && !AgingOpen) OpenNpc = null;
             if (InvWin.Visible) RefreshInventory();
         }
 
@@ -220,7 +224,7 @@ namespace LaxeLore
             var mp = root.GetViewport().GetMousePosition();
             var hover = root.GetViewport().GuiGetHoveredControl();
             if (hover != null && hover.MouseFilter != Control.MouseFilterEnum.Ignore && hover.IsVisibleInTree()) return true;
-            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin })
+            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin })
                 if (w != null && w.Visible && w.GetGlobalRect().HasPoint(mp) && w != NpcWin) return true;
             return false;
         }
@@ -635,7 +639,7 @@ namespace LaxeLore
             if (chatEdit != null && chatEdit.HasFocus()) { chatEdit.ReleaseFocus(); return; }
             bool any = NpcWin.Visible || ShopWin.Visible || WarehouseWin.Visible || MasterWin.Visible || TravelWin.Visible
                        || InvWin.Visible || CharWin.Visible || MapWin.Visible || SettingsWin.Visible || HelpWin.Visible || SystemWin.Visible
-                       || (QuestWin?.Visible ?? false);
+                       || (QuestWin?.Visible ?? false) || CraftOpen || AgingOpen;
             if (any) CloseAll();
             else { SystemWin.Visible = true; SystemWin.MoveToFront(); }
         }
@@ -1013,6 +1017,8 @@ namespace LaxeLore
         void BagAction(int i)
         {
             if (i >= C.Inventory.Count) return;
+            if (CraftBagAction(i)) return;
+            if (AgingBagAction(i)) return;
             if (ShopOpen) { Sim.CmdSell(i); return; }
             if (WarehouseOpen) { Sim.CmdStore(i); return; }
             var it = Db.Item(C.Inventory[i]);
@@ -1031,6 +1037,9 @@ namespace LaxeLore
             RefreshFace();
             if (InvWin.Visible) RefreshInvWindow();
             if (ShopWin.Visible) RefreshShop();
+            if (CraftOpen) RefreshCraft();
+            if (AgingOpen) RefreshAging();
+            RefreshWear();
             if (WarehouseWin.Visible) RefreshWarehouse();
             if (MasterWin.Visible) RefreshMaster();
             if (CharWin.Visible) RefreshInfo();
@@ -1044,7 +1053,9 @@ namespace LaxeLore
                 C.Equip.TryGetValue(slot, out var id);
                 var it = Db.Item(id);
                 s.Icon = UiKit.ItemIcon(it);
-                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + "\n\n(botão direito: tirar)" : "";
+                s.Badge = RefineBadge(id);
+                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + RefineLine(id) + DurLine(id) + "\n\n(botão direito: tirar)" : "";
+                s.Dim = ItemRef.Broken(Db, id);
                 s.QueueRedraw();
             }
             for (int t = 0; t < 3; t++)
@@ -1054,14 +1065,17 @@ namespace LaxeLore
             {
                 int vi = invTab * 20 + k;
                 var s = bag[k];
-                var it = vi < view.Count ? Db.Item(C.Inventory[view[vi].index]) : null;
-                s.Badge = vi < view.Count && view[vi].count > 1 ? view[vi].count.ToString() : "";
+                string bid = vi < view.Count ? C.Inventory[view[vi].index] : null;
+                var it = Db.Item(bid);
+                s.Badge = vi < view.Count && view[vi].count > 1 ? view[vi].count.ToString() : RefineBadge(bid);
                 s.Icon = UiKit.ItemIcon(it);
                 s.Dim = it != null && it.IsEquip && Formulas.CanEquip(it, C.Level, C.Attrs, C.Class(Db)?.BaseClass ?? 0) != "";
                 string extra = "";
                 if (it != null)
                 {
-                    if (ShopOpen) extra = $"\n\n(botão direito: vender por {C.SellPrice(Db, it.Id)})";
+                    if (CraftOpen && it.IsEquip) extra = "\n\n(botão direito: decompor)";
+                    else if (AgingOpen && (it.IsEquip || it.Id.StartsWith("51510"))) extra = "\n\n(botão direito: pôr no refino)";
+                    else if (ShopOpen) extra = $"\n\n(botão direito: vender por {C.SellPrice(Db, it.Id)})";
                     else if (WarehouseOpen) extra = Warehouse.CanStore(it) ? "\n\n(botão direito: guardar no armazém)" : "\n\n(não pode ir para o armazém)";
                     else if (it.IsPotion) extra = "\n\n(botão direito: usar   Shift+botão direito: pôr na barra)";
                     else if (Db.BookSkill.ContainsKey(it.Id))
@@ -1077,7 +1091,7 @@ namespace LaxeLore
                         if (C.Equip.TryGetValue(it.Slot, out var cur) && Db.Item(cur) is ItemDef ci) extra += "\n\n— Equipado agora —\n" + UiKit.ItemTooltip(ci);
                     }
                 }
-                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + extra : "";
+                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + RefineLine(bid) + DurLine(bid) + extra : "";
                 s.QueueRedraw();
             }
             ui.SetText("INTER_INVEN_MONEY_TEXT", Money(C.Gold));
@@ -1351,6 +1365,9 @@ namespace LaxeLore
             }
             if (d.Role == "travel") npcButtons.AddChild(NpcOption("Viajar de navio", OpenPortal));
             if (d.Role == "warehouse") npcButtons.AddChild(NpcOption("Armazém", OpenWarehouse));
+            if (d.Role == "craft") npcButtons.AddChild(NpcOption("Criar itens", OpenCraft));
+            if (d.Role == "intensify") npcButtons.AddChild(NpcOption("Refinar", OpenAging));
+            AddRepairOption(d);
             NpcWin.Visible = true;
             NpcWin.MoveToFront();
             SetCinema(true);
@@ -1386,6 +1403,8 @@ namespace LaxeLore
             CloseNpcMode();
             OpenNpc = null;
             ShopWin.Visible = MasterWin.Visible = TravelWin.Visible = WarehouseWin.Visible = false;
+            if (CraftWin != null) CraftWin.Visible = false;
+            if (AgingWin != null) AgingWin.Visible = false;
             if (InvWin.Visible) RefreshInventory();
         }
 
@@ -1504,6 +1523,7 @@ namespace LaxeLore
             if (W?.Sim?.Player == null) return;
             float dt = (float)delta;
             t += dt;
+            TickCollect(dt);
             var p = Sim.Player;
             var s = p.Sheet;
             ui.SetText("INTER_MAIN_CHAR_NAME", C.Name);

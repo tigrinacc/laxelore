@@ -33,7 +33,7 @@ static class Program
         Check(db.Npcs.Count >= 30, $"NPCs {db.Npcs.Count}");
         Check(db.Npcs.Values.All(n => !string.IsNullOrEmpty(n.Model) && fs.Exists($"assets/npcs/{n.Model}.glb")), "todo NPC tem modelo exportado");
         Check(db.Maps.Values.Count(m => !m.GmOnly) == 6 && db.Maps.Values.Count(m => m.GmOnly) == 7 && db.Ports.Count == 6, $"mapas {db.Maps.Count} (7 só de GM), portos {db.Ports.Count}");
-        Check(db.Genders["man"].Faces.Count == 5 && db.Genders["woman"].Hairs.Count >= 6, "rostos e cabelos dos dois gêneros");
+        Check(db.Genders["man"].Faces.Count == 10 && db.Genders["woman"].Faces.Count == 10 && db.Genders["woman"].Hairs.Count >= 9, "10 rostos (cliente 2008) e 9 cabelos nos dois gêneros");
 
         Console.WriteLine("== criação");
         var c = Character.Create(db, "Teste", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
@@ -492,6 +492,105 @@ static class Program
             cc.Inventory.Clear();
             foreach (var (item, count) in r.Materials) for (int i = 0; i < count; i++) cc.Inventory.Add(item);
             Check(cs.CmdCraft(10101) == "" && cc.Inventory.SequenceEqual(new[] { r.Result }), $"criou {r.Name}");
+        }
+
+        Console.WriteLine("== refinamento e conjuntos (2008)");
+        {
+            Check(db.RefineTypes.Count == 5 && db.RefineMats.Count == 55 && db.ItemSets.Count == 4, $"{db.RefineTypes.Count} tipos de refino, {db.RefineMats.Count} receitas, {db.ItemSets.Count} conjuntos");
+            var md = db.Maps[40006];
+            var rs = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 9);
+            var rc = Character.Create(db, "Refino", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            rc.MapId = 40006; rc.Level = 30; rc.Gold = 100000;
+            rs.AddPlayer(rc);
+            var sword = db.Items.Values.First(i => i.Slot == "weapon" && i.Kind == "one-hand sword" && i.ReqLevel >= 15 && i.ReqLevel <= 25);
+            rc.Inventory.Clear(); rc.Inventory.Add(sword.Id);
+            Check(rs.RefineNext("inv:0", 3).why != "" , "espada não aceita refino de defesa");
+            Check(rs.CmdIntensify("inv:0", 1) != "" && rc.Inventory[0] == sword.Id, "sem pedra não refina");
+            foreach (var (m, n) in db.RefineMats["1:1"]) for (int k = 0; k < n; k++) rc.Inventory.Add(m);
+            Check(rs.CmdIntensify("inv:0", 1, 0.5) == "" && rc.Inventory.Contains(sword.Id + "+1.1") && rc.Inventory.Count == 1, $"refinou: {rc.Inventory[0]}");
+            Check(db.Item(rc.Inventory[0]) == sword, "item refinado continua o mesmo item");
+            rc.Equip.Remove("weapon");
+            rs.CmdUseItem(0);
+            float d1 = rs.Player.Sheet.DmgMax;
+            rc.Equip["weapon"] = sword.Id + "+11.1";
+            rs.CmdUnequip("shield");
+            float d11 = rc.MakeSheet(db).DmgMax;
+            Check(rc.Equip["weapon"].StartsWith(sword.Id) && d11 > d1 + 10, $"+11 dá mais dano: {d1:0} → {d11:0}");
+            // falha volta 1 nível
+            rc.Inventory.Clear(); rc.Inventory.Add(sword.Id + "+5.1");
+            foreach (var (m, n) in db.RefineMats["6:1"]) for (int k = 0; k < n; k++) rc.Inventory.Add(m);
+            Check(rs.CmdIntensify("inv:0", 1, 0.99) == "falhou" && rc.Inventory[0] == sword.Id + "+4.1", "falha: o item cai para +4");
+            // conjunto
+            var set = db.ItemSets[0];
+            rc.Equip.Clear();
+            float hp0 = rc.MakeSheet(db).MaxHp;
+            foreach (var id in set.Items) { var it = db.Item(id); rc.Equip[it.Slot] = id; }
+            float hp1 = rc.MakeSheet(db).MaxHp;
+            rc.Equip.Remove(db.Item(set.Items[0]).Slot);
+            Check(set.Bonus.Count == 3 && hp1 >= hp0 + 30, $"conjunto {set.Name} completo dá HP +30 (sem as peças: {hp0:0}, com: {hp1:0})");
+            Check(Character.FromJson(Json.Parse(Json.Write(new Character { Name = "x", Inventory = { sword.Id + "+7.1" } }.ToJson()))).Inventory[0] == sword.Id + "+7.1", "refino salva no item");
+        }
+
+        Console.WriteLine("== desgaste do equipamento");
+        {
+            var md = db.Maps[40001];
+            var ws = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 4);
+            var wc = Character.Create(db, "Gasto", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            wc.MapId = 40001; wc.Gold = 100000;
+            ws.AddPlayer(wc);
+            var wid = wc.Equip["weapon"];
+            var (cur0, max0) = ItemRef.Durability(db, wid);
+            Check(max0 > 0 && cur0 == max0, $"arma inicial {db.Item(wid).Name}: {cur0}/{max0}");
+            float dmg0 = ws.Player.Sheet.DmgMax;
+            ws.Wear(ws.Player, "weapon", max0 - 1);
+            Check(ItemRef.Durability(db, wc.Equip["weapon"]).cur == 1 && db.Item(wc.Equip["weapon"]) != null, $"desgastou: {wc.Equip["weapon"]}");
+            ws.Wear(ws.Player, "weapon", 5);
+            var bare = new Character { Attrs = wc.Attrs, Level = wc.Level, ClassId = wc.ClassId, Gender = wc.Gender }.MakeSheet(db);
+            Check(ItemRef.Broken(db, wc.Equip["weapon"]) && ws.Player.Sheet.DmgMax == bare.DmgMax, $"arma quebrada vale como mãos vazias (dano {dmg0:0} → {ws.Player.Sheet.DmgMax:0})");
+            int cost = ws.RepairAllCost();
+            Check(cost > 0 && ws.CmdRepairAll() == "" && wc.Equip["weapon"] == wid && ws.Player.Sheet.DmgMax == dmg0, $"conserto por {cost} de ouro volta ao normal");
+            var back = Character.FromJson(Json.Parse(Json.Write(new Character { Name = "y", Equip = { ["weapon"] = wid + "+3.1~7" } }.ToJson())));
+            Check(back.Equip["weapon"] == wid + "+3.1~7" && ItemRef.Parse(back.Equip["weapon"]).level == 3 && ItemRef.Durability(db, back.Equip["weapon"]).cur == 7, "refino e durabilidade salvam juntos");
+        }
+
+        Console.WriteLine("== barra de combate (2008)");
+        {
+            var md = db.Maps[40001];
+            var gs = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 8);
+            var gc = Character.Create(db, "Barra", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            gc.MapId = 40001;
+            gs.AddPlayer(gc);
+            Check(db.Skills.Values.Count(s => s.IsGauge) == 5, "5 skills de barra");
+            Check(gs.CmdSkill(12001, 0) != "", "barra vazia não usa");
+            var mons = gs.Entities.Values.OfType<MonsterEntity>().Take(12).ToList();
+            foreach (var m in mons) { m.Hp = 1; gs.Player.Target = m; typeof(Simulation).GetMethod("KillMonster", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(gs, new object[] { gs.Player, m }); }
+            Check(gs.Player.Lamps >= 2, $"12 monstros: {gs.Player.Lamps} lâmpadas ({gs.Player.Gauge:0} pontos)");
+            int n = gs.Player.Lamps;
+            Check(gs.CmdSkill(12001, 0) == "" && gs.Player.InvincibleT == 5 + 5 * n && gs.Player.Lamps == 0, $"Invencível por {gs.Player.InvincibleT} s gastou as lâmpadas");
+            gs.Player.Gauge = 300;
+            float mv = gs.Player.Sheet.MoveBonusPct;
+            Check(gs.CmdGauge(12002) == "" && gs.Player.Sheet.MoveBonusPct >= mv + 50, $"Velocidade da Luz: movimento +{gs.Player.Sheet.MoveBonusPct - mv:0}");
+            gs.Player.Gauge = 100;
+            Check(gs.CmdGauge(12005) == "" && gs.Player.ExpBonusPct == 150, "Crescimento: EXP +150%");
+        }
+
+        Console.WriteLine("== monstros falando");
+        {
+            var withSpeech = db.Monsters.Values.Count(m => m.Speech.Count > 0);
+            var lines = db.Monsters.Values.SelectMany(m => m.Speech.Values.SelectMany(x => x.lines)).Distinct().ToList();
+            int tr = lines.Count(l => db.Text("ko:" + l, "") != "");
+            Check(withSpeech > 100 && tr == lines.Count, $"{withSpeech} monstros com falas; {tr}/{lines.Count} falas traduzidas");
+            var md = db.Maps[40001];
+            var ss = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 12);
+            var sc = Character.Create(db, "Ouvinte", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            var talker = ss.Entities.Values.OfType<MonsterEntity>().First(m => m.Def.Speech.ContainsKey(0));
+            sc.MapId = 40001; sc.X = talker.X + 3; sc.Z = talker.Z;
+            ss.AddPlayer(sc);
+            ss.GmInvisible = true;
+            ss.Events.Clear();
+            for (int i = 0; i < 30 * 400 && !ss.Events.Any(e => e.Type == EvType.Speech); i++) ss.Tick(1 / 30f);
+            var said = ss.Events.FirstOrDefault(e => e.Type == EvType.Speech);
+            Check(said != null, $"monstro perto falou: {(said != null ? db.Text("ko:" + said.Text, said.Text) : "-")}");
         }
 
         // save de versão antiga (rosto/cabelo/itens/mapa que não existem mais) é consertado

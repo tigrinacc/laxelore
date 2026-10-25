@@ -32,6 +32,10 @@ Código: `core/src/World/GmCommands.cs`. Não há senha nem conta de GM: é um p
 | `/monstro <id ou nome> [qtd]` | cria monstros perto de você (até 30; não renascem) |
 | `/matar [raio]` | derrota o alvo, ou todos os monstros no raio (padrão 10 m) |
 | `/limpar` | esvazia o inventário |
+| `/barra [0-5]` | acende lâmpadas da barra de combate (padrão 5) |
+| `/tecnicas` | aprende as técnicas do Artesão (decompor até o nível 100, juntar e desfazer pó) |
+| `/materiais [qtd]` | ganha materiais de criação, pedras e acessórios de refino (padrão 20 de cada) |
+| `/consertar` | conserta todo o equipamento de graça |
 
 ## Mapas
 

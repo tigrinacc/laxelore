@@ -68,6 +68,8 @@ namespace LaxeLore.Core.Data
         public Dictionary<string, string> Equip = new Dictionary<string, string>();
         public Dictionary<string, string> Roles = new Dictionary<string, string>();
         public Dictionary<string, float> Lengths = new Dictionary<string, float>();
+        /// <summary>Falas (tabela Speech): situação (0 parado, 1 apanhando, 2 atacando, 3 morrendo) → falas em coreano e chance.</summary>
+        public Dictionary<int, (List<string> lines, int chance)> Speech = new Dictionary<int, (List<string>, int)>();
     }
 
     public sealed class SkillLevel
@@ -246,6 +248,11 @@ namespace LaxeLore.Core.Data
             if (fs.Exists("data/quests.json") && J.Obj(Json.Parse(fs.ReadText("data/quests.json")), "quests") is Dictionary<string, object> qs)
                 foreach (var kv in qs) { var q = QuestDef.From(kv.Value); db.Quests[q.Id] = q; }
             db.LoadCraft(fs);
+            if (fs.Exists("data/speech.json"))
+                foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/speech.json")))
+                    if (db.Monsters.TryGetValue(kv.Key, out var md) && kv.Value is Dictionary<string, object> groups)
+                        foreach (var g in groups)
+                            if (int.TryParse(g.Key, out int sit)) md.Speech[sit] = (J.Strs(g.Value, "lines_ko"), J.Int(g.Value, "chance"));
             if (fs.Exists("data/effects.json"))
                 db.EffectIds = ((Dictionary<string, object>)Json.Parse(fs.ReadText("data/effects.json"))).Keys.ToList();
             return db;
@@ -512,7 +519,14 @@ namespace LaxeLore.Core.Data
                 MonsterReward[int.Parse(kv.Key)] = (J.Int(kv.Value, "exp"), J.Int(kv.Value, "gold"));
         }
 
-        public ItemDef Item(string id) => id != null && Items.TryGetValue(id, out var it) ? it : null;
+        /// <summary>Item pelo id; os sufixos de refino e durabilidade ("1111003+5.1~12", ver Rules/ItemRef) são ignorados.</summary>
+        public ItemDef Item(string id)
+        {
+            if (id == null) return null;
+            if (Items.TryGetValue(id, out var it)) return it;
+            int p = id.IndexOfAny(new[] { '+', '~' });
+            return p > 0 && Items.TryGetValue(id.Substring(0, p), out it) ? it : null;
+        }
 
         public float AnimLength(string gender, string anim, float def = 1f)
             => AnimLengths.TryGetValue(gender, out var d) && anim != null && d.TryGetValue(anim, out var v) ? v : def;

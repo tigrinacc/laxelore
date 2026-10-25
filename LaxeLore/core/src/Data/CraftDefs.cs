@@ -51,6 +51,10 @@ namespace LaxeLore.Core.Data
     {
         public Dictionary<int, CollectDef> Collects = new Dictionary<int, CollectDef>();
         public Dictionary<int, RecipeDef> Recipes = new Dictionary<int, RecipeDef>();
+        /// <summary>Refinamento (data/intensify.json): tipos, materiais por "nível:tipo" e conjuntos.</summary>
+        public Dictionary<int, LaxeLore.Core.Rules.RefineType> RefineTypes = new Dictionary<int, LaxeLore.Core.Rules.RefineType>();
+        public Dictionary<string, List<(string item, int count)>> RefineMats = new Dictionary<string, List<(string, int)>>();
+        public List<LaxeLore.Core.Rules.ItemSet> ItemSets = new List<LaxeLore.Core.Rules.ItemSet>();
 
         void LoadCraft(IFileSource fs)
         {
@@ -67,6 +71,28 @@ namespace LaxeLore.Core.Data
                 }
             if (fs.Exists("data/crafting.json") && J.Obj(Json.Parse(fs.ReadText("data/crafting.json")), "recipes") is Dictionary<string, object> rs)
                 foreach (var kv in rs) { var r = RecipeDef.From(kv.Value); Recipes[r.Id] = r; }
+            if (fs.Exists("data/intensify.json"))
+            {
+                var root = Json.Parse(fs.ReadText("data/intensify.json"));
+                foreach (var kv in J.Obj(root, "types") ?? new Dictionary<string, object>())
+                {
+                    var t = new LaxeLore.Core.Rules.RefineType { Id = int.Parse(kv.Key), Name = J.Str(kv.Value, "name"), Target = J.Str(kv.Value, "target"), Code = J.Int(kv.Value, "code") };
+                    foreach (var v in J.Obj(kv.Value, "values") ?? new Dictionary<string, object>())
+                    {
+                        var a = J.IntsOf(v.Value);
+                        if (a.Count >= 2) t.Values[int.Parse(v.Key)] = (a[0], a[1]);
+                    }
+                    RefineTypes[t.Id] = t;
+                }
+                foreach (var kv in J.Obj(root, "materials") ?? new Dictionary<string, object>())
+                    RefineMats[kv.Key] = ((List<object>)kv.Value).Select(x => { var l = (List<object>)x; return ((string)l[0], (int)(double)l[1]); }).ToList();
+                foreach (var so in J.Arr(root, "sets") ?? new List<object>())
+                {
+                    var set = new LaxeLore.Core.Rules.ItemSet { Id = J.Int(so, "id"), Name = J.Str(so, "name", J.Str(so, "name_ko")), Items = J.Strs(so, "items") };
+                    foreach (var b in J.Arr(so, "bonus") ?? new List<object>()) set.Bonus.Add((J.Int(b, "pieces"), J.Int(b, "code"), J.Int(b, "value")));
+                    ItemSets.Add(set);
+                }
+            }
         }
 
         /// <summary>Receitas de uma categoria da janela de criação, na ordem do id.</summary>

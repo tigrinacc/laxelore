@@ -310,3 +310,81 @@ namespace LaxeLore.Core.World
         }
     }
 }
+
+namespace LaxeLore.Core.World
+{
+    using LaxeLore.Core.Rules;
+
+    /// <summary>Refinamento (cliente 2008: Intensify). Ver <see cref="Intensify"/>.</summary>
+    public sealed partial class Simulation
+    {
+        /// <summary>Item de inventário ou equipado: "inv:3" ou "equip:weapon".</summary>
+        string RefineRef(string where)
+        {
+            var c = Player.C;
+            if (where.StartsWith("inv:") && int.TryParse(where.Substring(4), out int i) && i >= 0 && i < c.Inventory.Count) return c.Inventory[i];
+            if (where.StartsWith("equip:") && c.Equip.TryGetValue(where.Substring(6), out var e)) return e;
+            return null;
+        }
+
+        void SetRefineRef(string where, string id)
+        {
+            var c = Player.C;
+            if (where.StartsWith("inv:")) c.Inventory[int.Parse(where.Substring(4))] = id;
+            else c.Equip[where.Substring(6)] = id;
+        }
+
+        /// <summary>Materiais, ouro e chance do próximo refino (null = não dá: veja o motivo).</summary>
+        public (List<(string item, int count)> mats, int gold, int chance, string why) RefineNext(string where, int type)
+        {
+            var id = RefineRef(where);
+            var it = Db.Item(id);
+            if (it == null) return (null, 0, 0, "escolha um item");
+            var (_, lv, ty) = Intensify.Parse(id);
+            if (!Intensify.TypesFor(it).Contains(type)) return (null, 0, 0, "esse refino não serve para este item");
+            if (lv > 0 && ty != type) return (null, 0, 0, $"o item já está refinado em {Db.RefineTypes[ty].Name}");
+            if (lv >= Intensify.MaxLevel) return (null, 0, 0, "refino no máximo");
+            int next = lv + 1;
+            if (!Db.RefineMats.TryGetValue($"{next}:{type}", out var mats)) return (null, 0, 0, "sem receita de refino");
+            int gold = Intensify.Gold(next);
+            string why = "";
+            foreach (var (m, n) in mats) if (CountItem(m) < n) { why = $"falta {Db.Item(m)?.Name ?? m} ({CountItem(m)}/{n})"; break; }
+            if (why == "" && Player.C.Gold < gold) why = $"precisa de {gold} de ouro";
+            return (mats, gold, Intensify.Chance[next], why);
+        }
+
+        /// <summary>Tenta refinar. Sucesso: +1. Falha (PROJETO): perde os materiais e o item cai 1 nível.</summary>
+        public string CmdIntensify(string where, int type, double? roll = null)
+        {
+            var p = Player;
+            var (mats, gold, chance, why) = RefineNext(where, type);
+            if (mats == null || why != "") { Emit(EvType.Message, p.Id, text: $"Refino: {why}."); return why == "" ? "não dá" : why; }
+            var id = RefineRef(where);
+            var (bid, lv, _) = Intensify.Parse(id);
+            foreach (var (m, n) in mats) for (int k = 0; k < n; k++) p.C.Inventory.Remove(m);
+            p.C.Gold -= gold;
+            where = RefineRefAfterRemoval(where, id);
+            bool ok = (roll ?? Rng.NextDouble()) * 100 < chance;
+            int nl = ok ? lv + 1 : Math.Max(0, lv - 1);
+            SetRefineRef(where, Intensify.Make(id, nl, type));
+            var name = Db.Item(bid)?.Name;
+            Emit(EvType.Effect, p.Id, fx: ok ? "42108210" : "42103202");
+            Emit(EvType.Message, p.Id, text: ok ? $"Refino com sucesso: {name} +{nl}!" : $"O refino falhou: {name} {(nl > 0 ? "+" + nl : "voltou ao normal")}.");
+            Emit(EvType.Craft, p.Id, value: ok ? 1 : 0);
+            Recalc(p);
+            Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);
+            return ok ? "" : "falhou";
+        }
+
+        /// <summary>Tirar materiais do inventário pode mudar o índice do item que está sendo refinado.</summary>
+        string RefineRefAfterRemoval(string where, string id)
+        {
+            if (!where.StartsWith("inv:")) return where;
+            int i = int.Parse(where.Substring(4));
+            var inv = Player.C.Inventory;
+            if (i < inv.Count && inv[i] == id) return where;
+            int j = inv.IndexOf(id);
+            return "inv:" + j;
+        }
+    }
+}
