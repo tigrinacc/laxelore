@@ -1,7 +1,7 @@
 [
  {
-  "monster_id": 10230,
-  "name": "Espírito do Vento de Pedra",
+  "monster_id": 510230,
+  "name": "Espírito do Vento de Pedra Espectral",
   "model": "51102300",
   "count": 3,
   "respawn": 30,
@@ -11,8 +11,8 @@
   "z2": -12.0
  },
  {
-  "monster_id": 10231,
-  "name": "Espírito do Vento de Pedra",
+  "monster_id": 510231,
+  "name": "Espírito do Vento de Pedra Espectral",
   "model": "51102300",
   "count": 4,
   "respawn": 30,
@@ -22,8 +22,8 @@
   "z2": -229.0
  },
  {
-  "monster_id": 10290,
-  "name": "Planta Espiritual",
+  "monster_id": 510290,
+  "name": "Planta Espiritual Espectral",
   "model": "51102900",
   "count": 3,
   "respawn": 30,
@@ -33,8 +33,8 @@
   "z2": -117.0
  },
  {
-  "monster_id": 10292,
-  "name": "Planta Espiritual",
+  "monster_id": 510292,
+  "name": "Planta Espiritual Espectral",
   "model": "51102900",
   "count": 5,
   "respawn": 30,
@@ -44,8 +44,8 @@
   "z2": -171.0
  },
  {
-  "monster_id": 10230,
-  "name": "Espírito do Vento de Pedra",
+  "monster_id": 510230,
+  "name": "Espírito do Vento de Pedra Espectral",
   "model": "51102300",
   "count": 4,
   "respawn": 30,
@@ -55,8 +55,8 @@
   "z2": -74.0
  },
  {
-  "monster_id": 10231,
-  "name": "Espírito do Vento de Pedra",
+  "monster_id": 510231,
+  "name": "Espírito do Vento de Pedra Espectral",
   "model": "51102300",
   "count": 4,
   "respawn": 30,
@@ -66,8 +66,8 @@
   "z2": -171.0
  },
  {
-  "monster_id": 10290,
-  "name": "Planta Espiritual",
+  "monster_id": 510290,
+  "name": "Planta Espiritual Espectral",
   "model": "51102900",
   "count": 5,
   "respawn": 30,
@@ -77,8 +77,8 @@
   "z2": -45.0
  },
  {
-  "monster_id": 10292,
-  "name": "Planta Espiritual",
+  "monster_id": 510292,
+  "name": "Planta Espiritual Espectral",
   "model": "51102900",
   "count": 3,
   "respawn": 30,
@@ -88,8 +88,8 @@
   "z2": -106.0
  },
  {
-  "monster_id": 10230,
-  "name": "Espírito do Vento de Pedra",
+  "monster_id": 510230,
+  "name": "Espírito do Vento de Pedra Espectral",
   "model": "51102300",
   "count": 5,
   "respawn": 30,

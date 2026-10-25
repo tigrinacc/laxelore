@@ -1,7 +1,7 @@
 [
  {
-  "monster_id": 10213,
-  "name": "Esqueleto Frade",
+  "monster_id": 410213,
+  "name": "Esqueleto Frade Sepulcral",
   "model": "51102100",
   "count": 4,
   "respawn": 30,
@@ -11,8 +11,8 @@
   "z2": -906.0
  },
  {
-  "monster_id": 10214,
-  "name": "Esqueleto Soldado",
+  "monster_id": 410214,
+  "name": "Esqueleto Soldado Sepulcral",
   "model": "51102110",
   "count": 5,
   "respawn": 30,
@@ -22,8 +22,8 @@
   "z2": -248.0
  },
  {
-  "monster_id": 10215,
-  "name": "Esqueleto Cabalista",
+  "monster_id": 410215,
+  "name": "Esqueleto Cabalista Sepulcral",
   "model": "51102120",
   "count": 4,
   "respawn": 30,
@@ -33,8 +33,8 @@
   "z2": -521.0
  },
  {
-  "monster_id": 10250,
-  "name": "Mimesis Lutador",
+  "monster_id": 410250,
+  "name": "Mimesis Lutador Sepulcral",
   "model": "51102500",
   "count": 4,
   "respawn": 30,
@@ -44,8 +44,8 @@
   "z2": -609.0
  },
  {
-  "monster_id": 10251,
-  "name": "Mimesis Caçador",
+  "monster_id": 410251,
+  "name": "Mimesis Caçador Sepulcral",
   "model": "51102510",
   "count": 3,
   "respawn": 30,
@@ -55,8 +55,8 @@
   "z2": -690.0
  },
  {
-  "monster_id": 10252,
-  "name": "Mimesis Mago",
+  "monster_id": 410252,
+  "name": "Mimesis Mago Sepulcral",
   "model": "51102520",
   "count": 3,
   "respawn": 30,
@@ -66,8 +66,8 @@
   "z2": -263.0
  },
  {
-  "monster_id": 10253,
-  "name": "Mimesis Lutador",
+  "monster_id": 410253,
+  "name": "Mimesis Lutador Sepulcral",
   "model": "51102500",
   "count": 3,
   "respawn": 30,
@@ -77,8 +77,8 @@
   "z2": -442.0
  },
  {
-  "monster_id": 10254,
-  "name": "Mimesis Caçador",
+  "monster_id": 410254,
+  "name": "Mimesis Caçador Sepulcral",
   "model": "51102510",
   "count": 4,
   "respawn": 30,
@@ -88,8 +88,8 @@
   "z2": -795.0
  },
  {
-  "monster_id": 10255,
-  "name": "Mimesis Mago",
+  "monster_id": 410255,
+  "name": "Mimesis Mago Sepulcral",
   "model": "51102520",
   "count": 4,
   "respawn": 30,
@@ -99,8 +99,8 @@
   "z2": -386.0
  },
  {
-  "monster_id": 10213,
-  "name": "Esqueleto Frade",
+  "monster_id": 410213,
+  "name": "Esqueleto Frade Sepulcral",
   "model": "51102100",
   "count": 4,
   "respawn": 30,
@@ -110,8 +110,8 @@
   "z2": -776.0
  },
  {
-  "monster_id": 10214,
-  "name": "Esqueleto Soldado",
+  "monster_id": 410214,
+  "name": "Esqueleto Soldado Sepulcral",
   "model": "51102110",
   "count": 5,
   "respawn": 30,
@@ -121,8 +121,8 @@
   "z2": -400.0
  },
  {
-  "monster_id": 10215,
-  "name": "Esqueleto Cabalista",
+  "monster_id": 410215,
+  "name": "Esqueleto Cabalista Sepulcral",
   "model": "51102120",
   "count": 5,
   "respawn": 30,
@@ -132,8 +132,8 @@
   "z2": -575.0
  },
  {
-  "monster_id": 10250,
-  "name": "Mimesis Lutador",
+  "monster_id": 410250,
+  "name": "Mimesis Lutador Sepulcral",
   "model": "51102500",
   "count": 4,
   "respawn": 30,
@@ -143,8 +143,8 @@
   "z2": -794.0
  },
  {
-  "monster_id": 10251,
-  "name": "Mimesis Caçador",
+  "monster_id": 410251,
+  "name": "Mimesis Caçador Sepulcral",
   "model": "51102510",
   "count": 3,
   "respawn": 30,
@@ -154,8 +154,8 @@
   "z2": -639.0
  },
  {
-  "monster_id": 10252,
-  "name": "Mimesis Mago",
+  "monster_id": 410252,
+  "name": "Mimesis Mago Sepulcral",
   "model": "51102520",
   "count": 4,
   "respawn": 30,
@@ -165,8 +165,8 @@
   "z2": -690.0
  },
  {
-  "monster_id": 10253,
-  "name": "Mimesis Lutador",
+  "monster_id": 410253,
+  "name": "Mimesis Lutador Sepulcral",
   "model": "51102500",
   "count": 4,
   "respawn": 30,
@@ -176,8 +176,8 @@
   "z2": -498.0
  },
  {
-  "monster_id": 10254,
-  "name": "Mimesis Caçador",
+  "monster_id": 410254,
+  "name": "Mimesis Caçador Sepulcral",
   "model": "51102510",
   "count": 4,
   "respawn": 30,
@@ -187,8 +187,8 @@
   "z2": -512.0
  },
  {
-  "monster_id": 10255,
-  "name": "Mimesis Mago",
+  "monster_id": 410255,
+  "name": "Mimesis Mago Sepulcral",
   "model": "51102520",
   "count": 4,
   "respawn": 30,
@@ -198,8 +198,8 @@
   "z2": -340.0
  },
  {
-  "monster_id": 10213,
-  "name": "Esqueleto Frade",
+  "monster_id": 410213,
+  "name": "Esqueleto Frade Sepulcral",
   "model": "51102100",
   "count": 5,
   "respawn": 30,
@@ -209,8 +209,8 @@
   "z2": -331.0
  },
  {
-  "monster_id": 10214,
-  "name": "Esqueleto Soldado",
+  "monster_id": 410214,
+  "name": "Esqueleto Soldado Sepulcral",
   "model": "51102110",
   "count": 5,
   "respawn": 30,
@@ -220,8 +220,8 @@
   "z2": -826.0
  },
  {
-  "monster_id": 10215,
-  "name": "Esqueleto Cabalista",
+  "monster_id": 410215,
+  "name": "Esqueleto Cabalista Sepulcral",
   "model": "51102120",
   "count": 3,
   "respawn": 30,
@@ -231,8 +231,8 @@
   "z2": -602.0
  },
  {
-  "monster_id": 10250,
-  "name": "Mimesis Lutador",
+  "monster_id": 410250,
+  "name": "Mimesis Lutador Sepulcral",
   "model": "51102500",
   "count": 3,
   "respawn": 30,
@@ -242,8 +242,8 @@
   "z2": -709.0
  },
  {
-  "monster_id": 10251,
-  "name": "Mimesis Caçador",
+  "monster_id": 410251,
+  "name": "Mimesis Caçador Sepulcral",
   "model": "51102510",
   "count": 3,
   "respawn": 30,
@@ -253,8 +253,8 @@
   "z2": -443.0
  },
  {
-  "monster_id": 10252,
-  "name": "Mimesis Mago",
+  "monster_id": 410252,
+  "name": "Mimesis Mago Sepulcral",
   "model": "51102520",
   "count": 4,
   "respawn": 30,
@@ -264,8 +264,8 @@
   "z2": -616.0
  },
  {
-  "monster_id": 10253,
-  "name": "Mimesis Lutador",
+  "monster_id": 410253,
+  "name": "Mimesis Lutador Sepulcral",
   "model": "51102500",
   "count": 3,
   "respawn": 30,
@@ -275,8 +275,8 @@
   "z2": -752.0
  },
  {
-  "monster_id": 10254,
-  "name": "Mimesis Caçador",
+  "monster_id": 410254,
+  "name": "Mimesis Caçador Sepulcral",
   "model": "51102510",
   "count": 3,
   "respawn": 30,
@@ -286,8 +286,8 @@
   "z2": -430.0
  },
  {
-  "monster_id": 10255,
-  "name": "Mimesis Mago",
+  "monster_id": 410255,
+  "name": "Mimesis Mago Sepulcral",
   "model": "51102520",
   "count": 4,
   "respawn": 30,
@@ -297,8 +297,8 @@
   "z2": -647.0
  },
  {
-  "monster_id": 10213,
-  "name": "Esqueleto Frade",
+  "monster_id": 410213,
+  "name": "Esqueleto Frade Sepulcral",
   "model": "51102100",
   "count": 5,
   "respawn": 30,

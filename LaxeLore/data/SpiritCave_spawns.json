@@ -1,7 +1,7 @@
 [
  {
-  "monster_id": 10291,
-  "name": "Bordo Espiritual",
+  "monster_id": 610291,
+  "name": "Bordo Espiritual Espectral",
   "model": "51102910",
   "count": 4,
   "respawn": 30,
@@ -11,8 +11,8 @@
   "z2": -12.0
  },
  {
-  "monster_id": 10293,
-  "name": "Bordo Espiritual",
+  "monster_id": 610293,
+  "name": "Bordo Espiritual Espectral",
   "model": "51102910",
   "count": 3,
   "respawn": 30,
@@ -22,8 +22,8 @@
   "z2": -229.0
  },
  {
-  "monster_id": 10140,
-  "name": "Slime",
+  "monster_id": 610140,
+  "name": "Slime Espectral",
   "model": "51101400",
   "count": 5,
   "respawn": 30,
@@ -33,8 +33,8 @@
   "z2": -117.0
  },
  {
-  "monster_id": 10142,
-  "name": "Slime",
+  "monster_id": 610142,
+  "name": "Slime Espectral",
   "model": "51101400",
   "count": 3,
   "respawn": 30,
@@ -44,8 +44,8 @@
   "z2": -171.0
  },
  {
-  "monster_id": 10240,
-  "name": "Gremlin Ladrão",
+  "monster_id": 610240,
+  "name": "Gremlin Ladrão Espectral",
   "model": "51102400",
   "count": 5,
   "respawn": 30,
@@ -55,8 +55,8 @@
   "z2": -74.0
  },
  {
-  "monster_id": 10241,
-  "name": "Gremlin Lutador",
+  "monster_id": 610241,
+  "name": "Gremlin Lutador Espectral",
   "model": "51102410",
   "count": 4,
   "respawn": 30,
@@ -66,8 +66,8 @@
   "z2": -171.0
  },
  {
-  "monster_id": 10242,
-  "name": "Gremlin Mago",
+  "monster_id": 610242,
+  "name": "Gremlin Mago Espectral",
   "model": "51102420",
   "count": 3,
   "respawn": 30,
@@ -77,8 +77,8 @@
   "z2": -45.0
  },
  {
-  "monster_id": 10291,
-  "name": "Bordo Espiritual",
+  "monster_id": 610291,
+  "name": "Bordo Espiritual Espectral",
   "model": "51102910",
   "count": 4,
   "respawn": 30,
@@ -88,8 +88,8 @@
   "z2": -106.0
  },
  {
-  "monster_id": 10293,
-  "name": "Bordo Espiritual",
+  "monster_id": 610293,
+  "name": "Bordo Espiritual Espectral",
   "model": "51102910",
   "count": 3,
   "respawn": 30,
@@ -99,8 +99,8 @@
   "z2": -139.0
  },
  {
-  "monster_id": 10140,
-  "name": "Slime",
+  "monster_id": 610140,
+  "name": "Slime Espectral",
   "model": "51101400",
   "count": 5,
   "respawn": 30,

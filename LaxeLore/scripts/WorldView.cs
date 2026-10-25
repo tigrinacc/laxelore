@@ -353,6 +353,7 @@ namespace LaxeLore
                     AddChild(av);
                     av.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
                     av.Load($"res://assets/monsters/{m.Def.Model}.glb", m.Def.Scale, m.Def.Ground);
+                    if (m.Def.Tint != null) ModelKit.Tint(av.Model, m.Def.Tint, 0.25f);   // elite (PROJETO)
                     v = av;
                     break;
                 }

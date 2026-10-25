@@ -65,6 +65,14 @@ namespace LaxeLore
                 }
                 if (id == "" && g.Body.TryGetValue(slot, out var def)) id = def;
                 SetPart(slot, id);
+                // armaduras acima do nível 40 (PROJETO): a mesma peça tingida com a cor do nível
+                float[] tint = c.Equip.TryGetValue(slot, out var tid) ? db.Item(tid)?.Tint : null;
+                foreach (var mi in parts[slot])
+                {
+                    if (!IsInstanceValid(mi) || mi.Mesh == null) continue;
+                    for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++) mi.SetSurfaceOverrideMaterial(i, null);
+                    if (tint != null) ModelKit.Tint(mi, tint, 0.15f);
+                }
             }
             foreach (var a in attachments) if (IsInstanceValid(a)) a.QueueFree();
             attachments.Clear();
@@ -75,6 +83,7 @@ namespace LaxeLore
                 if (m == null) continue;
                 var holder = ModelKit.Attach(Model, BoneOverride.TryGetValue(it.Bone, out var b) ? b : it.Bone, m);
                 attachments.Add(holder is BoneAttachment3D ? holder : m);
+                if (it.Tint != null) ModelKit.Tint(m, it.Tint, 0.4f);   // itens acima do nível 40 (PROJETO)
             }
             Ground();
         }

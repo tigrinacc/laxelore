@@ -11455,6 +11455,14 @@
       199
      ],
      "angle": 0.0
+    },
+    {
+     "npc": 49901,
+     "cell": [
+      44,
+      276
+     ],
+     "angle": 180.0
     }
    ],
    "collect": [],
@@ -14062,14 +14070,24 @@
    "folder": "Catacomb1",
    "name": "Catacumbas — 1º subsolo",
    "name_ko": "지하묘지 1층",
-   "npcs": [],
+   "npcs": [
+    {
+     "npc": 49901,
+     "cell": [
+      200,
+      273
+     ],
+     "angle": 180.0
+    }
+   ],
    "collect": [],
    "bgm": 34015,
    "gm_only": true,
    "entry": [
     198,
     271
-   ]
+   ],
+   "high_zone": true
   },
   "40005": {
    "id": 40005,
@@ -14077,14 +14095,24 @@
    "folder": "Catacomb2",
    "name": "Catacumbas — 2º subsolo",
    "name_ko": "지하묘지 1층",
-   "npcs": [],
+   "npcs": [
+    {
+     "npc": 49901,
+     "cell": [
+      202,
+      273
+     ],
+     "angle": 180.0
+    }
+   ],
    "collect": [],
    "bgm": 34015,
    "gm_only": true,
    "entry": [
     200,
     271
-   ]
+   ],
+   "high_zone": true
   },
   "40009": {
    "id": 40009,
@@ -14092,14 +14120,24 @@
    "folder": "SpiritPassage",
    "name": "Passagem dos Espíritos",
    "name_ko": "정령의 통로",
-   "npcs": [],
+   "npcs": [
+    {
+     "npc": 49901,
+     "cell": [
+      27,
+      243
+     ],
+     "angle": 180.0
+    }
+   ],
    "collect": [],
    "bgm": 0,
    "gm_only": true,
    "entry": [
     25,
     241
-   ]
+   ],
+   "high_zone": true
   },
   "40010": {
    "id": 40010,
@@ -14107,14 +14145,24 @@
    "folder": "SpiritCave",
    "name": "Caverna Secreta dos Espíritos",
    "name_ko": "정령의 비밀굴",
-   "npcs": [],
+   "npcs": [
+    {
+     "npc": 49901,
+     "cell": [
+      27,
+      243
+     ],
+     "angle": 180.0
+    }
+   ],
    "collect": [],
    "bgm": 0,
    "gm_only": true,
    "entry": [
     25,
     241
-   ]
+   ],
+   "high_zone": true
   },
   "40011": {
    "id": 40011,
@@ -14133,14 +14181,24 @@
    "folder": "EvilPassage",
    "name": "Passagem dos Espíritos Malignos",
    "name_ko": "악령의 통로",
-   "npcs": [],
+   "npcs": [
+    {
+     "npc": 49901,
+     "cell": [
+      27,
+      243
+     ],
+     "angle": 180.0
+    }
+   ],
    "collect": [],
    "bgm": 0,
    "gm_only": true,
    "entry": [
     25,
     241
-   ]
+   ],
+   "high_zone": true
   },
   "50004": {
    "id": 50004,
@@ -14148,14 +14206,66 @@
    "folder": "EvilCave",
    "name": "Caverna Secreta dos Espíritos Malignos",
    "name_ko": "악량의 비밀굴",
-   "npcs": [],
+   "npcs": [
+    {
+     "npc": 49901,
+     "cell": [
+      27,
+      243
+     ],
+     "angle": 180.0
+    }
+   ],
    "collect": [],
    "bgm": 0,
    "gm_only": true,
    "entry": [
     25,
     241
-   ]
+   ],
+   "high_zone": true
   }
- }
+ },
+ "high_zones": [
+  {
+   "map": 50001,
+   "min_level": 40,
+   "name": "Ilha dos Espíritos Malignos"
+  },
+  {
+   "map": 50002,
+   "min_level": 55,
+   "name": "Floresta Canção da Tempestade"
+  },
+  {
+   "map": 40004,
+   "min_level": 70,
+   "name": "Catacumbas — 1º subsolo"
+  },
+  {
+   "map": 40005,
+   "min_level": 78,
+   "name": "Catacumbas — 2º subsolo"
+  },
+  {
+   "map": 40009,
+   "min_level": 86,
+   "name": "Passagem dos Espíritos"
+  },
+  {
+   "map": 40010,
+   "min_level": 90,
+   "name": "Caverna Secreta dos Espíritos"
+  },
+  {
+   "map": 50003,
+   "min_level": 94,
+   "name": "Passagem dos Espíritos Malignos"
+  },
+  {
+   "map": 50004,
+   "min_level": 97,
+   "name": "Caverna Secreta dos Espíritos Malignos"
+  }
+ ]
 }

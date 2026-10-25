@@ -644,5 +644,7 @@
  "ko:죽이고 말꺼야…": "Eu vou te matar…",
  "ko:꼼짝말고… 기다려….": "Não se mexa… espere….",
  "ko:하늘이 참 좋군": "Que céu bonito",
- "ko:휴일에 뭐하지.": "O que eu faço no feriado."
+ "ko:휴일에 뭐하지.": "O que eu faço no feriado.",
+ "npc:49901": "Além do nível 40 há terras que poucos viram: ilhas corrompidas, florestas em tempestade, catacumbas e cavernas cheias de criaturas de elite. Posso levar você até lá.",
+ "role:zones": "Zonas de nível alto"
 }

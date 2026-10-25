@@ -32,7 +32,7 @@ static class Program
         Check(db.Skills.Count > 140, $"skills {db.Skills.Count}");
         Check(db.Npcs.Count >= 30, $"NPCs {db.Npcs.Count}");
         Check(db.Npcs.Values.All(n => !string.IsNullOrEmpty(n.Model) && fs.Exists($"assets/npcs/{n.Model}.glb")), "todo NPC tem modelo exportado");
-        Check(db.Maps.Values.Count(m => !m.GmOnly) == 6 && db.Maps.Values.Count(m => m.GmOnly) == 7 && db.Ports.Count == 6, $"mapas {db.Maps.Count} (7 só de GM), portos {db.Ports.Count}");
+        Check(db.Maps.Values.Count(m => !m.GmOnly) == 12 && db.Maps.Values.Count(m => m.GmOnly) == 1 && db.Ports.Count == 6, $"mapas {db.Maps.Count} (6 zonas de nível alto sem porto, 1 só de GM), portos {db.Ports.Count}");
         Check(db.Genders["man"].Faces.Count == 10 && db.Genders["woman"].Faces.Count == 10 && db.Genders["woman"].Hairs.Count >= 9, "10 rostos (cliente 2008) e 9 cabelos nos dois gêneros");
 
         Console.WriteLine("== criação");
@@ -611,6 +611,67 @@ static class Program
             for (int i = 0; i < 30 * 400 && !ss.Events.Any(e => e.Type == EvType.Speech); i++) ss.Tick(1 / 30f);
             var said = ss.Events.FirstOrDefault(e => e.Type == EvType.Speech);
             Check(said != null, $"monstro perto falou: {(said != null ? db.Text("ko:" + said.Text, said.Text) : "-")}");
+        }
+
+        Console.WriteLine("== nível alto (40 ao 100, PROJETO)");
+        {
+            var hi = db.Items.Values.Where(i => i.ReqLevel > 40 && i.Tint != null).ToList();
+            Check(hi.Count > 600 && hi.Max(i => i.ReqLevel) <= 100 && hi.All(i => i.Icon != "" && File.Exists(Path.Combine(root, $"assets/icons/{i.Icon}.png"))),
+                  $"{hi.Count} itens novos do 41 ao {hi.Max(i => i.ReqLevel)}, todos com ícone");
+            bool mono = true;
+            foreach (var g in db.Items.Values.Where(i => i.IsEquip && i.Id.Length == 7 && i.ReqLevel > 0).GroupBy(i => i.Id.Substring(0, 5)))
+            {
+                var l = g.OrderBy(i => i.ReqLevel).ToList();
+                for (int i = 1; i < l.Count; i++) if (l[i].Tint != null && (l[i].AtkMax < l[i - 1].AtkMax || l[i].Defense < l[i - 1].Defense)) { mono = false; Console.WriteLine($"    {l[i].Id} {l[i].Name} cai"); }
+            }
+            Check(mono, "cada linha só melhora com o nível");
+            Check(db.HighZones.Count == 8 && db.HighZones.All(z => !z.GmOnly && z.Spawns.Count > 0 && z.Spawns.All(s => db.Monsters[s.MonsterId].Elite)),
+                  "8 zonas de nível alto, todas com monstros de elite: " + string.Join(", ", db.HighZones.Select(z => $"{z.Name} {z.MinLevel}+")));
+            var el = db.Monsters.Values.Where(m => m.Elite).ToList();
+            Check(el.Max(m => m.Level) == 100 && el.Min(m => m.Level) == 40 && el.All(m => m.Tint != null && db.Monsters.ContainsKey(m.BaseId)), $"{el.Count} monstros de elite do 40 ao 100");
+            Check(el.Count(m => m.Speech.Count > 0) > 10, "elites herdam as falas do monstro original");
+
+            // equilíbrio: guerreiro FULL do nível N com o melhor equipamento até N contra a elite mais forte perto de N
+            var rng = new Random(5);
+            foreach (int lv in new[] { 40, 60, 80, 100 })
+            {
+                var fc = Character.Create(db, "Teste" + lv, "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+                FullCharacter.Apply(db, fc);
+                fc.Level = lv;
+                fc.Attrs = (int[])db.Classes[1].Attrs.Clone();
+                int pts = (lv - 1) * 5 + 4 * Character.PromotePoints;
+                int[] w = { 4, 2, 2, 1, 1 };
+                for (int i = 0; i < 5; i++) fc.Attrs[i] += pts * w[i] / 10;
+                fc.Equip.Clear();
+                foreach (var id in FullCharacter.BestGear(db, db.Classes[1], lv)) fc.Equip[db.Item(id).Slot] = id;
+                var ps = fc.MakeSheet(db);
+                var foe = db.Monsters.Values.Where(m => (lv == 40 ? !m.Elite : m.Elite) && m.Level <= lv).OrderByDescending(m => m.Level).First();
+                var ms = Formulas.MakeMonster(db, foe, new System.Collections.Generic.Dictionary<string, string>());
+                double pd = 0, md = 0;
+                for (int i = 0; i < 4000; i++) { pd += Formulas.Roll(ps, ms, rng).Damage; md += Formulas.Roll(ms, ps, rng).Damage; }
+                pd /= 4000; md /= 4000;
+                double toKill = ms.MaxHp / Math.Max(0.01, pd), toDie = ps.MaxHp / Math.Max(0.01, md);
+                Console.WriteLine($"    jogador dano {ps.DmgMin:0}-{ps.DmgMax:0} def {ps.Defense:0} abs {ps.Absorb:0} ar {ps.AttackRating:0} dr {ps.DefenseRating:0} | monstro dano {ms.DmgMin:0}-{ms.DmgMax:0} def {ms.Defense:0} abs {ms.Absorb:0} ar {ms.AttackRating:0} dr {ms.DefenseRating:0} | acerto {Formulas.HitChance(ps, ms):0.00}/{Formulas.HitChance(ms, ps):0.00}");
+                Console.WriteLine($"    nv {lv}: {fc.Equip["weapon"]} {db.Item(fc.Equip["weapon"]).Name}, HP {ps.MaxHp:0} vs {foe.Name} nv {foe.Level} HP {ms.MaxHp:0}: mata em {toKill:0.0} golpes, morre em {toDie:0.0}");
+                Check(toKill < 11 && toDie > toKill * 2 && (lv == 40 || toDie < 80), $"nível {lv}: luta equilibrada ({toKill:0.0} golpes para matar, {toDie:0.0} para morrer)");
+            }
+
+            // entrada pelo Guardião dos Abismos
+            var hm = db.Maps[40006];
+            var hs = new Simulation(db, hm, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{hm.Folder}.grid"))), 3);
+            var hc = Character.Create(db, "Viajante", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            hc.MapId = 40006; hs.AddPlayer(hc);
+            Check(hs.Entities.Values.OfType<NpcEntity>().Any(n => n.Def.Id == 49901 && n.Def.Role == "zones"), "Guardião dos Abismos em Mioden");
+            Check(hs.CmdEnterZone(40004) != "" && hc.MapId == 40006, "nível 1 não entra nas Catacumbas");
+            hc.Level = 72;
+            Check(hs.CmdEnterZone(40004) == "" && hc.MapId == 40004 && hs.Events.Any(e => e.Type == EvType.Travel && e.Value == 40004), "nível 72 entra nas Catacumbas");
+            var ss2 = new Simulation(db, db.Maps[40004], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/Catacomb1.grid"))), 4);
+            ss2.AddPlayer(hc);
+            Check(ss2.Entities.Values.OfType<MonsterEntity>().Any() && ss2.Entities.Values.OfType<MonsterEntity>().All(m => m.Def.Elite && m.Def.Level >= 70)
+                  && ss2.Entities.Values.OfType<NpcEntity>().Any(n => n.Def.Id == 49901), "Catacumbas: elites 70+ e o guardião na entrada");
+            Check(ss2.CmdEnterZone(40006) == "" && hc.MapId == 40006, "volta para Mioden");
+            hc.Level = 20; hc.MapId = 40001;
+            Check(hs.CmdTravel(50202) != "", "navio para a Floresta da Tempestade pede nível 55");
         }
 
         // save de versão antiga (rosto/cabelo/itens/mapa que não existem mais) é consertado

@@ -36,6 +36,8 @@ namespace LaxeLore.Core.Data
         /// <summary>Atributos como vêm do ITEM_N: [código StateEffect, 1 = opção em %, valor, 2º valor].</summary>
         public List<int[]> Effects = new List<int[]>();
         public string NameKo = "", DescKo = "", Desc = "";
+        /// <summary>PROJETO (nível alto): cor do modelo e do brilho dos itens novos acima do nível 40.</summary>
+        public float[] Tint;
         public bool IsPotion => Slot == "potion";
         public bool IsEquip => Slot != "" && Slot != "potion";
     }
@@ -70,6 +72,12 @@ namespace LaxeLore.Core.Data
         public Dictionary<string, float> Lengths = new Dictionary<string, float>();
         /// <summary>Falas (tabela Speech): situação (0 parado, 1 apanhando, 2 atacando, 3 morrendo) → falas em coreano e chance.</summary>
         public Dictionary<int, (List<string> lines, int chance)> Speech = new Dictionary<int, (List<string>, int)>();
+        /// <summary>PROJETO (nível alto): versão de elite de outro monstro (id do original), cor do modelo.</summary>
+        public string BaseId = "";
+        public bool Elite;
+        public float[] Tint;
+        /// <summary>PROJETO (elites): multiplicadores do dano e da vida.</summary>
+        public float DmgMult = 1, HpMult = 1;
     }
 
     public sealed class SkillLevel
@@ -156,6 +164,9 @@ namespace LaxeLore.Core.Data
         public bool GmOnly;
         /// <summary>Célula de entrada para o /ir do GM nos mapas sem porto (null = centro da grade).</summary>
         public int[] Entry;
+        /// <summary>PROJETO: zona de nível alto (entrada pelo Guardião dos Abismos) e o nível para entrar.</summary>
+        public bool HighZone;
+        public int MinLevel;
         public List<NpcPlacement> Npcs = new List<NpcPlacement>();
         public PortDef Port;
         public List<SpawnDef> Spawns = new List<SpawnDef>();
@@ -214,6 +225,8 @@ namespace LaxeLore.Core.Data
         public Dictionary<int, NpcDef> Npcs = new Dictionary<int, NpcDef>();
         public Dictionary<int, MapDef> Maps = new Dictionary<int, MapDef>();
         public Dictionary<int, PortDef> Ports = new Dictionary<int, PortDef>();
+        /// <summary>PROJETO: zonas de nível alto em ordem (world.json "high_zones").</summary>
+        public List<MapDef> HighZones = new List<MapDef>();
         public Dictionary<string, GenderDef> Genders = new Dictionary<string, GenderDef>();
         public List<int> CreatableClasses = new List<int>();
         public Dictionary<int, Stance> Stances = new Dictionary<int, Stance>();
@@ -253,6 +266,8 @@ namespace LaxeLore.Core.Data
                     if (db.Monsters.TryGetValue(kv.Key, out var md) && kv.Value is Dictionary<string, object> groups)
                         foreach (var g in groups)
                             if (int.TryParse(g.Key, out int sit)) md.Speech[sit] = (J.Strs(g.Value, "lines_ko"), J.Int(g.Value, "chance"));
+            foreach (var md in db.Monsters.Values)
+                if (md.BaseId != "" && md.Speech.Count == 0 && db.Monsters.TryGetValue(md.BaseId, out var bm)) md.Speech = bm.Speech;
             if (fs.Exists("data/effects.json"))
                 db.EffectIds = ((Dictionary<string, object>)Json.Parse(fs.ReadText("data/effects.json"))).Keys.ToList();
             return db;
@@ -299,6 +314,7 @@ namespace LaxeLore.Core.Data
                 itd.MoveSpeed = J.Int(o, "move_speed"); itd.HpRegen = J.Int(o, "hp_regen"); itd.MpRegen = J.Int(o, "mp_regen");
                 itd.TeleportMap = J.Int(o, "teleport_map"); itd.Stack = Math.Max(1, J.Int(o, "stack", 1));
                 itd.Classes = J.Ints(o, "classes");
+                itd.Tint = Floats(o, "tint");
                 itd.NameKo = J.Str(o, "name_ko"); itd.DescKo = J.Str(o, "desc_ko"); itd.Desc = J.Str(o, "desc_pt");
                 var ef = J.Arr(o, "effects");
                 if (ef != null) foreach (var e in ef) itd.Effects.Add(J.IntsOf(e).ToArray());
@@ -338,6 +354,12 @@ namespace LaxeLore.Core.Data
             }
         }
 
+        static float[] Floats(object o, string key)
+        {
+            var a = J.Arr(o, key);
+            return a != null && a.Count >= 3 ? a.Select(x => (float)(double)x).ToArray() : null;
+        }
+
         void LoadMonsters(object root)
         {
             foreach (var kv in (Dictionary<string, object>)root)
@@ -356,6 +378,8 @@ namespace LaxeLore.Core.Data
                 if (roles != null) foreach (var r in roles) m.Roles[r.Key] = (string)r.Value;
                 var lens = J.Obj(o, "lengths");
                 if (lens != null) foreach (var l in lens) m.Lengths[l.Key] = (float)(double)l.Value;
+                m.BaseId = J.Str(o, "base"); m.Elite = J.Bool(o, "elite"); m.Tint = Floats(o, "tint");
+                m.DmgMult = (float)J.Num(o, "dmg_mult", 1); m.HpMult = (float)J.Num(o, "hp_mult", 1);
                 Monsters[kv.Key] = m;
             }
         }
@@ -443,7 +467,7 @@ namespace LaxeLore.Core.Data
             foreach (var (kv, gmOnly) in all)
             {
                 var o = kv.Value;
-                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name"), Bgm = J.Int(o, "bgm"), GmOnly = gmOnly, Entry = J.Ints(o, "entry") is var en && en.Count == 2 ? en.ToArray() : null };
+                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name"), Bgm = J.Int(o, "bgm"), GmOnly = gmOnly && !J.Bool(o, "high_zone"), Entry = J.Ints(o, "entry") is var en && en.Count == 2 ? en.ToArray() : null };
                 foreach (var p in J.Arr(o, "npcs"))
                 {
                     var c = J.Ints(p, "cell");
@@ -485,6 +509,8 @@ namespace LaxeLore.Core.Data
                 if (fs.Exists(ep)) m.Env = Json.Parse(fs.ReadText(ep));
                 Maps[m.Id] = m;
             }
+            foreach (var z in J.Arr(root, "high_zones") ?? new List<object>())
+                if (Maps.TryGetValue(J.Int(z, "map"), out var hz)) { hz.HighZone = true; hz.MinLevel = J.Int(z, "min_level"); HighZones.Add(hz); }
         }
 
         void LoadAnims(object root)

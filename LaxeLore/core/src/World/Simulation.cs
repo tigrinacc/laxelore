@@ -488,7 +488,8 @@ namespace LaxeLore.Core.World
         public string CmdTravel(int portId)
         {
             if (!Db.Ports.TryGetValue(portId, out var port)) return "Destino inválido.";
-            if (!Db.Maps.ContainsKey(port.Map)) return "Mapa indisponível.";
+            if (!Db.Maps.TryGetValue(port.Map, out var dest)) return "Mapa indisponível.";
+            if (dest.HighZone && CanEnterZone(dest) is var why && why != "") { Emit(EvType.Message, Player.Id, text: why); return why; }
             var c = Player.C;
             c.MapId = port.Map;
             var cc = Grid.CellCenter(port.ArrivalX, port.ArrivalY);
@@ -1024,6 +1025,7 @@ namespace LaxeLore.Core.World
             float x, z;
             if (Map.Port != null) { var c = Grid.CellCenter(Map.Port.ArrivalX, Map.Port.ArrivalY); x = c.x; z = c.z; }
             else if (Map.GmOnly) { x = p.X; z = p.Z; }
+            else if (Map.Entry != null) { var c = Grid.CellCenter(Map.Entry[0], Map.Entry[1]); x = c.x; z = c.z; }
             else { var cls = p.C.Class(Db); var c = Grid.CellCenter(cls.StartX, cls.StartY); x = c.x; z = c.z; }
             if (Map.Id == p.C.Class(Db)?.StartMap) { var cls = p.C.Class(Db); var c = Grid.CellCenter(cls.StartX, cls.StartY); x = c.x; z = c.z; }
             p.X = x; p.Z = z; p.Y = Grid.HeightAt(x, z);
@@ -1042,7 +1044,7 @@ namespace LaxeLore.Core.World
             var m = new MonsterEntity { Def = def, Zone = s };
             var eq = new Dictionary<string, string>();
             foreach (var kv in def.Equip) if (Db.Items.ContainsKey(kv.Value)) eq[kv.Key] = kv.Value;
-            m.Sheet = Formulas.Make(Db, def.Attrs, def.Level, eq, true);
+            m.Sheet = Formulas.MakeMonster(Db, def, eq);
             m.Radius = Math.Max(0.4f, Math.Min(2.5f, 0.6f * def.Scale));
             PlaceInZone(m);
             Add(m);

@@ -29,8 +29,9 @@ como fonte principal. Ele é bem mais completo que o instalador de 2007 (382 MB)
 | Conteúdo | Situação |
 |---|---|
 | Savana Fértil e Savana Selvagem (mapas 40007/40008) | Estão na tabela `Map`, mas as pastas 10007/10008 não existem |
-| Catacumbas (40004/40005) | Terreno e objetos existem, mas sem `.MON` (sem monstros) e sem entrada conhecida: só pelo comando de GM `/ir` |
-| Passagens e cavernas secretas (40009–40011, 50003–50004) | Só terreno, sem objetos nem monstros: só pelo comando de GM `/ir` |
+| Catacumbas (40004/40005) | Terreno e objetos existem, mas sem `.MON` e sem entrada conhecida. **3.7 (PROJETO):** viraram zonas de nível 70+ e 78+ com elites, entrada pelo Guardião dos Abismos em Mioden |
+| Passagens e cavernas secretas (40009–40011, 50003–50004) | Só terreno. **3.7 (PROJETO):** 40009/40010/50003/50004 viraram zonas de nível 86 a 100 com elites; a 40011 continua só de GM |
+| Conteúdo acima do nível 40 | O cliente de 2008 para no 40 (armas 40, armaduras 39, anéis 46, monstros até 39). **3.7 (PROJETO, `build_highlevel.py`):** 692 itens novos (12 níveis por linha até o 100, números extrapolados, ícone e modelo tingidos), 80 elites (atributos pela estimativa, exp e ouro da tabela `MonsterExp`, dano ×(1 + nível/10) e vida ×0,8), Ilha dos Espíritos Malignos 40+ e Floresta da Tempestade 55+ (o navio pede o nível) |
 | Estatísticas de monstro | O cliente de 2008 não traz `MONSTER_S` completo. 38 monstros usam os atributos do cliente inglês de ago/2008; os outros 108 são ESTIMATIVA pelo nível (`build_2008.py: estimate_attrs`) |
 | Servidor | Não existe. Drops, fórmulas e regras de quest continuam recriados (`docs/FORMULAS.md`) |
 

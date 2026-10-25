@@ -103,6 +103,7 @@ namespace LaxeLore
             BuildQuests();
             BuildCraft();
             BuildAging();
+            BuildZones();
             BuildWear();
             BuildGauge();
             BuildSettings();
@@ -224,7 +225,7 @@ namespace LaxeLore
             var mp = root.GetViewport().GetMousePosition();
             var hover = root.GetViewport().GuiGetHoveredControl();
             if (hover != null && hover.MouseFilter != Control.MouseFilterEnum.Ignore && hover.IsVisibleInTree()) return true;
-            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin })
+            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin, ZonesWin })
                 if (w != null && w.Visible && w.GetGlobalRect().HasPoint(mp) && w != NpcWin) return true;
             return false;
         }
@@ -1367,6 +1368,7 @@ namespace LaxeLore
             if (d.Role == "warehouse") npcButtons.AddChild(NpcOption("Armazém", OpenWarehouse));
             if (d.Role == "craft") npcButtons.AddChild(NpcOption("Criar itens", OpenCraft));
             if (d.Role == "intensify") npcButtons.AddChild(NpcOption("Refinar", OpenAging));
+            if (d.Role == "zones") npcButtons.AddChild(NpcOption(Sim.Map.HighZone ? "Zonas / voltar" : "Zonas de nível alto", OpenZones));
             AddRepairOption(d);
             NpcWin.Visible = true;
             NpcWin.MoveToFront();
@@ -1405,6 +1407,7 @@ namespace LaxeLore
             ShopWin.Visible = MasterWin.Visible = TravelWin.Visible = WarehouseWin.Visible = false;
             if (CraftWin != null) CraftWin.Visible = false;
             if (AgingWin != null) AgingWin.Visible = false;
+            if (ZonesWin != null) ZonesWin.Visible = false;
             if (InvWin.Visible) RefreshInventory();
         }
 

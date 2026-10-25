@@ -82,6 +82,15 @@ namespace LaxeLore.Core.Rules
             }
         }
 
+        /// <summary>Ficha de um monstro (com os multiplicadores das elites, PROJETO).</summary>
+        public static Sheet MakeMonster(GameDb db, MonsterDef def, IDictionary<string, string> equip)
+        {
+            var s = Make(db, def.Attrs, def.Level, equip, true);
+            if (def.DmgMult != 1) { s.DmgMin = (float)Math.Round(s.DmgMin * def.DmgMult); s.DmgMax = (float)Math.Round(s.DmgMax * def.DmgMult); }
+            if (def.HpMult != 1) s.MaxHp = (float)Math.Round(s.MaxHp * def.HpMult);
+            return s;
+        }
+
         public static Sheet Make(GameDb db, int[] a, int level, IDictionary<string, string> equip, bool monster,
                                  float dmgBonusPct = 0, float defBonusPct = 0, float masteryPct = 0,
                                  IEnumerable<int[]> states = null)
@@ -317,7 +326,7 @@ namespace LaxeLore.Core.Rules
             {
                 var pool = new List<string>();
                 foreach (var e in m.Equip.Values)
-                    if (db.Items.TryGetValue(e, out var it) && it.Icon != "") pool.Add(e);
+                    if (db.Items.TryGetValue(e, out var it) && it.Icon != "" && (!m.Elite || it.ReqLevel >= lvl - 6)) pool.Add(e);
                 if (pool.Count == 0)
                     foreach (var it in db.Items.Values)
                     {

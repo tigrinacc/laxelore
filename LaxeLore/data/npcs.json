@@ -5925,5 +5925,28 @@
    "83060228"
   ],
   "ground": 1.096
+ },
+ "49901": {
+  "name": "Darion",
+  "name_ko": "다리온",
+  "title": "Guardião dos Abismos",
+  "title_ko": "심연의 수호자",
+  "base_model": "71411900",
+  "parts": [
+   "72411901",
+   "72411902"
+  ],
+  "icon": 20,
+  "role": "zones",
+  "radius_raw": 65,
+  "speech_ko": [],
+  "model": "41191",
+  "animations": [
+   "83210101",
+   "83210102",
+   "83210103"
+  ],
+  "ground": 1.155,
+  "projeto": "highlevel"
  }
 }

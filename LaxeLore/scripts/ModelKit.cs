@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using Godot;
 
@@ -34,6 +35,37 @@ namespace LaxeLore
                     if (mat.EmissionEnabled && mat.EmissionTexture != null) mat.EmissionEnergyMultiplier = emission;
                     if (mat.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor)
                         mat.AlphaAntialiasingMode = BaseMaterial3D.AlphaAntiAliasing.AlphaToCoverage;
+                }
+            }
+        }
+
+        /// <summary>
+        /// PROJETO (nível alto): tinge o modelo (elites e itens novos acima do 40). Cada malha ganha uma cópia
+        /// do material com a cor multiplicada e um leve brilho da mesma cor; o material original não muda.
+        /// </summary>
+        public static void Tint(Node root, float[] tint, float glow = 0.12f)
+        {
+            if (root == null || tint == null || tint.Length < 3) return;
+            var c = new Color(tint[0], tint[1], tint[2]);
+            var meshes = root.FindChildren("*", "MeshInstance3D", true, false).ToList();
+            if (root is MeshInstance3D self) meshes.Add(self);
+            foreach (var n in meshes)
+            {
+                var mi = (MeshInstance3D)n;
+                if (mi.Mesh == null) continue;
+                for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                {
+                    if ((mi.GetSurfaceOverrideMaterial(i) ?? mi.Mesh.SurfaceGetMaterial(i)) is not StandardMaterial3D mat) continue;
+                    var d = (StandardMaterial3D)mat.Duplicate();
+                    d.AlbedoColor = d.AlbedoColor * c;
+                    if (glow > 0)
+                    {
+                        d.EmissionEnabled = true;
+                        d.Emission = new Color(Mathf.Min(1, c.R * 0.7f), Mathf.Min(1, c.G * 0.7f), Mathf.Min(1, c.B * 0.7f));
+                        d.EmissionEnergyMultiplier = glow;
+                        if (d.EmissionTexture == null && d.AlbedoTexture != null) { d.EmissionTexture = d.AlbedoTexture; d.EmissionOperator = BaseMaterial3D.EmissionOperatorEnum.Multiply; }
+                    }
+                    mi.SetSurfaceOverrideMaterial(i, d);
                 }
             }
         }
