@@ -86,6 +86,20 @@ namespace LaxeLore.Core.World
             return true;
         }
 
+        /// <summary>Célula andável mais perto de (cx, cy) varrendo a grade inteira (para teletransporte).</summary>
+        public (int x, int y) NearestWalkableAnywhere(int cx, int cy)
+        {
+            (int x, int y) best = (-1, -1);
+            long bd = long.MaxValue;
+            for (int y = 0; y < Height; y++)
+                for (int x = 0; x < Width; x++)
+                {
+                    long d = (long)(x - cx) * (x - cx) + (long)(y - cy) * (y - cy);
+                    if (d < bd && WalkableCell(x, y)) { bd = d; best = (x, y); }
+                }
+            return best;
+        }
+
         public (int x, int y) NearestWalkable(int cx, int cy, int radius)
         {
             if (WalkableCell(cx, cy)) return (cx, cy);

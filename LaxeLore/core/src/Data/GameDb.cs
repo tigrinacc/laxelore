@@ -150,6 +150,8 @@ namespace LaxeLore.Core.Data
         public string Folder, Name;
         /// <summary>Música do mapa (tabela Map do cliente 2008, BGM/<id>.mp3).</summary>
         public int Bgm;
+        /// <summary>Mapa sem entrada no jogo (só os comandos de GM levam até ele).</summary>
+        public bool GmOnly;
         public List<NpcPlacement> Npcs = new List<NpcPlacement>();
         public PortDef Port;
         public List<SpawnDef> Spawns = new List<SpawnDef>();
@@ -419,10 +421,14 @@ namespace LaxeLore.Core.Data
                     ArrivalX = arr[0], ArrivalY = arr[1], Destinations = J.Ints(o, "destinations"),
                 };
             }
-            foreach (var kv in J.Obj(root, "maps"))
+            // "gm_maps": mapas do cliente sem entrada no jogo (Catacumbas, passagens, cavernas): só pelo /ir do GM
+            var all = J.Obj(root, "maps").Select(kv => (kv, false)).ToList();
+            var gm = J.Obj(root, "gm_maps");
+            if (gm != null) all.AddRange(gm.Select(kv => (kv, true)));
+            foreach (var (kv, gmOnly) in all)
             {
                 var o = kv.Value;
-                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name"), Bgm = J.Int(o, "bgm") };
+                var m = new MapDef { Id = J.Int(o, "id"), Folder = J.Str(o, "folder"), Name = J.Str(o, "name"), Bgm = J.Int(o, "bgm"), GmOnly = gmOnly };
                 foreach (var p in J.Arr(o, "npcs"))
                 {
                     var c = J.Ints(p, "cell");

@@ -1,0 +1,341 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using LaxeLore.Core.Data;
+using LaxeLore.Core.Model;
+using LaxeLore.Core.Rules;
+
+namespace LaxeLore.Core.World
+{
+    /// <summary>
+    /// Comandos de GM digitados no chat (começam com "/"). Servem para testar e explorar o jogo todo.
+    /// Devolvem as linhas de resposta; quem chama mostra no chat.
+    /// </summary>
+    public sealed partial class Simulation
+    {
+        public static readonly (string cmd, string args, string help)[] GmHelp =
+        {
+            ("/ajuda", "", "esta lista (também /gm)"),
+            ("/mapas", "", "todos os mapas, com o id (os marcados [GM] não têm entrada no jogo)"),
+            ("/ir", "<mapa> [x y]", "vai para um mapa (id ou parte do nome), opcionalmente numa célula"),
+            ("/tp", "<x> <y>", "vai para a célula (x, y) do mapa atual"),
+            ("/pos", "", "mostra o mapa e a célula onde você está"),
+            ("/npcs", "[texto]", "NPCs do mapa atual (com célula)"),
+            ("/npc", "<nome>", "vai até o NPC do mapa atual"),
+            ("/nivel", "<n>", "muda o nível (1-100)"),
+            ("/exp", "<n>", "ganha experiência"),
+            ("/ouro", "<n>", "ganha ouro"),
+            ("/pontos", "<n>", "ganha pontos de atributo"),
+            ("/itens", "<texto>", "procura itens pelo nome (mostra o id)"),
+            ("/item", "<id ou nome> [qtd]", "ganha o item"),
+            ("/skill", "<id ou nome> [nível]", "aprende a skill (padrão: nível máximo)"),
+            ("/skills", "", "aprende todas as skills da sua classe no nível máximo"),
+            ("/classe", "[id ou nome]", "muda de classe (sem argumento: lista as classes)"),
+            ("/evoluir", "", "passa para o próximo estágio da classe (sobe o nível se precisar)"),
+            ("/full", "", "personagem full: último estágio, nível 100, tudo no máximo"),
+            ("/cura", "", "enche HP e MP"),
+            ("/deus", "", "liga/desliga: não leva dano, skills sem MP e sem recarga"),
+            ("/invisivel", "", "liga/desliga: os monstros não veem você"),
+            ("/velocidade", "<x>", "multiplica a velocidade de movimento (1 = normal, até 10)"),
+            ("/monstros", "[texto]", "procura monstros pelo nome (mostra o id e o nível)"),
+            ("/monstro", "<id ou nome> [qtd]", "cria monstros perto de você"),
+            ("/matar", "[raio]", "derrota o alvo, ou todos os monstros no raio (padrão 10 m)"),
+            ("/limpar", "", "esvazia o inventário"),
+        };
+
+        public bool GmInvisible;
+
+        static string Norm(string s)
+        {
+            var d = (s ?? "").ToLowerInvariant().Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder();
+            foreach (var ch in d) if (CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark) sb.Append(ch);
+            return sb.ToString();
+        }
+
+        static int ArgInt(string[] a, int i, int def)
+            => i < a.Length && int.TryParse(a[i], out var v) ? v : def;
+
+        /// <summary>Executa um comando de GM. Devolve as linhas para o chat (vazio se não for comando).</summary>
+        public List<string> CmdGm(string line)
+        {
+            var o = new List<string>();
+            var p = Player;
+            if (p == null || string.IsNullOrWhiteSpace(line) || !line.StartsWith("/")) return o;
+            var parts = line.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            string cmd = Norm(parts[0]);
+            var a = parts.Skip(1).ToArray();
+            string rest = string.Join(" ", a);
+            var c = p.C;
+            switch (cmd)
+            {
+                case "/ajuda": case "/gm": case "/help":
+                    o.Add("Comandos de GM:");
+                    foreach (var (k, args, help) in GmHelp) o.Add($"{k} {args} — {help}".Replace("  ", " "));
+                    break;
+
+                case "/mapas":
+                    foreach (var m in Db.Maps.Values.OrderBy(m => m.GmOnly).ThenBy(m => m.Id))
+                        o.Add($"{m.Id}  {m.Name}{(m.GmOnly ? "  [GM]" : "")}{(m.Id == Map.Id ? "  ← você" : "")}");
+                    break;
+
+                case "/ir":
+                {
+                    if (a.Length == 0) { o.Add("Use: /ir <mapa> [x y]  (veja /mapas)"); break; }
+                    bool hasXY = a.Length >= 3 && int.TryParse(a[a.Length - 2], out _) && int.TryParse(a[a.Length - 1], out _);
+                    string q = hasXY ? string.Join(" ", a.Take(a.Length - 2)) : rest;
+                    var map = int.TryParse(q, out int mid) && Db.Maps.TryGetValue(mid, out var mm) ? mm
+                              : Db.Maps.Values.OrderBy(m => m.Id).FirstOrDefault(m => Norm(m.Name).Contains(Norm(q)) || Norm(m.Folder).Contains(Norm(q)));
+                    if (map == null) { o.Add($"Mapa \"{q}\" não encontrado (veja /mapas)."); break; }
+                    float x = -1, z = 1;
+                    if (hasXY) { var cc = Grid.CellCenter(ArgInt(a, a.Length - 2, 0), ArgInt(a, a.Length - 1, 0)); x = cc.x; z = cc.z; }
+                    else if (map.Port != null) { var cc = Grid.CellCenter(map.Port.ArrivalX, map.Port.ArrivalY); x = cc.x; z = cc.z; }
+                    else if (map.Id == c.Class(Db)?.StartMap) { var cls = c.Class(Db); var cc = Grid.CellCenter(cls.StartX, cls.StartY); x = cc.x; z = cc.z; }
+                    if (map.Id == Map.Id && x >= 0) { Teleport(p, x, z); o.Add($"Teletransportado em {map.Name}."); break; }
+                    c.MapId = map.Id; c.X = x; c.Z = z; c.Hp = p.Hp; c.Mp = p.Mp;
+                    Emit(EvType.Travel, p.Id, value: map.Id);
+                    o.Add($"Indo para {map.Name}...");
+                    break;
+                }
+
+                case "/tp":
+                {
+                    if (a.Length < 2 || !int.TryParse(a[0], out int cx) || !int.TryParse(a[1], out int cy)) { o.Add("Use: /tp <x> <y>"); break; }
+                    var cc = Grid.CellCenter(cx, cy);
+                    if (!Grid.Walkable(cc.x, cc.z))
+                    {
+                        var n = Grid.NearestWalkable(cx, cy, 40);
+                        if (n.x < 0) { o.Add("Não há chão andável perto dessa célula."); break; }
+                        cc = Grid.CellCenter(n.x, n.y); cx = n.x; cy = n.y;
+                    }
+                    Teleport(p, cc.x, cc.z);
+                    o.Add($"Teletransportado para ({cx}, {cy}).");
+                    break;
+                }
+
+                case "/pos":
+                {
+                    var cell = Grid.CellOf(p.X, p.Z);
+                    o.Add($"{Map.Name} ({Map.Id}) — célula {cell.x} {cell.y}, metros {p.X:0.0} {-p.Z:0.0}");
+                    break;
+                }
+
+                case "/npcs":
+                    foreach (var n in Entities.Values.OfType<NpcEntity>().Where(n => rest == "" || Norm(n.Def.Name + " " + n.Def.Title).Contains(Norm(rest))).OrderBy(n => n.Def.Name))
+                    {
+                        var cell = Grid.CellOf(n.X, n.Z);
+                        o.Add($"{n.Def.Name} <{n.Def.Title}>  célula {cell.x} {cell.y}");
+                    }
+                    if (o.Count == 0) o.Add("Nenhum NPC.");
+                    break;
+
+                case "/npc":
+                {
+                    var n = Entities.Values.OfType<NpcEntity>().FirstOrDefault(x => Norm(x.Def.Name + " " + x.Def.Title).Contains(Norm(rest)));
+                    if (n == null || rest == "") { o.Add("NPC não encontrado neste mapa (veja /npcs)."); break; }
+                    Teleport(p, n.X + 1.5f, n.Z + 1.5f);
+                    o.Add($"Ao lado de {n.Def.Name}.");
+                    break;
+                }
+
+                case "/nivel":
+                {
+                    int lv = Math.Max(1, Math.Min(Db.MaxLevel, ArgInt(a, 0, c.Level)));
+                    int diff = lv - c.Level;
+                    if (diff > 0) c.Points += diff * (c.Class(Db)?.PointsPerLevel ?? 5);
+                    c.Level = lv; c.Exp = 0;
+                    Recalc(p); p.Hp = p.Sheet.MaxHp; p.Mp = p.Sheet.MaxMp;
+                    Emit(EvType.LevelUp, p.Id, value: lv, fx: "42108210");
+                    o.Add($"Nível {lv}." + (diff > 0 ? $" (+{diff * (c.Class(Db)?.PointsPerLevel ?? 5)} pontos)" : ""));
+                    break;
+                }
+
+                case "/exp":
+                {
+                    int ups = c.AddExp(Db, ArgInt(a, 0, 0));
+                    if (ups > 0) { Recalc(p); p.Hp = p.Sheet.MaxHp; p.Mp = p.Sheet.MaxMp; Emit(EvType.LevelUp, p.Id, value: c.Level, fx: "42108210"); }
+                    o.Add($"EXP adicionada. Nível {c.Level}.");
+                    break;
+                }
+
+                case "/ouro":
+                    c.Gold += ArgInt(a, 0, 0);
+                    o.Add($"Ouro: {c.Gold}.");
+                    break;
+
+                case "/pontos":
+                    c.Points += ArgInt(a, 0, 0);
+                    o.Add($"Pontos livres: {c.Points} (tecla C).");
+                    break;
+
+                case "/itens":
+                {
+                    if (rest == "") { o.Add("Use: /itens <texto>"); break; }
+                    var found = Db.Items.Values.Where(i => Norm(i.Name).Contains(Norm(rest)) || i.Id == rest).OrderBy(i => i.ReqLevel).ThenBy(i => i.Id).ToList();
+                    foreach (var i in found.Take(25)) o.Add($"{i.Id}  {i.Name}  (nível {i.ReqLevel}, {i.Kind})");
+                    o.Add(found.Count == 0 ? "Nenhum item." : found.Count > 25 ? $"... {found.Count} no total; refine a busca." : $"{found.Count} item(ns).");
+                    break;
+                }
+
+                case "/item":
+                {
+                    if (a.Length == 0) { o.Add("Use: /item <id ou nome> [qtd]"); break; }
+                    int qty = a.Length > 1 && int.TryParse(a[a.Length - 1], out int qn) ? Math.Max(1, Math.Min(60, qn)) : 1;
+                    string q = a.Length > 1 && int.TryParse(a[a.Length - 1], out _) && Db.Item(rest) == null ? string.Join(" ", a.Take(a.Length - 1)) : rest;
+                    var it = Db.Item(q) ?? Db.Items.Values.Where(i => Norm(i.Name) == Norm(q)).FirstOrDefault()
+                             ?? Db.Items.Values.Where(i => Norm(i.Name).Contains(Norm(q))).OrderBy(i => i.Name.Length).FirstOrDefault();
+                    if (it == null) { o.Add($"Item \"{q}\" não encontrado (use /itens)."); break; }
+                    int got = 0;
+                    for (int k = 0; k < qty; k++) if (c.Give(Db, it.Id) == "") got++;
+                    Emit(EvType.Inventory, p.Id);
+                    o.Add(got > 0 ? $"Recebeu {got}× {it.Name} ({it.Id})." : "Inventário cheio.");
+                    break;
+                }
+
+                case "/skill":
+                {
+                    if (a.Length == 0) { o.Add("Use: /skill <id ou nome> [nível]"); break; }
+                    int lvArg = a.Length > 1 && int.TryParse(a[a.Length - 1], out int ln) ? ln : 0;
+                    string q = lvArg > 0 ? string.Join(" ", a.Take(a.Length - 1)) : rest;
+                    var s = int.TryParse(q, out int sid) && Db.Skills.TryGetValue(sid, out var sd) ? sd
+                            : c.AvailableSkills(Db).FirstOrDefault(x => Norm(x.Name).Contains(Norm(q)))
+                              ?? Db.Skills.Values.FirstOrDefault(x => Norm(x.Name).Contains(Norm(q)));
+                    if (s == null) { o.Add($"Skill \"{q}\" não encontrada."); break; }
+                    int lv = lvArg > 0 ? Math.Min(lvArg, s.MaxLevel) : s.MaxLevel;
+                    c.Skills[s.Id] = lv;
+                    if (!s.IsPassive && !c.Hotbar.Contains("skill:" + s.Id))
+                        for (int i = 0; i < Character.HotbarSize; i++) if (string.IsNullOrEmpty(c.Hotbar[i])) { c.Hotbar[i] = "skill:" + s.Id; break; }
+                    Recalc(p);
+                    o.Add($"{s.Name} nível {lv}." + (c.AvailableSkills(Db).Any(x => x.Id == s.Id) ? "" : " (não é da sua classe: pode não funcionar direito)"));
+                    break;
+                }
+
+                case "/skills":
+                {
+                    int n = 0;
+                    foreach (var s in c.AvailableSkills(Db)) { c.Skills[s.Id] = s.MaxLevel; n++; }
+                    Recalc(p);
+                    o.Add($"{n} skills no nível máximo (janela K; arraste para a barra).");
+                    break;
+                }
+
+                case "/classe":
+                {
+                    if (a.Length == 0)
+                    {
+                        foreach (var cl in Db.Classes.Values.OrderBy(x => x.Id)) o.Add($"{cl.Id}  {cl.Name} (estágio {cl.Tier})");
+                        break;
+                    }
+                    var cd = int.TryParse(rest, out int cid) && Db.Classes.TryGetValue(cid, out var cx2) ? cx2
+                             : Db.Classes.Values.FirstOrDefault(x => Norm(x.Name) == Norm(rest)) ?? Db.Classes.Values.FirstOrDefault(x => Norm(x.Name).Contains(Norm(rest)));
+                    if (cd == null) { o.Add("Classe não encontrada (use /classe sem argumento)."); break; }
+                    c.ClassId = cd.Id;
+                    c.Repair(Db);
+                    AfterEquip(p);
+                    o.Add($"Agora é {cd.Name}. As skills que não são da classe nova foram ajustadas.");
+                    break;
+                }
+
+                case "/evoluir":
+                {
+                    var next = c.NextClass(Db);
+                    if (next == null) { o.Add("Já está no último estágio."); break; }
+                    c.Level = Math.Max(c.Level, ClassDef.PromoteLevel(next.Tier));
+                    var why = c.Promote(Db);
+                    Recalc(p);
+                    o.Add(why == "" ? $"Evoluiu para {c.Class(Db).Name} (nível {c.Level})." : why);
+                    break;
+                }
+
+                case "/full":
+                    FullCharacter.Apply(Db, c);
+                    Recalc(p); p.Hp = p.Sheet.MaxHp; p.Mp = p.Sheet.MaxMp;
+                    AfterEquip(p);
+                    Emit(EvType.Inventory, p.Id);
+                    o.Add($"Personagem full: {c.Class(Db).Name}, nível {c.Level}.");
+                    break;
+
+                case "/cura":
+                    if (p.Dead) Revive(p);
+                    p.Hp = p.Sheet.MaxHp; p.Mp = p.Sheet.MaxMp;
+                    o.Add("HP e MP cheios.");
+                    break;
+
+                case "/deus":
+                    p.God = !p.God;
+                    if (p.God) p.Cooldowns.Clear();
+                    o.Add(p.God ? "Modo deus ligado: sem dano, sem custo de MP e sem recarga." : "Modo deus desligado.");
+                    break;
+
+                case "/invisivel":
+                    GmInvisible = !GmInvisible;
+                    p.HiddenT = GmInvisible ? float.MaxValue : 0;
+                    if (GmInvisible) foreach (var m in Entities.Values.OfType<MonsterEntity>()) if (m.State == "chase") m.State = "return";
+                    o.Add(GmInvisible ? "Invisível: os monstros não veem você (atacar não revela)." : "Visível de novo.");
+                    break;
+
+                case "/velocidade":
+                {
+                    float v = a.Length > 0 && float.TryParse(a[0].Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : 1f;
+                    p.GmSpeed = Math.Max(0.2f, Math.Min(10f, v));
+                    o.Add($"Velocidade ×{p.GmSpeed:0.##}.");
+                    break;
+                }
+
+                case "/monstros":
+                {
+                    var found = Db.Monsters.Values.Where(m => rest == "" || Norm(m.Name).Contains(Norm(rest)) || m.Id == rest)
+                                  .OrderBy(m => m.Level).ThenBy(m => m.Id).ToList();
+                    foreach (var m in found.Take(30)) o.Add($"{m.Id}  {m.Name}  (nível {m.Level})");
+                    o.Add(found.Count > 30 ? $"... {found.Count} no total; refine a busca." : $"{found.Count} monstro(s).");
+                    break;
+                }
+
+                case "/monstro":
+                {
+                    if (a.Length == 0) { o.Add("Use: /monstro <id ou nome> [qtd]"); break; }
+                    int qty = a.Length > 1 && int.TryParse(a[a.Length - 1], out int qn) ? Math.Max(1, Math.Min(30, qn)) : 1;
+                    string q = a.Length > 1 && int.TryParse(a[a.Length - 1], out _) ? string.Join(" ", a.Take(a.Length - 1)) : rest;
+                    var def = Db.Monsters.TryGetValue(q, out var md) ? md
+                              : Db.Monsters.Values.Where(m => Norm(m.Name).Contains(Norm(q))).OrderBy(m => m.Level).FirstOrDefault();
+                    if (def == null) { o.Add($"Monstro \"{q}\" não encontrado (use /monstros)."); break; }
+                    var zone = new SpawnDef { MonsterId = def.Id, Count = qty, Respawn = 1000000, X1 = p.X - 3, X2 = p.X + 3, Z1 = p.Z - 3, Z2 = p.Z + 3 };
+                    for (int k = 0; k < qty; k++) SpawnMonster(zone);
+                    o.Add($"{qty}× {def.Name} (nível {def.Level}) criado(s).");
+                    break;
+                }
+
+                case "/matar":
+                {
+                    float r = a.Length > 0 && float.TryParse(a[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var rr) ? rr : 10f;
+                    var list = a.Length == 0 && p.Target is MonsterEntity t && !t.Dead ? new List<MonsterEntity> { t }
+                               : Entities.Values.OfType<MonsterEntity>().Where(m => !m.Dead && m.Dist(p) <= r).ToList();
+                    foreach (var m in list) KillMonster(p, m);
+                    o.Add($"{list.Count} monstro(s) derrotado(s).");
+                    break;
+                }
+
+                case "/limpar":
+                    c.Inventory.Clear();
+                    Emit(EvType.Inventory, p.Id);
+                    o.Add("Inventário vazio.");
+                    break;
+
+                default:
+                    o.Add($"Comando desconhecido: {parts[0]}. Digite /ajuda.");
+                    break;
+            }
+            Emit(EvType.Stats, p.Id);
+            return o;
+        }
+
+        void Teleport(PlayerEntity p, float x, float z)
+        {
+            p.Path.Clear(); p.Target = null; p.PendingSkill = 0;
+            if (p.Action != "dead") p.Action = "idle";
+            p.X = x; p.Z = z; p.Y = Grid.HeightAt(x, z);
+        }
+    }
+}

@@ -64,6 +64,9 @@ namespace LaxeLore.Core.World
         public float Hp, Mp;
         /// <summary>2008: invisível (Shadow Hide: monstros não veem), invencível.</summary>
         public float HiddenT, InvincibleT;
+        /// <summary>Comandos de GM: modo deus (sem dano, MP e recarga) e multiplicador de velocidade.</summary>
+        public bool God;
+        public float GmSpeed = 1f;
         public bool Running = true;
         public List<(float x, float z)> Path = new List<(float, float)>();
         /// <summary>Direção do teclado (WASD), já no espaço do mundo. (0,0) = solto.</summary>
@@ -175,8 +178,10 @@ namespace LaxeLore.Core.World
         {
             if (!Grid.Walkable(c.X, c.Z))
             {
-                var cell = Grid.CellOf(c.X, c.Z);
-                var n = Grid.NearestWalkable(cell.x, cell.y, 12);
+                // X < 0 = "qualquer lugar do mapa" (comando /ir do GM): procura a partir do centro da grade
+                var cell = c.X < 0 ? (x: Grid.Width / 2, y: Grid.Height / 2) : Grid.CellOf(c.X, c.Z);
+                var n = c.X < 0 ? Grid.NearestWalkableAnywhere(cell.x, cell.y) : Grid.NearestWalkable(cell.x, cell.y, 12);
+                if (n.x < 0) n = Grid.NearestWalkableAnywhere(cell.x, cell.y);
                 if (n.x >= 0) { var cc = Grid.CellCenter(n.x, n.y); c.X = cc.x; c.Z = cc.z; }
             }
             var p = new PlayerEntity { C = c, X = c.X, Z = c.Z };
@@ -493,7 +498,8 @@ namespace LaxeLore.Core.World
         void TickPlayer(PlayerEntity p, float dt)
         {
             foreach (var k in p.Cooldowns.Keys.ToList()) p.Cooldowns[k] = Math.Max(0, p.Cooldowns[k] - dt);
-            if (p.HiddenT > 0) { p.HiddenT -= dt; if (p.HiddenT <= 0) Emit(EvType.Message, p.Id, text: "Você voltou a ficar visível."); }
+            if (GmInvisible) p.HiddenT = float.MaxValue;
+            else if (p.HiddenT > 0) { p.HiddenT -= dt; if (p.HiddenT <= 0) Emit(EvType.Message, p.Id, text: "Você voltou a ficar visível."); }
             if (p.InvincibleT > 0) p.InvincibleT -= dt;
             if (p.Buffs.Count > 0 && !p.Dead) TickBuffDrain(p, dt);
             if (p.Buffs.Count > 0)
@@ -608,7 +614,7 @@ namespace LaxeLore.Core.World
             float dx = goal.x - p.X, dz = goal.z - p.Z;
             float d = (float)Math.Sqrt(dx * dx + dz * dz);
             if (d < 0.08f) { p.Path.RemoveAt(0); return; }
-            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f);
+            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f) * p.GmSpeed;
             float step = Math.Min(d, spd * dt);
             float nx = p.X + dx / d * step, nz = p.Z + dz / d * step;
             if (!Grid.Walkable(nx, nz)) { p.Path.Clear(); return; }
@@ -620,7 +626,7 @@ namespace LaxeLore.Core.World
 
         void DirectMove(PlayerEntity p, float dt, Stance st)
         {
-            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f);
+            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f) * p.GmSpeed;
             float sx = p.DirX * spd * dt, sz = p.DirZ * spd * dt;
             float nx = p.X + sx, nz = p.Z + sz;
             // desliza na parede: tenta o movimento inteiro, depois só X, depois só Z
@@ -757,8 +763,7 @@ namespace LaxeLore.Core.World
         void StartSkill(PlayerEntity p, SkillDef s, int lv, Entity target)
         {
             var L = s.At(lv);
-            p.Mp -= L.Mp;
-            p.Cooldowns[s.Id] = Math.Max(1f, L.Cooldown);
+            if (!p.God) { p.Mp -= L.Mp; p.Cooldowns[s.Id] = Math.Max(1f, L.Cooldown); }
             p.CastSkill = s; p.CastLevel = lv;
             p.Target = target;
             var an = AnimFor(p, s);
@@ -937,7 +942,7 @@ namespace LaxeLore.Core.World
 
         void HurtPlayer(PlayerEntity p, HitResult r, MonsterEntity from)
         {
-            if (p.InvincibleT > 0 && r.Hit) r.Damage = 0;
+            if ((p.InvincibleT > 0 || p.God) && r.Hit) r.Damage = 0;
             Events.Add(new SimEvent { Type = EvType.Hit, Entity = from.Id, Target = p.Id, Hit = r, Fx = "42103202" });
             if (!r.Hit || r.Block || p.Dead) return;
             p.HiddenT = 0;
@@ -964,6 +969,7 @@ namespace LaxeLore.Core.World
             p.Hp = p.Sheet.MaxHp; p.Mp = p.Sheet.MaxMp;
             float x, z;
             if (Map.Port != null) { var c = Grid.CellCenter(Map.Port.ArrivalX, Map.Port.ArrivalY); x = c.x; z = c.z; }
+            else if (Map.GmOnly) { x = p.X; z = p.Z; }
             else { var cls = p.C.Class(Db); var c = Grid.CellCenter(cls.StartX, cls.StartY); x = c.x; z = c.z; }
             if (Map.Id == p.C.Class(Db)?.StartMap) { var cls = p.C.Class(Db); var c = Grid.CellCenter(cls.StartX, cls.StartY); x = c.x; z = c.z; }
             p.X = x; p.Z = z; p.Y = Grid.HeightAt(x, z);

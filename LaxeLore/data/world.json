@@ -14055,7 +14055,7 @@
    "extra": true
   }
  },
- "unused_maps": {
+ "gm_maps": {
   "40004": {
    "id": 40004,
    "source": "2008",
@@ -14065,7 +14065,7 @@
    "npcs": [],
    "collect": [],
    "bgm": 34015,
-   "ports": []
+   "gm_only": true
   },
   "40005": {
    "id": 40005,
@@ -14076,7 +14076,7 @@
    "npcs": [],
    "collect": [],
    "bgm": 34015,
-   "ports": []
+   "gm_only": true
   },
   "40009": {
    "id": 40009,
@@ -14087,7 +14087,7 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "ports": []
+   "gm_only": true
   },
   "40010": {
    "id": 40010,
@@ -14098,7 +14098,7 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "ports": []
+   "gm_only": true
   },
   "40011": {
    "id": 40011,
@@ -14109,7 +14109,7 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "ports": []
+   "gm_only": true
   },
   "50003": {
    "id": 50003,
@@ -14120,7 +14120,7 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "ports": []
+   "gm_only": true
   },
   "50004": {
    "id": 50004,
@@ -14131,7 +14131,7 @@
    "npcs": [],
    "collect": [],
    "bgm": 0,
-   "ports": []
+   "gm_only": true
   }
  }
 }

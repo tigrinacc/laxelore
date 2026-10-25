@@ -2,7 +2,7 @@
 
 Este documento descreve o projeto inteiro para quem vai continuar o trabalho, numa conta do Claude ou não: o que já existe, como abrir, como o código está organizado, como os dados foram tirados do jogo original e o que falta.
 
-Versão atual: **Protótipo 3.2** (outubro de 2026) — mundo, itens e skills do cliente de dez/2008.
+Versão atual: **Protótipo 3.3** (outubro de 2026) — mundo, itens e skills do cliente de dez/2008, comandos de GM.
 
 ---
 
@@ -284,6 +284,7 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 | Cliente | `godot --headless -s tests/ClientTest.cs` (cria personagem, luta na Ilha, navio até Mioden, loja, mestre, armazém, sons) |
 | Mapas | `xvfb-run godot --rendering-driver vulkan -s tests/MapTour.cs [-- 40001 40006]`; um ponto: `tests/Spot.cs -- mapa x y` |
 | Skills de todas as classes | `godot --headless -s tests/SkillAnimTest.cs` (cada skill toca animação e efeito) |
+| Comandos de GM (capturas dos mapas só de GM) | `xvfb-run godot --rendering-driver vulkan -s tests/GmShot.cs` |
 | Skills de 2008 (capturas) | `xvfb-run godot --rendering-driver vulkan -s tests/SkillShot.cs` (Ranger evoluído: mestre, livro, janela de skills, combate) |
 | Capturas | `xvfb-run godot --rendering-driver vulkan -s tests/FrontShot.cs`, `HudShot.cs`, `PromoteShot.cs` (saem em `screenshots/`) |
 
@@ -306,5 +307,6 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 | 2.6 | Evolução de classe, CRIAR PERSONAGEM FULL, nível máximo |
 | 2.7 | Apagar personagem consertado; stats do ITEM_S corretos e aplicados; descrições originais das skills traduzidas; texturas das armas Lv08 recuperadas; auto-alvo; levantamento do que falta |
 | 3.0 | **Mundo do cliente 2008**: 6 mapas, 146 monstros, 172 NPCs (guardas patrulhando), portos novos, Mioden, níveis oficiais de evolução, curva de EXP de 2008, minimapas de 2008, monstros desenhados só por perto |
+| 3.3 | **Comandos de GM** no chat (`docs/COMANDOS_GM.md`); 7 mapas sem entrada (Catacumbas, passagens, cavernas) convertidos e acessíveis com `/ir` |
 | 3.2 | **Skills de 2008 (híbrido)**: 86 skills (10 por classe para Fighter, Blade Runner, Ranger, Magician e Priest + 31 passivas) com ícone, animação e efeitos originais; 810 livros ensinam; mestre vende o livro |
 | 3.1 | **Itens de 2008**: 1.915 itens com ícone, modelo e peças dos dois gêneros, efeitos do `ITEM_N`, nível e classe exigidos, 10 lojas originais, equipamento inicial do `CreateCharacter` |

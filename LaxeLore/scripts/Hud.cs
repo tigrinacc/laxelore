@@ -547,6 +547,15 @@ namespace LaxeLore
             chatEdit.Text = "";
             chatEdit.ReleaseFocus();
             if (text == "") return;
+            if (text.StartsWith("/"))
+            {
+                // comandos de GM (lista: /ajuda)
+                AddChat(text, "sys", new Color(1f, 0.8f, 0.3f));
+                foreach (var l in Sim.CmdGm(text)) AddChat(l, "sys", new Color(1f, 0.92f, 0.55f));
+                RefreshHotbar(); RefreshInventory(); RefreshFace();
+                if (CharWin.Visible) RefreshInfo();
+                return;
+            }
             AddChat($"{C.Name}: {text}", "chat", new Color(1, 1, 1));
             W.Bubble(Sim.Player.Id, text);
         }

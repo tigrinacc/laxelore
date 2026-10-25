@@ -454,6 +454,13 @@ def main():
         world["maps"]["50001"]["npcs"].append({"npc": 41190, "cell": [828, 386], "angle": 0.0})
     for wm in world["maps"].values():
         wm["ports"] = [{"portal": int(k), **v} for k, v in world["portals"].items() if v["map"] == wm["id"]]
+    # mapas só de GM (build_gm_maps.py) continuam registrados
+    if os.path.exists(wpath):
+        old_gm = json.load(open(wpath)).get("gm_maps")
+        if old_gm:
+            world["gm_maps"] = old_gm
+            for k in old_gm:
+                world["unused_maps"].pop(k, None)
     json.dump(world, open(wpath, "w"), indent=1, ensure_ascii=False)
 
     # NPCs colocados

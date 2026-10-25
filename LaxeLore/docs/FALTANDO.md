@@ -28,8 +28,8 @@ como fonte principal. Ele é bem mais completo que o instalador de 2007 (382 MB)
 | Conteúdo | Situação |
 |---|---|
 | Savana Fértil e Savana Selvagem (mapas 40007/40008) | Estão na tabela `Map`, mas as pastas 10007/10008 não existem |
-| Catacumbas (40004/40005) | Terreno e objetos existem, mas sem `.MON` (sem monstros) e sem entrada conhecida: convertidas e fora do jogo |
-| Passagens e cavernas secretas (40009–40011, 50003–50004) | Só terreno, sem objetos nem monstros: fora do jogo |
+| Catacumbas (40004/40005) | Terreno e objetos existem, mas sem `.MON` (sem monstros) e sem entrada conhecida: só pelo comando de GM `/ir` |
+| Passagens e cavernas secretas (40009–40011, 50003–50004) | Só terreno, sem objetos nem monstros: só pelo comando de GM `/ir` |
 | Estatísticas de monstro | O cliente de 2008 não traz `MONSTER_S` completo. 38 monstros usam os atributos do cliente inglês de ago/2008; os outros 108 são ESTIMATIVA pelo nível (`build_2008.py: estimate_attrs`) |
 | Servidor | Não existe. Drops, fórmulas e regras de quest continuam recriados (`docs/FORMULAS.md`) |
 

@@ -32,7 +32,7 @@ static class Program
         Check(db.Skills.Count > 140, $"skills {db.Skills.Count}");
         Check(db.Npcs.Count >= 30, $"NPCs {db.Npcs.Count}");
         Check(db.Npcs.Values.All(n => !string.IsNullOrEmpty(n.Model) && fs.Exists($"assets/npcs/{n.Model}.glb")), "todo NPC tem modelo exportado");
-        Check(db.Maps.Count == 6 && db.Ports.Count == 6, $"mapas {db.Maps.Count}, portos {db.Ports.Count}");
+        Check(db.Maps.Values.Count(m => !m.GmOnly) == 6 && db.Maps.Values.Count(m => m.GmOnly) == 7 && db.Ports.Count == 6, $"mapas {db.Maps.Count} (7 só de GM), portos {db.Ports.Count}");
         Check(db.Genders["man"].Faces.Count == 5 && db.Genders["woman"].Hairs.Count >= 6, "rostos e cabelos dos dois gêneros");
 
         Console.WriteLine("== criação");
@@ -322,6 +322,43 @@ static class Program
             sim2.CmdSkill(10209, 0);
             for (int i = 0; i < 80; i++) sim2.Tick(0.05f);
             Check(fp2.Buffs.Any(b => b.SkillId == 10209) && fp2.Sheet.DmgMax > dmgBefore, $"Rage Burn: dano {dmgBefore} → {fp2.Sheet.DmgMax}, HP {hpB:0} → {fp2.Hp:0}");
+        }
+
+        Console.WriteLine("== comandos de GM");
+        {
+            var g = db.Genders["man"];
+            var gc = Character.Create(db, "GM", "man", 1, g.Faces[0], g.Hairs[0]);
+            var gs = new Simulation(db, db.Maps[40001], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpiritIsland.grid"))), 5);
+            gs.AddPlayer(gc);
+            var gp = gs.Player;
+            Check(gs.CmdGm("/ajuda").Count == Simulation.GmHelp.Length + 1, "/ajuda lista os comandos");
+            Check(gs.CmdGm("/mapas").Count == db.Maps.Count, "/mapas lista os 13 mapas");
+            gs.CmdGm("/nivel 50");
+            Check(gc.Level == 50 && gc.Points > 0, "/nivel 50");
+            int invGm = gc.Inventory.Count;
+            gs.CmdGm("/item 5111011 5");
+            gs.CmdGm("/item espada do aprendiz");
+            Check(gc.Inventory.Count == invGm + 6, "/item por id (5 poções) e por nome");
+            gs.CmdGm("/skill smash 4");
+            Check(gc.Skills.TryGetValue(10200, out int smv) && smv == 4, "/skill smash 4");
+            gs.CmdGm("/evoluir");
+            Check(gc.Class(db).Tier == 2, $"/evoluir → {gc.Class(db).Name}");
+            int beforeGm = gs.Entities.Values.OfType<MonsterEntity>().Count();
+            gs.CmdGm("/monstro bring 3");
+            Check(gs.Entities.Values.OfType<MonsterEntity>().Count() == beforeGm + 3, "/monstro bring 3");
+            var killed = gs.CmdGm("/matar 6");
+            Check(killed.Count == 1 && killed[0].StartsWith("") && gs.Entities.Values.OfType<MonsterEntity>().Count(m => !m.Dead && m.Dist(gp) <= 6) == 0, "/matar 6: " + killed[0]);
+            gs.CmdGm("/tp 300 300");
+            var cell = gs.Grid.CellOf(gp.X, gp.Z);
+            Check(Math.Abs(cell.x - 300) < 41 && Math.Abs(cell.y - 300) < 41, $"/tp 300 300 → {cell.x} {cell.y}");
+            gs.CmdGm("/deus");
+            Check(gp.God, "/deus liga");
+            gs.CmdGm("/ir catacumbas");
+            Check(gc.MapId == 40004 && gs.Events.Any(e => e.Type == EvType.Travel), "/ir catacumbas → 40004");
+            // chega na catacumba: AddPlayer acha chão andável
+            var cs = new Simulation(db, db.Maps[40004], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/Catacomb1.grid"))), 5);
+            cs.AddPlayer(gc);
+            Check(cs.Grid.Walkable(cs.Player.X, cs.Player.Z), "chegou num lugar andável da catacumba");
         }
 
         Console.WriteLine("== patrulha de NPC (Mioden)");

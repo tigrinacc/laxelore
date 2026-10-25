@@ -1,4 +1,4 @@
-# LaxeLore — Protótipo 3.2 (Godot 4.4 .NET + núcleo C#)
+# LaxeLore — Protótipo 3.3 (Godot 4.4 .NET + núcleo C#)
 
 ## Como abrir
 1. Instale o **.NET SDK 8** (dotnet.microsoft.com) e o **Godot 4.4.1 .NET** (a versão "Godot Engine - .NET", não a padrão).
@@ -21,6 +21,7 @@
 - **Evolução de classe**: cada uma das 8 classes tem 4 evoluções (Fighter → Mercenary → Berserker → Warrior → Warlord, Knight → Templar → Paladin → Royal Guard → Champion...). Fale com o mestre de skills da sua classe: **Evoluir para...** nos níveis **20, 40, 60 e 80** (tabela `Promotion` do cliente 2008). Cada evolução dá +5 pontos de atributo e libera a próxima camada de skills (camada 3 no 2º estágio, 4 no 3º, 5 no 4º). No original a 1ª evolução era por quest com o mestre em Mioden; a quest ainda não está no jogo. As skills das camadas 3 a 5 sem ícone no cliente original ganham um ícone gerado (dourado, violeta, vermelho).
 - **CRIAR PERSONAGEM FULL** (tela de criação, para testes): a classe escolhida já no último estágio, nível 100, 2 bilhões de ouro, todas as skills no máximo, atributos distribuídos no perfil da classe, o melhor equipamento que tem arte no jogo e poções. Itens de nível mais alto que só existem na tabela (Sword1_11, Bow20, Armor_20...) não têm ícone nem modelo e ficam de fora.
 - **Descrições originais**: as skills mostram a descrição e os efeitos de cada nível do `Skill_SubInfo` do cliente (traduzidos), com o valor do nível atual e do próximo. Os itens mostram a lista de efeitos do `ITEM_N` (atributos, dano, defesa, crítico, regeneração, resistências, valores fixos e %), o nível exigido e as classes. Esses efeitos valem no combate (`docs/FORMULAS.md`).
+- **Comandos de GM** no chat (`/ajuda`): ir para qualquer mapa (inclusive Catacumbas, passagens e cavernas, que não têm entrada no jogo), nível, ouro, itens, skills, classe, evolução, modo deus, invisível, velocidade, criar e derrotar monstros. Lista completa em `docs/COMANDOS_GM.md`.
 - **O que falta** (andamento da migração para 2008 e o que nem o cliente de 2008 traz): `docs/FALTANDO.md`.
 - **Chão e navio**: a altura do chão foi recalculada a partir do terreno 3D (o personagem não afunda mais) e o convés do navio tem saída para o porto em todos os mapas.
 
