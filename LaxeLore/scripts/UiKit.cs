@@ -2,6 +2,7 @@ using System.Linq;
 using System;
 using Godot;
 using LaxeLore.Core.Data;
+using LaxeLore.Core.Rules;
 
 namespace LaxeLore
 {
@@ -222,7 +223,14 @@ namespace LaxeLore
                 if (it.AtkMax > 0) t += $"\nVel. ataque: {it.Speed / 100f:0.0}   Alcance: {it.Range}";
                 foreach (var e in it.Effects)
                 {
-                    if (e.Length < 3 || e[0] == 13200) continue;
+                    if (e.Length < 3) continue;
+                    if (e[0] == 13200)
+                    {
+                        if (db.BookSkill.TryGetValue(it.Id, out var bk) && db.Skills.TryGetValue(bk.skill, out var bs))
+                            t += $"\nEnsina: {bs.Name} nível {bk.level}\nRequer nível {bs.At(bk.level).ReqLevel}" + (bk.level > 1 ? $" e o nível {bk.level - 1} da skill" : "")
+                               + "\n(botão direito: ler)";
+                        continue;
+                    }
                     string name = db.StatNames.TryGetValue(e[0], out var n) ? n : $"Efeito {e[0]}";
                     bool pct = e.Length > 1 && e[1] == 1;
                     int v1 = e[2], v2 = e.Length > 3 ? e[3] : 0;
@@ -298,8 +306,54 @@ namespace LaxeLore
             return r;
         }
 
+        /// <summary>Texto de um efeito de skill de 2008 (state_texts.json).</summary>
+        public static string StateLine(GameDb db, int[] e)
+        {
+            int code = e[0], v1 = e.Length > 2 ? e[2] : 0, v2 = e.Length > 3 ? e[3] : 0, ms = e.Length > 4 ? e[4] : 0;
+            bool pct = e.Length > 1 && e[1] == 1;
+            int shown = code == 10160 ? -v1 : v1;          // 10160 é atraso: negativo = mais rápido
+            string v = (shown >= 0 ? "+" : "") + shown + (pct ? "%" : "");
+            string d = ms > 0 ? $"{ms / 1000f:0.#} s" : "";
+            string tpl = db.StateTexts.TryGetValue(code, out var t) ? t : (db.StatNames.TryGetValue(code, out var n) ? n + " {v}" : $"Efeito {code} {{v}}");
+            string line = tpl.Replace("{v}", v).Replace("{v1}", v1.ToString()).Replace("{v2}", v2.ToString()).Replace("{d}", d);
+            if (ms > 0 && !tpl.Contains("{d}")) line += $" por {d}";
+            return line;
+        }
+
+        static string Skill2008Tooltip(SkillDef s, int level)
+        {
+            var db = Game.I?.Db;
+            int lv = Math.Max(1, level);
+            var L = s.At(lv);
+            string type = s.Type switch
+            {
+                "melee" => "golpe corpo a corpo", "ranged" => "ataque à distância", "magic" => "magia de ataque",
+                "heal" => "cura", "buff" => "fortalecimento", "debuff" => "enfraquecimento", "passive" => "passiva",
+                "gauge" => "barra de combate", _ => s.Type,
+            };
+            string target = s.Target switch { "self" => "si mesmo", "user" => "jogador", "party" => "grupo", "dead" => "jogador caído", _ => "inimigo" };
+            string grp = s.IsPassive ? "comum" : s.Tier >= 2 ? "2º estágio" : "classe";
+            var t = $"{s.Name}  (nível {level}/{s.MaxLevel})\n[{type} · {grp}]";
+            if (s.Desc != "") t += "\n" + s.Desc;
+            if (!s.IsPassive) t += $"\nAlvo: {target}" + (s.Area > 0 ? " (em área)" : "");
+            if (s.WeaponMask != 8191 && s.WeaponMask != 8190 && s.WeaponMask != 0) t += $"\nArmas: {Formulas.WeaponNames(s.WeaponMask)}";
+            if (db != null)
+            {
+                t += "\n\n" + (level <= 0 ? "No nível 1:" : $"Nível {lv}:") + "\n• " + string.Join("\n• ", L.States.Select(e => StateLine(db, e)));
+                if (!s.IsPassive) t += $"\nMP: {L.Mp}   Recarga: {L.Cooldown} s";
+                if (level > 0 && level < s.MaxLevel)
+                {
+                    var nx = s.At(level + 1);
+                    t += $"\n\nPróximo nível ({level + 1}): livro {nx.Price} de ouro, nível {nx.ReqLevel}\n• " + string.Join("\n• ", nx.States.Select(e => StateLine(db, e)));
+                }
+                else if (level <= 0) t += $"\n\nAprende-se com o livro (nível {L.ReqLevel}, {L.Price} de ouro no mestre).";
+            }
+            return t;
+        }
+
         public static string SkillTooltip(SkillDef s, int level)
         {
+            if (s.Is2008) return Skill2008Tooltip(s, level);
             int lv = Math.Max(1, level);
             var L = s.At(lv);
             string type = s.Type switch

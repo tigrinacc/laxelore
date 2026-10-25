@@ -197,6 +197,9 @@ namespace LaxeLore
         }
 
         /// <summary>K abre direto a aba de skills.</summary>
+        /// <summary>Abre uma aba da lista de skills (0 comuns/passivas, 1..5).</summary>
+        public void OpenSkillTab(int k) => infoSkills?.Open(k);
+
         public void ToggleSkills()
         {
             if (CharWin.Visible && infoTab == 1) { CharWin.Visible = false; return; }
@@ -738,7 +741,8 @@ namespace LaxeLore
                     if (b == null) continue;
                     int k = i;
                     tabs.Add(b);
-                    b.Pressed += () => { open = k; chosen = true; Refresh(list, master); };
+                    // clicar de novo na aba aberta passa para a próxima página (6 skills por página)
+                    b.Pressed += () => { page = open == k ? page + 1 : 0; open = k; chosen = true; Refresh(list, master); };
                     foreach (var l in b.FindChildren("*", "Label", true, false).OfType<Label>()) if (l.Name.ToString().Contains("TAB_TEXT")) l.Text = titles[i];
                 }
             }
@@ -778,14 +782,40 @@ namespace LaxeLore
 
             /// <summary>O mestre só tem caixas na 1ª aba; as skills da aba aberta usam essas caixas.</summary>
             bool chosen;
+            int page;
+
+            /// <summary>
+            /// Aba de cada skill. 2007: 0 comuns (e as passivas de 2008), 1..5 camadas.
+            /// Classes de 2008: 0 passivas, 1 skills de classe, 2 skills do 2º estágio.
+            /// </summary>
+            /// <summary>Abre a aba k (para testes e atalhos).</summary>
+            public void Open(int k) { page = open == k ? page + 1 : 0; open = k; chosen = true; Refresh(list, master); }
+
+            static int Group(SkillDef s) => s.Is2008 ? (s.IsPassive ? 0 : Math.Max(1, s.Tier)) : (s.Tier <= 0 || s.ClassId == 0 ? 0 : s.Tier);
+
             public void Refresh(List<SkillDef> skills, bool isMaster)
             {
                 list = skills;
+                bool is2008 = hud.C.Uses2008(hud.Db);
+                string[] titles = is2008
+                    ? new[] { "Passivas", "Skills de classe", "2º estágio", "", "", "" }
+                    : new[] { "Skills comuns", "1ª camada", "2ª camada", "3ª camada", "4ª camada", "5ª camada" };
+                for (int i = 0; i < tabs.Count; i++)
+                {
+                    int cnt = skills.Count(x => Group(x) == i);
+                    int pages = Math.Max(1, (cnt + 5) / 6);
+                    foreach (var l in tabs[i].FindChildren("*", "Label", true, false).OfType<Label>())
+                        if (l.Name.ToString().Contains("TAB_TEXT"))
+                            l.Text = titles[i] + (pages > 1 ? $"  ({(i == open ? page % pages + 1 : 1)}/{pages})" : "");
+                    tabs[i].Visible = titles[i] != "";
+                }
                 if (!chosen)
                 {
-                    // abre a primeira aba que tem skills (a Atalanta não tem "skills comuns")
-                    for (int i = 0; i < 6; i++)
-                        if (skills.Any(s => i == 0 ? s.Tier <= 0 : s.Tier == i)) { open = i; break; }
+                    // abre a primeira aba que tem skills de classe (senão a primeira com alguma skill)
+                    open = 0;
+                    for (int i = 1; i < 6; i++)
+                        if (skills.Any(s => Group(s) == i)) { open = i; break; }
+                    if (!skills.Any(s => Group(s) == open)) open = 0;
                     chosen = true;
                 }
                 // posições das abas: as abaixo da aberta descem o tamanho do conteúdo (6 caixas)
@@ -799,8 +829,9 @@ namespace LaxeLore
                         if (g.GetChildren().Count > 0 && !g.GetChildren().OfType<Control>().Any(x => x.Name.ToString().StartsWith("INTER_NEW_GROUP") && x.GetChildren().OfType<Label>().Any()))
                             g.Visible = i == open || isMaster && i == 0 && open == 0;
                 }
-                var tier = skills.Where(s => (open == 0 ? s.Tier <= 0 || s.ClassId == 0 : s.Tier == open)).OrderBy(s => s.Id).Take(6).ToList();
-                if (open > 0 && tier.Count == 0 && open == 1) tier = skills.Where(s => s.Tier <= 1).Take(6).ToList();
+                var all = skills.Where(s => Group(s) == open).OrderBy(s => s.Is2008 ? 1 : 0).ThenBy(s => s.Id).ToList();
+                int npages = Math.Max(1, (all.Count + 5) / 6);
+                var tier = all.Skip(page % npages * 6).Take(6).ToList();
                 // as caixas ficam na aba 0 (mestre) ou na aba aberta (informações)
                 int boxTab = isMaster ? 0 : open;
                 if (isMaster)
@@ -985,6 +1016,12 @@ namespace LaxeLore
                     if (ShopOpen) extra = $"\n\n(botão direito: vender por {C.SellPrice(Db, it.Id)})";
                     else if (WarehouseOpen) extra = Warehouse.CanStore(it) ? "\n\n(botão direito: guardar no armazém)" : "\n\n(não pode ir para o armazém)";
                     else if (it.IsPotion) extra = "\n\n(botão direito: usar   Shift+botão direito: pôr na barra)";
+                    else if (Db.BookSkill.ContainsKey(it.Id))
+                    {
+                        string why = C.CanRead(Db, it.Id);
+                        extra = why == "" ? "" : $"\n({why})";
+                        s.Dim = why != "";
+                    }
                     else
                     {
                         string why = Formulas.CanEquip(it, C.Level, C.Attrs, C.Class(Db)?.BaseClass ?? 0);
@@ -1132,7 +1169,7 @@ namespace LaxeLore
             int cls = OpenNpc.Def.SkillClass;
             bool mine = cls == C.Class(Db)?.BaseClass;
             ui.SetText("INTER_SKILLMASTER_TEXT", mine ? OrigUiDb.Text(453) : $"Mestre de {ClassName(cls)}");
-            var list = mine ? C.AvailableSkills(Db).ToList() : Db.Skills.Values.Where(s => s.ClassId == cls && s.Tier <= 2).OrderBy(s => s.Id).ToList();
+            var list = mine ? C.AvailableSkills(Db).ToList() : Db.Skills.Values.Where(s => s.ClassId == cls && s.Is2008 == GameDb.Classes2008.Contains(cls) && s.Tier <= 2).OrderBy(s => s.Id).ToList();
             masterSkills.Refresh(list, true);
             ui.SetText("INTER_SKILLMASTER_POINT_INPUT_TEXT", Money(C.Gold));
             if (!mine) foreach (var b in Enumerable.Range(0, 6).Select(i => ui.N<BaseButton>($"INTER_SKILLMASTER_UP_BUTTON_{i:000}"))) if (b != null) b.Visible = false;

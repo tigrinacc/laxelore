@@ -65,6 +65,11 @@ class Tables:
             out.append(r + b"\0" * (rl - len(r)))
         return out
 
+    def raw(self, name, f=PARAM_KO):
+        """Bytes da tabela inteira (para tabelas de registro variável, como a AniInfo)."""
+        self.rows(name, f)
+        return self._t[f][name]
+
 
 def ko(b):
     """Texto CP949. 0xCD é o enchimento; só sai do fim (um caractere coreano pode terminar em 0xCD)."""

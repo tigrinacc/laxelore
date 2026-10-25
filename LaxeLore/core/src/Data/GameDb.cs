@@ -75,6 +75,10 @@ namespace LaxeLore.Core.Data
         public int Price, Mp, Extra, Cooldown, Duration, Value, Value2;
         /// <summary>Os 6 blocos de efeito do Skill_S (valor, 2º valor): a linha i da descrição usa o bloco i.</summary>
         public List<int[]> Effects = new List<int[]>();
+        /// <summary>2008: (código StateEffect, 0 fixo / 1 %, valor, 2º valor, duração ms).</summary>
+        public List<int[]> States = new List<int[]>();
+        public int ReqLevel;
+        public string Book = "";
     }
 
     public sealed class SkillAnim
@@ -96,6 +100,15 @@ namespace LaxeLore.Core.Data
         public List<SkillLevel> Levels = new List<SkillLevel>();
         public List<SkillAnim> Anims = new List<SkillAnim>();   // [1 mão, 2 mãos, duas armas]
         public bool IsPassive => Type == "passive";
+        // ---- skills do cliente 2008 (ids 10000 + SkillBase): aprendidas por livro, efeitos StateEffect
+        public int Era, BaseId, WeaponMask = 8191;
+        /// <summary>Classes que usam: (classe base, estágio mínimo). 2008: bits 0-7 = classe, 8-15 = depois da 1ª evolução.</summary>
+        public List<int[]> Classes = new List<int[]>();
+        public string Target = "enemy";
+        public float Area;
+        public bool Is2008 => Era == 2008;
+        public bool IsGauge => Type == "gauge";
+        public bool AllowedFor(int baseClass, int tier) => Classes.Any(c => c[0] == baseClass && tier >= c[1]);
         public int MaxLevel => Levels.Count;
         public SkillLevel At(int level) => Levels[Math.Max(0, Math.Min(Levels.Count - 1, level - 1))];
     }
@@ -210,6 +223,9 @@ namespace LaxeLore.Core.Data
             if (fs.Exists("data/stat_names.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/stat_names.json")))
                     if (int.TryParse(kv.Key, out int code)) db.StatNames[code] = (string)kv.Value;
+            if (fs.Exists("data/state_texts.json"))
+                foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/state_texts.json")))
+                    if (int.TryParse(kv.Key, out int code)) db.StateTexts[code] = (string)kv.Value;
             db.LoadClasses(Json.Parse(fs.ReadText("data/classes.json")), Json.Parse(fs.ReadText("data/creation.json")));
             db.LoadMonsters(Json.Parse(fs.ReadText("data/monsters.json")));
             db.LoadSkills(Json.Parse(fs.ReadText("data/skills.json")));
@@ -229,6 +245,12 @@ namespace LaxeLore.Core.Data
 
         /// <summary>Nomes dos códigos de atributo (StateEffect do cliente 2008), para os tooltips.</summary>
         public Dictionary<int, string> StatNames = new Dictionary<int, string>();
+        /// <summary>Textos dos efeitos de skill de 2008 ({v}, {v1}, {v2}, {d}).</summary>
+        public Dictionary<int, string> StateTexts = new Dictionary<int, string>();
+        /// <summary>Livro de skill (item) -> (skill, nível que ensina).</summary>
+        public Dictionary<string, (int skill, int level)> BookSkill = new Dictionary<string, (int, int)>();
+        /// <summary>Classes base que, no cliente de 2008, usam as skills de 2008 (as outras ficam com as de 2007).</summary>
+        public static readonly HashSet<int> Classes2008 = new HashSet<int> { 1, 3, 4, 7, 8 };
 
         void LoadItems(object root)
         {
@@ -332,7 +354,11 @@ namespace LaxeLore.Core.Data
                     WeaponFlags = J.Int(o, "weapon_flags"), Magic = J.Bool(o, "magic"), Type = J.Str(o, "type"),
                     TypeRaw = J.Int(o, "type_raw"), Icon = J.Str(o, "icon"), Fx = J.Str(o, "fx"),
                     Desc = J.Str(o, "desc_pt", J.Str(o, "desc")),
+                    Era = J.Int(o, "era"), BaseId = J.Int(o, "base_id"), WeaponMask = J.Int(o, "weapon_mask", 8191),
+                    Target = J.Str(o, "target", "enemy"), Area = (float)J.Num(o, "area"),
                 };
+                var cl = J.Arr(o, "classes");
+                if (cl != null) foreach (var c in cl) s.Classes.Add(J.IntsOf(c).ToArray());
                 s.Lines = J.Strs(o, "lines_pt");
                 if (s.Lines.Count == 0) s.Lines = J.Strs(o, "lines");
                 foreach (var l in J.Arr(o, "levels"))
@@ -345,6 +371,10 @@ namespace LaxeLore.Core.Data
                     };
                     var fx = J.Arr(l, "effects");
                     if (fx != null) foreach (var e in fx) sl.Effects.Add(J.IntsOf(e).ToArray());
+                    var st = J.Arr(l, "states");
+                    if (st != null) foreach (var e in st) sl.States.Add(J.IntsOf(e).ToArray());
+                    sl.ReqLevel = J.Int(l, "req_level"); sl.Book = J.Str(l, "book");
+                    if (sl.Book != "") BookSkill[sl.Book] = (s.Id, s.Levels.Count + 1);
                     s.Levels.Add(sl);
                 }
                 var anims = J.Arr(o, "anims");

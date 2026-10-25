@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using LaxeLore.Core.Rules;
 using LaxeLore.Core.Model;
 using LaxeLore.Core.World;
 
@@ -55,6 +56,13 @@ namespace LaxeLore.Tests
                     // fica ao lado do alvo
                     p.X = mon.X + 1.2f; p.Z = mon.Z; p.Y = world.Grid.HeightAt(p.X, p.Z);
                     p.Action = "idle"; p.Cooldowns.Clear(); p.Mp = p.Sheet.MaxMp; p.PendingSkill = 0;
+                    // skills de 2008 com arma própria (Double Crash: espada; Tornado: foice...): equipa uma que sirva
+                    if (s.Is2008 && !Formulas.WeaponOk(s.WeaponMask, c.Weapon(db), db.Item(c.Equip.TryGetValue("shield", out var shId) ? shId : null)))
+                    {
+                        var wpn = db.Items.Values.Where(i => i.Slot == "weapon" && i.Model != "" && i.ReqLevel <= c.Level && Formulas.WeaponOk(s.WeaponMask, i, null))
+                                    .OrderByDescending(i => i.ReqLevel).FirstOrDefault();
+                        if (wpn != null) { c.Inventory.Add(wpn.Id); sim.CmdUseItem(c.Inventory.Count - 1); await Wait(0.3f); }
+                    }
                     int fxBefore = spawned;
                     var why = sim.CmdSkill(s.Id, mon.Id);
                     string want = null; bool played = false; int fxMax = 0;

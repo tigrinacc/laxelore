@@ -83,8 +83,27 @@ namespace LaxeLore.Core.Model
         public ClassDef Class(GameDb db) => db.Classes.TryGetValue(ClassId, out var c) ? c : null;
 
         // --------------------------------------------------------------- ficha
-        public Sheet MakeSheet(GameDb db, float dmgBonusPct = 0, float defBonusPct = 0)
-            => Formulas.Make(db, Attrs, Level, Equip, false, dmgBonusPct, defBonusPct, MasteryBonus(db));
+        public Sheet MakeSheet(GameDb db, float dmgBonusPct = 0, float defBonusPct = 0, IEnumerable<int[]> buffStates = null)
+        {
+            var states = PassiveStates(db);
+            if (buffStates != null) states.AddRange(buffStates);
+            return Formulas.Make(db, Attrs, Level, Equip, false, dmgBonusPct, defBonusPct, MasteryBonus(db), states);
+        }
+
+        /// <summary>Efeitos das passivas de 2008 aprendidas (as de maestria só valem com a arma certa).</summary>
+        public List<int[]> PassiveStates(GameDb db)
+        {
+            var outp = new List<int[]>();
+            Equip.TryGetValue("shield", out var sid);
+            var w = Weapon(db); var sh = db.Item(sid);
+            foreach (var kv in Skills)
+            {
+                if (kv.Value <= 0 || !db.Skills.TryGetValue(kv.Key, out var s) || !s.Is2008 || !s.IsPassive) continue;
+                if (!Formulas.WeaponOk(s.WeaponMask, w, sh)) continue;
+                outp.AddRange(s.At(kv.Value).States);
+            }
+            return outp;
+        }
 
         /// <summary>Masteries (skills passivas 101..106, 411, 711...) somam % de dano com o tipo de arma.</summary>
         public float MasteryBonus(GameDb db)
@@ -189,8 +208,17 @@ namespace LaxeLore.Core.Model
             var cls = Class(db);
             int baseClass = cls?.BaseClass ?? ClassId;
             int tier = cls?.Tier ?? 1;
-            foreach (var s in db.Skills.Values.OrderBy(s => s.Id))
+            bool uses2008 = Uses2008(db);
+            foreach (var s in db.Skills.Values.OrderBy(s => s.Is2008 ? (s.IsPassive ? 2 : 1) * 100000 + s.Id : s.Id))
             {
+                // HÍBRIDO (PROJETO): as 5 classes de 2008 usam só as skills de 2008; as outras 3 mantêm as de 2007
+                // e também recebem as passivas de 2008 que a árvore libera para elas.
+                if (s.Is2008)
+                {
+                    if (!s.IsGauge && s.AllowedFor(baseClass, tier) && (uses2008 || s.IsPassive)) yield return s;
+                    continue;
+                }
+                if (uses2008) continue;
                 if (s.ClassId == baseClass && s.Tier <= MaxSkillTier(tier)) yield return s;
                 else if (s.ClassId == 0 && s.Id >= 101 && s.Id <= 106 && GenericMasteryFor(baseClass, s.Id)) yield return s;
             }
@@ -241,9 +269,61 @@ namespace LaxeLore.Core.Model
             return "";
         }
 
+        /// <summary>Esta classe usa as skills de 2008 (Fighter, Blade Runner, Ranger, Magician, Priest)?</summary>
+        public bool Uses2008(GameDb db) => GameDb.Classes2008.Contains(Class(db)?.BaseClass ?? ClassId);
+
+        /// <summary>2008: todas as skills (do nível certo) que esta classe pode ler agora ou no futuro.</summary>
+        public string CanRead(GameDb db, string bookId)
+        {
+            if (!db.BookSkill.TryGetValue(bookId ?? "", out var b) || !db.Skills.TryGetValue(b.skill, out var s)) return "não é um livro de skill";
+            return CanReadLevel(db, s, b.level);
+        }
+
+        /// <summary>Regras do livro (nível n da skill s): classe, estágio, nível anterior e nível do personagem.</summary>
+        public string CanReadLevel(GameDb db, SkillDef s, int level)
+        {
+            var cls = Class(db);
+            if (s.IsGauge) return "a barra de combate ainda não existe no jogo";
+            if (!s.AllowedFor(cls?.BaseClass ?? ClassId, cls?.Tier ?? 1))
+                return s.Classes.Any(c => c[0] == (cls?.BaseClass ?? ClassId)) ? "requer a 1ª evolução" : "não é para a sua classe";
+            if (!s.IsPassive && !Uses2008(db)) return "a sua classe usa as skills dos mestres";
+            Skills.TryGetValue(s.Id, out int cur);
+            if (level > s.MaxLevel) return "nível máximo";
+            if (cur >= level) return $"já sabe {s.Name} nível {cur}";
+            if (cur < level - 1) return $"leia antes o livro do nível {cur + 1}";
+            int need = s.At(level).ReqLevel;
+            if (Level < need) return $"requer nível {need}";
+            return "";
+        }
+
+        /// <summary>Lê o livro de skill do inventário (some ao ler) e aprende o nível que ele ensina.</summary>
+        public string ReadBook(GameDb db, int invIndex)
+        {
+            if (invIndex < 0 || invIndex >= Inventory.Count) return "item inválido";
+            var id = Inventory[invIndex];
+            var why = CanRead(db, id);
+            if (why != "") return why;
+            var b = db.BookSkill[id];
+            Inventory.RemoveAt(invIndex);
+            Skills[b.skill] = b.level;
+            var s = db.Skills[b.skill];
+            if (b.level == 1 && !s.IsPassive)
+                for (int i = 0; i < 6; i++)
+                    if (string.IsNullOrEmpty(Hotbar[i])) { Hotbar[i] = "skill:" + s.Id; break; }
+            return "";
+        }
+
         public string CanLearn(GameDb db, SkillDef s)
         {
             Skills.TryGetValue(s.Id, out int cur);
+            if (s.Is2008)
+            {
+                // PROJETO: o mestre vende o livro do próximo nível e o personagem lê na hora
+                var why = CanReadLevel(db, s, cur + 1);
+                if (why != "") return why;
+                int bp = s.At(cur + 1).Price;
+                return Gold < bp ? $"o livro custa {bp} de ouro" : "";
+            }
             if (cur >= s.MaxLevel) return "nível máximo";
             int need = TierLevel(s.Tier) + cur * 2;
             if (Level < need) return $"requer nível {need}";
@@ -352,6 +432,17 @@ namespace LaxeLore.Core.Model
             if (Inventory.Count != before) ch = true;
             foreach (var k in Skills.Keys.ToList())
                 if (!db.Skills.ContainsKey(k)) { Skills.Remove(k); ch = true; }
+            // 3.2: as classes de 2008 trocaram as skills de 2007 pelas de 2008 (o ouro gasto volta)
+            if (Uses2008(db))
+                foreach (var k in Skills.Keys.ToList())
+                    if (!db.Skills[k].Is2008)
+                    {
+                        var s = db.Skills[k];
+                        for (int l = 1; l <= Skills[k]; l++) Gold += s.At(l).Price;
+                        Skills.Remove(k); ch = true;
+                    }
+            for (int i = 0; i < HotbarSize; i++)
+                if (Hotbar[i] != null && Hotbar[i].StartsWith("skill:") && !Skills.ContainsKey(int.Parse(Hotbar[i].Substring(6)))) { Hotbar[i] = ""; ch = true; }
             return ch;
         }
     }

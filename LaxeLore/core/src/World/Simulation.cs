@@ -53,6 +53,8 @@ namespace LaxeLore.Core.World
     {
         public int SkillId;
         public float DmgPct, DefPct, Left;
+        /// <summary>2008: efeitos StateEffect do fortalecimento (código, 0 fixo / 1 %, valor).</summary>
+        public List<int[]> States = new List<int[]>();
     }
 
     public sealed class PlayerEntity : Entity
@@ -60,6 +62,8 @@ namespace LaxeLore.Core.World
         public Character C;
         public Sheet Sheet;
         public float Hp, Mp;
+        /// <summary>2008: invisível (Shadow Hide: monstros não veem), invencível.</summary>
+        public float HiddenT, InvincibleT;
         public bool Running = true;
         public List<(float x, float z)> Path = new List<(float, float)>();
         /// <summary>Direção do teclado (WASD), já no espaço do mundo. (0,0) = solto.</summary>
@@ -91,6 +95,9 @@ namespace LaxeLore.Core.World
         public float Hp;
         public string State = "wander";
         public float HomeX, HomeZ, GoalX, GoalZ, Wait, Cool, ActT = -1, ActLen, DeadT, HurtT, StunT;
+        /// <summary>Estados de skill de 2008: cego/enfraquecido (erra mais), lento, dano contínuo (dano/s, tempo).</summary>
+        public float BlindT, WeakT, SlowT, WeakPct, DotAcc;
+        public List<(float dps, float left, int by)> Dots = new List<(float, float, int)>();
         public bool HitDone;
         public HitResult Pending;
         public SpawnDef Zone;
@@ -120,7 +127,7 @@ namespace LaxeLore.Core.World
     /// skills, drops, NPCs. Não conhece engine nenhuma: recebe comandos e emite eventos.
     /// Hoje roda dentro do cliente (modo offline); depois o mesmo código roda no servidor.
     /// </summary>
-    public sealed class Simulation
+    public sealed partial class Simulation
     {
         public const float WalkSpeed = 2.3f, RunSpeed = 4.6f, TalkRange = 2.6f, PickRange = 1.2f;
         public const float Leash = 40f, AggroRange = 3.5f, WanderSpeed = 1.1f, ChaseSpeed = 3.4f;
@@ -184,7 +191,7 @@ namespace LaxeLore.Core.World
         public void Recalc(PlayerEntity p)
         {
             float dmg = p.Buffs.Sum(b => b.DmgPct), def = p.Buffs.Sum(b => b.DefPct);
-            p.Sheet = p.C.MakeSheet(Db, dmg, def);
+            p.Sheet = p.C.MakeSheet(Db, dmg, def, p.Buffs.SelectMany(b => b.States));
             p.Hp = Math.Min(p.Hp, p.Sheet.MaxHp);
             p.Mp = Math.Min(p.Mp, p.Sheet.MaxMp);
             Emit(EvType.Stats, p.Id);
@@ -244,6 +251,8 @@ namespace LaxeLore.Core.World
             if (!Db.Skills.TryGetValue(skillId, out var s)) return "Skill desconhecida.";
             if (!p.C.Skills.TryGetValue(skillId, out int lv) || lv <= 0) return $"{s.Name}: ainda não aprendida.";
             if (s.IsPassive) return $"{s.Name} é passiva (sempre ativa).";
+            if (s.Is2008 && !Formulas.WeaponOk(s.WeaponMask, p.C.Weapon(Db), Db.Item(p.C.Equip.TryGetValue("shield", out var shid) ? shid : null)))
+                return $"{s.Name}: precisa de {Formulas.WeaponNames(s.WeaponMask)}.";
             if (p.Cooldowns.TryGetValue(skillId, out float cd) && cd > 0) return $"{s.Name}: recarregando ({cd:0.0} s).";
             var L = s.At(lv);
             if (p.Mp < L.Mp) return $"MP insuficiente ({L.Mp}).";
@@ -279,7 +288,8 @@ namespace LaxeLore.Core.World
         /// <summary>Skills sem nenhum efeito no cliente (ex.: Jet) usam o brilho de "speed up".</summary>
         public const string GenericCastFx = "42108540";
 
-        static bool NeedsEnemy(SkillDef s) => s.Type == "melee" || s.Type == "magic";
+        static bool NeedsEnemy(SkillDef s) => s.Type == "melee" || s.Type == "magic" || s.Type == "ranged"
+                                              || (s.Type == "debuff" && s.Area <= 0);
 
         public string CmdUseItem(int index)
         {
@@ -288,6 +298,17 @@ namespace LaxeLore.Core.World
             var id = p.C.Inventory[index];
             var it = Db.Item(id);
             if (it == null) return "";
+            if (Db.BookSkill.TryGetValue(id, out var book))
+            {
+                var bw = p.C.ReadBook(Db, index);
+                var bs = Db.Skills[book.skill];
+                if (bw != "") { Emit(EvType.Message, p.Id, text: $"{it.Name}: {bw}"); return bw; }
+                Emit(EvType.Effect, p.Id, fx: "42108210");
+                Emit(EvType.Message, p.Id, text: $"Aprendeu {bs.Name} nível {book.level}.");
+                Emit(EvType.Inventory, p.Id);
+                Recalc(p);
+                return "";
+            }
             if (it.IsPotion)
             {
                 p.Hp = Math.Min(p.Sheet.MaxHp, p.Hp + it.Hp);
@@ -472,6 +493,9 @@ namespace LaxeLore.Core.World
         void TickPlayer(PlayerEntity p, float dt)
         {
             foreach (var k in p.Cooldowns.Keys.ToList()) p.Cooldowns[k] = Math.Max(0, p.Cooldowns[k] - dt);
+            if (p.HiddenT > 0) { p.HiddenT -= dt; if (p.HiddenT <= 0) Emit(EvType.Message, p.Id, text: "Você voltou a ficar visível."); }
+            if (p.InvincibleT > 0) p.InvincibleT -= dt;
+            if (p.Buffs.Count > 0 && !p.Dead) TickBuffDrain(p, dt);
             if (p.Buffs.Count > 0)
             {
                 bool changed = false;
@@ -553,7 +577,7 @@ namespace LaxeLore.Core.World
             {
                 SkillDef ps = null;
                 if (p.PendingSkill != 0) Db.Skills.TryGetValue(p.PendingSkill, out ps);
-                float reach = (ps != null && ps.Type == "magic" ? Math.Max(p.Sheet.Range, 9f) : p.Sheet.Range) + mon.Radius;
+                float reach = (ps != null && (ps.Type == "magic" || ps.Type == "debuff") ? Math.Max(p.Sheet.Range, 9f) : p.Sheet.Range) + mon.Radius;
                 if (p.Dist(mon) <= reach)
                 {
                     p.Path.Clear();
@@ -691,6 +715,7 @@ namespace LaxeLore.Core.World
             string a = anims[p.AttackIndex % Math.Min(anims.Count, 2)];
             p.AttackIndex++;
             p.Pending = Formulas.Roll(p.Sheet, m.Sheet, Rng);
+            p.HiddenT = 0;
             if (p.Pending.Crit && set != null && Len(p, set.Critical, -1) > 0) a = set.Critical;
             float rate = AttackAnimRate * p.Sheet.Speed;
             p.Action = "attack";
@@ -749,7 +774,8 @@ namespace LaxeLore.Core.World
             p.Play(an?.Anim ?? StanceOf(p).Idle, false, rate, true);
             // efeito ao lançar: o do SkillInfo; fortalecimentos não têm, então usam a aura da skill (Skill +64)
             string castFx = an?.FxCast ?? "";
-            if (castFx == "" && (s.Type == "self_buff" || s.Type == "target")) castFx = s.Fx;
+            if (castFx == "" && (s.Type == "self_buff" || s.Type == "target" || s.Type == "buff")) castFx = s.Fx;
+            if (s.Is2008) p.HiddenT = 0;   // atacar ou usar skill revela
             if (castFx == "" && (an == null || an.FxHit == "") && s.Fx == "") castFx = GenericCastFx;
             Emit(EvType.SkillCast, p.Id, target?.Id ?? 0, s.Name, castFx, value: s.Id);
             Emit(EvType.Stats, p.Id);
@@ -775,6 +801,7 @@ namespace LaxeLore.Core.World
 
         void ApplySkill(PlayerEntity p, SkillDef s, int lv, bool last)
         {
+            if (s.Is2008) { ApplySkill2008(p, s, lv, p.HitIndex - 1, p.HitTimes.Count); return; }
             var L = s.At(lv);
             var an = AnimFor(p, s);
             string fxHit = an?.FxHit ?? "";
@@ -910,8 +937,11 @@ namespace LaxeLore.Core.World
 
         void HurtPlayer(PlayerEntity p, HitResult r, MonsterEntity from)
         {
+            if (p.InvincibleT > 0 && r.Hit) r.Damage = 0;
             Events.Add(new SimEvent { Type = EvType.Hit, Entity = from.Id, Target = p.Id, Hit = r, Fx = "42103202" });
             if (!r.Hit || r.Block || p.Dead) return;
+            p.HiddenT = 0;
+            OnPlayerHurt(p, from);
             p.Hp -= r.Damage;
             if (p.Hp <= 0)
             {
@@ -978,7 +1008,7 @@ namespace LaxeLore.Core.World
             m.Y = Grid.HeightAt(m.X, m.Z);
             m.HomeX = m.X; m.HomeZ = m.Z; m.GoalX = m.X; m.GoalZ = m.Z;
             m.Wait = 0.5f + (float)Rng.NextDouble() * 2.5f;
-            m.ActT = -1; m.StunT = 0;
+            m.ActT = -1; m.StunT = 0; m.BlindT = 0; m.WeakT = 0; m.SlowT = 0; m.Dots.Clear();
             m.Play(Role(m, "idle"), true, 1, true);
         }
 
@@ -996,6 +1026,8 @@ namespace LaxeLore.Core.World
                 }
                 return;
             }
+            TickMonsterStates(m, dt);
+            if (m.Dead) return;
             if (m.StunT > 0) { m.StunT -= dt; m.Play(Role(m, "idle"), true); return; }
             if (m.HurtT > 0) { m.HurtT -= dt; return; }
             m.Cool -= dt;
@@ -1015,12 +1047,12 @@ namespace LaxeLore.Core.World
             switch (m.State)
             {
                 case "wander":
-                    if (!pdead && m.Def.Level >= 6 && m.Dist(p) < AggroRange) m.State = "chase";
+                    if (!pdead && p.HiddenT <= 0 && m.Def.Level >= 6 && m.Dist(p) < AggroRange) m.State = "chase";
                     Wander(m, dt);
                     break;
                 case "chase":
                 {
-                    if (pdead || m.Dist(m.HomeX, m.HomeZ) > Leash) { m.State = "return"; return; }
+                    if (pdead || p.HiddenT > 0 || m.Dist(m.HomeX, m.HomeZ) > Leash) { m.State = "return"; return; }
                     float dx = p.X - m.X, dz = p.Z - m.Z, d = (float)Math.Sqrt(dx * dx + dz * dz);
                     float reach = m.Sheet.Range + m.Radius + 0.3f;
                     if (d <= reach)
@@ -1029,7 +1061,7 @@ namespace LaxeLore.Core.World
                         if (m.Cool <= 0) StartMonsterAttack(m, p);
                         else m.Play(Role(m, "idle"), true);
                     }
-                    else Step(m, dx, dz, ChaseSpeed, dt, Role(m, "run") != "" ? Role(m, "run") : Role(m, "walk"));
+                    else Step(m, dx, dz, m.SlowT > 0 ? ChaseSpeed * 0.5f : ChaseSpeed, dt, Role(m, "run") != "" ? Role(m, "run") : Role(m, "walk"));
                     break;
                 }
                 case "return":
@@ -1085,7 +1117,10 @@ namespace LaxeLore.Core.World
             m.ActLen = RoleLen(m, "attack");
             m.HitDone = false;
             m.Pending = Formulas.Roll(m.Sheet, p.Sheet, Rng);
-            m.Cool = Formulas.F.MonAttackInterval;
+            // cego (Dust Blind, Shining Force): metade dos golpes erra; enfraquecido (Sand Storm): erra mais
+            if (m.Pending.Hit && ((m.BlindT > 0 && Rng.NextDouble() < 0.5) || (m.WeakT > 0 && Rng.NextDouble() < m.WeakPct / 100f)))
+                m.Pending = new HitResult();
+            m.Cool = Formulas.F.MonAttackInterval * (m.SlowT > 0 ? 1.5f : 1f);
             m.Play(Role(m, "attack"), false, 1, true);
         }
 

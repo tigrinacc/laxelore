@@ -2,7 +2,7 @@
 
 Este documento descreve o projeto inteiro para quem vai continuar o trabalho, numa conta do Claude ou não: o que já existe, como abrir, como o código está organizado, como os dados foram tirados do jogo original e o que falta.
 
-Versão atual: **Protótipo 3.1** (outubro de 2026) — mundo e itens do cliente de dez/2008.
+Versão atual: **Protótipo 3.2** (outubro de 2026) — mundo, itens e skills do cliente de dez/2008.
 
 ---
 
@@ -81,7 +81,8 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
 - **Personagens:** 8 classes × 2 gêneros, com rosto, cabelo, 9 cores de cabelo e equipamento visível.
 - **Evolução de classe:** 4 estágios por classe, nos níveis 20/40/60/80 (ORIGINAL, tabela `Promotion` de 2008), no mestre de skills da própria classe.
   - Cada estágio libera a próxima camada de skills e dá +5 pontos.
-- **Skills:** 152 skills, com animação, efeito, som, buffs, cura, magias e golpes em área.
+- **Skills (híbrido, desde a 3.2):** Fighter, Blade Runner, Ranger, Magician e Priest usam as **skills de 2008** (10 por classe: 5 iniciais e 5 do 2º estágio, 10 níveis cada), aprendidas lendo o livro de cada nível (no inventário ou comprando com o mestre da classe). As 31 passivas de 2008 (treinos, maestrias de arma, regeneração) valem para as classes que a árvore libera. Mechanician, Knight e Atalanta, que não eram jogáveis em 2008, ficam com as 152 skills de 2007 (camadas 1–5 nos mestres).
+  - Efeitos das skills de 2008: dano extra, vários golpes, ignorar defesa, atordoar, congelar, sono, cegueira, confusão, sangramento/veneno/queimadura, roubo de HP, fortalecimentos, invisibilidade, escudos de fogo e gelo (`core/src/World/Simulation2008.cs`).
   - Descrição e efeitos por nível vêm do `Skill_SubInfo` original, traduzidos.
 - **Itens (2008):** 1.915 itens do `Item` + `ITEM_N` (`build_items_2008.py`). Os efeitos (atributos, dano, defesa, crítico, regeneração, velocidade, resistências, fixos e %) valem no combate; nível exigido e linha de classe (pesada 1/2/5, leve 3/4/6, robe 7/8) são checados ao equipar. Lojas originais do `NPCShop` por título do NPC (`data/shops_by_title.json`).
 - **Sons:** música por mapa, golpes por tipo de arma, vozes masculina e feminina, monstros, skills, passos e interface. Volumes ficam nas opções.
@@ -186,8 +187,15 @@ No cliente 2008 cada mapa é uma pasta `resource/Object/map/<10001..>` com `map.
 Decifradas: `Map`, `Monster` (+612 nível, +616 modelo, +672 escala), `NPC` (+36 modelo, +72.. peças, +88 ícone),
 `PORTAL`, `Promotion`, `Collect`, `Speech`, `Sky`, `BGM`, `NPC_ICON`, `USEREXPERIENCE` (offsets em `build_2008.py`).
 Decifradas na 3.1: `Item`, `ITEM_N`, `StateEffect`, `IconImage`, `SkinModel`, `NPCShop`, `CreateCharacter` (offsets em `build_items_2008.py`).
-Por decifrar: `SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTask`, `NPCDialog`,
-`Crafting`, `Intensify*`, `SetItem`, `Hair*`, `AniInfo`, `Message`.
+Decifradas na 3.2: `SkillBase`, `SKILL_N`, `SkillTree`, `AniInfo` (`build_skills_2008.py`).
+Por decifrar: `Quest`/`QuestContent`/`QuestTask`, `NPCDialog`,
+`Crafting`, `Intensify*`, `SetItem`, `Hair*`, `Message`.
+
+### `SKILL_N` (188 bytes) e `SkillTree` (20 bytes)
+- Id = skill × 10 + (nível − 1). `+11` tipo (1 passiva, 2 ativa, 4 barra de combate), `+12` ação (1 corpo a corpo, 2 à distância, 3 magia, 4 cura, 5 fortalecimento, 6 enfraquecimento), `+13` raio, `+16` alvo, `+17` 16 = em área.
+- 5 blocos de efeito a partir de `+24`, iguais aos do `ITEM_N` (código `StateEffect`, fixo/%, valor, 2º valor, duração). `+144` recarga em ms, `+152` MP, `+184` armas permitidas (bits 1–3 mãos; 4 espada, 5 machado, 6 maça, 7 garra, 8 foice, 9 lança, 10 arco, 11 cajado, 12 escudo).
+- `SkillTree`: `+12` byte 1 = nível do personagem exigido; `+16` classes (bit k = classe k+1; bit 8+k = a mesma classe depois da 1ª evolução).
+- `AniInfo`: registros de tamanho variável (id, kf, eventos de efeito, golpe, som e projétil com o quadro de cada um). `SkillBase +8/+12/+16` apontam para eles (1 mão, 2 mãos, duas armas).
 
 ### `ITEM_N` (212 bytes)
 - `+8` u16 nível exigido, `+12` classe do item (2 lança, 3 duas mãos, 4 uma mão, 5 escudo, 6 acessório, 7 pesada, 8 leve, 9 robe, 10 joia, 11 consumível, 12 quest, 14 material), `+18` durabilidade, `+20` pilha, `+24` preço, `+40` peso.
@@ -237,7 +245,8 @@ id, nome, 6 linhas de efeito com `%d` (uma por bloco do Skill_S) e a descrição
 - **Rotas de navio para as ilhas malignas** (50201/50202).
 - **Drops** (o MONSTER_S só tem o que o monstro veste).
 - **Papel de alguns sons de interface** (clique, nível, viagem).
-- **Animações das skills das camadas 3–5:** são emprestadas (`fill_skill_anims.py`).
+- **Animações das skills das camadas 3–5 (2007):** são emprestadas (`fill_skill_anims.py`).
+- **Skills de 2008:** a divisão híbrida das classes; o mestre vender o livro; as fórmulas (dano = golpe × % + valor fixo; cura = valor + Espírito/2; dano contínuo = 2º valor no total; raio de área = metade do valor da tabela); sem grupo, "grupo" e "jogador" valem só para si mesmo; Resurrection e a barra de combate não fazem nada ainda.
 - **Ícones gerados** para as skills sem ícone.
 
 ---
@@ -260,8 +269,8 @@ Lista completa e fontes em `docs/FALTANDO.md`.
   - rede: servidor com o mesmo `core/` (o emulador Python antigo do cliente original está em `TUTORIAL.md`).
 
 ### Próximos passos sugeridos
-1. Skills de 2008 e livros de skill (os 810 livros já estão nos itens, mas ainda não ensinam nada).
-2. Quests de 2008 (`SkillBase`/`SKILL_N`/`SkillTree`, `Quest`/`QuestContent`/`QuestTask`), começando pela quest de evolução em Mioden.
+1. Quests de 2008 (`Quest`/`QuestContent`/`QuestTask`, `NPCDialog`), começando pela quest de evolução em Mioden.
+2. Coleta e criação (`Collect`, `Crafting`) e refinamento (`Intensify*`).
 3. Servidor: hospedar `Simulation` num processo .NET com rede. Os comandos e eventos já são o protocolo.
 4. Trocar a arte por arte própria antes de publicar.
 
@@ -275,6 +284,7 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 | Cliente | `godot --headless -s tests/ClientTest.cs` (cria personagem, luta na Ilha, navio até Mioden, loja, mestre, armazém, sons) |
 | Mapas | `xvfb-run godot --rendering-driver vulkan -s tests/MapTour.cs [-- 40001 40006]`; um ponto: `tests/Spot.cs -- mapa x y` |
 | Skills de todas as classes | `godot --headless -s tests/SkillAnimTest.cs` (cada skill toca animação e efeito) |
+| Skills de 2008 (capturas) | `xvfb-run godot --rendering-driver vulkan -s tests/SkillShot.cs` (Ranger evoluído: mestre, livro, janela de skills, combate) |
 | Capturas | `xvfb-run godot --rendering-driver vulkan -s tests/FrontShot.cs`, `HudShot.cs`, `PromoteShot.cs` (saem em `screenshots/`) |
 
 **Antes dos testes** (inclusive depois de trocar sons ou modelos), rode `godot --headless --import`.
@@ -296,4 +306,5 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 | 2.6 | Evolução de classe, CRIAR PERSONAGEM FULL, nível máximo |
 | 2.7 | Apagar personagem consertado; stats do ITEM_S corretos e aplicados; descrições originais das skills traduzidas; texturas das armas Lv08 recuperadas; auto-alvo; levantamento do que falta |
 | 3.0 | **Mundo do cliente 2008**: 6 mapas, 146 monstros, 172 NPCs (guardas patrulhando), portos novos, Mioden, níveis oficiais de evolução, curva de EXP de 2008, minimapas de 2008, monstros desenhados só por perto |
+| 3.2 | **Skills de 2008 (híbrido)**: 86 skills (10 por classe para Fighter, Blade Runner, Ranger, Magician e Priest + 31 passivas) com ícone, animação e efeitos originais; 810 livros ensinam; mestre vende o livro |
 | 3.1 | **Itens de 2008**: 1.915 itens com ícone, modelo e peças dos dois gêneros, efeitos do `ITEM_N`, nível e classe exigidos, 10 lojas originais, equipamento inicial do `CreateCharacter` |

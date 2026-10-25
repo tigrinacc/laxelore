@@ -196,13 +196,23 @@ static class Program
 
         Console.WriteLine("== evolução de classe");
         {
+            // Knight (classe que ficou com as skills de 2007): camadas 1-5
+            var kc = Character.Create(db, "EvoK", "man", 5, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            int k3before = kc.AvailableSkills(db).Count(s => !s.Is2008 && s.Tier == 3);
+            kc.Level = 20; kc.Promote(db);
+            Check(k3before == 0 && kc.AvailableSkills(db).Any(s => !s.Is2008 && s.Tier == 3), "Knight: evolução libera a camada 3 de skills (2007)");
+            kc.Level = 80; while (kc.Promote(db) == "") { }
+            Check(kc.AvailableSkills(db).Any(s => s.Tier == 5), "Knight: último estágio tem a camada 5");
+            Check(kc.AvailableSkills(db).Any(s => s.Is2008 && s.IsPassive) && !kc.AvailableSkills(db).Any(s => s.Is2008 && !s.IsPassive),
+                  "Knight: recebe as passivas de 2008, não as skills de classe");
             var pc = Character.Create(db, "Evo", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
             Check(pc.CanPromote(db) != "" && pc.Promote(db) != "", "nível 1 não evolui");
-            int t2before = pc.AvailableSkills(db).Count(s => s.Tier == 3);
+            int t2before = pc.AvailableSkills(db).Count(s => s.Is2008 && !s.IsPassive && s.Tier == 2);
+            Check(pc.AvailableSkills(db).All(s => s.Is2008), "Fighter usa só skills de 2008");
             pc.Level = 20;
             int pts = pc.Points;
             Check(pc.Promote(db) == "" && pc.ClassId == 9 && pc.Points == pts + Character.PromotePoints, $"nível 20: Fighter → {pc.Class(db).Name}");
-            Check(t2before == 0 && pc.AvailableSkills(db).Any(s => s.Tier == 3), "evolução libera a camada 3 de skills");
+            Check(t2before == 0 && pc.AvailableSkills(db).Count(s => s.Is2008 && !s.IsPassive && s.Tier == 2) == 5, "evolução libera as 5 skills de 2008 do 2º estágio");
             Check(pc.Promote(db) != "", "não evolui duas vezes no mesmo nível");
             pc.Level = 79;
             while (pc.Promote(db) == "") { }
@@ -210,7 +220,7 @@ static class Program
             pc.Level = 80;
             while (pc.Promote(db) == "") { }
             Check(pc.ClassId == 33 && pc.NextClass(db) == null, $"nível 80: último estágio {pc.Class(db).Name}");
-            Check(pc.AvailableSkills(db).Any(s => s.Tier == 5), "último estágio tem a camada 5");
+            Check(pc.AvailableSkills(db).Count(s => !s.IsPassive) == 10, "Fighter no último estágio: 10 skills de 2008");
             var reloaded = Character.FromJson(Json.Parse(Json.Write(pc.ToJson())));
             Check(reloaded.ClassId == 33 && !reloaded.Repair(db), "classe evoluída sobrevive ao save");
             pc.Level = db.MaxLevel; pc.Exp = 0;
@@ -244,18 +254,18 @@ static class Program
             int nCasts = 0; string err = "";
             try
             {
-                foreach (var sk in fc.AvailableSkills(db).Where(x => !x.IsPassive && x.Tier >= 3))
+                foreach (var sk in fc.AvailableSkills(db).Where(x => !x.IsPassive && (x.Is2008 || x.Tier >= 3)))
                 {
                     var tgt = fsim.Entities.Values.OfType<MonsterEntity>().Where(m => !m.Dead).OrderBy(m => m.Dist(fp)).FirstOrDefault();
                     if (tgt == null) break;
                     fp.Cooldowns.Clear(); fp.Mp = fp.Sheet.MaxMp;
-                    fsim.CmdSkill(sk.Id, tgt.Id);
+                    if (fsim.CmdSkill(sk.Id, tgt.Id) != "") continue;   // ex.: arma errada para a skill
                     for (int i = 0; i < 80; i++) fsim.Tick(0.05f);
                     nCasts++;
                 }
             }
             catch (Exception e) { err = e.GetType().Name + ": " + e.Message; }
-            Check(err == "", $"{fc.Class(db).Name}: {nCasts} skills das camadas 3-5 usadas {err}");
+            Check(err == "" && nCasts >= 4, $"{fc.Class(db).Name}: {nCasts} skills {(fc.Uses2008(db) ? "de 2008" : "das camadas 3-5")} usadas {err}");
         }
 
 
@@ -268,6 +278,51 @@ static class Program
               "armadura pesada: Fighter veste, Magician não");
         var high = db.Items.Values.FirstOrDefault(i => i.IsEquip && i.ReqLevel >= 30);
         Check(high != null && Formulas.CanEquip(high, 1, db.Classes[1].Attrs) != "", $"nível exigido respeitado ({high?.Name}, nível {high?.ReqLevel})");
+
+        Console.WriteLine("== skills de 2008");
+        {
+            Check(db.Skills.Values.Count(x => x.Is2008) == 86 && db.BookSkill.Count == 810, $"{db.Skills.Values.Count(x => x.Is2008)} skills de 2008, {db.BookSkill.Count} livros");
+            var g = db.Genders["man"];
+            var f = Character.Create(db, "Livro", "man", 1, g.Faces[0], g.Hairs[0]);
+            var smash8 = db.Skills[10200];
+            string book1 = smash8.At(1).Book, book2 = smash8.At(2).Book;
+            f.Inventory.Add(book2);
+            Check(f.ReadBook(db, f.Inventory.Count - 1) != "", "livro do nível 2 antes do 1 não ensina");
+            f.Inventory.Add(book1);
+            Check(f.ReadBook(db, f.Inventory.Count - 1) == "" && f.Skills[10200] == 1 && f.Hotbar.Contains("skill:10200"), "livro ensina Smash nível 1 e põe na barra");
+            f.Level = 2;
+            int i2 = f.Inventory.IndexOf(book2);
+            Check(f.CanRead(db, book2) == "requer nível 3" && f.ReadBook(db, i2) != "", "nível exigido do livro (Smash 2 pede nível 3)");
+            var mageBook = db.Skills[10800].At(1).Book;
+            Check(f.CanRead(db, mageBook) == "não é para a sua classe", "Fighter não lê livro de Magician");
+            var promoBook = db.Skills[10205].At(1).Book;
+            f.Level = 30;
+            Check(f.CanRead(db, promoBook) == "requer a 1ª evolução", "skill do 2º estágio pede a evolução");
+            // passiva: Physical Training soma ataque
+            var before8 = f.MakeSheet(db);
+            f.Skills[10100] = 10;
+            var after = f.MakeSheet(db);
+            Check(after.DmgMax >= before8.DmgMax + 25, $"Physical Training 10: dano {before8.DmgMax} → {after.DmgMax}");
+            // maestria só com a arma certa (Fighter começa com machado; Sword Mastery não vale)
+            f.Skills[10113] = 10;
+            Check(f.MakeSheet(db).DmgMax == after.DmgMax, "Sword Mastery não vale com machado");
+            // combate: Smash, Stun Mace (estado), Fire Ball (DoT), Heal, Battle Cry (fortalecimento)
+            var sim2 = new Simulation(db, db.Maps[40001], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpiritIsland.grid"))), 11);
+            f.Level = 30; f.Skills.Clear(); f.Skills[10200] = 10; f.Skills[10209] = 5; f.Hp = -1;
+            sim2.AddPlayer(f);
+            var fp2 = sim2.Player;
+            var mon8 = sim2.Entities.Values.OfType<MonsterEntity>().OrderBy(m => m.Dist(fp2)).First();
+            fp2.X = mon8.X + 1.2f; fp2.Z = mon8.Z; mon8.StunT = 99;
+            float hp0 = mon8.Hp;
+            Check(sim2.CmdSkill(10200, mon8.Id) == "", "Smash lançada");
+            for (int i = 0; i < 80 && mon8.Hp == hp0; i++) sim2.Tick(0.05f);
+            Check(mon8.Hp < hp0 || mon8.Dead, $"Smash causou dano ({hp0} → {mon8.Hp})");
+            // Rage Burn: fortalecimento (+ataque, -vel. de ataque, gasta HP)
+            fp2.Cooldowns.Clear(); fp2.Mp = fp2.Sheet.MaxMp; float dmgBefore = fp2.Sheet.DmgMax, hpB = fp2.Hp;
+            sim2.CmdSkill(10209, 0);
+            for (int i = 0; i < 80; i++) sim2.Tick(0.05f);
+            Check(fp2.Buffs.Any(b => b.SkillId == 10209) && fp2.Sheet.DmgMax > dmgBefore, $"Rage Burn: dano {dmgBefore} → {fp2.Sheet.DmgMax}, HP {hpB:0} → {fp2.Hp:0}");
+        }
 
         Console.WriteLine("== patrulha de NPC (Mioden)");
         {

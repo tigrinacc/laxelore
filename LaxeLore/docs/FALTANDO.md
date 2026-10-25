@@ -14,7 +14,7 @@ como fonte principal. Ele é bem mais completo que o instalador de 2007 (382 MB)
 | Evolução de classe | **Feito (níveis).** Níveis oficiais 20/40/60/80 da tabela `Promotion`. A quest de evolução em Mioden ainda não |
 | Curva de EXP | **Feito.** `USEREXPERIENCE` de 2008 (100 níveis) |
 | Itens | **Feito (3.1).** 1.915 itens (`Item` + `ITEM_N`): nome traduzido, ícone, modelo, peças de homem e mulher, efeitos, nível e classe exigidos. 10 lojas originais (`NPCShop`) e equipamento inicial (`CreateCharacter`). Descrições em coreano ainda não traduzidas; as linhas "드랍용" (modelos de item no chão) não viram itens |
-| Skills | Pendente. `SkillBase`, `SKILL_N` (835), `SkillTree` (810); os 810 livros de skill já são itens, mas ainda não ensinam |
+| Skills | **Feito (3.2, híbrido).** 86 skills de 2008 (`SkillBase` + `SKILL_N` + `SkillTree` + `AniInfo`) com ícone, animação e efeitos; 810 livros ensinam. Fighter, Blade Runner, Ranger, Magician e Priest usam só as de 2008; Mechanician, Knight e Atalanta ficam com as de 2007 + as passivas de 2008. Faltam: grupo (skills de grupo valem só para si), Resurrection, barra de combate (5 skills), Basic Combination e Pet Control (o próprio cliente marca "a implementar") |
 | Quests | Pendente. `Quest` (182), `QuestContent` (2.155 textos), `QuestTask` (524), `NPCDialog`/`NPCDialogTask` |
 | Coleta e criação | Pendente. `Collect` (6 plantas/lenha, 840 pontos nos mapas, em `data/collect.json`), `Crafting` (296 receitas) |
 | Refinamento | Pendente. `Intensify`, `IntensifyEffect`, `IntensifyMaterail`, `SetItem` |

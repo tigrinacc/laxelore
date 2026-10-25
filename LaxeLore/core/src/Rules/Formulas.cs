@@ -79,7 +79,8 @@ namespace LaxeLore.Core.Rules
         }
 
         public static Sheet Make(GameDb db, int[] a, int level, IDictionary<string, string> equip, bool monster,
-                                 float dmgBonusPct = 0, float defBonusPct = 0, float masteryPct = 0)
+                                 float dmgBonusPct = 0, float defBonusPct = 0, float masteryPct = 0,
+                                 IEnumerable<int[]> states = null)
         {
             equip.TryGetValue("weapon", out var wid);
             equip.TryGetValue("shield", out var sid);
@@ -111,8 +112,40 @@ namespace LaxeLore.Core.Rules
                     case 4: crit += it.BonusValue; break;
                 }
             }
+            // efeitos de skill de 2008 (passivas e fortalecimentos): (código StateEffect, 0 fixo / 1 %, valor)
+            float dmgFlat = 0, magicPct = 0, arPct = 0, hpPct = 0, mpPct = 0, speedPct = 0, regenHpPct = 0, regenMpPct = 0, blockAdd = 0, rangeAdd = 0;
+            if (states != null)
+            {
+                bool ranged = w != null && (w.Kind == "bow" || w.Kind == "crossbow" || w.Kind == "javelin");
+                bool melee = w == null || (!ranged && w.Kind != "staff");
+                foreach (var e in states)
+                {
+                    if (e == null || e.Length < 3) continue;
+                    bool pct = e[1] == 1; float v = e[2];
+                    switch (e[0])
+                    {
+                        case 10050: case 10051: if (pct) itemDmgPct += v; else dmgFlat += v; break;
+                        case 10052: if (melee) { if (pct) itemDmgPct += v; else dmgFlat += v; } break;
+                        case 10053: if (ranged) { if (pct) itemDmgPct += v; else dmgFlat += v; } break;
+                        case 10054: if (pct) magicPct += v; else magic += v; break;
+                        case 10060: case 10061: if (pct) itemDefPct += v; else defense += v; break;
+                        case 10100: crit += v; break;
+                        case 10110: if (pct) arPct += v; else ar += v; break;
+                        case 10120: avoid += v; break;
+                        case 10150: blockAdd += v / 100f; break;
+                        case 10160: speedPct += v; break;
+                        case 10170: move += v; break;
+                        case 10180: rangeAdd += v * 0.1f; break;
+                        case 10190: if (pct) hpPct += v; else hpBonus += v; break;
+                        case 10200: if (pct) mpPct += v; else mpBonus += v; break;
+                        case 10210: if (pct) regenHpPct += v; else hpRegen += v; break;
+                        case 10220: if (pct) regenMpPct += v; else mpRegen += v; break;
+                        case 10330: carry += v; break;
+                    }
+                }
+            }
             var s = new Sheet();
-            s.MagicPower = magic; s.Absorb = absorb; s.Evasion = avoid; s.Resist = resist; s.MoveBonusPct = move;
+            s.MagicPower = magic * (1f + magicPct / 100f); s.Absorb = absorb; s.Evasion = avoid; s.Resist = resist; s.MoveBonusPct = move;
             s.CarryLimit = F.CarryBase + a[Attr.Str] * F.CarryPerStr + a[Attr.Health] * F.CarryPerHealth + level * F.CarryPerLevel + carry;
             if (monster)
                 s.MaxHp = F.MonHpBase + a[Attr.Health] * F.MonHpPerHealth + level * F.MonHpPerLevel;
@@ -127,18 +160,21 @@ namespace LaxeLore.Core.Rules
                 s.DmgMin = mm.min; s.DmgMax = mm.max;
             }
             else { s.DmgMin = w.AtkMin + bonus; s.DmgMax = w.AtkMax + bonus; }
+            s.DmgMin += dmgFlat; s.DmgMax += dmgFlat;
             float mult = 1f + (dmgBonusPct + masteryPct + itemDmgPct) / 100f;
             s.DmgMin *= mult; s.DmgMax *= mult;
             s.DamageBonusPct = dmgBonusPct; s.DefenseBonusPct = defBonusPct;
             s.Defense = (defense + a[Attr.Agi] * F.DefPerAgi + level * F.DefPerLevel) * (1f + (defBonusPct + itemDefPct) / 100f);
-            s.AttackRating = a[Attr.Agi] * F.ArPerAgi + level * F.ArPerLevel + ar;
+            s.AttackRating = (a[Attr.Agi] * F.ArPerAgi + level * F.ArPerLevel + ar) * (1f + arPct / 100f);
             s.DefenseRating = a[Attr.Agi] * F.DrPerAgi + level * F.DrPerLevel + defense;
             s.Crit = F.CritBase + a[Attr.Agi] * F.CritPerAgi + crit / 100f;
-            s.Block = sh != null ? sh.Block * F.BlockPerValue + a[Attr.Agi] * F.BlockPerAgi : 0f;
-            s.Speed = (w != null && w.Speed > 0 ? w.Speed : F.UnarmedSpeed) / 1000f;
-            s.Range = Math.Max(F.MeleeMinM, (w != null ? w.Range : 0) * F.RangeMPerUnit);
-            s.HpRegen = F.HpRegen + a[Attr.Health] * F.HpRegenPerHealth + hpRegen * F.ItemRegenK;
-            s.MpRegen = F.MpRegen + a[Attr.Spirit] * F.MpRegenPerSpirit + mpRegen * F.ItemRegenK;
+            s.Block = (sh != null ? sh.Block * F.BlockPerValue + a[Attr.Agi] * F.BlockPerAgi : 0f) + (sh != null || (w?.TwoHanded ?? false) ? blockAdd : 0f);
+            // 10160 é atraso de ataque: negativo = mais rápido (Two-Hand Sword Expert -1%, Rage Burn -10%)
+            s.Speed = (w != null && w.Speed > 0 ? w.Speed : F.UnarmedSpeed) / 1000f * (1f - speedPct / 100f);
+            s.Range = Math.Max(F.MeleeMinM, (w != null ? w.Range : 0) * F.RangeMPerUnit) + rangeAdd;
+            s.HpRegen = (F.HpRegen + a[Attr.Health] * F.HpRegenPerHealth + hpRegen * F.ItemRegenK) * (1f + regenHpPct / 100f);
+            s.MpRegen = (F.MpRegen + a[Attr.Spirit] * F.MpRegenPerSpirit + mpRegen * F.ItemRegenK) * (1f + regenMpPct / 100f);
+            s.MaxHp *= 1f + hpPct / 100f; s.MaxMp *= 1f + mpPct / 100f;
             s.MaxHp = (float)Math.Round(s.MaxHp); s.MaxMp = (float)Math.Round(s.MaxMp);
             s.DmgMin = (float)Math.Round(s.DmgMin); s.DmgMax = (float)Math.Round(s.DmgMax);
             return s;
@@ -175,6 +211,36 @@ namespace LaxeLore.Core.Rules
         /// ORIGINAL (ITEM_N +8): nível exigido. PROJETO: cada linha de armadura (pesada, leve, robe) é de um
         /// grupo de classes (ItemDef.Classes). baseClass = 0 ignora a classe.
         /// </summary>
+        /// <summary>
+        /// Armas permitidas de uma skill de 2008 (SKILL_N +184): bits 1-3 mãos (uma, duas, duas armas),
+        /// bits 4-12 tipo (espada, machado, maça/martelo, garra, foice, lança, arco, cajado, escudo).
+        /// </summary>
+        public static bool WeaponOk(int mask, ItemDef w, ItemDef shield)
+        {
+            int types = (mask >> 4) & 0x1FF;
+            if (types == 0x1FF || mask == 0) return true;
+            int bit = -1;
+            string k = w?.Kind ?? "";
+            if (k.Contains("sword")) bit = 0; else if (k.Contains("axe")) bit = 1;
+            else if (k.Contains("mace") || k.Contains("hammer")) bit = 2; else if (k == "claw") bit = 3;
+            else if (k == "scythe") bit = 4; else if (k == "javelin") bit = 5; else if (k == "bow" || k == "crossbow") bit = 6;
+            else if (k == "staff") bit = 7;
+            bool typeOk = (bit >= 0 && (types & (1 << bit)) != 0) || (shield != null && (types & (1 << 8)) != 0);
+            if (!typeOk) return false;
+            int hands = mask & 0xE;
+            if (hands == 0 || w == null || (types & (1 << 8)) != 0 && bit < 0) return true;
+            return w.TwoHanded ? (hands & 4) != 0 : (hands & 2) != 0;
+        }
+
+        /// <summary>Nome das armas permitidas, para mensagens.</summary>
+        public static string WeaponNames(int mask)
+        {
+            int types = (mask >> 4) & 0x1FF;
+            if (types == 0x1FF || mask == 0) return "qualquer arma";
+            var n = new[] { "espada", "machado", "maça ou martelo", "garra", "foice", "lança", "arco", "cajado", "escudo" };
+            return string.Join(", ", Enumerable.Range(0, 9).Where(i => (types & (1 << i)) != 0).Select(i => n[i]));
+        }
+
         public static string CanEquip(ItemDef it, int level, int[] attrs, int baseClass = 0)
         {
             if (it == null || !it.IsEquip) return "não é equipável";
