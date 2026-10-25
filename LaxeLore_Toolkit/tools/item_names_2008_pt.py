@@ -257,6 +257,11 @@ def item_name(ko):
     m = re.fullmatch(r"Mantle_([A-Z]{2})_Lv(\d+)", ko)
     if m:
         return f"Manto do {MANTLE_CLASS.get(m.group(1), m.group(1))} {int(m.group(2))}"
+    m = re.fullmatch(r"(Sword|Axe|Hammer|Pike|bow|staff)([12])_(\d+)_(\d+)", ko)
+    if m:
+        base = {"Sword": "Espada", "Axe": "Machado", "Hammer": "Martelo", "Pike": "Foice", "bow": "Arco", "staff": "Cajado"}[m.group(1)]
+        two = m.group(2) == "2" and m.group(1) in ("Sword", "Axe", "Hammer")
+        return f"{base}{' de Duas Mãos' if two else ''} {int(m.group(3))}-{int(m.group(4))}"
     m = re.fullmatch(r"([A-Za-z]+)_(\d+)(?:_(\d+))?", ko)
     if m and m.group(1) in DEV_KIND:
         return f"{DEV_KIND[m.group(1)]} {int(m.group(2))}" + (f"-{int(m.group(3))}" if m.group(3) else "")

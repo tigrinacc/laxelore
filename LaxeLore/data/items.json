@@ -2153,7 +2153,7 @@
   "ground": "42108605"
  },
  "1111401": {
-  "name": "Sword1_1_04",
+  "name": "Espada 1-4",
   "name_ko": "Sword1_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -2195,7 +2195,7 @@
   "ground": "42108605"
  },
  "1111402": {
-  "name": "Sword1_2_04",
+  "name": "Espada 2-4",
   "name_ko": "Sword1_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -2237,7 +2237,7 @@
   "ground": "42108605"
  },
  "1111403": {
-  "name": "Sword1_3_04",
+  "name": "Espada 3-4",
   "name_ko": "Sword1_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -2279,7 +2279,7 @@
   "ground": "42108605"
  },
  "1111404": {
-  "name": "Sword1_4_04",
+  "name": "Espada 4-4",
   "name_ko": "Sword1_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -2321,7 +2321,7 @@
   "ground": "42108605"
  },
  "1111405": {
-  "name": "Sword1_5_04",
+  "name": "Espada 5-4",
   "name_ko": "Sword1_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -2363,7 +2363,7 @@
   "ground": "42108605"
  },
  "1111406": {
-  "name": "Sword1_6_04",
+  "name": "Espada 6-4",
   "name_ko": "Sword1_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -2405,7 +2405,7 @@
   "ground": "42108605"
  },
  "1111407": {
-  "name": "Sword1_7_04",
+  "name": "Espada 7-4",
   "name_ko": "Sword1_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -2447,7 +2447,7 @@
   "ground": "42108605"
  },
  "1111408": {
-  "name": "Sword1_8_04",
+  "name": "Espada 8-4",
   "name_ko": "Sword1_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -4140,7 +4140,7 @@
   "ground": "42108606"
  },
  "1112401": {
-  "name": "Axe1_1_04",
+  "name": "Machado 1-4",
   "name_ko": "Axe1_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -4182,7 +4182,7 @@
   "ground": "42108606"
  },
  "1112402": {
-  "name": "Axe1_2_04",
+  "name": "Machado 2-4",
   "name_ko": "Axe1_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -4223,7 +4223,7 @@
   "ground": "42108606"
  },
  "1112403": {
-  "name": "Axe1_3_04",
+  "name": "Machado 3-4",
   "name_ko": "Axe1_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -4265,7 +4265,7 @@
   "ground": "42108606"
  },
  "1112404": {
-  "name": "Axe1_4_04",
+  "name": "Machado 4-4",
   "name_ko": "Axe1_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -4306,7 +4306,7 @@
   "ground": "42108606"
  },
  "1112405": {
-  "name": "Axe1_5_04",
+  "name": "Machado 5-4",
   "name_ko": "Axe1_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -4348,7 +4348,7 @@
   "ground": "42108606"
  },
  "1112406": {
-  "name": "Axe1_6_04",
+  "name": "Machado 6-4",
   "name_ko": "Axe1_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -4390,7 +4390,7 @@
   "ground": "42108606"
  },
  "1112407": {
-  "name": "Axe1_7_04",
+  "name": "Machado 7-4",
   "name_ko": "Axe1_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -4432,7 +4432,7 @@
   "ground": "42108606"
  },
  "1112408": {
-  "name": "Axe1_8_04",
+  "name": "Machado 8-4",
   "name_ko": "Axe1_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -6228,7 +6228,7 @@
   "ground": "42108607"
  },
  "1113401": {
-  "name": "Hammer1_1_04",
+  "name": "Martelo 1-4",
   "name_ko": "Hammer1_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -6270,7 +6270,7 @@
   "ground": "42108607"
  },
  "1113402": {
-  "name": "Hammer1_2_04",
+  "name": "Martelo 2-4",
   "name_ko": "Hammer1_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -6312,7 +6312,7 @@
   "ground": "42108607"
  },
  "1113403": {
-  "name": "Hammer1_3_04",
+  "name": "Martelo 3-4",
   "name_ko": "Hammer1_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -6354,7 +6354,7 @@
   "ground": "42108607"
  },
  "1113404": {
-  "name": "Hammer1_4_04",
+  "name": "Martelo 4-4",
   "name_ko": "Hammer1_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -6396,7 +6396,7 @@
   "ground": "42108607"
  },
  "1113405": {
-  "name": "Hammer1_5_04",
+  "name": "Martelo 5-4",
   "name_ko": "Hammer1_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -6438,7 +6438,7 @@
   "ground": "42108607"
  },
  "1113406": {
-  "name": "Hammer1_6_04",
+  "name": "Martelo 6-4",
   "name_ko": "Hammer1_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -6480,7 +6480,7 @@
   "ground": "42108607"
  },
  "1113407": {
-  "name": "Hammer1_7_04",
+  "name": "Martelo 7-4",
   "name_ko": "Hammer1_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -6522,7 +6522,7 @@
   "ground": "42108607"
  },
  "1113408": {
-  "name": "Hammer1_8_04",
+  "name": "Martelo 8-4",
   "name_ko": "Hammer1_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -10046,7 +10046,7 @@
   "ground": "42108605"
  },
  "1121401": {
-  "name": "Sword2_1_04",
+  "name": "Espada de Duas Mãos 1-4",
   "name_ko": "Sword2_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -10088,7 +10088,7 @@
   "ground": "42108605"
  },
  "1121402": {
-  "name": "Sword2_2_04",
+  "name": "Espada de Duas Mãos 2-4",
   "name_ko": "Sword2_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -10130,7 +10130,7 @@
   "ground": "42108605"
  },
  "1121403": {
-  "name": "Sword2_3_04",
+  "name": "Espada de Duas Mãos 3-4",
   "name_ko": "Sword2_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -10172,7 +10172,7 @@
   "ground": "42108605"
  },
  "1121404": {
-  "name": "Sword2_4_04",
+  "name": "Espada de Duas Mãos 4-4",
   "name_ko": "Sword2_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -10214,7 +10214,7 @@
   "ground": "42108605"
  },
  "1121405": {
-  "name": "Sword2_5_04",
+  "name": "Espada de Duas Mãos 5-4",
   "name_ko": "Sword2_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -10256,7 +10256,7 @@
   "ground": "42108605"
  },
  "1121406": {
-  "name": "Sword2_6_04",
+  "name": "Espada de Duas Mãos 6-4",
   "name_ko": "Sword2_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -10298,7 +10298,7 @@
   "ground": "42108605"
  },
  "1121407": {
-  "name": "Sword2_7_04",
+  "name": "Espada de Duas Mãos 7-4",
   "name_ko": "Sword2_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -10340,7 +10340,7 @@
   "ground": "42108605"
  },
  "1121408": {
-  "name": "Sword2_8_04",
+  "name": "Espada de Duas Mãos 8-4",
   "name_ko": "Sword2_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -11950,7 +11950,7 @@
   "ground": "42108606"
  },
  "1122401": {
-  "name": "Axe2_1_04",
+  "name": "Machado de Duas Mãos 1-4",
   "name_ko": "Axe2_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -11992,7 +11992,7 @@
   "ground": "42108606"
  },
  "1122402": {
-  "name": "Axe2_2_04",
+  "name": "Machado de Duas Mãos 2-4",
   "name_ko": "Axe2_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -12034,7 +12034,7 @@
   "ground": "42108606"
  },
  "1122403": {
-  "name": "Axe2_3_04",
+  "name": "Machado de Duas Mãos 3-4",
   "name_ko": "Axe2_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -12076,7 +12076,7 @@
   "ground": "42108606"
  },
  "1122404": {
-  "name": "Axe2_4_04",
+  "name": "Machado de Duas Mãos 4-4",
   "name_ko": "Axe2_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -12118,7 +12118,7 @@
   "ground": "42108606"
  },
  "1122405": {
-  "name": "Axe2_5_04",
+  "name": "Machado de Duas Mãos 5-4",
   "name_ko": "Axe2_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -12160,7 +12160,7 @@
   "ground": "42108606"
  },
  "1122406": {
-  "name": "Axe2_6_04",
+  "name": "Machado de Duas Mãos 6-4",
   "name_ko": "Axe2_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -12202,7 +12202,7 @@
   "ground": "42108606"
  },
  "1122407": {
-  "name": "Axe2_7_04",
+  "name": "Machado de Duas Mãos 7-4",
   "name_ko": "Axe2_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -12244,7 +12244,7 @@
   "ground": "42108606"
  },
  "1122408": {
-  "name": "Axe2_8_04",
+  "name": "Machado de Duas Mãos 8-4",
   "name_ko": "Axe2_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -13998,7 +13998,7 @@
   "ground": "42108607"
  },
  "1123401": {
-  "name": "Hammer2_1_04",
+  "name": "Martelo de Duas Mãos 1-4",
   "name_ko": "Hammer2_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -14040,7 +14040,7 @@
   "ground": "42108607"
  },
  "1123402": {
-  "name": "Hammer2_2_04",
+  "name": "Martelo de Duas Mãos 2-4",
   "name_ko": "Hammer2_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -14082,7 +14082,7 @@
   "ground": "42108607"
  },
  "1123403": {
-  "name": "Hammer2_3_04",
+  "name": "Martelo de Duas Mãos 3-4",
   "name_ko": "Hammer2_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -14124,7 +14124,7 @@
   "ground": "42108607"
  },
  "1123404": {
-  "name": "Hammer2_4_04",
+  "name": "Martelo de Duas Mãos 4-4",
   "name_ko": "Hammer2_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -14166,7 +14166,7 @@
   "ground": "42108607"
  },
  "1123405": {
-  "name": "Hammer2_5_04",
+  "name": "Martelo de Duas Mãos 5-4",
   "name_ko": "Hammer2_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -14208,7 +14208,7 @@
   "ground": "42108607"
  },
  "1123406": {
-  "name": "Hammer2_6_04",
+  "name": "Martelo de Duas Mãos 6-4",
   "name_ko": "Hammer2_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -14250,7 +14250,7 @@
   "ground": "42108607"
  },
  "1123407": {
-  "name": "Hammer2_7_04",
+  "name": "Martelo de Duas Mãos 7-4",
   "name_ko": "Hammer2_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -14292,7 +14292,7 @@
   "ground": "42108607"
  },
  "1123408": {
-  "name": "Hammer2_8_04",
+  "name": "Martelo de Duas Mãos 8-4",
   "name_ko": "Hammer2_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -15894,7 +15894,7 @@
   "ground": "42108611"
  },
  "1125401": {
-  "name": "Pike1_1_04",
+  "name": "Foice 1-4",
   "name_ko": "Pike1_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -15936,7 +15936,7 @@
   "ground": "42108611"
  },
  "1125402": {
-  "name": "Pike1_2_04",
+  "name": "Foice 2-4",
   "name_ko": "Pike1_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -15978,7 +15978,7 @@
   "ground": "42108611"
  },
  "1125403": {
-  "name": "Pike1_3_04",
+  "name": "Foice 3-4",
   "name_ko": "Pike1_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -16020,7 +16020,7 @@
   "ground": "42108611"
  },
  "1125404": {
-  "name": "Pike1_4_04",
+  "name": "Foice 4-4",
   "name_ko": "Pike1_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -16062,7 +16062,7 @@
   "ground": "42108611"
  },
  "1125405": {
-  "name": "Pike1_5_04",
+  "name": "Foice 5-4",
   "name_ko": "Pike1_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -16104,7 +16104,7 @@
   "ground": "42108611"
  },
  "1125406": {
-  "name": "Pike1_6_04",
+  "name": "Foice 6-4",
   "name_ko": "Pike1_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -16146,7 +16146,7 @@
   "ground": "42108611"
  },
  "1125407": {
-  "name": "Pike1_7_04",
+  "name": "Foice 7-4",
   "name_ko": "Pike1_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -16188,7 +16188,7 @@
   "ground": "42108611"
  },
  "1125408": {
-  "name": "Pike1_8_04",
+  "name": "Foice 8-4",
   "name_ko": "Pike1_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -19530,7 +19530,7 @@
   "ground": "42108609"
  },
  "1142401": {
-  "name": "bow2_1_04",
+  "name": "Arco 1-4",
   "name_ko": "bow2_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -19572,7 +19572,7 @@
   "ground": "42108609"
  },
  "1142402": {
-  "name": "bow2_2_04",
+  "name": "Arco 2-4",
   "name_ko": "bow2_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -19614,7 +19614,7 @@
   "ground": "42108609"
  },
  "1142403": {
-  "name": "bow2_3_04",
+  "name": "Arco 3-4",
   "name_ko": "bow2_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -19656,7 +19656,7 @@
   "ground": "42108609"
  },
  "1142404": {
-  "name": "bow2_4_04",
+  "name": "Arco 4-4",
   "name_ko": "bow2_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -19698,7 +19698,7 @@
   "ground": "42108609"
  },
  "1142405": {
-  "name": "bow2_5_04",
+  "name": "Arco 5-4",
   "name_ko": "bow2_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -19740,7 +19740,7 @@
   "ground": "42108609"
  },
  "1142406": {
-  "name": "bow2_6_04",
+  "name": "Arco 6-4",
   "name_ko": "bow2_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -19782,7 +19782,7 @@
   "ground": "42108609"
  },
  "1142407": {
-  "name": "bow2_7_04",
+  "name": "Arco 7-4",
   "name_ko": "bow2_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -19824,7 +19824,7 @@
   "ground": "42108609"
  },
  "1142408": {
-  "name": "bow2_8_04",
+  "name": "Arco 8-4",
   "name_ko": "bow2_8_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -21773,7 +21773,7 @@
   "ground": "42108612"
  },
  "1161401": {
-  "name": "staff2_1_04",
+  "name": "Cajado 1-4",
   "name_ko": "staff2_1_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -21824,7 +21824,7 @@
   "ground": "42108612"
  },
  "1161402": {
-  "name": "staff2_2_04",
+  "name": "Cajado 2-4",
   "name_ko": "staff2_2_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -21875,7 +21875,7 @@
   "ground": "42108612"
  },
  "1161403": {
-  "name": "staff2_3_04",
+  "name": "Cajado 3-4",
   "name_ko": "staff2_3_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -21926,7 +21926,7 @@
   "ground": "42108612"
  },
  "1161404": {
-  "name": "staff2_4_04",
+  "name": "Cajado 4-4",
   "name_ko": "staff2_4_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -21977,7 +21977,7 @@
   "ground": "42108612"
  },
  "1161405": {
-  "name": "staff2_5_04",
+  "name": "Cajado 5-4",
   "name_ko": "staff2_5_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -22028,7 +22028,7 @@
   "ground": "42108612"
  },
  "1161406": {
-  "name": "staff2_6_04",
+  "name": "Cajado 6-4",
   "name_ko": "staff2_6_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -22079,7 +22079,7 @@
   "ground": "42108612"
  },
  "1161407": {
-  "name": "staff2_7_04",
+  "name": "Cajado 7-4",
   "name_ko": "staff2_7_04",
   "desc_ko": "0",
   "req_level": 0,
@@ -22130,7 +22130,7 @@
   "ground": "42108612"
  },
  "1161408": {
-  "name": "staff2_8_04",
+  "name": "Cajado 8-4",
   "name_ko": "staff2_8_04",
   "desc_ko": "0",
   "req_level": 0,
