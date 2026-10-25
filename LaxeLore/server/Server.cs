@@ -311,6 +311,20 @@ namespace LaxeLore.Server
                     else s.Send("rmone", "id", g);
                     break;
                 }
+                case "mstate":
+                    s.World.Sim.ServerMonsterState(s.Proxy, J.Int(m, "m"), m);
+                    break;
+                case "party_skill":
+                    if (s.Party != null)
+                        foreach (var o in s.Party.Members.Where(o => o != s && o.World == s.World && o.Proxy != null && o.Proxy.Dist(s.Proxy) < 25f))
+                            o.Send("party_skill", "from", s.Name, "skill", J.Int(m, "skill"), "lv", J.Int(m, "lv"));
+                    break;
+                case "res":
+                {
+                    var o = Find(J.Int(m, "to"));
+                    if (o != null && o.World == s.World && o.Proxy.Dead && o.Proxy.Dist(s.Proxy) < 15f) o.Send("res", "from", s.Name);
+                    break;
+                }
                 case "drop":
                     s.World.Sim.DropItem(J.Str(m, "item"), (float)J.Num(m, "x"), (float)J.Num(m, "z"));
                     break;

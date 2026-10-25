@@ -171,6 +171,8 @@ namespace LaxeLore.Core.Net
                 case "kill": sim.NetKill(J.Int(m, "m"), J.Int(m, "exp"), J.Int(m, "gold"), J.Bool(m, "own")); break;
                 case "picked": sim.NetPicked(J.Int(m, "g"), J.Str(m, "item")); break;
                 case "rmone": sim.NetRemove(J.Int(m, "id")); break;
+                case "party_skill": sim.NetPartySkill(J.Str(m, "from"), J.Int(m, "skill"), J.Int(m, "lv")); break;
+                case "res": sim.NetResurrect(J.Str(m, "from")); break;
                 case "pvp_hurt": sim.NetPvpHurt(J.Int(m, "from"), Hit(m)); break;
                 case "sys": sim.NetMessage(J.Str(m, "text")); Chat.Add(("sys", "", J.Str(m, "text"))); Rev++; break;
                 case "chat":

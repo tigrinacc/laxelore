@@ -124,6 +124,31 @@ static class Program
         Pump(1f, () => b.Net.Chat.Any(x => x.ch == "party" && x.text == "Bora!"));
         Check(b.Net.Chat.Any(x => x.ch == "party" && x.from == "Alfa" && x.text == "Bora!"), "chat do grupo");
 
+        Console.WriteLine("== skills de grupo e Resurrection");
+        var g = Join("Gama", 8, 30, 40002, a.Sim.Player.X + 1f, a.Sim.Player.Z + 1f);
+        g.C.Skills[10903] = 1; g.C.Skills[10907] = 1;
+        g.Sim.Recalc(g.Sim.Player); g.Sim.Player.Mp = g.Sim.Player.Sheet.MaxMp;
+        a.Net.PartyInvite("Gama");
+        Pump(1f, () => g.Net.Asks.Count > 0);
+        g.Net.Answer(g.Net.Asks.Dequeue(), true);
+        Pump(1.5f, () => g.Net.Party.Count == 3);
+        Check(a.Net.Party.Count == 3, "Gama (sacerdotisa) entrou no grupo");
+        g.Sim.Player.X = a.Sim.Player.X + 1; g.Sim.Player.Z = a.Sim.Player.Z;
+        Pump(0.5f);
+        var why = g.Sim.CmdSkill(10903, 0);
+        Pump(3f, () => a.Sim.Player.Buffs.Any(x => x.SkillId == 10903));
+        Check(a.Sim.Player.Buffs.Any(x => x.SkillId == 10903), $"Bless Power da Gama vale para o Alfa {why}");
+        var ap = a.Sim.Player;
+        ap.Hp = 0; ap.Dead = true; ap.Action = "dead"; ap.ReviveT = 15f;
+        Pump(0.6f);
+        g.Sim.Player.Mp = g.Sim.Player.Sheet.MaxMp;
+        g.Sim.Player.Cooldowns.Clear();
+        why = g.Sim.CmdSkill(10907, 0);
+        Pump(4f, () => !ap.Dead);
+        Check(!ap.Dead && ap.Hp > 0, $"Resurrection levantou o Alfa ({ap.Hp:0} HP) {why}");
+        g.Net.Dispose(); all.Remove(g);
+        Pump(1f);
+
         Console.WriteLine("== troca");
         string item = a.C.Inventory.FirstOrDefault() ?? a.C.Equip.Values.First();
         if (!a.C.Inventory.Contains(item)) a.C.Inventory.Add(item);

@@ -210,6 +210,65 @@ namespace LaxeLore.Core.World
         /// <summary>Mensagem para a janela de chat (o cliente online manda o que veio do servidor).</summary>
         public void NetMessage(string text) { if (Player != null) Emit(EvType.Message, Player.Id, text: text); }
 
+        // ------------------------------------------------------------------ estados de monstro e skills de grupo
+        /// <summary>Cliente: estados que a skill pôs no monstro (atordoado, cego, lento, DoT...) vão para o servidor.</summary>
+        void NetMonsterState(MonsterEntity m)
+        {
+            if (NetRole != SimRole.Client || m == null || m.Id < NetIdBase) return;
+            var dots = m.Dots.Select(d => (object)new List<object> { (double)d.dps, (double)d.left }).ToList();
+            Outbox.Add(new Dictionary<string, object>
+            {
+                ["t"] = "mstate", ["m"] = (double)(m.Id - NetIdBase), ["stun"] = (double)m.StunT, ["blind"] = (double)m.BlindT, ["weak"] = (double)m.WeakT,
+                ["wpct"] = (double)m.WeakPct, ["slow"] = (double)m.SlowT, ["disarm"] = (double)m.DisarmT, ["roar"] = (double)m.RoarT, ["rpct"] = (double)m.RoarPct,
+                ["dots"] = dots,
+            });
+            m.Dots.Clear();   // o servidor é quem tira a vida
+        }
+
+        /// <summary>Servidor: aplica os estados que o cliente mandou (o maior tempo vale; DoT conta para quem usou).</summary>
+        public void ServerMonsterState(PlayerEntity p, int monsterId, Dictionary<string, object> s)
+        {
+            if (!Entities.TryGetValue(monsterId, out var e) || !(e is MonsterEntity m) || m.Dead) return;
+            m.StunT = Math.Max(m.StunT, (float)J.Num(s, "stun")); m.BlindT = Math.Max(m.BlindT, (float)J.Num(s, "blind"));
+            float w = (float)J.Num(s, "weak"); if (w > m.WeakT) { m.WeakT = w; m.WeakPct = (float)J.Num(s, "wpct"); }
+            m.SlowT = Math.Max(m.SlowT, (float)J.Num(s, "slow")); m.DisarmT = Math.Max(m.DisarmT, (float)J.Num(s, "disarm"));
+            float r = (float)J.Num(s, "roar"); if (r > m.RoarT) { m.RoarT = r; m.RoarPct = (float)J.Num(s, "rpct"); }
+            foreach (var d in J.Arr(s, "dots") ?? new List<object>())
+                if (d is List<object> l && l.Count >= 2) m.Dots.Add(((float)(double)l[0], (float)(double)l[1], p.Id));
+            m.Aggro = p;
+            if (m.State != "return") m.State = "chase";
+        }
+
+        /// <summary>Cliente: skill de grupo (fortalecimento ou cura) vale também para os colegas perto.</summary>
+        void NetPartySkillOut(SkillDef s, int lv)
+        {
+            if (NetRole == SimRole.Client) NetSend("party_skill", "skill", s.Id, "lv", lv);
+        }
+
+        /// <summary>Skill de grupo de um colega chegou: aplica em mim.</summary>
+        public void NetPartySkill(string from, int skillId, int lv)
+        {
+            var p = Player;
+            if (p == null || p.Dead || !Db.Skills.TryGetValue(skillId, out var s)) return;
+            var st = s.At(lv).States;
+            if (s.Type == "heal") Heal2008(p, s, st, "");
+            else Buff2008(p, s, st, "");
+            Emit(EvType.Message, p.Id, text: $"{from} usou {s.Name} no grupo.");
+        }
+
+        /// <summary>Um sacerdote me ressuscitou: levanto aqui mesmo com 30% da vida.</summary>
+        public void NetResurrect(string from)
+        {
+            var p = Player;
+            if (p == null || !p.Dead) return;
+            p.Dead = false; p.Action = "idle"; p.ReviveT = 0;
+            p.Hp = Math.Max(1, p.Sheet.MaxHp * 0.3f); p.Mp = Math.Max(p.Mp, p.Sheet.MaxMp * 0.3f);
+            p.Play(StanceOf(p).Idle, true, 1, true);
+            Emit(EvType.Revived, p.Id);
+            Emit(EvType.Message, p.Id, text: $"{from} ressuscitou você!");
+            Emit(EvType.Stats, p.Id);
+        }
+
         // ------------------------------------------------------------------ duelo (PvP)
         public bool CanPvp(PlayerEntity foe) => foe != null && foe.Remote && DuelWith != 0 && foe.NetId == DuelWith && !foe.Dead;
 

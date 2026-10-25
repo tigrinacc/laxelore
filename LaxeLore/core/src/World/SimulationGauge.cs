@@ -63,6 +63,7 @@ namespace LaxeLore.Core.World
                     {
                         if (skillId == 12003) { m.SlowT = Math.Max(m.SlowT, 10 * n); m.RoarT = 10 * n; m.RoarPct = 10 * n; }
                         else m.DisarmT = 10 * n;
+                        NetMonsterState(m);
                         if (m.State != "return") m.State = "chase";
                         Emit(EvType.Effect, m.Id, fx: "42103202");
                     }

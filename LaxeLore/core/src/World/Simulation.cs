@@ -902,7 +902,7 @@ namespace LaxeLore.Core.World
                     {
                         var r = Formulas.Roll(p.Sheet, t.Sheet, Rng, mult, alwaysHit: false, noBlock: true);
                         DamageMonster(p, t, r, fxHit);
-                        if (r.Hit && L.Duration > 0 && last) { t.StunT = L.Duration; Emit(EvType.Message, p.Id, text: $"{t.Def.Name} atordoado por {L.Duration} s"); }
+                        if (r.Hit && L.Duration > 0 && last) { t.StunT = L.Duration; Emit(EvType.Message, p.Id, text: $"{t.Def.Name} atordoado por {L.Duration} s"); NetMonsterState(t); }
                     }
                     break;
                 }
@@ -1069,10 +1069,10 @@ namespace LaxeLore.Core.World
             p.Hp -= r.Damage;
             if (p.Hp <= 0)
             {
-                p.Hp = 0; p.Dead = true; p.Action = "dead"; p.Target = null; p.Path.Clear(); p.ReviveT = 5f;
+                p.Hp = 0; p.Dead = true; p.Action = "dead"; p.Target = null; p.Path.Clear(); p.ReviveT = NetRole == SimRole.Client ? 15f : 5f;
                 p.Play(StanceOf(p).Die, false, 1, true);
                 Emit(EvType.Died, p.Id);
-                Emit(EvType.Message, p.Id, text: "Você foi derrotado. Voltando em 5 s...");
+                Emit(EvType.Message, p.Id, text: NetRole == SimRole.Client ? "Você foi derrotado. Voltando em 15 s (um sacerdote do grupo pode ressuscitar você)..." : "Você foi derrotado. Voltando em 5 s...");
             }
             else if (p.Action == "idle" && p.Path.Count == 0)
             {

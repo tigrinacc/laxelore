@@ -23,6 +23,8 @@ O servidor original do LaxeLore nunca foi publicado. Este é um servidor novo, f
 | Clã | Comunidade (P) → aba Clã: escreva o nome e clique em **Criar clã**. Só o líder convida. O nome do clã aparece em cima dos membros. |
 | Amigos | Comunidade (P) → aba Amigo, ou menu do jogador → Adicionar amigo. A lista mostra quem está online e em que mapa. |
 | Duelo | Menu do jogador → Desafiar para duelo. Durante o duelo, clique no adversário para atacar (só ataque normal). Ninguém morre: quem chega a 0 de vida perde e fica com 1. |
+| Skills de grupo | Battle Cry, Encouragement, Battle Song, Mountain Aria, Bless Power, Bless Guard e Grand Heal valem também para os colegas de grupo a até 25 m. Os estados que as skills põem nos monstros (atordoar, congelar, cegar, lentidão, sangramento, veneno, queimadura, Rugido, Desarmar) vão para o servidor e valem para todos. |
+| Resurrection | A sacerdotisa levanta o jogador caído mais perto (até 10 m), no lugar e com 30% da vida. |
 | Chat | Normal: quem está no mesmo mapa. `@texto`: grupo. `$texto`: clã. `!texto`: todos os mapas. `/c nome texto`: cochicho. As abas Grupo e Clã do chat mostram e mandam no canal delas. |
 | Pedidos | Convites de grupo, clã, troca e duelo aparecem na janela de 2008 (`INTER_HANDSHAKE_RESPONSE_WINDOW`). Se ninguém responde em 15 s, o pedido é recusado. |
 
@@ -41,8 +43,7 @@ O servidor original do LaxeLore nunca foi publicado. Este é um servidor novo, f
 ## Limites (PROJETO)
 
 - O cliente é confiável: o servidor aceita o dano, a posição e os itens que o cliente diz ter. Serve para jogar entre amigos, não para um servidor público.
-- Os efeitos de skill nos monstros (atordoar, congelar, lentidão...) só aparecem para quem usou a skill. O dano, esse sim, vai para o servidor.
-- Skills de grupo (curas e fortalecimentos dos colegas) e Resurrection ainda valem só para quem usa.
+- Quem cai espera 15 s para voltar (no jogo sozinho são 5 s), para dar tempo de um sacerdote ressuscitar.
 - Os NPCs e os pontos de coleta continuam locais: cada um tem os seus.
 
 ## Testes
@@ -55,6 +56,7 @@ O servidor original do LaxeLore nunca foi publicado. Este é um servidor novo, f
   - troca de item e ouro;
   - clã, amigos e cochicho;
   - duelo;
+  - fortalecimento de grupo e Resurrection;
   - saída.
 - `tests/OnlineShot.cs` (Godot, com o servidor rodando na porta de `LAXELORE_PORT`): o cliente com tela e um segundo cliente sem tela. Testa:
   - pedido de grupo;

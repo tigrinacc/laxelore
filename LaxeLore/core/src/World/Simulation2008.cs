@@ -37,10 +37,10 @@ namespace LaxeLore.Core.World
                     Attack2008(p, s, st, hitIdx, Math.Max(1, hitCount), fxHit);
                     break;
                 case "heal":
-                    if (last) Heal2008(p, s, st, fxHit);
+                    if (last) { Heal2008(p, s, st, fxHit); if (s.Target == "party") NetPartySkillOut(s, lv); }
                     break;
                 case "buff":
-                    if (last) Buff2008(p, s, st, fxHit);
+                    if (last) { Buff2008(p, s, st, fxHit); if (s.Target == "party") NetPartySkillOut(s, lv); }
                     break;
                 case "debuff":
                     if (!last) break;
@@ -55,6 +55,7 @@ namespace LaxeLore.Core.World
                             m.WeakT = weak.Max(e => e[4]) / 1000f; m.WeakPct = -weak.Min(e => e[2]);
                             Emit(EvType.Message, p.Id, text: $"{m.Def.Name}: acerto e crítico -{m.WeakPct:0}% por {m.WeakT:0} s");
                         }
+                        NetMonsterState(m);
                     }
                     break;
                 default:
@@ -152,6 +153,7 @@ namespace LaxeLore.Core.World
                 }
                 if (what != null) Emit(EvType.Message, p.Id, text: $"{m.Def.Name} {what} por {secs:0.#} s");
             }
+            NetMonsterState(m);
         }
 
         void Heal2008(PlayerEntity p, SkillDef s, List<int[]> st, string fx)
@@ -161,7 +163,13 @@ namespace LaxeLore.Core.World
             int hp = Sum(st, 11000, 0), mp = Sum(st, 11010, 0);
             if (st.Any(e => e[0] == 12020))
             {
-                Emit(EvType.Message, p.Id, text: $"{s.Name}: ninguém caído por perto.");
+                // Resurrection (online): levanta o jogador caído mais perto
+                var dead = NetRole == SimRole.Client
+                    ? Entities.Values.OfType<PlayerEntity>().Where(o => o.Remote && o.Dead && o.Dist(p) < 10f).OrderBy(o => o.Dist(p)).FirstOrDefault() : null;
+                if (dead == null) { Emit(EvType.Message, p.Id, text: $"{s.Name}: ninguém caído por perto."); return; }
+                NetSend("res", "to", dead.NetId);
+                Emit(EvType.Effect, dead.Id, fx: fx);
+                Emit(EvType.Message, p.Id, text: $"{s.Name}: {dead.Name} vai levantar.");
                 return;
             }
             if (hp > 0)
