@@ -365,11 +365,20 @@ namespace LaxeLore.Core.World
             p.C.Gold -= gold;
             where = RefineRefAfterRemoval(where, id);
             bool ok = (roll ?? Rng.NextDouble()) * 100 < chance;
-            int nl = ok ? lv + 1 : Math.Max(0, lv - 1);
-            SetRefineRef(where, Intensify.Make(id, nl, type));
+            int loss = ok ? 0 : Intensify.FailLoss(lv, Rng.Next(100));
+            int nl = ok ? lv + 1 : loss < 0 ? -1 : Math.Max(0, lv - loss);
             var name = Db.Item(bid)?.Name;
+            if (nl < 0)
+            {
+                // o item se desfaz (original do Priston Tale a partir do +8)
+                if (where.StartsWith("inv:")) p.C.Inventory.RemoveAt(int.Parse(where.Substring(4)));
+                else p.C.Equip.Remove(where.Substring(6));
+            }
+            else SetRefineRef(where, Intensify.Make(id, nl, type));
             Emit(EvType.Effect, p.Id, fx: ok ? "42108210" : "42103202");
-            Emit(EvType.Message, p.Id, text: ok ? $"Refino com sucesso: {name} +{nl}!" : $"O refino falhou: {name} {(nl > 0 ? "+" + nl : "voltou ao normal")}.");
+            Emit(EvType.Message, p.Id, text: ok ? $"Refino com sucesso: {name} +{nl}!"
+                : nl < 0 ? $"O refino falhou e {name} se desfez!"
+                : $"O refino falhou: {name} {(nl > 0 ? "+" + nl : "voltou ao normal")}.");
             Emit(EvType.Craft, p.Id, value: ok ? 1 : 0);
             Recalc(p);
             Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);

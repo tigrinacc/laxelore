@@ -403,7 +403,19 @@ namespace LaxeLore.Core.Model
             return "";
         }
 
-        public int SellPrice(GameDb db, string itemId) => (int)((db.Item(itemId)?.Price ?? 0) * Formulas.F.SellRatio);
+        /// <summary>
+        /// ORIGINAL do Priston Tale (sinInvenTory.cpp, GetInvenItemPrice): valor "puro" = preço × d/D + (preço − preço × d/D) × 0,25,
+        /// com d/D a durabilidade atual/máxima; a loja paga 1/5 dele (20% do preço com o item inteiro).
+        /// </summary>
+        public static float PureSellPrice(GameDb db, string itemId)
+        {
+            float price = db.Item(itemId)?.Price ?? 0;
+            var (cur, max) = ItemRef.Durability(db, itemId);
+            float f = max > 0 ? Math.Max(1, cur) / (float)max : 1f;
+            return price * f + (price - price * f) * 0.25f;
+        }
+
+        public int SellPrice(GameDb db, string itemId) => (int)(PureSellPrice(db, itemId) / 5f);
 
         public string Sell(GameDb db, int index)
         {

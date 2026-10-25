@@ -56,3 +56,19 @@ HPRecover, MPRecover, MaxAdd...). Offsets em `tools/build_items.py`. O que cada 
 | +170 / +172 | HP e MP adicionais (armaduras e robes) |
 | +132 / +134 | eram lidos como "nível e força exigidos"; são faixas de bônus aleatório (MaxAdd...). Não bloqueiam mais |
 | EquipLimitType/Value (+46/+48) | exigência do original (tipo 1..5 + valor). Ainda não aplicada: os itens iniciais pedem mais do que o personagem inicial tem, então o servidor original devia somar algo que não sabemos |
+
+## Regras do Priston Tale (3.6)
+O LaxeLore foi feito sobre o motor do Priston Tale ("modified Priston Tale engine"), da mesma Triglow. O código-fonte do
+Priston Tale (cliente e servidor) está publicado no GitHub (`sungam3d/priston-tale-web`, pasta `[project]/src`). Dele vieram
+as regras que não dependem da escala de números (o LaxeLore de 2008 usa outra escala de dano, defesa e HP, então as
+fórmulas de atributo do Priston Tale não servem direto). Nada do código foi copiado: só as regras e as tabelas.
+
+| Regra | Fonte no Priston Tale | Onde está aqui |
+|---|---|---|
+| Tabela de acerto ((acerto − defesa) × 1,4 para o jogador, × 2 para o monstro; 30–95%) | `sinbaram/sinTable.h`, `sinGetAccuracy`, `sinGetMonsterAccuracy` | `Formulas.HitChance` |
+| Diferença de nível no acerto (−0,28%/nível do jogador, −0,5%/nível do monstro) | idem | `Formulas.HitChance` |
+| Crítico + (meu nível − nível do alvo) × 0,25%, no máximo 70%; dano ×1,5 | `sinGetCritical` | `Formulas.CritChance` |
+| Bloqueio + (meu nível − nível do atacante) × 0,25% | `sinGetBlockRating` | `Formulas.BlockChance` |
+| Refino: falha 0% até o +4, depois 5/10/15/20/30/35%; na falha perde 1 ou 2 níveis e, do +8 em diante, pode se desfazer | `sinTrade.cpp` (`AgingOkPercent`, `AgingItemFaildNum`) | `Rules/Intensify` |
+| Venda = 1/5 do valor puro; valor puro = preço × d/D + resto × 0,25; conserto = (preço − valor puro) / 8 | `sinInvenTory.cpp` (`GetInvenItemPrice`) | `Character.SellPrice`, `Simulation.RepairCost` |
+| EXP de grupo (2: 65% cada, 3: 50%, 4: 45%, 5: 40%, 6: 37%) e perda por diferença de nível (≤10: 100%, ≤20: 85%, ≤30: 70%, mais: 55%) | `SrcServer/PartySever.cpp`, `srGetTotalExp` | grupo (servidor) |

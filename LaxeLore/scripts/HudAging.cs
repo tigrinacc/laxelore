@@ -199,7 +199,7 @@ namespace LaxeLore
                 ? "Arraste uma arma ou armadura para o primeiro espaço, ou clique nela com o botão direito."
                 : $"{it.Name} +{lv} → +{lv + 1}   ({(Db.RefineTypes.TryGetValue(agingType, out var t2) ? t2.Name : "")})");
             agingView.SetText("INTER_AGING_INFO_TEXT_02", it == null ? "" : next.mats == null ? next.why
-                : next.why != "" ? $"Chance {next.chance}%. Falta: {next.why}." : $"Chance de sucesso: {next.chance}%. Se falhar, o item perde 1 nível.");
+                : next.why != "" ? $"Chance {next.chance}%. Falta: {next.why}." : $"Chance de sucesso: {next.chance}%. " + (lv >= 8 ? "Se falhar, perde 1 ou 2 níveis ou o item se desfaz!" : lv >= 6 ? "Se falhar, perde 1 ou 2 níveis." : next.chance < 100 ? "Se falhar, perde 1 nível." : ""));
             if (agingView.N<BaseButton>("INTER_ITEM_AGING_YES_BUTTON") is BaseButton yb) yb.Disabled = it == null || next.mats == null || next.why != "";
         }
     }

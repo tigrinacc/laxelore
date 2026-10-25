@@ -9,7 +9,7 @@ namespace LaxeLore.Core.World
     /// Desgaste do equipamento (durabilidade da tabela Item; janela INTER_DUR_WARNING_WINDOW de 2008).
     /// PROJETO (o servidor decidia): a arma perde 1 a cada 20 golpes que acertam; uma peça de armadura
     /// (sorteada entre as vestidas) perde 1 a cada 12 golpes recebidos. Quebrada (0) não conta nos atributos.
-    /// Conserto nos NPCs de loja de equipamento.
+    /// Conserto nos NPCs de loja de equipamento (preço original do Priston Tale).
     /// </summary>
     public sealed partial class Simulation
     {
@@ -52,13 +52,13 @@ namespace LaxeLore.Core.World
             }
         }
 
-        /// <summary>PROJETO: conserto = metade do preço proporcional ao que falta (mínimo 1 de ouro por peça).</summary>
+        /// <summary>ORIGINAL do Priston Tale (GetInvenItemPrice): conserto = (preço − valor puro) / 8.</summary>
         public int RepairCost(string id)
         {
             var (cur, max) = ItemRef.Durability(Db, id);
             if (max == 0 || cur >= max) return 0;
             int price = Db.Item(id)?.Price ?? 0;
-            return Math.Max(1, (int)Math.Ceiling(price * 0.5 * (max - cur) / max));
+            return Math.Max(1, (int)((price - Character.PureSellPrice(Db, id)) / 8f));
         }
 
         public int RepairAllCost() => Player.C.Equip.Values.Sum(RepairCost);

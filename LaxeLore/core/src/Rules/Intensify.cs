@@ -31,8 +31,33 @@ namespace LaxeLore.Core.Rules
     public static class Intensify
     {
         public const int MaxLevel = 11;
-        /// <summary>PROJETO: chance de sucesso (%) para chegar a cada nível 1..11.</summary>
-        public static readonly int[] Chance = { 0, 100, 100, 100, 90, 80, 70, 60, 50, 40, 30, 20 };
+        /// <summary>
+        /// ORIGINAL do Priston Tale (sinTrade.cpp, AgingOkPercent de 2008): chance de FALHA (%) pelo nível atual do item.
+        /// Do +0 ao +4 nunca falha; depois 5, 10, 15, 20, 30, 35%. Chance[n] = sucesso (%) para chegar ao nível n.
+        /// </summary>
+        public static readonly int[] FailPct = { 0, 0, 0, 0, 0, 5, 10, 15, 20, 30, 35 };
+        public static readonly int[] Chance = Enumerable.Range(0, MaxLevel + 1).Select(n => n == 0 ? 0 : 100 - FailPct[n - 1]).ToArray();
+
+        /// <summary>
+        /// ORIGINAL do Priston Tale: o que acontece na falha, pelo nível atual e um sorteio 0..99.
+        /// Até +5 perde 1 nível; +6: 90% perde 1, senão 2; +7: 80% / 20%; +8: 70% perde 1, 15% perde 2, 15% o item se desfaz;
+        /// +9: 60 / 20 / 20; +10: 50 / 20 / 30. Devolve quantos níveis perde (−1 = o item se desfaz).
+        /// </summary>
+        public static int FailLoss(int cur, int roll)
+        {
+            int one, two;
+            switch (cur)
+            {
+                case 6: one = 90; two = 100; break;
+                case 7: one = 80; two = 100; break;
+                case 8: one = 70; two = 85; break;
+                case 9: one = 60; two = 80; break;
+                case 10: one = 50; two = 70; break;
+                default: return 1;
+            }
+            return roll < one ? 1 : roll < two ? 2 : -1;
+        }
+
         /// <summary>PROJETO: ouro para refinar até o nível n.</summary>
         public static int Gold(int next) => 500 * next * next;
 

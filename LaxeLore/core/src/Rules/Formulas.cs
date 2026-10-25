@@ -22,6 +22,9 @@ namespace LaxeLore.Core.Rules
         public float[] Resist = new float[4];
         // bônus temporários de skills (Battle Cry etc.) já somados
         public float DamageBonusPct, DefenseBonusPct;
+        /// <summary>Nível e lado (monstro ou jogador): as tabelas do Priston Tale ajustam acerto, crítico e bloqueio pela diferença de nível.</summary>
+        public int Level;
+        public bool IsMonster;
     }
 
     public struct HitResult
@@ -154,7 +157,7 @@ namespace LaxeLore.Core.Rules
                     }
                 }
             }
-            var s = new Sheet();
+            var s = new Sheet { Level = level, IsMonster = monster };
             s.MagicPower = magic * (1f + magicPct / 100f); s.Absorb = absorb; s.Evasion = avoid; s.Resist = resist; s.MoveBonusPct = move;
             s.CarryLimit = F.CarryBase + a[Attr.Str] * F.CarryPerStr + a[Attr.Health] * F.CarryPerHealth + level * F.CarryPerLevel + carry;
             if (monster)
@@ -192,18 +195,61 @@ namespace LaxeLore.Core.Rules
         }
 
         /// <summary>Resolve um golpe. damageMult multiplica o dano (skills: Smash = 1 + valor/100).</summary>
+        /// <summary>
+        /// ORIGINAL do Priston Tale (motor de origem do LaxeLore; sinbaram/sinTable.h): tabela de acerto.
+        /// Entrada = (taxa de acerto − defesa) × fator; saída = % de acerto. Abaixo de −190 → 50%, acima de 2100 → 95%.
+        /// </summary>
+        public static readonly int[,] AccuracyTable =
+        {
+            { -380, 50 }, { -360, 51 }, { -340, 52 }, { -320, 53 }, { -300, 54 }, { -280, 55 }, { -260, 56 }, { -240, 57 },
+            { -220, 58 }, { -200, 59 }, { -180, 60 }, { -160, 61 }, { -140, 62 }, { -120, 63 }, { -100, 64 }, { -80, 65 },
+            { -60, 66 }, { -40, 67 }, { -20, 68 }, { 0, 69 }, { 10, 70 }, { 20, 71 }, { 30, 72 }, { 40, 73 }, { 50, 74 },
+            { 60, 75 }, { 70, 76 }, { 80, 77 }, { 90, 78 }, { 100, 79 }, { 110, 80 }, { 120, 81 }, { 150, 82 }, { 190, 83 },
+            { 240, 84 }, { 300, 85 }, { 370, 86 }, { 450, 87 }, { 540, 88 }, { 640, 89 }, { 750, 90 }, { 950, 91 },
+            { 1300, 92 }, { 1600, 93 }, { 2000, 94 }, { 2500, 95 },
+        };
+
+        public static int AccuracyFromTable(float acr)
+        {
+            if (acr < -190) return 50;
+            if (acr > 2100) return 95;
+            for (int i = 0; i < AccuracyTable.GetLength(0) - 1; i++)
+                if (acr >= AccuracyTable[i, 0] && acr <= AccuracyTable[i + 1, 0]) return AccuracyTable[i + 1, 1];
+            return 50;
+        }
+
+        /// <summary>
+        /// ORIGINAL do Priston Tale (sinGetAccuracy / sinGetMonsterAccuracy): chance de acerto em %.
+        /// Jogador → alvo: tabela((acerto − defesa) × 1,4) − (nível do alvo − meu nível) × 0,28.
+        /// Monstro → jogador: tabela((acerto − defesa) × 2) − (nível do jogador − nível do monstro) × 0,5. Sempre entre 30 e 95%.
+        /// A escala de acerto/defesa é a do LaxeLore (PROJETO, ver F).
+        /// </summary>
+        public static float HitChance(Sheet att, Sheet def)
+        {
+            float diff = att.AttackRating - def.DefenseRating * F.DrK;
+            float pct = att.IsMonster
+                ? AccuracyFromTable(diff * 2f) - (def.Level - att.Level) * 0.5f
+                : AccuracyFromTable(diff * 1.4f) - (def.Level - att.Level) * 0.28f;
+            return Math.Max(30f, Math.Min(95f, pct)) / 100f;
+        }
+
+        /// <summary>ORIGINAL do Priston Tale (sinGetCritical): crítico + (meu nível − nível do alvo) × 0,25, no máximo 70%.</summary>
+        public static float CritChance(Sheet att, Sheet def) => Math.Max(0f, Math.Min(0.70f, att.Crit + (att.Level - def.Level) * 0.0025f));
+
+        /// <summary>ORIGINAL do Priston Tale (sinGetBlockRating): bloqueio + (meu nível − nível do atacante) × 0,25.</summary>
+        public static float BlockChance(Sheet def, Sheet att) => def.Block <= 0 ? 0 : Math.Max(0f, def.Block + (def.Level - att.Level) * 0.0025f);
+
         public static HitResult Roll(Sheet att, Sheet def, Random rng, float damageMult = 1f, bool alwaysHit = false, bool noBlock = false)
         {
             var r = new HitResult();
-            float ar = att.AttackRating, dr = def.DefenseRating * F.DrK;
-            float chance = Math.Max(F.HitMin, Math.Min(F.HitMax, ar / Math.Max(ar + dr, 1f)));
+            float chance = HitChance(att, def);
             chance *= 1f - Math.Min(F.EvasionMax, def.Evasion / 100f);
             if (!alwaysHit && rng.NextDouble() > chance) return r;
             r.Hit = true;
-            if (!noBlock && rng.NextDouble() < def.Block) { r.Block = true; return r; }
+            if (!noBlock && rng.NextDouble() < BlockChance(def, att)) { r.Block = true; return r; }
             float dmg = att.DmgMin + (float)rng.NextDouble() * (att.DmgMax - att.DmgMin);
             dmg *= damageMult;
-            if (rng.NextDouble() < att.Crit) { r.Crit = true; dmg *= F.CritMult; }
+            if (rng.NextDouble() < CritChance(att, def)) { r.Crit = true; dmg *= F.CritMult; }
             dmg = dmg * 100f / (100f + def.Defense * F.DefK) - def.Absorb;
             r.Damage = Math.Max(1, (int)Math.Round(dmg));
             return r;

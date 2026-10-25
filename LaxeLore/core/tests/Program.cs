@@ -536,6 +536,21 @@ static class Program
             Check(Character.FromJson(Json.Parse(Json.Write(new Character { Name = "x", Inventory = { sword.Id + "+7.1" } }.ToJson()))).Inventory[0] == sword.Id + "+7.1", "refino salva no item");
         }
 
+        Console.WriteLine("== regras do Priston Tale (motor de origem)");
+        {
+            Check(Formulas.AccuracyFromTable(0) == 69 && Formulas.AccuracyFromTable(-500) == 50 && Formulas.AccuracyFromTable(3000) == 95, "tabela de acerto original");
+            var a = new Sheet { AttackRating = 100, Level = 10 }; var d = new Sheet { DefenseRating = 200, Level = 10, IsMonster = true };
+            float h0 = Formulas.HitChance(a, d); d.Level = 60;
+            Check(Formulas.HitChance(a, d) < h0 && Formulas.HitChance(a, d) >= 0.30f, $"alvo 50 níveis acima: acerto {h0:P0} → {Formulas.HitChance(a, d):P0}");
+            a.Crit = 0.9f;
+            Check(Formulas.CritChance(a, d) <= 0.70f, "crítico no máximo 70%");
+            Check(Intensify.Chance[5] == 100 && Intensify.Chance[6] == 95 && Intensify.Chance[11] == 65, "chances de refino do Priston Tale (+6: 95%, +11: 65%)");
+            Check(Intensify.FailLoss(3, 99) == 1 && Intensify.FailLoss(7, 85) == 2 && Intensify.FailLoss(9, 95) == -1, "falha: perde 1, 2 ou o item se desfaz (+8 em diante)");
+            var sw = db.Items.Values.First(i => i.Slot == "weapon" && i.Price > 1000);
+            var tmp = new Character();
+            Check(tmp.SellPrice(db, sw.Id) == sw.Price / 5, $"loja paga 1/5 do preço ({sw.Price} → {tmp.SellPrice(db, sw.Id)})");
+        }
+
         Console.WriteLine("== desgaste do equipamento");
         {
             var md = db.Maps[40001];
