@@ -1,47 +1,69 @@
 # LaxeLore — documento de passagem do projeto
 
-Este documento descreve o projeto inteiro para quem vai continuar o trabalho, numa conta do Claude ou não: o que já existe, como abrir, como o código está organizado, como os dados foram tirados do jogo original e o que falta.
+Este documento descreve o projeto inteiro para quem vai continuar o trabalho, numa conta do Claude ou não. Ele cobre:
+- o que já existe;
+- como abrir;
+- como o código está organizado;
+- como os dados foram tirados do jogo original;
+- o que falta.
 
-Versão atual: **Protótipo 3.3** (outubro de 2026) — mundo, itens e skills do cliente de dez/2008, comandos de GM.
+Versão atual: **Protótipo 3.9** (outubro de 2026). Tem:
+- o mundo, os itens, as skills, as quests, a coleta, a criação, o refino, o desgaste e a barra de combate do cliente de dez/2008;
+- regras do Priston Tale;
+- conteúdo do nível 40 ao 100;
+- conselheiro;
+- jogo online com grupo, troca, clã, amigos e duelo;
+- comandos de GM.
 
 ---
 
 ## 1. O que é o projeto
 
-O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançado. Ele é o antecessor do Priston Tale 2, feito em Gamebryo pela Yedang/Triglow (e-motion).
+O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançado. Ele é o antecessor do Priston Tale 2, feito em Gamebryo pela Yedang/Triglow (e-motion). O motor de jogo dele é o do Priston Tale.
 
-- **O que sobreviveu:** dois clientes. O instalador `Laxelore.exe` (382 MB, `PTGameD.exe` de 2007-03-05) e,
-  desde a 3.0, o **cliente v1.0.337 de dez/2008** (`PTGameR.exe`, 843 MB), guardado na Release `v1` do repositório
-  privado `tigrinacc/laxelore-big`. O de 2008 é a base nova: 15 mapas na tabela, 180 monstros, 220 NPCs,
-  1.936 itens, 182 quests, criação, refinamento e a tabela oficial de evolução.
-- **O que se perdeu:** o servidor nunca foi achado. Tudo o que ele fazia (combate, drops, evolução de classe, regras de quest) é recriado aqui e vem marcado como **PROJETO** no código e na documentação.
+- **O que sobreviveu:** dois clientes.
+  - O instalador `Laxelore.exe` (382 MB, `PTGameD.exe` de 2007-03-05).
+  - Desde a 3.0, o **cliente v1.0.337 de dez/2008** (`PTGameR.exe`, 843 MB). Ele fica na Release `v1` do repositório privado `tigrinacc/laxelore-big`. É o cliente mais recente que se conhece.
+  - O cliente de 2008 é a base nova: 15 mapas na tabela, 180 monstros, 220 NPCs, 1.936 itens, 182 quests, criação, refinamento e a tabela oficial de evolução.
+  - O conteúdo original termina por volta do nível 40.
+- **O que se perdeu:** o servidor nunca foi achado.
+  - Tudo o que ele fazia é recriado aqui e vem marcado como **PROJETO** no código e na documentação. Isso inclui combate, drops, evolução de classe, regras de quest, refino e desgaste.
+  - Desde a 3.6, as regras que existem na fonte pública do **Priston Tale** (o mesmo motor) foram copiadas de lá e marcadas como ORIGINAL do PT:
+    - tabela de acerto;
+    - crítico e bloqueio por nível;
+    - chances e falhas do refino;
+    - preço de venda e de conserto;
+    - EXP de grupo.
 
-**Objetivo:** um jogo jogável e moderno com a arte e os dados originais. Ele roda hoje no **Godot 4.4.1 .NET** e tem um núcleo em **C# puro** que vai ser reaproveitado no servidor e numa futura migração para a **Unity**.
+**Objetivo:** um jogo jogável e moderno com a arte e os dados originais. Ele roda no **Godot 4.4.1 .NET** e tem um núcleo em **C# puro**. O mesmo núcleo roda no servidor (3.9) e serve para uma futura migração para a **Unity**.
 
 **Licença:** modelos, texturas, sons, textos e interface são da Triglow/Yedang. Servem para estudo e protótipo e **precisam ser trocados antes de qualquer publicação**.
 
 ### Preferências do dono do projeto
 - Conversa em **português do Brasil**. Fuso America/Sao_Paulo.
 - Entrega sempre o **projeto completo em .zip**, com uma única pasta `LaxeLore/` na raiz, mais o toolkit em outro .zip.
-- O projeto também está no GitHub, no repositório privado `tigrinacc/laxelore` (pastas `LaxeLore/` e `LaxeLore_Toolkit/`), compartilhado com o sócio.
+- O projeto também está no GitHub, no repositório privado `tigrinacc/laxelore` (pastas `LaxeLore/` e `LaxeLore_Toolkit/`). O repositório é compartilhado com o sócio.
 - No PC dele o projeto fica em `C:\Users\Pichau\Desktop\LaxeLore`.
 - Gosta de saber o que veio do jogo original e o que é estimativa.
+- Em out/2026 pediu para "arrumar tudo que falta, pode fazer o que quiser para finalizar". Isso trouxe as versões 3.6 a 3.9, inclusive o servidor.
 
 ---
 
 ## 2. Como abrir e jogar
 
 1. Instale o **.NET SDK 8** e o **Godot 4.4.1 .NET** (a edição ".NET", não a padrão).
-2. No Godot: Importar → `LaxeLore/project.godot`. A primeira importação leva de 15 a 30 minutos (cerca de 550 sons, 450 modelos e 6 mapas grandes).
+2. No Godot: Importar → `LaxeLore/project.godot`. A primeira importação leva de 15 a 30 minutos.
 3. Clique em **Build** (martelo) e depois em **F5**.
 
 **Fluxo:**
 1. Login (qualquer conta).
-2. Servidor.
+2. Servidor: **LaxeLore (sozinho)** ou **LaxeLore online** + endereço.
 3. Seleção de personagem no cenário 3D original.
-4. Criação de personagem, que tem também o botão **CRIAR PERSONAGEM FULL**.
+4. Criação de personagem (tem também **CRIAR PERSONAGEM FULL**).
 5. Carregamento.
-6. Ilha dos Espíritos (perto do capitão da guarda Schatten Yager).
+6. Ilha dos Espíritos.
+
+**Jogo online:** na pasta `LaxeLore/server`, rode `dotnet run -- .. 7171`. Detalhes em `docs/ONLINE.md`.
 
 ### Controles
 
@@ -49,49 +71,49 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
 |---|---|
 | Andar | WASD/setas ou clique no chão |
 | Correr | R |
-| Atacar, falar ou pegar | clique, ou **F** no mais perto |
+| Atacar, falar, pegar ou coletar | clique, ou **F** no mais perto |
 | Próximo alvo | Tab |
 | Pular | Espaço |
-| Girar a câmera | botão direito arrastando, ou Q/E |
-| Zoom | roda do mouse |
-| Inclinar a câmera | PageUp/PageDown |
+| Câmera | botão direito arrastando, Q/E, roda, PageUp/PageDown |
 | Barra de atalhos | 1..0 |
 | Inventário / personagem / skills | I / C / K |
+| Diário de quests | L |
 | Mapa / minimapa | M / N |
-| Chat | Enter |
-| Sistema | Esc |
-| Opções (câmera e som) | O |
-| Hora do dia | T |
+| Comunidade (online: amigos, grupo, clã) | P |
+| Chat (comandos de GM com /) | Enter. Online: `@` grupo, `$` clã, `!` todos, `/c nome` cochicho |
+| Sistema / opções / hora do dia | Esc / O / T |
 
 ---
 
 ## 3. O que já funciona
 
-- **Interface original inteira**, lida do `GameUI.UID` (2.021 controles, 364 texturas) e traduzida:
-  - telas de entrada, HUD, inventário com 3 abas e prévia 3D, ficha, skills, loja, armazém da conta, mestre de skills, mapa da região e minimapa;
-  - chat com abas, sistema, ajuda e caixas de mensagem;
-  - arrastar e soltar entre janelas.
-- **Mapas (cliente 2008):** Ilha dos Espíritos, Floresta Canção do Vento, Floresta Canção do Crepúsculo, Mioden
-  (cidade), Ilha dos Espíritos Malignos e Floresta Canção da Tempestade, com céu, luz por hora do dia, minimapa e música.
-  - A grade de chão foi re-assada a partir do terreno 3D.
-  - Viagem de navio entre os portos (tabela `PORTAL`; as duas ilhas malignas são rota PROJETO).
-- **NPCs:** 172 NPCs nos lugares e ângulos originais, com lojas, armazém, mestres de skill, capitães e guardas que
-  patrulham (rotas do `.MON`). Falas da tabela `Speech` traduzidas.
-- **Monstros:** 146 tipos, 4.866 monstros. Só os que estão a menos de 70 m do jogador ganham modelo 3D.
-- **Personagens:** 8 classes × 2 gêneros, com rosto, cabelo, 9 cores de cabelo e equipamento visível.
-- **Evolução de classe:** 4 estágios por classe, nos níveis 20/40/60/80 (ORIGINAL, tabela `Promotion` de 2008), no mestre de skills da própria classe.
-  - Cada estágio libera a próxima camada de skills e dá +5 pontos.
-- **Skills (híbrido, desde a 3.2):** Fighter, Blade Runner, Ranger, Magician e Priest usam as **skills de 2008** (10 por classe: 5 iniciais e 5 do 2º estágio, 10 níveis cada), aprendidas lendo o livro de cada nível (no inventário ou comprando com o mestre da classe). As 31 passivas de 2008 (treinos, maestrias de arma, regeneração) valem para as classes que a árvore libera. Mechanician, Knight e Atalanta, que não eram jogáveis em 2008, ficam com as 152 skills de 2007 (camadas 1–5 nos mestres).
-  - Efeitos das skills de 2008: dano extra, vários golpes, ignorar defesa, atordoar, congelar, sono, cegueira, confusão, sangramento/veneno/queimadura, roubo de HP, fortalecimentos, invisibilidade, escudos de fogo e gelo (`core/src/World/Simulation2008.cs`).
-  - Descrição e efeitos por nível vêm do `Skill_SubInfo` original, traduzidos.
-- **Itens (2008):** 1.915 itens do `Item` + `ITEM_N` (`build_items_2008.py`). Os efeitos (atributos, dano, defesa, crítico, regeneração, velocidade, resistências, fixos e %) valem no combate; nível exigido e linha de classe (pesada 1/2/5, leve 3/4/6, robe 7/8) são checados ao equipar. Lojas originais do `NPCShop` por título do NPC (`data/shops_by_title.json`).
-- **Sons:** música por mapa, golpes por tipo de arma, vozes masculina e feminina, monstros, skills, passos e interface. Volumes ficam nas opções.
-- **Jogabilidade:**
-  - pulo;
-  - auto-alvo das skills (sem alvo, pega o monstro mais perto);
-  - nível máximo 100;
-  - apagar personagem (o OK da caixa de confirmação estava escondido; corrigido na 2.7).
-- **Personagem full (teste):** último estágio, nível 100, 2 bilhões de ouro, skills no máximo e o melhor equipamento com arte.
+- **Interface original inteira:** a do `GameUI.UID` de 2007 mais as **janelas novas do de 2008** (`data/ui2008.json`). As de 2008 são:
+  - criação e barra de coleta;
+  - refino e o **resultado do refino**;
+  - aviso de desgaste e barra de combate;
+  - **conselheiro**;
+  - **pedido** (online).
+- **Mapas (cliente 2008):** Ilha dos Espíritos, Floresta Canção do Vento, Floresta Canção do Crepúsculo, Mioden, Ilha dos Espíritos Malignos e Floresta Canção da Tempestade. Todos com céu, luz, minimapa e música.
+  - **3.7:** as Catacumbas, passagens e cavernas viraram **zonas de nível alto**. A entrada é pelo **Guardião dos Abismos** (Darion, em Mioden).
+- **NPCs:** 172, com lojas, armazém, mestres, capitães, guardas, Artesão (criação), Christopher (refino) e o Guardião dos Abismos.
+- **Monstros:** 146 tipos originais e **80 de elite** (3.7), com sons de 2008 e falas.
+- **Personagens:** 8 classes × 2 gêneros, 10 rostos, 9 cabelos, 9 cores, equipamento visível.
+- **Evolução de classe:** níveis 20/40/60/80, com o exame de promoção.
+- **Skills (híbrido):**
+  - Fighter, Blade Runner, Ranger, Magician e Priest usam as de 2008 na base e no 2º estágio, e as de 2007 da própria classe do 3º ao 5º estágio.
+  - Mechanician, Knight e Atalanta usam as de 2007 + passivas de 2008.
+  - Barra de combate.
+  - Online: skills de grupo e Resurrection.
+- **Itens:** 1.915 de 2008 + **692 de nível alto** (3.7, do 41 ao 100, tingidos com a cor do nível).
+- **Quests, coleta, criação, refino** (até +11, com **brilho original** na arma desde a 3.8), **conjuntos, desgaste, barra de combate.**
+- **Conselheiro (3.8):** 26 dicas da tabela `Advise` por nível e % de EXP, e o aviso de evolução.
+- **Jogo online (3.9, `docs/ONLINE.md`):**
+  - monstros e itens compartilhados;
+  - outros jogadores no mapa;
+  - grupo com EXP pela tabela do PT;
+  - troca, clã, amigos, duelo e chat por canal;
+  - skills de grupo e Resurrection.
+- **Comandos de GM** (`docs/COMANDOS_GM.md`) e **personagem full**.
 
 ---
 
@@ -99,66 +121,67 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
 
 ```
 LaxeLore/
-├── core/                 LaxeLore.Core — C# puro (netstandard2.1), sem Godot. Mesmo código para servidor e Unity.
-│   ├── src/Data/         GameDb (carrega data/*.json), Json, TerrainGrid
-│   ├── src/Model/        Character (ficha salva, evolução, skills), FullCharacter, Warehouse...
-│   ├── src/Rules/        Formulas (combate: ORIGINAL x PROJETO)
-│   ├── src/World/        Simulation: autoridade do mundo. Recebe comandos (CmdMove, CmdSkill, CmdPromote...)
-│   │                     e emite SimEvent (Hit, Died, SkillCast, LevelUp, Travel...)
-│   └── tests/            testes do núcleo: dotnet run --project core/tests -- .
-├── scripts/              cliente Godot: só desenha o que a simulação diz e transforma tecla/clique em comando
-│   ├── Game.cs           autoload: banco de dados, saves (user://saves), armazém, Sfx
-│   ├── FrontEnd.cs       login → servidor → seleção → criação → carregando
-│   ├── WorldView.cs      mundo 3D, visões das entidades, eventos, sons de combate
-│   ├── Hud.cs            todas as janelas do jogo
-│   ├── OrigUi.cs         monta qualquer janela original a partir de data/ui.json
-│   ├── UiKit.cs          tooltips (itens/skills), botões, ícones (com ícone gerado p/ skills sem arte)
-│   ├── CharacterView.cs  personagem montado por partes (glTF) + animações
-│   ├── CameraRig.cs, Sfx.cs, ModelKit.cs (efeitos), effect_player.gd, SkyDome.cs, IntroStage.cs...
-├── data/                 tudo em JSON aberto (gerado pelo toolkit, veja §5)
-├── assets/               glTF (.glb) + PNG + OGG/MP3: characters, parts, items, monsters, npcs, maps, effects,
-│                         icons, skills, ui/orig, sound, sky, minimap, intro
-├── tests/                testes Godot (ClientTest, FrontShot, HudShot, PromoteShot, SkillAnimTest, TooltipDump...)
-└── docs/                 ARQUITETURA.md, FORMULAS.md, FALTANDO.md
+├── core/                 LaxeLore.Core — C# puro (netstandard2.1), sem Godot. O mesmo código no cliente e no servidor.
+│   ├── src/Data/         GameDb (data/*.json), CraftDefs (coleta, receitas, refino, brilho, conselheiro), Json
+│   ├── src/Model/        Character, FullCharacter, Warehouse...
+│   ├── src/Rules/        Formulas (combate, regras do PT), Intensify (refino), ItemRef (estado da peça no id)
+│   ├── src/World/        Simulation (+ 2008, Quests, Craft, Wear, Gauge, Speech, Zones, Net, GmCommands)
+│   ├── src/Net/          NetLink (TCP, JSON por linha), OnlineClient (lado do cliente do jogo online)
+│   └── tests/            dotnet run -- ../..
+├── server/               servidor .NET (Server.cs) e server/tests (servidor + 3 clientes no mesmo processo)
+├── scripts/              cliente Godot: Hud*.cs (Quests, Craft, Aging, Wear, Gauge, Zones, Adviser, Online), WorldView...
+├── data/  assets/  tests/  docs/ (ARQUITETURA, FORMULAS, FALTANDO, COMANDOS_GM, ONLINE)
 ```
 
-**Regra de ouro:** o núcleo não conhece o Godot. O que o jogo decide fica em `core/`. O que só aparece na tela fica em `scripts/`. Isso deixa o servidor e a Unity usarem o mesmo núcleo.
+- **Papéis da `Simulation` (3.9):**
+  - `SimRole.Local`: jogo sozinho.
+  - `SimRole.Client`: personagem local; monstros e itens vêm do servidor, com ids a partir de 1.000.000. Outros jogadores usam ids a partir de 2.000.000.
+  - `SimRole.Server`: monstros, itens no chão e um representante de cada jogador.
+- **Estado de cada peça no id do item:** `1111003+5.1~12` = refinado +5 em ataque físico, com durabilidade 12.
+- **Regra de ouro:** o núcleo não conhece o Godot.
 
 ---
 
 ## 5. Toolkit: como os dados saem do jogo original
 
-`LaxeLore_Toolkit.zip` traz `tools/` (Python 3) e `vendor/pyffi` (PyFFI com patch). A raiz do jogo é a pasta onde o instalador extraiu `PTGameD.exe` e `resource/`.
+`LaxeLore_Toolkit/tools` (Python 3).
 
 | Script | Gera |
 |---|---|
-| `extract_data.py` | todas as tabelas `.PDA` em JSON (para estudo) |
-| `nif2gltf.py`, `nifload.py`, `textures.py` | conversor NIF/KF → glTF (aceita a versão inventada 90.0.0.4 e texturas em NiPixelData; nomes `Arquivo#textura.bmp` resolvidos) |
-| `convert_all.py` | conversão em lote (monstros, NPCs, peças, itens, mapas, texturas) |
-| `map2gltf.py`, `build_godot_assets.py` | mapa completo (terreno + objetos + spawns) e `.grid` de chão |
-| `build_2008.py` + `names_2008_pt.py` | **mundo do cliente 2008**: mapas, grade, céus, ambiente, monstros, NPCs, portos, minimapas, falas, coletáveis, curva de EXP (`data/world.json`, `npcs.json`, `monsters.json`, `<Pasta>_spawns.json`...) |
-| `build_world.py` | (cliente 2007) personagens, NPCs, mundo, portos, minimapas, skills (`skills.json`...) |
-| `fill_skill_anims.py` | empresta animações para as skills que não têm no cliente (camadas 3–5) |
-| `build_items.py` / `patch_item_stats.py` | itens (stats do ITEM_S + modelos/ícones), classes, animações do jogador, efeitos |
-| `build_skill_texts.py` + `skill_texts_pt.py` | descrição e efeitos por nível das skills (Skill_SubInfo) traduzidos |
-| `effect2json.py` | efeitos .nif → glb + json de trilhas/partículas (tocados por `effect_player.gd`) |
-| `build_ui.py`, `uid2json.py` | interface original (`GameUI.UID`) → `data/ui.json` + `assets/ui/orig` |
-| `build_sounds.py` | músicas e sons (wav → ogg) + `data/sounds.json` |
-| `object_collision.py`, `fix_grid.py`, `ground_offset.py` | bloqueio por objetos, saída do navio, bordas do chão |
+| `extract_data.py` | todas as tabelas `.PDA` em JSON |
+| `nif2gltf.py`, `nifload.py`, `textures.py`, `convert_all.py` | conversor NIF/KF → glTF |
+| `effect2json.py` | efeitos (`Object/effect/*.nif`) → glb + json (também os 69 brilhos de refino 425GGNN) |
+| `map2gltf.py`, `build_godot_assets.py` | mapa completo e `.grid` |
+| `build_2008.py` + `names_2008_pt.py` | mundo do cliente 2008 |
+| `build_gm_maps.py`, `build_gm_spawns.py` | mapas sem entrada e os monstros deles |
+| `build_items_2008.py` + `item_names_2008_pt.py` | itens de 2008, lojas, equipamento inicial |
+| `build_skills_2008.py` | skills de 2008 |
+| `build_quests_2008.py` | quests |
+| `build_craft_2008.py` | receitas e coleta |
+| `build_intensify_2008.py` | refino, conjuntos e **brilho do refino** (`IntensifyEffect` → `glow` por tipo de arma) |
+| `build_advise_2008.py` | **conselheiro** (`Advise` → `data/advise.json`, dicas traduzidas e ajustadas aos controles) |
+| `build_highlevel.py` | **nível 40–100** (PROJETO): itens novos tingidos, elites, zonas, Guardião dos Abismos. Rode **depois** de `build_items_2008.py` e `build_2008.py` (refaz o que gerou antes) |
+| `build_faces_2008.py`, `build_sounds_2008.py`, `build_sounds.py`, `build_ui.py` | rostos, sons, interface |
+| `object_collision.py`, `fix_grid.py`, `ground_offset.py` | chão e colisão |
 
-**Ordem para regerar tudo** (`<2007>` = pasta do instalador de 2007; `<2008>` = pasta `LaxeLore-Big` do cliente de 2008):
-1. `build_world.py <2007>` (personagens, skills) — os mapas de 2007 não são mais usados
-2. `build_2008.py <2008> <projeto>` (mundo inteiro; ~25 min)
-3. `fill_skill_anims.py`
-4. `build_items.py`
-5. `build_skill_texts.py`
-6. `build_ui.py`
-7. `build_sounds.py`
-8. `object_collision.py`
-9. Godot `tests/GroundBake.cs`
-10. `fix_grid.py`
-
-Cada script explica no cabeçalho de onde vem cada campo.
+**Ordem para regerar tudo:**
+1. `build_world.py <2007>`
+2. `build_2008.py`, `build_gm_maps.py`, `build_gm_spawns.py`
+3. Itens e skills:
+   1. `build_items.py`
+   2. `build_items_2008.py`
+   3. `build_skills_2008.py`
+   4. `build_skill_texts.py`
+4. Quests, criação, rostos e conselheiro:
+   1. `build_quests_2008.py`
+   2. `build_craft_2008.py --models`
+   3. `build_intensify_2008.py`
+   4. `build_faces_2008.py`
+   5. `build_advise_2008.py`
+5. `build_highlevel.py`
+6. `build_ui.py <2007>` e `build_ui.py <2008> --2008`
+7. Sons e efeitos: `build_sounds.py`, `build_sounds_2008.py`, `effect2json.py` (brilhos 42510*)
+8. Chão: `object_collision.py`, Godot `tests/GroundBake.cs`, `fix_grid.py`
 
 ---
 
@@ -166,113 +189,52 @@ Cada script explica no cabeçalho de onde vem cada campo.
 
 O detalhe completo está em `FORMATS.md` e `RE_REPORT.md`, nas notas do projeto.
 
-### Modelos e animações
-- **NIF:** Gamebryo 20.0.0.4 com cabeçalho trocado para "90.0.0.4".
-- **Texturas:** são `.nif` com um único `NiPixelData` (DXT1).
-- **Skinning:** a inverse-bind é `NiSkinData.bone_list[i]` sozinha.
-- **Escala:** 1 unidade = 4 cm; 1 célula de mapa = 1 m.
-
-### Mapas
-| Arquivo | Conteúdo |
-|---|---|
-| `.PCC` | grade do terreno (altura e bloqueio) |
-| `.QMO` | objetos do cenário |
-| `.MON` | zonas de monstros, NPCs (x1 = x2) e coletáveis; no cliente 2008 o byte +20 de cada registro diz quantos pontos de patrulha vêm depois (9 bytes cada: u8, u32 x, u32 y) |
-| `.cfg` | luz, névoa e BGM; `[NPC]` = ângulo de cada NPC (em Mioden, centésimos de grau) |
-
-No cliente 2008 cada mapa é uma pasta `resource/Object/map/<10001..>` com `map.PCC/MON/qMO/cfg`, o terreno em
-`bottom.nif` e a tabela `Map` do `language/korea/Param.pda` ligando o id (40001) à pasta, música, céus e à área do minimapa.
-
-### Tabelas do cliente 2008 (`language/korea/Param.pda`, 67 tabelas)
-Decifradas: `Map`, `Monster` (+612 nível, +616 modelo, +672 escala), `NPC` (+36 modelo, +72.. peças, +88 ícone),
-`PORTAL`, `Promotion`, `Collect`, `Speech`, `Sky`, `BGM`, `NPC_ICON`, `USEREXPERIENCE` (offsets em `build_2008.py`).
-Decifradas na 3.1: `Item`, `ITEM_N`, `StateEffect`, `IconImage`, `SkinModel`, `NPCShop`, `CreateCharacter` (offsets em `build_items_2008.py`).
-Decifradas na 3.2: `SkillBase`, `SKILL_N`, `SkillTree`, `AniInfo` (`build_skills_2008.py`).
-Por decifrar: `Quest`/`QuestContent`/`QuestTask`, `NPCDialog`,
-`Crafting`, `Intensify*`, `SetItem`, `Hair*`, `Message`.
-
-### `SKILL_N` (188 bytes) e `SkillTree` (20 bytes)
-- Id = skill × 10 + (nível − 1). `+11` tipo (1 passiva, 2 ativa, 4 barra de combate), `+12` ação (1 corpo a corpo, 2 à distância, 3 magia, 4 cura, 5 fortalecimento, 6 enfraquecimento), `+13` raio, `+16` alvo, `+17` 16 = em área.
-- 5 blocos de efeito a partir de `+24`, iguais aos do `ITEM_N` (código `StateEffect`, fixo/%, valor, 2º valor, duração). `+144` recarga em ms, `+152` MP, `+184` armas permitidas (bits 1–3 mãos; 4 espada, 5 machado, 6 maça, 7 garra, 8 foice, 9 lança, 10 arco, 11 cajado, 12 escudo).
-- `SkillTree`: `+12` byte 1 = nível do personagem exigido; `+16` classes (bit k = classe k+1; bit 8+k = a mesma classe depois da 1ª evolução).
-- `AniInfo`: registros de tamanho variável (id, kf, eventos de efeito, golpe, som e projétil com o quadro de cada um). `SkillBase +8/+12/+16` apontam para eles (1 mão, 2 mãos, duas armas).
-
-### `ITEM_N` (212 bytes)
-- `+8` u16 nível exigido, `+12` classe do item (2 lança, 3 duas mãos, 4 uma mão, 5 escudo, 6 acessório, 7 pesada, 8 leve, 9 robe, 10 joia, 11 consumível, 12 quest, 14 material), `+18` durabilidade, `+20` pilha, `+24` preço, `+40` peso.
-- 5 blocos de efeito a partir de `+88` (24 bytes): u16 código `StateEffect`, u8 1 = base / 0 = %, `+6` valor mín., `+10` valor máx., `+20` duração em ms.
-- Ícones: `IconImage` aponta para folhas `UI/Item/*.DDS` de 1024 px em células de 64 px (`col | lin<<16`).
-- Peças de armadura: o ícone `1321dddd` dá a malha `Object/PC/1121dddd` (homem) e `1122dddd` (mulher). `1221`/`1222` são só as texturas (o `SkinModel` lista malha, textura e ícone; blocos x0xx homem, x1xx mulher).
-
-### Tabelas `.PDA`
-- **Cabeçalho:** `u8 versão | u32 n | nome[256] | u32 (linhas<<8 | colunas) | u8 | linhas`.
-- **Strings:** CP949, preenchidas com `0xCD`.
-
-### `ITEM_S` (180 bytes)
-Os nomes das colunas estão dentro do PTGameD.exe. Offsets em `build_items.py`; efeito de cada campo em `docs/FORMULAS.md`.
-- **Corrigido na 2.7:** `+132/+134` não são "nível e força exigidos" (são faixas de bônus aleatório).
-- **Corrigido na 2.7:** o cinto dá **limite de peso**, não HP.
-- **Ainda em aberto:** a exigência original é `EquipLimitType/Value` (+46/+48). Ela não é aplicada porque os itens iniciais pedem mais do que o personagem inicial tem.
-
-### `Skill_S` (160 bytes por nível)
-- **Custo e tempos:** preço +39, MP +43, recarga +49, duração +51.
-- **Efeitos:** 6 blocos de 16 bytes a partir de +53, com o valor em +61+16i e o 2º valor (u16) em +65+16i.
-
-### `Skill_SubInfo` (ClientRes, 3680 bytes)
-id, nome, 6 linhas de efeito com `%d` (uma por bloco do Skill_S) e a descrição.
-
-### Outras tabelas
-| Tabela | Conteúdo |
-|---|---|
-| `SkillEffect.pda SkillInfo` | animação (.kf), frames, frames de acerto e efeitos de cada skill |
-| `MiniMap +88` | música de cada mapa |
-| `MonSound +40` | sons de monstro |
-| `PCSound` | sons de arma |
-
-**Vozes, passos e cliques** vêm de endereços do executável (veja `build_sounds.py`).
+- **NIF:** Gamebryo 20.0.0.4 com cabeçalho "90.0.0.4". Escala: 1 unidade = 4 cm; 1 célula = 1 m.
+- **Tabelas de 2008 já usadas:** todas as anteriores (ver 3.5), mais estas:
+  - `IntensifyEffect` (64 bytes): item, efeitos de brilho 425GG01..13 por nível de refino. GG é o grupo por tipo de arma: 01 espada, 02 espadão, 05 machado e martelo de uma mão, 06 de duas mãos e cajado, 09 arco. Garra e foice não aparecem.
+  - `Advise` (268 bytes): `+0` id, `+4` texto, `+260` nível, `+264` % de EXP do nível.
+- **Ainda por usar:** `SkillTreeUI` (árvore de skills), `PcEffect`, `PkEffect`, `Emotion`, `Message`.
 
 ---
 
 ## 7. O que é ESTIMATIVA (não veio do original)
 
-- **Fórmulas de combate** (HP, dano, defesa, acerto, crítico, absorção, evasão, limite de peso): `docs/FORMULAS.md` separa ORIGINAL e PROJETO e guarda todos os coeficientes em `Formulas.F`.
-- **Evolução de classe:** os níveis (20/40/60/80) são originais; os +5 pontos por estágio e a camada de skill que cada
-  estágio libera são PROJETO (`ClassDef.PromoteLevel`, `Character.MaxSkillTier`). A quest de evolução ainda não existe.
-- **Atributos de 108 dos 146 monstros:** o cliente de 2008 não traz as estatísticas; são estimadas pelo nível
-  (`build_2008.py: estimate_attrs`). Os outros 38 usam o `MONSTER_S` do cliente inglês de ago/2008.
-- **Lojas:** as listas são as originais (`NPCShop`); a ligação título do NPC → loja (`SHOP_OF_TITLE`) é dedução.
-- **Itens iniciais** dos Mechanician, Blade Runner e Atalanta (o `CreateCharacter` só tem as classes 1, 3, 4, 7 e 8) e as poções iniciais.
-- **Linha de classe das armaduras** (pesada/leve/robe) e o peso de cada efeito no combate (`Formulas.Make`).
-- **Rotas de navio para as ilhas malignas** (50201/50202).
-- **Drops** (o MONSTER_S só tem o que o monstro veste).
-- **Papel de alguns sons de interface** (clique, nível, viagem).
-- **Animações das skills das camadas 3–5 (2007):** são emprestadas (`fill_skill_anims.py`).
-- **Skills de 2008:** a divisão híbrida das classes; o mestre vender o livro; as fórmulas (dano = golpe × % + valor fixo; cura = valor + Espírito/2; dano contínuo = 2º valor no total; raio de área = metade do valor da tabela); sem grupo, "grupo" e "jogador" valem só para si mesmo; Resurrection e a barra de combate não fazem nada ainda.
-- **Ícones gerados** para as skills sem ícone.
+- **Combate:** `docs/FORMULAS.md` separa ORIGINAL, ORIGINAL do PT e PROJETO.
+- **Evolução:** pontos por estágio; exame do Knight/Mechanician/Atalanta.
+- **Monstros:** atributos de 108 dos 146 originais e todos os de elite.
+- **Drops, lojas, rotas de navio, coleta, decomposição.**
+- **Refino:** chance e falha são do PT; custo e bônus por nível são PROJETO. O brilho de garra, foice e lança também é PROJETO.
+- **Desgaste, barra de combate, falas.**
+- **Nível 40–100 (3.7), todo PROJETO:**
+  - itens: reta pelos dois últimos da linha; o ataque cresce 1,4× mais rápido;
+  - elites: dano ×(1 + nível/10), vida ×0,8;
+  - zonas e níveis de entrada.
+- **Conselheiro:** 15 das 41 dicas ficaram de fora (falam de recursos que não existem). As outras foram ajustadas aos controles.
+- **Online (3.9):** todo o servidor.
+  - O cliente é confiável: bom para jogar entre amigos.
+  - Distância de grupo de 45 m (`PARTY_GETTING_DIST` do PT).
+  - Duelo sem morte.
+  - Espera de 15 s para renascer.
 
 ---
 
 ## 8. O que falta
 
-Lista completa e fontes em `docs/FALTANDO.md`.
+Lista completa em `docs/FALTANDO.md`.
 
-- **Migração para 2008 em andamento** (tabela de etapas em `docs/FALTANDO.md`): itens, skills, quests, coleta,
-  criação, refinamento, personagens (armaduras femininas), sons dos monstros novos e interface de 2008.
-- **Nem o cliente de 2008 traz:** as Savanas (40007/40008, sem pasta), monstros nas Catacumbas, estatísticas de
-  monstro e o servidor.
-- **Ainda não feito no jogo:**
-  - quests;
-  - grupo, clã e amigos;
-  - troca entre jogadores;
-  - aging/refinamento;
-  - durabilidade gastando;
+- **Ainda não feito:**
+  - árvore de skills de 2008 (janela `INTER_SKILLINFO_WINDOW` + `SkillTreeUI`);
+  - janelas de PvP de 2008 (pontos de PK, contador de mortes);
+  - memória de teleporte;
+  - Basic Combination e Pet Control;
   - exigência de atributo dos itens;
-  - rede: servidor com o mesmo `core/` (o emulador Python antigo do cliente original está em `TUTORIAL.md`).
+  - servidor "à prova de trapaça" (hoje o cliente decide dano e itens).
+- **Nem o cliente de 2008 traz:** as Savanas (40007/40008), estatísticas completas de monstro, o servidor original e conteúdo acima do 40.
 
 ### Próximos passos sugeridos
-1. Quests de 2008 (`Quest`/`QuestContent`/`QuestTask`, `NPCDialog`), começando pela quest de evolução em Mioden.
-2. Coleta e criação (`Collect`, `Crafting`) e refinamento (`Intensify*`).
-3. Servidor: hospedar `Simulation` num processo .NET com rede. Os comandos e eventos já são o protocolo.
-4. Trocar a arte por arte própria antes de publicar.
+1. Árvore de skills (`SkillTreeUI`).
+2. Servidor autoritativo: personagem salvo no servidor, dano sorteado no servidor, contas.
+3. Trocar a arte por arte própria antes de publicar.
 
 ---
 
@@ -280,19 +242,14 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 
 | Teste | Comando |
 |---|---|
-| Núcleo | `dotnet run --project core/tests -- .` (evolução, full, combate, pulo, navio, chão, saves) |
-| Cliente | `godot --headless -s tests/ClientTest.cs` (cria personagem, luta na Ilha, navio até Mioden, loja, mestre, armazém, sons) |
-| Mapas | `xvfb-run godot --rendering-driver vulkan -s tests/MapTour.cs [-- 40001 40006]`; um ponto: `tests/Spot.cs -- mapa x y` |
-| Skills de todas as classes | `godot --headless -s tests/SkillAnimTest.cs` (cada skill toca animação e efeito) |
-| Comandos de GM (capturas dos mapas só de GM) | `xvfb-run godot --rendering-driver vulkan -s tests/GmShot.cs` |
-| Skills de 2008 (capturas) | `xvfb-run godot --rendering-driver vulkan -s tests/SkillShot.cs` (Ranger evoluído: mestre, livro, janela de skills, combate) |
-| Capturas | `xvfb-run godot --rendering-driver vulkan -s tests/FrontShot.cs`, `HudShot.cs`, `PromoteShot.cs` (saem em `screenshots/`) |
+| Núcleo | `cd core/tests && dotnet run -- ../..` |
+| Online sem tela | `cd server/tests && dotnet run -- ../..`. Testa servidor + 3 clientes: combate, EXP de grupo, chat, troca, clã, amigos, cochicho, duelo, skills de grupo e Resurrection |
+| Online com tela | Servidor na porta 7272, depois `LAXELORE_PORT=7272 xvfb-run godot --rendering-driver vulkan -s tests/OnlineShot.cs` |
+| Cliente | `godot --headless -s tests/ClientTest.cs` |
+| Capturas | `CraftShot`, `QuestShot`, `PromoteShot`, `GmShot`, `ZonesShot` (nível alto), `GlowShot` (brilho), `AdviserShot`, `FacesShot`, `UiWinShot -- NOME` |
 
-**Antes dos testes** (inclusive depois de trocar sons ou modelos), rode `godot --headless --import`.
-
-**No Linux sem placa de vídeo:** use `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` (lavapipe).
-
-**Atenção:** o binário precisa ser o **mono** (`Godot_v4.4.1-stable_mono_linux.x86_64`). O godot comum não carrega os scripts C#.
+- **Antes dos testes**, rode `godot --headless --import`.
+- **No Linux sem placa de vídeo:** use `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` (lavapipe) e o binário **mono**.
 
 ---
 
@@ -300,13 +257,15 @@ Lista completa e fontes em `docs/FALTANDO.md`.
 
 | Versão | O que entrou |
 |---|---|
-| 1.x | Engenharia reversa, conversor NIF → glTF, emulador Python, primeiro protótipo |
-| 2.0–2.3 | Núcleo C#, simulação, skills, lojas, NPCs, 3 mapas, navio |
-| 2.4 | Interface original inteira, entrada 3D, criação de personagem original |
-| 2.5 | Músicas e sons, chão re-assado, saída do navio, pulo, HUD alinhado |
-| 2.6 | Evolução de classe, CRIAR PERSONAGEM FULL, nível máximo |
-| 2.7 | Apagar personagem consertado; stats do ITEM_S corretos e aplicados; descrições originais das skills traduzidas; texturas das armas Lv08 recuperadas; auto-alvo; levantamento do que falta |
-| 3.0 | **Mundo do cliente 2008**: 6 mapas, 146 monstros, 172 NPCs (guardas patrulhando), portos novos, Mioden, níveis oficiais de evolução, curva de EXP de 2008, minimapas de 2008, monstros desenhados só por perto |
-| 3.3 | **Comandos de GM** no chat (`docs/COMANDOS_GM.md`); 7 mapas sem entrada (Catacumbas, passagens, cavernas) convertidos e acessíveis com `/ir` |
-| 3.2 | **Skills de 2008 (híbrido)**: 86 skills (10 por classe para Fighter, Blade Runner, Ranger, Magician e Priest + 31 passivas) com ícone, animação e efeitos originais; 810 livros ensinam; mestre vende o livro |
-| 3.1 | **Itens de 2008**: 1.915 itens com ícone, modelo e peças dos dois gêneros, efeitos do `ITEM_N`, nível e classe exigidos, 10 lojas originais, equipamento inicial do `CreateCharacter` |
+| 1.x | Engenharia reversa, conversor NIF → glTF, primeiro protótipo |
+| 2.0–2.7 | Núcleo C#, interface original, sons, evolução, personagem full |
+| 3.0 | **Mundo do cliente 2008** |
+| 3.1 | **Itens de 2008** |
+| 3.2 | **Skills de 2008 (híbrido)** |
+| 3.3 | **Comandos de GM** |
+| 3.4 | **Quests de 2008** |
+| 3.5 | **Coleta, criação, refino, conjuntos, desgaste, barra de combate**, falas e sons de monstros |
+| 3.6 | **Regras do Priston Tale** (acerto, crítico, bloqueio, refino, preços); skills de 2007 do 3º ao 5º estágio para as classes de 2008 |
+| 3.7 | **Nível 40 ao 100**: 692 itens, 80 elites, 8 zonas, Guardião dos Abismos |
+| 3.8 | **Brilho do refino** (`IntensifyEffect`), resultado do refino, **conselheiro** (`Advise`) |
+| 3.9 | **Jogo online**: servidor .NET, grupo, troca, clã, amigos, duelo, chat, skills de grupo, Resurrection |
