@@ -26,6 +26,7 @@ static class Program
         string root = args.Length > 0 ? args[0] : "../..";
         var fs = new Disk(root);
         var db = GameDb.Load(fs);
+        if (args.Contains("--audit")) return Audit.Run(root, db);
         Console.WriteLine("== dados");
         Check(db.Items.Count > 500, $"itens {db.Items.Count}");
         Check(db.Classes.Count == 40 && db.CreatableClasses.Count == 8, $"classes {db.Classes.Count}, criáveis {db.CreatableClasses.Count}");

@@ -68,6 +68,7 @@ static class Program
     {
         root = args.Length > 0 ? args[0] : "../..";
         db = GameDb.Load(new Disk(root));
+        try { Directory.Delete(Path.Combine(root, "server", "server_data"), true); } catch { }   // começa sem clãs/amigos de outros testes
         var server = new GameServer(root, 0) { Log = s => Console.WriteLine("    [servidor] " + s) };
         port = server.Port;
         var th = new Thread(server.Run) { IsBackground = true };

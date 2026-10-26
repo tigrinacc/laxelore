@@ -64,12 +64,15 @@ namespace LaxeLore.Core.World
             }
         }
 
+        /// <summary>PROJETO: raio das skills "ao redor de si" = metade do valor da tabela (mínimo 2,5 m).</summary>
+        static float AreaRadius(SkillDef s) => Math.Max(2.5f, s.Area * 0.5f);
+
         List<MonsterEntity> Targets2008(PlayerEntity p, SkillDef s)
         {
             if (s.Area > 0)
             {
                 // "ao redor de si" (Tornado, Arrow Shower, Sand Storm): raio PROJETO = metade do valor da tabela
-                float r = Math.Max(2.5f, s.Area * 0.5f);
+                float r = AreaRadius(s);
                 return Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead && x.Dist(p) < r + x.Radius).ToList();
             }
             return p.Target is MonsterEntity m && !m.Dead ? new List<MonsterEntity> { m } : new List<MonsterEntity>();
@@ -91,7 +94,9 @@ namespace LaxeLore.Core.World
             float per = multi != null ? multi[3] / 100f : 1f;
             if (pierce != null) per *= pierce[2] / 100f;
             var steal = Find(st, 16130);
-            foreach (var t in Targets2008(p, s))
+            var targets = Targets2008(p, s);
+            if (targets.Count == 0 && last) Emit(EvType.Message, p.Id, text: $"{s.Name}: nenhum inimigo ao alcance.");
+            foreach (var t in targets)
             {
                 for (int k = 0; k < now; k++)
                 {

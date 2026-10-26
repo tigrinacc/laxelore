@@ -243,6 +243,7 @@ Lista completa em `docs/FALTANDO.md`.
 | Teste | Comando |
 |---|---|
 | Núcleo | `cd core/tests && dotnet run -- ../..` |
+| Auditoria | `cd core/tests && dotnet run -- ../.. --audit`. Usa de verdade todas as skills ativas das 40 classes (541 usos) e confere a colisão dos 13 mapas: NPCs, chegadas, grupos de monstros, coleta, caminhos a pé e monstros fora do chão |
 | Online sem tela | `cd server/tests && dotnet run -- ../..`. Testa servidor + 3 clientes: combate, EXP de grupo, chat, troca, clã, amigos, cochicho, duelo, skills de grupo e Resurrection |
 | Online com tela | Servidor na porta 7272, depois `LAXELORE_PORT=7272 xvfb-run godot --rendering-driver vulkan -s tests/OnlineShot.cs` |
 | Cliente | `godot --headless -s tests/ClientTest.cs` |

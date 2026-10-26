@@ -641,6 +641,8 @@ namespace LaxeLore.Core.World
                 SkillDef ps = null;
                 if (p.PendingSkill != 0) Db.Skills.TryGetValue(p.PendingSkill, out ps);
                 float reach = (ps != null && (ps.Type == "magic" || ps.Type == "debuff") ? Math.Max(p.Sheet.Range, 9f) : p.Sheet.Range) + mon.Radius;
+                // skill "ao redor de si" (Arrow Shower, Tornado...): chega perto o bastante para o alvo ficar dentro da área
+                if (ps != null && ps.Area > 0) reach = Math.Min(reach, AreaRadius(ps) + mon.Radius - 0.3f);
                 if (p.Dist(mon) <= reach)
                 {
                     p.Path.Clear();
@@ -868,7 +870,12 @@ namespace LaxeLore.Core.World
                 p.HitIndex++;
                 ApplySkill(p, s, p.CastLevel, p.HitIndex == p.HitTimes.Count);
             }
-            if (p.ActionT >= p.ActionLen) { p.Action = "idle"; p.CastSkill = null; }
+            if (p.ActionT >= p.ActionLen)
+            {
+                // quadro de acerto depois do fim da animação (dado do SkillInfo maior que o .kf, ex.: Arrow Shower): acerta no fim
+                while (p.HitIndex < p.HitTimes.Count) { p.HitIndex++; ApplySkill(p, s, p.CastLevel, p.HitIndex == p.HitTimes.Count); }
+                p.Action = "idle"; p.CastSkill = null;
+            }
         }
 
         static bool IsDefensive(SkillDef s)
