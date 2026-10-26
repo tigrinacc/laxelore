@@ -94,7 +94,7 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
   - **conselheiro**;
   - **pedido** (online).
 - **Mapas (cliente 2008):** Ilha dos Espíritos, Floresta Canção do Vento, Floresta Canção do Crepúsculo, Mioden, Ilha dos Espíritos Malignos e Floresta Canção da Tempestade. Todos com céu, luz, minimapa e música.
-  - **3.7:** as Catacumbas, passagens e cavernas viraram **zonas de nível alto**. A entrada é pelo **Guardião dos Abismos** (Darion, em Mioden).
+  - **3.7:** as Catacumbas, passagens e cavernas viraram **zonas de nível alto**. A entrada é pelo **Guardião dos Abismos** (Darion, em Mioden). Ele também tem uma **loja** com o melhor item de nível alto de cada linha até o nível do jogador + 4.
 - **NPCs:** 172, com lojas, armazém, mestres, capitães, guardas, Artesão (criação), Christopher (refino) e o Guardião dos Abismos.
 - **Monstros:** 146 tipos originais e **80 de elite** (3.7), com sons de 2008 e falas.
 - **Personagens:** 8 classes × 2 gêneros, 10 rostos, 9 cabelos, 9 cores, equipamento visível.
@@ -268,4 +268,4 @@ Lista completa em `docs/FALTANDO.md`.
 | 3.6 | **Regras do Priston Tale** (acerto, crítico, bloqueio, refino, preços); skills de 2007 do 3º ao 5º estágio para as classes de 2008 |
 | 3.7 | **Nível 40 ao 100**: 692 itens, 80 elites, 8 zonas, Guardião dos Abismos |
 | 3.8 | **Brilho do refino** (`IntensifyEffect`), resultado do refino, **conselheiro** (`Advise`) |
-| 3.9 | **Jogo online**: servidor .NET, grupo, troca, clã, amigos, duelo, chat, skills de grupo, Resurrection |
+| 3.9 | **Jogo online**: servidor .NET, grupo, troca, clã, amigos, duelo, chat, skills de grupo, Resurrection. Depois: loja de nível alto do Darion |
