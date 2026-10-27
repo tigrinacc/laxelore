@@ -27,6 +27,7 @@ static class Program
         var fs = new Disk(root);
         var db = GameDb.Load(fs);
         if (args.Contains("--audit")) return Audit.Run(root, db);
+        if (args.Contains("--killtime")) return KillTime.Run(root, db);
         if (args.Contains("--quests")) { int i = Array.IndexOf(args, "--quests"); return QuestAudit.Run(root, db, i + 1 < args.Length ? args[i + 1] : null); }
         Console.WriteLine("== dados");
         Check(db.Items.Count > 500, $"itens {db.Items.Count}");
