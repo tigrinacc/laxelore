@@ -362,6 +362,16 @@ static class Program
             gs.CmdGm("/tp 300 300");
             var cell = gs.Grid.CellOf(gp.X, gp.Z);
             Check(Math.Abs(cell.x - 300) < 41 && Math.Abs(cell.y - 300) < 41, $"/tp 300 300 → {cell.x} {cell.y}");
+            if (gc.Equip.TryGetValue("weapon", out var gw))
+            {
+                float atk0 = gp.Sheet.DmgMax;
+                gs.CmdGm("/refinar 8");
+                var (_, rl, _) = LaxeLore.Core.Rules.Intensify.Parse(gc.Equip["weapon"]);
+                Check(rl == 8 && gp.Sheet.DmgMax > atk0, $"/refinar 8: arma +{rl}, dano {atk0} → {gp.Sheet.DmgMax}");
+                gs.CmdGm("/refinar 0");
+                Check(LaxeLore.Core.Rules.Intensify.Parse(gc.Equip["weapon"]).level == 0, "/refinar 0 tira o refino");
+            }
+            else Check(false, "/refinar: personagem GM sem arma equipada");
             gs.CmdGm("/deus");
             Check(gp.God, "/deus liga");
             gs.CmdGm("/ir catacumbas");

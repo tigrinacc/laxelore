@@ -47,6 +47,7 @@ namespace LaxeLore.Core.World
             ("/tecnicas", "", "aprende todas as técnicas do Artesão (decompor, juntar e desfazer pó)"),
             ("/materiais", "[qtd]", "ganha materiais de criação e de refino (padrão: 20 de cada)"),
             ("/consertar", "", "conserta todo o equipamento de graça"),
+            ("/refinar", "[nível] [peça]", "refina o equipamento sem custo nem falha (padrão: +11 na arma; peça: arma, armadura, luvas, botas, elmo, escudo ou tudo)"),
         };
 
         public bool GmInvisible;
@@ -345,6 +346,32 @@ namespace LaxeLore.Core.World
                         for (int k = 0; k < q; k++) { if (c.Give(Db, id) != "") break; given++; }
                     Emit(EvType.Inventory, p.Id);
                     o.Add($"Ganhou {given} materiais ({ids.Count} tipos; o inventário pode ter enchido).");
+                    break;
+                }
+
+                case "/refinar":
+                {
+                    int lvl = Math.Clamp(ArgInt(a, 0, LaxeLore.Core.Rules.Intensify.MaxLevel), 0, LaxeLore.Core.Rules.Intensify.MaxLevel);
+                    string which = a.Length > 1 ? Norm(a[1]) : "arma";
+                    var slots = new Dictionary<string, string> { ["arma"] = "weapon", ["armadura"] = "body", ["luvas"] = "arms", ["botas"] = "feet", ["elmo"] = "head", ["escudo"] = "shield" };
+                    var targets = which == "tudo" ? slots.Values.ToList() : slots.TryGetValue(which, out var sl) ? new List<string> { sl } : null;
+                    if (targets == null) { o.Add("Peça: arma, armadura, luvas, botas, elmo, escudo ou tudo."); break; }
+                    int done = 0;
+                    foreach (var slot in targets)
+                    {
+                        if (!c.Equip.TryGetValue(slot, out var eid)) continue;
+                        var it = Db.Item(eid);
+                        var types = LaxeLore.Core.Rules.Intensify.TypesFor(it);
+                        if (types.Count == 0) continue;
+                        var (_, _, cur) = LaxeLore.Core.Rules.Intensify.Parse(eid);
+                        int ty = types.Contains(cur) ? cur : types[0];
+                        c.Equip[slot] = LaxeLore.Core.Rules.Intensify.Make(eid, lvl, ty);
+                        o.Add($"{it.Name} +{lvl} ({Db.RefineTypes[ty].Name}).");
+                        done++;
+                    }
+                    if (done == 0) { o.Add("Nada equipado nessa peça para refinar."); break; }
+                    Recalc(p);
+                    Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);
                     break;
                 }
 
