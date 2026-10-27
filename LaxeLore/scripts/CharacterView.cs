@@ -19,6 +19,8 @@ namespace LaxeLore
         public AnimationPlayer Ap;
         /// <summary>Pose de pulo por cima da animação (PROJETO): Jump.Progress 0..1 durante o pulo.</summary>
         public JumpPose Jump;
+        /// <summary>Modelo da arma na mão (para o espectro do dardo da Atalanta).</summary>
+        public Node3D WeaponModel;
         string gender = "", sig = "";
         readonly Dictionary<string, List<MeshInstance3D>> parts = new Dictionary<string, List<MeshInstance3D>>();
         readonly List<Node> attachments = new List<Node>();
@@ -80,6 +82,7 @@ namespace LaxeLore
             }
             foreach (var a in attachments) if (IsInstanceValid(a)) a.QueueFree();
             attachments.Clear();
+            WeaponModel = null;
             foreach (var slot in new[] { "weapon", "shield" })
             {
                 if (!c.Equip.TryGetValue(slot, out var iid) || !(db.Item(iid) is ItemDef it) || it.Model == "" || it.Bone == "") continue;
@@ -90,7 +93,7 @@ namespace LaxeLore
                 if (it.Tint != null) ModelKit.Tint(m, it.Tint, 0.4f);   // itens acima do nível 40 (PROJETO)
                 // brilho do refino (PROJETO): toda a arma brilha na cor do nível, pulsando (ModelKit.ApplyRefineGlow).
                 // Substitui o IntensifyEffect de 2008, que era um efeito solto preso perto do cabo.
-                if (slot == "weapon") ModelKit.ApplyRefineGlow(m, LaxeLore.Core.Rules.ItemRef.Parse(iid).level);
+                if (slot == "weapon") { WeaponModel = m; ModelKit.ApplyRefineGlow(m, LaxeLore.Core.Rules.ItemRef.Parse(iid).level); }
             }
             Ground();
         }

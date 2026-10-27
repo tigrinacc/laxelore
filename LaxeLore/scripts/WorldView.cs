@@ -300,6 +300,7 @@ namespace LaxeLore
                         break;
                     case EvType.Message: Hud?.Log(ev.Text); break;
                     case EvType.Hit: ShowHit(ev); break;
+                    case EvType.Throw: ThrowSpectre(ev); break;
                     case EvType.Effect: FxAt(ev.Entity, ev.Fx, 0.05f, true, true); break;
                     case EvType.SkillCast:
                         if (Db.Skills.TryGetValue(ev.Value, out var cs) && Simulation.AreaAtTarget(cs) && ViewOf(ev.Target) is Node3D tv && ViewOf(ev.Entity) is Node3D cv)
@@ -564,6 +565,70 @@ namespace LaxeLore
             if (stepT > 0) return;
             stepT = p.Running ? 0.32f : 0.5f;
             Sfx.I.Footstep(null, Vector3.Zero, p.Running ? 0.3f : 0.2f);
+        }
+
+        static StandardMaterial3D spectreMat;
+
+        /// <summary>
+        /// PROJETO: a Atalanta arremessa um espectro do dardo. Uma cópia translúcida e brilhante da arma sai da mão
+        /// um pouco antes do golpe e voa até o peito do alvo, chegando no instante do acerto; some num clarão.
+        /// </summary>
+        void ThrowSpectre(SimEvent ev)
+        {
+            if (ViewOf(ev.Entity) is not CharacterView cv || cv.WeaponModel == null || !IsInstanceValid(cv.WeaponModel)) return;
+            float hit = ev.Value / 1000f, leave = hit * 0.55f, fly = Mathf.Max(0.08f, hit - leave);
+            int target = ev.Target;
+            spectreMat ??= new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Add, CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+                AlbedoColor = new Color(0.45f, 0.85f, 1f, 0.85f), NoDepthTest = false,
+            };
+            var tw = CreateTween();
+            Node3D ghost = null;
+            Vector3 from = Vector3.Zero, to = Vector3.Zero;
+            tw.TweenInterval(leave);
+            tw.TweenCallback(Callable.From(() =>
+            {
+                if (!IsInstanceValid(cv.WeaponModel)) return;
+                ghost = (Node3D)cv.WeaponModel.Duplicate();
+                foreach (var mi in ghost.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
+                    mi.MaterialOverride = spectreMat;
+                AddChild(ghost);
+                ghost.GlobalTransform = cv.WeaponModel.GlobalTransform;
+                ghost.Scale *= 1.15f;
+                from = ghost.GlobalPosition;
+                var tv = ViewOf(target);
+                to = tv != null ? tv.GlobalPosition + Vector3.Up * Mathf.Min(1.1f, HeightOf(target) * 0.5f) : from + (-cv.GlobalTransform.Basis.Z) * 6;
+                // aponta o eixo mais comprido da arma (o cabo) para o alvo
+                var aabb = new Aabb();
+                bool first = true;
+                foreach (var mi in ghost.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())
+                {
+                    var b = ghost.GlobalTransform.AffineInverse() * mi.GlobalTransform * mi.GetAabb();
+                    aabb = first ? b : aabb.Merge(b); first = false;
+                }
+                var sz = aabb.Size;
+                Vector3 axis = sz.X >= sz.Y && sz.X >= sz.Z ? Vector3.Right : sz.Y >= sz.Z ? Vector3.Up : Vector3.Back;
+                var cur = (ghost.GlobalTransform.Basis * axis).Normalized();
+                var dir = (to - from).Normalized();
+                if (cur.Dot(dir) < 0) cur = -cur;
+                var rot = new Quaternion(cur, dir);
+                ghost.GlobalTransform = new Transform3D(new Basis(rot) * ghost.GlobalTransform.Basis, from);
+            }));
+            tw.TweenMethod(Callable.From<float>(f =>
+            {
+                if (ghost == null || !IsInstanceValid(ghost)) return;
+                ghost.GlobalPosition = from.Lerp(to, f) + Vector3.Up * 0.35f * f * (1 - f);
+            }), 0f, 1f, fly);
+            tw.TweenCallback(Callable.From(() =>
+            {
+                if (ghost == null || !IsInstanceValid(ghost)) return;
+                var fade = CreateTween();
+                fade.TweenProperty(ghost, "scale", ghost.Scale * 1.8f, 0.15f);
+                fade.Parallel().TweenMethod(Callable.From<float>(a => { if (IsInstanceValid(ghost)) foreach (var mi in ghost.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()) mi.Transparency = a; }), 0f, 1f, 0.15f);
+                fade.TweenCallback(Callable.From(() => { if (IsInstanceValid(ghost)) ghost.QueueFree(); }));
+            }));
         }
 
         void ShowHit(SimEvent ev)

@@ -19,6 +19,8 @@ namespace LaxeLore.Core.World
         Gauge,
         /// <summary>Durabilidade de uma peça equipada mudou de faixa (Text = slot; value 0 normal, 1 perigo, 2 quebrada).</summary>
         Durability,
+        /// <summary>Arremesso de dardo (Atalanta, PROJETO): value = ms até o golpe acertar, target = alvo.</summary>
+        Throw,
     }
 
     /// <summary>Evento que a simulação manda para quem desenha (cliente Godot hoje, Unity amanhã, rede depois).</summary>
@@ -802,6 +804,8 @@ namespace LaxeLore.Core.World
             p.HitIndex = 0;
             p.Facing = (float)Math.Atan2(m.X - p.X, m.Z - p.Z);
             p.Play(a, false, rate, true);
+            // dardo: um espectro da arma voa até o alvo (o cliente desenha; o golpe continua no mesmo tempo)
+            if (p.C.Weapon(Db)?.Kind == "javelin") Emit(EvType.Throw, p.Id, m.Id, value: (int)(p.HitTimes[0] * 1000));
         }
 
         void UpdateAttack(PlayerEntity p, float dt)
