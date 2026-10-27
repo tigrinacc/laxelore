@@ -64,6 +64,8 @@ namespace LaxeLore.Core.Data
     public sealed class MonsterDef
     {
         public string Id, Name, Model;
+        /// <summary>Chefe: id de 5 dígitos começando com 2 (tabela Monster de 2008) ou a cópia de elite (22xxxx).</summary>
+        public bool IsBoss => Id != null && ((Id.Length == 5 && Id[0] == '2') || (Id.Length == 6 && Id.StartsWith("22")));
         public int Level, Job;
         public float Scale = 1, Ground;
         public int[] Attrs;

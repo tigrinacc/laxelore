@@ -12,6 +12,17 @@ namespace LaxeLore
     /// </summary>
     public static class MapTex
     {
+        /// <summary>Marca de chefe (PROJETO): círculo vermelho com borda dourada e um halo que pulsa.</summary>
+        public static void DrawBoss(CanvasItem c, Vector2 at, float r, float pulse)
+        {
+            c.DrawCircle(at, r * (1.4f + 0.5f * pulse), new Color(1f, 0.15f, 0.1f, 0.25f + 0.25f * pulse));
+            c.DrawCircle(at, r, new Color(0.85f, 0.1f, 0.08f));
+            c.DrawArc(at, r, 0, Mathf.Tau, 20, new Color(1f, 0.85f, 0.3f), 1.5f);
+            // "chifres": dois triângulos em cima, para não confundir com monstro comum
+            c.DrawColoredPolygon(new[] { at + new Vector2(-r * 0.8f, -r * 0.5f), at + new Vector2(-r * 0.3f, -r * 0.8f), at + new Vector2(-r * 1.1f, -r * 1.5f) }, new Color(1f, 0.85f, 0.3f));
+            c.DrawColoredPolygon(new[] { at + new Vector2(r * 0.8f, -r * 0.5f), at + new Vector2(r * 0.3f, -r * 0.8f), at + new Vector2(r * 1.1f, -r * 1.5f) }, new Color(1f, 0.85f, 0.3f));
+        }
+
         public static Texture2D Load(string name)
         {
             string p = $"res://assets/ui/{name}.png";
@@ -98,12 +109,24 @@ void fragment() {
             foreach (var e in sim.Entities.Values)
             {
                 if (e is PlayerEntity || e.Dead || !e.Visible) continue;
+                if (e is MonsterEntity bm && bm.Def.IsBoss) continue;   // chefes vêm depois, por cima
                 var ico = e is NpcEntity ? icoNpc : e is MonsterEntity ? icoMon : null;
                 if (ico == null) continue;
                 var (u, v) = m.MinimapUV(e.X, e.Z);
                 var d = new Vector2((u - center.X) / spanUv.X, (v - center.Y) / spanUv.Y);
                 if (d.Length() > 0.46f) continue;
                 DrawTextureRect(ico, new Rect2(half + d * Size - new Vector2(4, 4), new Vector2(8, 8)), false);
+            }
+            // chefes vivos: marca vermelha pulsando; fora do alcance do minimapa fica presa na borda, apontando
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.GetTicksMsec() / 180f);
+            foreach (var b in sim.Entities.Values.OfType<MonsterEntity>().Where(x => x.Def.IsBoss && !x.Dead))
+            {
+                var (u, v) = m.MinimapUV(b.X, b.Z);
+                var d = new Vector2((u - center.X) / spanUv.X, (v - center.Y) / spanUv.Y);
+                bool edge = d.Length() > 0.42f;
+                if (edge) d = d.Normalized() * 0.42f;
+                var at = half + d * Size;
+                MapTex.DrawBoss(this, at, edge ? 4.5f : 6f, pulse);
             }
             if (icoPlayer != null)
             {
@@ -185,6 +208,26 @@ void fragment() {
                 var s = ToScreen(px, pz);
                 DrawCircle(s, 6, new Color(0.2f, 0.6f, 1f, 0.9f));
                 DrawString(font, s + new Vector2(9, 5), "Porto", HorizontalAlignment.Left, -1, 13, new Color(0.7f, 0.9f, 1f));
+            }
+            // chefes: vivo = marca vermelha com o nome; morto = cinza com o tempo para voltar
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.GetTicksMsec() / 180f);
+            foreach (var b in sim.Entities.Values.OfType<MonsterEntity>().Where(x => x.Def.IsBoss))
+            {
+                var s = ToScreen(b.X, b.Z);
+                string label;
+                Color col;
+                if (!b.Dead) { MapTex.DrawBoss(this, s, 8, pulse); label = $"{b.Def.Name} (nv {b.Def.Level})"; col = new Color(1f, 0.45f, 0.4f); }
+                else
+                {
+                    DrawCircle(s, 5, new Color(0.5f, 0.5f, 0.5f, 0.8f));
+                    float left = b.Zone != null ? Mathf.Max(0, Mathf.Max(8f, b.Zone.Respawn) - b.DeadT) : 0;
+                    label = $"{b.Def.Name}: volta em {Mathf.CeilToInt(left)} s"; col = new Color(0.75f, 0.75f, 0.75f);
+                }
+                var sz = font.GetStringSize(label, HorizontalAlignment.Left, -1, 12);
+                var at = s + new Vector2(11, 5);
+                if (at.X + sz.X > Size.X) at.X = s.X - sz.X - 11;
+                DrawRect(new Rect2(at - new Vector2(3, sz.Y - 3), sz + new Vector2(6, 4)), new Color(0, 0, 0, 0.6f));
+                DrawString(font, at, label, HorizontalAlignment.Left, -1, 12, col);
             }
             var p = sim.Player;
             var ps = ToScreen(p.X, p.Z);
