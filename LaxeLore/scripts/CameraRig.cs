@@ -70,7 +70,7 @@ namespace LaxeLore
 
         public override void _Ready()
         {
-            Cam = new Camera3D { Fov = S.Fov, Near = 0.1f, Far = 1500, Current = true };
+            Cam = new Camera3D { Fov = S.Fov, Near = 0.25f, Far = 1500, Current = true };
             AddChild(Cam);
             ResetView();
         }

@@ -43,6 +43,7 @@ namespace LaxeLore
             var mapNode = ModelKit.Instance($"res://assets/maps/{map.Folder}.glb");
             AddChild(mapNode);
             ModelKit.FixMaterials(mapNode);
+            ModelKit.FixTerrainLayers(mapNode);
             CollectMapMaterials(mapNode);
             sky = new SkyDome();
             AddChild(sky);

@@ -131,6 +131,8 @@ namespace LaxeLore
         }
 
         const float EdgeMargin = 8;
+        /// <summary>Janelas centradas no original (barra de coleta): ficam no meio da tela também em telas largas.</summary>
+        readonly HashSet<Control> Centered = new HashSet<Control>();
 
         void Layout()
         {
@@ -146,7 +148,7 @@ namespace LaxeLore
                     continue;
                 }
                 var size = c.Size;
-                float x = pos.X + (pos.X + size.X / 2 > 512 ? dx : 0);
+                float x = pos.X + (Centered.Contains(c) ? dx / 2 : pos.X + size.X / 2 > 512 ? dx : 0);
                 float y = pos.Y + (pos.Y + size.Y / 2 > 384 ? dy : 0);
                 // as artes originais encostam na borda (retrato, alvo, minimapa): deixa uma margem
                 // para nada ficar cortado pela moldura da janela ou pelo monitor
@@ -447,19 +449,48 @@ namespace LaxeLore
         }
 
         // ================================================================ EXP
-        UiGauge expG;
+        Control expClip;
         Label expText;
+        /// <summary>
+        /// Barra de EXP: no GameUI.UID a 3ª peça vem cortada em 13 px (prévia do editor) e o grupo "fundo da barra"
+        /// (verde-escuro) ficava sempre aceso, então a barra aparecia com buracos e cheia de verde à toa.
+        /// Monta com as artes inteiras: fundo marrom (window_exp_default01..04) e o verde (window_exp_gage01..04)
+        /// recortado pela porcentagem. O texto fica fora da escala para não esticar quando a janela é mais larga que 1024.
+        /// </summary>
         void BuildExp()
         {
-            expG = ui.N<UiGauge>("INTER_GAGE");
             if (expWin == null) return;
-            expText = new Label { Position = new Vector2(0, 1), Size = new Vector2(1024, 14), HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+            foreach (var ch in expWin.GetChildren().OfType<Control>().ToList()) { expWin.RemoveChild(ch); ch.QueueFree(); }
+            TextureRect Art(string f, int i) => new TextureRect
+            {
+                Texture = OrigUiDb.Tex(f), Position = new Vector2(256 * i, 0), Size = new Vector2(256, 16),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = Control.MouseFilterEnum.Ignore,
+            };
+            for (int i = 0; i < 4; i++) expWin.AddChild(Art($"window_exp_default0{i + 1}.tga", i));
+            expClip = new Control { ClipContents = true, Size = new Vector2(0, 16), MouseFilter = Control.MouseFilterEnum.Ignore };
+            for (int i = 0; i < 4; i++) expClip.AddChild(Art($"window_exp_gage0{i + 1}.tga", i));
+            expWin.AddChild(expClip);
+            expText = new Label { Position = new Vector2(0, 1), Size = new Vector2(1024, 14), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
             expText.AddThemeFontOverride("font", OrigView.UiFont);
-            expText.AddThemeFontSizeOverride("font_size", 10);
-            expText.AddThemeColorOverride("font_color", new Color(0.37f, 0.79f, 0.4f));
+            expText.AddThemeFontSizeOverride("font_size", 11);
+            expText.AddThemeColorOverride("font_color", new Color(1f, 0.95f, 0.8f));
             expText.AddThemeColorOverride("font_outline_color", Colors.Black);
-            expText.AddThemeConstantOverride("outline_size", 3);
+            expText.AddThemeConstantOverride("outline_size", 4);
             expWin.AddChild(expText);
+        }
+
+        void SetExp(long exp, long need, bool max)
+        {
+            float f = max ? 1 : Mathf.Clamp((float)exp / Mathf.Max(1, need), 0, 1);
+            // a arte tem as pontas em 4..1020: o verde começa e termina dentro da moldura
+            if (expClip != null) expClip.Size = new Vector2(f >= 1 ? 1024 : 4 + 1016 * f, 16);
+            if (expText != null)
+            {
+                float sx = expWin.Scale.X > 0 ? expWin.Scale.X : 1;
+                expText.Scale = new Vector2(1 / sx, 1);
+                expText.Size = new Vector2(1024 * sx, 14);
+                expText.Text = max ? "EXP  nível máximo" : $"EXP  {exp:N0} / {need:N0}   ({f * 100:0.00}%)".Replace(',', '.');
+            }
         }
 
         // ================================================================ minimapa
@@ -1548,10 +1579,7 @@ namespace LaxeLore
             ui.SetText("INTER_MAIN_CHAR_MP_TEXT", $"{p.Mp:0}/{s.MaxMp:0}");
             if (hpG != null) hpG.Value = p.Hp / Mathf.Max(1, s.MaxHp);
             if (mpG != null) mpG.Value = p.Mp / Mathf.Max(1, s.MaxMp);
-            long need = Db.ExpNeeded(C.Level);
-            float ef = (float)C.Exp / Mathf.Max(1, need);
-            if (expG != null) expG.Value = ef;
-            if (expText != null) expText.Text = $"EXP  {C.Exp} / {need}   ({ef * 100:0.00}%)";
+            SetExp(C.Exp, Db.ExpNeeded(C.Level), C.Level >= Db.MaxLevel);
             ui.SetText("INTER_MINIMAP_TIME_TEXT", $"{(int)p.X}, {(int)-p.Z}");
             if (MapWin.Visible && bigMap != null) ui.SetText("INTER_MAP_WINDOW_POS_TEXT", bigMap.PositionText());
             if (CharWin.Visible && ((int)(t * 4)) % 2 == 0) RefreshInfo();

@@ -40,6 +40,31 @@ namespace LaxeLore
         }
 
         /// <summary>
+        /// Terreno: cada bloco do mapa vem em par, a camada de base (opaca) e a de mistura (transparente, alfa pela cor de
+        /// vértice) com exatamente os mesmos vértices. No Gamebryo a segunda passada ganhava no empate de profundidade; em
+        /// algumas placas de vídeo o empate às vezes perde, e triângulos inteiros da mistura somem e voltam conforme a câmera
+        /// anda (grama e areia "piscando"). A camada de mistura sobe 3 cm pela normal (Grow) e é desenhada antes dos outros
+        /// transparentes, então sempre fica por cima da base sem mudar o visual.
+        /// </summary>
+        public static void FixTerrainLayers(Node mapNode)
+        {
+            var terrain = mapNode.FindChild("Terrain", true, false);
+            if (terrain == null) return;
+            foreach (var n in terrain.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var mi = (MeshInstance3D)n;
+                if (mi.Mesh == null) continue;
+                for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                {
+                    if (mi.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D mat || mat.Transparency != BaseMaterial3D.TransparencyEnum.Alpha) continue;
+                    mat.Grow = true;
+                    mat.GrowAmount = 0.03f;
+                    mat.RenderPriority = -1;
+                }
+            }
+        }
+
+        /// <summary>
         /// PROJETO (nível alto): tinge o modelo (elites e itens novos acima do 40). Cada malha ganha uma cópia
         /// do material com a cor multiplicada e um leve brilho da mesma cor; o material original não muda.
         /// </summary>

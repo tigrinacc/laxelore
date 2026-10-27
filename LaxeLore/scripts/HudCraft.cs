@@ -17,7 +17,9 @@ namespace LaxeLore
         public Control CraftWin;
         OrigView craftView, collectView;
         Control collectWin;
-        UiGauge collectGauge;
+        Control collectClip;
+        const float CollectX0 = 19, CollectW = 162;
+        void SetCollect(float f) { if (collectClip != null) collectClip.Size = new Vector2(CollectX0 + CollectW * Mathf.Clamp(f, 0, 1), 25); }
         float collectT, collectLen;
         int craftCat, craftSel = -1;
         ScrollContainer craftScroll;
@@ -34,13 +36,26 @@ namespace LaxeLore
             collectWin = collectView.N("INTER_COLLECT_GAGE_WINDOW");
             if (collectWin != null)
             {
+                // As peças da barra no GameUI.UID vêm com os recortes da prévia do editor (o preenchimento cortado em 133 px
+                // e as texturas do fundo e do verde trocadas). Monta de novo com as quatro artes de 200×25: fundo preto,
+                // preenchimento verde (área útil x 19..180, 162 px, como "gw" da barra), moldura dourada por cima e a contagem.
+                var count = collectView.N("INTER_COLLECTING_COUNT_TEXT")?.GetParent() as Control;
+                foreach (var ch in collectWin.GetChildren().OfType<Control>().ToList())
+                    if (ch != count) { collectWin.RemoveChild(ch); ch.QueueFree(); }
+                TextureRect Art(string f) => new TextureRect
+                {
+                    Texture = OrigUiDb.Tex($"2008/{f}"), Size = new Vector2(200, 25), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                    StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = Control.MouseFilterEnum.Ignore,
+                };
+                collectWin.AddChild(Art("itemget_center_bg_02.tga"));
+                collectClip = new Control { ClipContents = true, Size = new Vector2(CollectX0, 25), MouseFilter = Control.MouseFilterEnum.Ignore };
+                collectClip.AddChild(Art("itemget_center_bg_04.tga"));
+                collectWin.AddChild(collectClip);
+                collectWin.AddChild(Art("itemget_center_bg_01.tga"));
+                if (count != null) collectWin.MoveChild(count, -1);
                 collectWin.Visible = false;
-                collectView.Show("INTER_COLLECT_FAILED_GAGE", false);
-                collectView.Show("INTER_COLLECTING_WHOLE_EFFECT_IMAGE", false);
-                collectView.Show("INTER_COLLECT_SUCCESS_GAGE_EFFECT_IMAGE", false);
-                collectGauge = collectView.N<UiGauge>("INTER_COLLECT_SUCCESS_GAGE");
-                if (collectGauge != null) collectGauge.Value = 0;
                 Place(collectWin, false);
+                Centered.Add(collectWin);
             }
 
             // ------------------------------------------------ janela de criação
@@ -298,7 +313,7 @@ namespace LaxeLore
                 collectLen = ev.Value / 1000f; collectT = 0;
                 collectWin.Visible = true;
                 collectWin.MoveToFront();
-                if (collectGauge != null) collectGauge.Value = 0;
+                SetCollect(0);
             }
             else
             {
@@ -312,7 +327,7 @@ namespace LaxeLore
             if (collectWin == null || !collectWin.Visible) return;
             collectT += dt;
             float f = collectLen > 0 ? collectT / collectLen : 1;
-            if (collectGauge != null) collectGauge.Value = f;
+            SetCollect(f);
             collectView.SetText("INTER_COLLECTING_COUNT_TEXT", Mathf.Max(0, Mathf.CeilToInt(collectLen - collectT)).ToString());
         }
     }
