@@ -108,6 +108,7 @@ namespace LaxeLore
             BuildOnline();
             BuildWear();
             BuildGauge();
+            BuildBuffs();
             BuildSettings();
             BuildHelp();
             WireCloseButtons();
@@ -1569,6 +1570,7 @@ namespace LaxeLore
             float dt = (float)delta;
             t += dt;
             TickCollect(dt);
+            TickBuffs(dt);
             TickAdviser(dt);
             TickOnline(dt);
             var p = Sim.Player;
