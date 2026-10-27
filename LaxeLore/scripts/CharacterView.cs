@@ -17,6 +17,8 @@ namespace LaxeLore
 
         public Node3D Model;
         public AnimationPlayer Ap;
+        /// <summary>Pose de pulo por cima da animação (PROJETO): Jump.Progress 0..1 durante o pulo.</summary>
+        public JumpPose Jump;
         string gender = "", sig = "";
         readonly Dictionary<string, List<MeshInstance3D>> parts = new Dictionary<string, List<MeshInstance3D>>();
         readonly List<Node> attachments = new List<Node>();
@@ -40,6 +42,8 @@ namespace LaxeLore
                 }
                 AddChild(Model);
                 Ap = ModelKit.Anim(Model);
+                var skel = ModelKit.Skeleton(Model);
+                if (skel != null) { Jump = new JumpPose { Name = "JumpPose" }; skel.AddChild(Jump); }
                 sig = "";
             }
             string s = $"{c.Face}|{c.Hair}|{c.HairColor}|{string.Join(",", c.Equip.Values)}";

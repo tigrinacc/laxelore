@@ -258,7 +258,11 @@ namespace LaxeLore
                 v.Rotation = new Vector3(0, e.Facing, 0);
                 v.Visible = e.Visible && !(talking && e is PlayerEntity);
                 UpdateBlob(kv.Key, e);
-                if (v is CharacterView cv) cv.Sync(e.Anim, e.AnimSpeed, e.AnimLoop, e.AnimSerial);
+                if (v is CharacterView cv)
+                {
+                    cv.Sync(e.Anim, e.AnimSpeed, e.AnimLoop, e.AnimSerial);
+                    if (cv.Jump != null) cv.Jump.Progress = e is PlayerEntity jp && jp.Jumping ? 1 - jp.JumpT / Simulation.JumpTime : -1;
+                }
                 else if (v is ActorView av) av.Sync(e.Anim, e.AnimSpeed, e.AnimLoop, e.AnimSerial);
             }
             if (selected != null)
