@@ -91,10 +91,12 @@ namespace LaxeLore.Tests
                 var mon = sim.Entities.Values.OfType<MonsterEntity>().Where(m => !m.Dead && m.Def.Scale <= 1.3f).OrderBy(m => m.Dist(ax, az)).FirstOrDefault();
                 if (mon == null) break;
                 mon.Hp = mon.Sheet.MaxHp;
-                p.X = mon.X + 2.0f; p.Z = mon.Z + 0.5f; p.Y = w.Grid.HeightAt(p.X, p.Z);
+                // skills à distância (arco 2008): de longe, para dar para ver onde o efeito cai
+                float gap = s.Type == "ranged" ? 5.0f : 2.0f;
+                p.X = mon.X + gap; p.Z = mon.Z + 0.5f; p.Y = w.Grid.HeightAt(p.X, p.Z);
                 p.Action = "idle"; p.Target = null; p.Path.Clear(); p.PendingSkill = 0; p.Cooldowns.Clear(); p.Mp = p.Sheet.MaxMp;
                 p.Facing = Mathf.Atan2(mon.X - p.X, mon.Z - p.Z);
-                w.Rig.Dist = 5.5f; w.Rig.Pitch = Mathf.DegToRad(-24); w.Rig.Yaw = p.Facing + Mathf.Pi - 0.6f;
+                w.Rig.Dist = s.Type == "ranged" ? 8f : 5.5f; w.Rig.Pitch = Mathf.DegToRad(-24); w.Rig.Yaw = p.Facing + Mathf.Pi - 0.6f;
                 await Wait(0.4f);
                 bool self = !(s.Type == "melee" || s.Type == "magic" || s.Type == "ranged" || s.Type == "debuff" || s.Type == "melee_area" || s.Type == "throw_area");
                 if (s.Type == "heal") p.Hp = p.Sheet.MaxHp * 0.4f;

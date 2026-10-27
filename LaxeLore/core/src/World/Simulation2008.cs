@@ -67,13 +67,19 @@ namespace LaxeLore.Core.World
         /// <summary>PROJETO: raio das skills "ao redor de si" = metade do valor da tabela (mínimo 2,5 m).</summary>
         static float AreaRadius(SkillDef s) => Math.Max(2.5f, s.Area * 0.5f);
 
+        /// <summary>Skill de área lançada de longe (Arrow Shower 2008): acerta e mostra o efeito ao redor do alvo, não do usuário.</summary>
+        public static bool AreaAtTarget(SkillDef s) => s.Is2008 && s.Area > 0 && s.Target == "enemy" && (s.Type == "ranged" || s.Type == "magic");
+
         List<MonsterEntity> Targets2008(PlayerEntity p, SkillDef s)
         {
             if (s.Area > 0)
             {
-                // "ao redor de si" (Tornado, Arrow Shower, Sand Storm): raio PROJETO = metade do valor da tabela
+                // Tornado e Sand Storm: ao redor de si. Arrow Shower (à distância): a chuva cai ao redor do alvo.
+                // raio PROJETO = metade do valor da tabela (mínimo 2,5 m)
                 float r = AreaRadius(s);
-                return Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead && x.Dist(p) < r + x.Radius).ToList();
+                float cx = p.X, cz = p.Z;
+                if (AreaAtTarget(s) && p.Target is MonsterEntity c0) { cx = c0.X; cz = c0.Z; }
+                return Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead && x.Dist(cx, cz) < r + x.Radius).ToList();
             }
             return p.Target is MonsterEntity m && !m.Dead ? new List<MonsterEntity> { m } : new List<MonsterEntity>();
         }

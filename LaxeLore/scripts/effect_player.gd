@@ -77,11 +77,27 @@ func _ready() -> void:
 	var tpl: Node = _root.find_child("_templates", true, false)
 	if tpl:
 		tpl.visible = false
+	_hide_helpers()
 	_setup_materials()
 	for p in data.get("particles", []):
 		_systems.append(_make_system(p))
 	end_time = _compute_end()
 	_apply(0.0)
+
+
+## Nós auxiliares do 3ds Max que o cliente original não desenha: o EFGR_shake marca o tremor de câmera
+## e leva uma caixa "Box" (laranja-avermelhada, opaca, sem textura) que aparecia como um quadrado vermelho
+## no Magic Bolt, Stun Mace, Nightmare, Bloody Blade etc.
+func _hide_helpers() -> void:
+	var names: Dictionary = data.get("node_names", {})
+	for key in names:
+		if not str(names[key]).begins_with("EFGR_shake"):
+			continue
+		var helper := _nodes.get(key) as Node3D
+		if helper == null:
+			continue
+		for g in helper.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).visible = false
 
 
 # ------------------------------------------------------------------ tempo

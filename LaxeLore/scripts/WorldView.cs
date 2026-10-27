@@ -281,7 +281,13 @@ namespace LaxeLore
                     case EvType.Hit: ShowHit(ev); break;
                     case EvType.Effect: FxAt(ev.Entity, ev.Fx, 0.05f, true, true); break;
                     case EvType.SkillCast:
-                        FxAt(ev.Entity, ev.Fx, 0.05f, true, true);
+                        if (Db.Skills.TryGetValue(ev.Value, out var cs) && Simulation.AreaAtTarget(cs) && ViewOf(ev.Target) is Node3D tv && ViewOf(ev.Entity) is Node3D cv)
+                        {
+                            // Arrow Shower: a chuva de flechas cai no chão ao redor do alvo, virada do usuário para o alvo
+                            var d = tv.GlobalPosition - cv.GlobalPosition;
+                            Fx.Spawn(this, ev.Fx, tv.GlobalPosition + Vector3.Up * 0.05f, null, 1f, false, Mathf.Atan2(d.X, d.Z));
+                        }
+                        else FxAt(ev.Entity, ev.Fx, 0.05f, true, true);
                         SoundSkill(ev);
                         break;
                     case EvType.BuffStart: FxAt(ev.Entity, ev.Fx, 0.05f, true, true); break;
