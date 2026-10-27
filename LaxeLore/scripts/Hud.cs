@@ -109,6 +109,7 @@ namespace LaxeLore
             BuildWear();
             BuildGauge();
             BuildBuffs();
+            BuildSkillTree();
             BuildSettings();
             BuildHelp();
             WireCloseButtons();
@@ -230,7 +231,7 @@ namespace LaxeLore
             var mp = root.GetViewport().GetMousePosition();
             var hover = root.GetViewport().GuiGetHoveredControl();
             if (hover != null && hover.MouseFilter != Control.MouseFilterEnum.Ignore && hover.IsVisibleInTree()) return true;
-            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin, AgingResWin, ZonesWin, tradeWin, commWin, askWin, playerMenu })
+            foreach (var w in new[] { InvWin, CharWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin, QuestWin, NpcQuestWin, CraftWin, AgingWin, AgingResWin, ZonesWin, tradeWin, commWin, askWin, playerMenu, TreeWin })
                 if (w != null && w.Visible && w.GetGlobalRect().HasPoint(mp) && w != NpcWin) return true;
             return false;
         }
@@ -239,7 +240,7 @@ namespace LaxeLore
         {
             if (Msg.IsOpen) { Msg.Close(); return; }
             CloseNpcWindows();
-            foreach (var w in new[] { InvWin, CharWin, SettingsWin, MapWin, SystemWin, HelpWin, QuestWin }) if (w != null) w.Visible = false;
+            foreach (var w in new[] { InvWin, CharWin, SettingsWin, MapWin, SystemWin, HelpWin, QuestWin, TreeWin }) if (w != null) w.Visible = false;
         }
 
         // ================================================================ retrato (HP/MP)

@@ -245,6 +245,13 @@ namespace LaxeLore.Core.Data
             var db = new GameDb();
             db.LoadItems(Json.Parse(fs.ReadText("data/items.json")));
             if (fs.Exists("data/boss_jewels.json")) db.LoadBossJewels(Json.Parse(fs.ReadText("data/boss_jewels.json")));
+            if (fs.Exists("data/skill_tree_ui.json"))
+                foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/skill_tree_ui.json")))
+                {
+                    if (!int.TryParse(kv.Key, out int cls)) continue;
+                    List<(int, int)> L(string k) => (J.Arr(kv.Value, k) ?? new List<object>()).Select(x => { var a = J.IntsOf(x); return (a[0], a[1]); }).ToList();
+                    db.SkillTree[cls] = (L("passive"), L("active"));
+                }
             if (fs.Exists("data/stat_names.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/stat_names.json")))
                     if (int.TryParse(kv.Key, out int code)) db.StatNames[code] = (string)kv.Value;
@@ -319,6 +326,9 @@ namespace LaxeLore.Core.Data
         public Dictionary<string, (int skill, int level)> BookSkill = new Dictionary<string, (int, int)>();
         /// <summary>Classes base que, no cliente de 2008, usam as skills de 2008 (as outras ficam com as de 2007).</summary>
         public static readonly HashSet<int> Classes2008 = new HashSet<int> { 1, 3, 4, 7, 8 };
+
+        /// <summary>Árvore de skills de 2008 (data/skill_tree_ui.json): classe base → caixas (0..19, id) das abas passiva e ativa.</summary>
+        public Dictionary<int, (List<(int slot, int skill)> passive, List<(int slot, int skill)> active)> SkillTree = new Dictionary<int, (List<(int, int)>, List<(int, int)>)>();
 
         /// <summary>Drops raros só de um monstro (joias dos chefes): id do monstro → (item, chance 0..1).</summary>
         public Dictionary<string, List<(string item, double chance)>> RareDrops = new Dictionary<string, List<(string, double)>>();

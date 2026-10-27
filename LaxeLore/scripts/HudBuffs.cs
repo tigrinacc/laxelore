@@ -64,6 +64,7 @@ namespace LaxeLore
             buffT -= dt;
             if (buffT > 0) return;
             buffT = 0.25f;
+            if (TreeWin != null && TreeWin.Visible && ((int)(t * 4)) % 4 == 0) RefreshSkillTree();
             var list = ActiveBuffs();
             while (buffSlots.Count < list.Count)
             {

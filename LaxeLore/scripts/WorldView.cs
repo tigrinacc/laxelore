@@ -739,7 +739,7 @@ namespace LaxeLore
                     case Key.T: ApplyPeriod((phase + 1) % 3); break;
                     case Key.I: Hud.Toggle(Hud.InvWin); break;
                     case Key.C: Hud.Toggle(Hud.CharWin); break;
-                    case Key.K: Hud.ToggleSkills(); break;
+                    case Key.K: Hud.ToggleSkillTree(); break;
                     case Key.Escape: Hud.Escape(); break;
                     case Key.F10: Save(); Game.I.BackToMenu(); break;
                     case Key.O: Hud.Toggle(Hud.SettingsWin); break;
