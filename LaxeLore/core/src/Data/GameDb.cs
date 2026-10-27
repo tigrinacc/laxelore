@@ -242,6 +242,7 @@ namespace LaxeLore.Core.Data
         {
             var db = new GameDb();
             db.LoadItems(Json.Parse(fs.ReadText("data/items.json")));
+            if (fs.Exists("data/boss_jewels.json")) db.LoadBossJewels(Json.Parse(fs.ReadText("data/boss_jewels.json")));
             if (fs.Exists("data/stat_names.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/stat_names.json")))
                     if (int.TryParse(kv.Key, out int code)) db.StatNames[code] = (string)kv.Value;
@@ -316,6 +317,20 @@ namespace LaxeLore.Core.Data
         public Dictionary<string, (int skill, int level)> BookSkill = new Dictionary<string, (int, int)>();
         /// <summary>Classes base que, no cliente de 2008, usam as skills de 2008 (as outras ficam com as de 2007).</summary>
         public static readonly HashSet<int> Classes2008 = new HashSet<int> { 1, 3, 4, 7, 8 };
+
+        /// <summary>Drops raros só de um monstro (joias dos chefes): id do monstro → (item, chance 0..1).</summary>
+        public Dictionary<string, List<(string item, double chance)>> RareDrops = new Dictionary<string, List<(string, double)>>();
+        List<object> pendingSets;
+
+        /// <summary>PROJETO: anéis e colares dos chefes (data/boss_jewels.json): itens, drops e bônus de conjunto.</summary>
+        void LoadBossJewels(object root)
+        {
+            var items = J.Obj(root, "items");
+            if (items != null) LoadItems(items);
+            foreach (var kv in J.Obj(root, "drops") ?? new Dictionary<string, object>())
+                RareDrops[kv.Key] = ((List<object>)kv.Value).Select(x => { var l = (List<object>)x; return ((string)l[0], System.Convert.ToDouble(l[1])); }).ToList();
+            pendingSets = J.Arr(root, "sets");
+        }
 
         void LoadItems(object root)
         {

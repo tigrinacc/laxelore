@@ -1,0 +1,706 @@
+{
+ "_doc": "PROJETO: joias dos chefes (arte do usuário, out/2026). Um anel e um colar por chefe, 2% de chance cada por abate; usar os dois dá o bônus do conjunto (10050 = ataque em décimos de %).",
+ "items": {
+  "3129001": {
+   "name": "Anel da Floresta Viva",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Tanisa guardava estas joias de raízes vivas: elas brotam folhas novas a cada lua. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 14,
+   "durability": 60,
+   "stack": 1,
+   "price": 11840,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 15,
+   "kind": "ring",
+   "slot": "ring",
+   "two_handed": false,
+   "tier": 2,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390101",
+   "ground": "42108614",
+   "boss_set": "floresta",
+   "add_hp": 40,
+   "hp_regen": 4,
+   "effects": [
+    [
+     10190,
+     0,
+     40,
+     0
+    ],
+    [
+     10210,
+     0,
+     4,
+     0
+    ]
+   ]
+  },
+  "3139001": {
+   "name": "Colar da Floresta Viva",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Tanisa guardava estas joias de raízes vivas: elas brotam folhas novas a cada lua. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 14,
+   "durability": 60,
+   "stack": 1,
+   "price": 11840,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 16,
+   "kind": "amulet",
+   "slot": "amulet",
+   "two_handed": false,
+   "tier": 2,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390102",
+   "ground": "42108614",
+   "boss_set": "floresta",
+   "add_mp": 40,
+   "mp_regen": 3,
+   "effects": [
+    [
+     10200,
+     0,
+     40,
+     0
+    ],
+    [
+     10220,
+     0,
+     3,
+     0
+    ]
+   ]
+  },
+  "3129002": {
+   "name": "Anel do Crânio Sombrio",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Forjadas com chifres de um Marid corrompido; sussurram para quem as usa. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 23,
+   "durability": 60,
+   "stack": 1,
+   "price": 25160,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 15,
+   "kind": "ring",
+   "slot": "ring",
+   "two_handed": false,
+   "tier": 4,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390201",
+   "ground": "42108614",
+   "boss_set": "cranio",
+   "crit": 3,
+   "damage_pct": 3,
+   "effects": [
+    [
+     10100,
+     0,
+     3,
+     0
+    ],
+    [
+     10050,
+     1,
+     3,
+     0
+    ]
+   ]
+  },
+  "3139002": {
+   "name": "Colar do Crânio Sombrio",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Forjadas com chifres de um Marid corrompido; sussurram para quem as usa. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 23,
+   "durability": 60,
+   "stack": 1,
+   "price": 25160,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 16,
+   "kind": "amulet",
+   "slot": "amulet",
+   "two_handed": false,
+   "tier": 4,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390202",
+   "ground": "42108614",
+   "boss_set": "cranio",
+   "magic": 12,
+   "add_mp": 50,
+   "effects": [
+    [
+     10054,
+     0,
+     12,
+     0
+    ],
+    [
+     10200,
+     0,
+     50,
+     0
+    ]
+   ]
+  },
+  "3129003": {
+   "name": "Anel do Abismo",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Tentáculos de pedra azul trazidos do fundo do mar pelo Líder Corrupto. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 27,
+   "durability": 60,
+   "stack": 1,
+   "price": 33160,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 15,
+   "kind": "ring",
+   "slot": "ring",
+   "two_handed": false,
+   "tier": 5,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390301",
+   "ground": "42108614",
+   "boss_set": "abismo",
+   "avoid": 3,
+   "add_hp": 60,
+   "effects": [
+    [
+     10120,
+     0,
+     3,
+     0
+    ],
+    [
+     10190,
+     0,
+     60,
+     0
+    ]
+   ]
+  },
+  "3139003": {
+   "name": "Colar do Abismo",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Tentáculos de pedra azul trazidos do fundo do mar pelo Líder Corrupto. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 27,
+   "durability": 60,
+   "stack": 1,
+   "price": 33160,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 16,
+   "kind": "amulet",
+   "slot": "amulet",
+   "two_handed": false,
+   "tier": 5,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390302",
+   "ground": "42108614",
+   "boss_set": "abismo",
+   "defense_pct": 5,
+   "mp_regen": 4,
+   "effects": [
+    [
+     10060,
+     1,
+     5,
+     0
+    ],
+    [
+     10220,
+     0,
+     4,
+     0
+    ]
+   ]
+  },
+  "3129004": {
+   "name": "Anel do Dragão de Prata",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Presa Branca as tomou de um dragão de prata; o metal continua frio ao toque. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 30,
+   "durability": 60,
+   "stack": 1,
+   "price": 40000,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 15,
+   "kind": "ring",
+   "slot": "ring",
+   "two_handed": false,
+   "tier": 6,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390401",
+   "ground": "42108614",
+   "boss_set": "dragao",
+   "damage_pct": 5,
+   "attack_rating": 40,
+   "effects": [
+    [
+     10050,
+     1,
+     5,
+     0
+    ],
+    [
+     10110,
+     0,
+     40,
+     0
+    ]
+   ]
+  },
+  "3139004": {
+   "name": "Colar do Dragão de Prata",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Presa Branca as tomou de um dragão de prata; o metal continua frio ao toque. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 30,
+   "durability": 60,
+   "stack": 1,
+   "price": 40000,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 16,
+   "kind": "amulet",
+   "slot": "amulet",
+   "two_handed": false,
+   "tier": 6,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390402",
+   "ground": "42108614",
+   "boss_set": "dragao",
+   "add_hp": 80,
+   "defense_pct": 4,
+   "effects": [
+    [
+     10190,
+     0,
+     80,
+     0
+    ],
+    [
+     10060,
+     1,
+     4,
+     0
+    ]
+   ]
+  },
+  "3129005": {
+   "name": "Anel da Fênix",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Uma pena de fênix presa no rubi mantém o fogo aceso para sempre. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 34,
+   "durability": 60,
+   "stack": 1,
+   "price": 50240,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 15,
+   "kind": "ring",
+   "slot": "ring",
+   "two_handed": false,
+   "tier": 6,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390501",
+   "ground": "42108614",
+   "boss_set": "fenix",
+   "damage_pct": 6,
+   "crit": 3,
+   "effects": [
+    [
+     10050,
+     1,
+     6,
+     0
+    ],
+    [
+     10100,
+     0,
+     3,
+     0
+    ]
+   ]
+  },
+  "3139005": {
+   "name": "Colar da Fênix",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Uma pena de fênix presa no rubi mantém o fogo aceso para sempre. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 34,
+   "durability": 60,
+   "stack": 1,
+   "price": 50240,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 16,
+   "kind": "amulet",
+   "slot": "amulet",
+   "two_handed": false,
+   "tier": 6,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390502",
+   "ground": "42108614",
+   "boss_set": "fenix",
+   "add_hp": 100,
+   "hp_regen": 8,
+   "effects": [
+    [
+     10190,
+     0,
+     100,
+     0
+    ],
+    [
+     10210,
+     0,
+     8,
+     0
+    ]
+   ]
+  },
+  "3129006": {
+   "name": "Anel da Lua Celeste",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Caíram do céu numa noite de tempestade; brilham mais quando a lua aparece. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 66,
+   "durability": 60,
+   "stack": 1,
+   "price": 178240,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 15,
+   "kind": "ring",
+   "slot": "ring",
+   "two_handed": false,
+   "tier": 13,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390601",
+   "ground": "42108614",
+   "boss_set": "lua",
+   "damage_pct": 10,
+   "crit": 5,
+   "attack_rating": 120,
+   "effects": [
+    [
+     10050,
+     1,
+     10,
+     0
+    ],
+    [
+     10100,
+     0,
+     5,
+     0
+    ],
+    [
+     10110,
+     0,
+     120,
+     0
+    ]
+   ]
+  },
+  "3139006": {
+   "name": "Colar da Lua Celeste",
+   "name_ko": "",
+   "desc_ko": "",
+   "desc_pt": "Caíram do céu numa noite de tempestade; brilham mais quando a lua aparece. Conjunto do chefe: use o anel e o colar juntos.",
+   "req_level": 66,
+   "durability": 60,
+   "stack": 1,
+   "price": 178240,
+   "weight": 1,
+   "category": 70100,
+   "group": 1,
+   "class_code": 10,
+   "type_code": 16,
+   "kind": "amulet",
+   "slot": "amulet",
+   "two_handed": false,
+   "tier": 13,
+   "ring": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "icon": "90390602",
+   "ground": "42108614",
+   "boss_set": "lua",
+   "add_hp": 250,
+   "add_mp": 200,
+   "mp_regen": 10,
+   "effects": [
+    [
+     10190,
+     0,
+     250,
+     0
+    ],
+    [
+     10200,
+     0,
+     200,
+     0
+    ],
+    [
+     10220,
+     0,
+     10,
+     0
+    ]
+   ]
+  }
+ },
+ "drops": {
+  "20180": [
+   [
+    "3129001",
+    0.02
+   ],
+   [
+    "3139001",
+    0.02
+   ]
+  ],
+  "20161": [
+   [
+    "3129002",
+    0.02
+   ],
+   [
+    "3139002",
+    0.02
+   ]
+  ],
+  "20220": [
+   [
+    "3129003",
+    0.02
+   ],
+   [
+    "3139003",
+    0.02
+   ]
+  ],
+  "20100": [
+   [
+    "3129004",
+    0.02
+   ],
+   [
+    "3139004",
+    0.02
+   ]
+  ],
+  "20160": [
+   [
+    "3129005",
+    0.02
+   ],
+   [
+    "3139005",
+    0.02
+   ]
+  ],
+  "220220": [
+   [
+    "3129006",
+    0.02
+   ],
+   [
+    "3139006",
+    0.02
+   ]
+  ]
+ },
+ "sets": [
+  {
+   "id": 9001,
+   "name": "Conjunto da Floresta Viva",
+   "items": [
+    "3129001",
+    "3139001"
+   ],
+   "bonus": [
+    {
+     "pieces": 2,
+     "code": 10190,
+     "value": 60
+    }
+   ]
+  },
+  {
+   "id": 9002,
+   "name": "Conjunto do Crânio Sombrio",
+   "items": [
+    "3129002",
+    "3139002"
+   ],
+   "bonus": [
+    {
+     "pieces": 2,
+     "code": 10050,
+     "value": 50
+    }
+   ]
+  },
+  {
+   "id": 9003,
+   "name": "Conjunto do Abismo",
+   "items": [
+    "3129003",
+    "3139003"
+   ],
+   "bonus": [
+    {
+     "pieces": 2,
+     "code": 10060,
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": 9004,
+   "name": "Conjunto do Dragão de Prata",
+   "items": [
+    "3129004",
+    "3139004"
+   ],
+   "bonus": [
+    {
+     "pieces": 2,
+     "code": 10100,
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": 9005,
+   "name": "Conjunto da Fênix",
+   "items": [
+    "3129005",
+    "3139005"
+   ],
+   "bonus": [
+    {
+     "pieces": 2,
+     "code": 10050,
+     "value": 60
+    }
+   ]
+  },
+  {
+   "id": 9006,
+   "name": "Conjunto da Lua Celeste",
+   "items": [
+    "3129006",
+    "3139006"
+   ],
+   "bonus": [
+    {
+     "pieces": 2,
+     "code": 10050,
+     "value": 80
+    },
+    {
+     "pieces": 2,
+     "code": 10190,
+     "value": 300
+    }
+   ]
+  }
+ ]
+}

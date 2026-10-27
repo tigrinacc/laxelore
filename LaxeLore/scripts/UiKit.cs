@@ -270,6 +270,16 @@ namespace LaxeLore
             if (it.Classes.Count > 0 && db != null)
                 t += "\nClasses: " + string.Join(", ", it.Classes.Select(c => db.Classes.TryGetValue(c, out var cd) ? cd.Name : c.ToString()));
             if (it.Stack > 1) t += $"\nAcumula até {it.Stack}";
+            if (db != null)
+                foreach (var set in db.ItemSets.Where(st => st.Items.Contains(it.Id)))
+                {
+                    t += $"\n\n{set.Name} ({set.Items.Count} peças)";
+                    foreach (var (pieces, code, value) in set.Bonus)
+                    {
+                        string name = db.StatNames.TryGetValue(code, out var sn) ? sn : $"Efeito {code}";
+                        t += code == 10050 ? $"\n  {pieces} peças: {name} +{value / 10f:0.#}%" : $"\n  {pieces} peças: {name} +{value}";
+                    }
+                }
             t += $"\nPeso: {it.Weight}   Preço: {it.Price}";
             return t;
         }

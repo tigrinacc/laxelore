@@ -382,6 +382,25 @@ static class Program
             Check(cs.Grid.Walkable(cs.Player.X, cs.Player.Z), "chegou num lugar andável da catacumba");
         }
 
+        Console.WriteLine("== joias dos chefes");
+        {
+            var jew = db.Items.Values.Where(i => i.Id.StartsWith("3129") || i.Id.StartsWith("3139")).ToList();
+            Check(jew.Count == 12 && jew.All(i => i.Icon != "" && File.Exists(Path.Combine(root, $"assets/icons/{i.Icon}.png"))), $"12 joias com ícone ({jew.Count})");
+            Check(db.RareDrops.Count == 6 && db.RareDrops.Keys.All(k => db.Monsters.ContainsKey(k)), "drops raros nos 6 chefes");
+            var boss = db.Monsters["20160"];
+            var rr = new Random(3); int got = 0, n = 20000;
+            for (int i = 0; i < n; i++) got += Formulas.RollDrops(db, boss, rr).Count(x => x == "3129005");
+            Check(got > n * 0.015 && got < n * 0.025, $"Anel da Fênix cai em {100.0 * got / n:0.00}% dos abates do Chefe de Guerra Marid");
+            var jc = Character.Create(db, "Joia", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            jc.Level = 40;
+            float d0 = jc.MakeSheet(db).DmgMax;
+            jc.Equip["ring"] = "3129005";
+            float d1 = jc.MakeSheet(db).DmgMax;
+            jc.Equip["amulet"] = "3139005";
+            float d2 = jc.MakeSheet(db).DmgMax;
+            Check(d1 > d0 && d2 > d1, $"Fênix: dano {d0} → anel {d1} → conjunto {d2}");
+        }
+
         Console.WriteLine("== patrulha de NPC (Mioden)");
         {
             var md = db.Maps[40006];
@@ -517,7 +536,7 @@ static class Program
 
         Console.WriteLine("== refinamento e conjuntos (2008)");
         {
-            Check(db.RefineTypes.Count == 5 && db.RefineMats.Count == 55 && db.ItemSets.Count == 4, $"{db.RefineTypes.Count} tipos de refino, {db.RefineMats.Count} receitas, {db.ItemSets.Count} conjuntos");
+            Check(db.RefineTypes.Count == 5 && db.RefineMats.Count == 55 && db.ItemSets.Count == 10, $"{db.RefineTypes.Count} tipos de refino, {db.RefineMats.Count} receitas, {db.ItemSets.Count} conjuntos (4 originais + 6 dos chefes)");
             var md = db.Maps[40006];
             var rs = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 9);
             var rc = Character.Create(db, "Refino", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);

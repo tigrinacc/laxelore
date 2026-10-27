@@ -324,6 +324,10 @@ namespace LaxeLore.Core.Rules
         {
             var outp = new List<string>();
             if (rng.NextDouble() < F.MemoryShardChance && db.Items.ContainsKey(MemoryShard)) outp.Add(MemoryShard);
+            // PROJETO: joias dos chefes, cada uma com chance própria e independente do drop comum
+            if (db.RareDrops.TryGetValue(m.Id, out var rare))
+                foreach (var (item, chance) in rare)
+                    if (rng.NextDouble() < chance && db.Items.ContainsKey(item)) outp.Add(item);
             if (rng.NextDouble() > F.DropChance) return outp;
             double roll = rng.NextDouble();
             int lvl = m.Level;

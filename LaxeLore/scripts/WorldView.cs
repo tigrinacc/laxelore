@@ -163,10 +163,26 @@ namespace LaxeLore
             }
             else
             {
-                // personagens e monstros: luz suave, parecida com a CHARACTER_LIGHT do jogo
-                sun.LightEnergy = Mathf.Clamp(dim * 0.55f, 0.1f, 1.1f);
-                e.AmbientLightColor = new Color(0.55f, 0.55f, 0.6f) * tint;
-                e.AmbientLightEnergy = 1.6f;
+                // personagens e monstros: a luz própria deles no .cfg (CHARACTER_LIGHT_*), não a do terreno. A do terreno
+                // da Ilha dos Espíritos, por exemplo, tem difusa (1,9; 0,9; 0,5): deixava todo mundo avermelhado.
+                var CL = J.Obj(Sim.Map.Env, "CHARACTER_LIGHT_" + key);
+                if (CL != null)
+                {
+                    var pd = Col(CL, "PointDiffuse", 0.6);
+                    float pm = Mathf.Max(0.01f, Mathf.Max(pd.R, Mathf.Max(pd.G, pd.B)));
+                    sun.LightColor = new Color(pd.R / pm, pd.G / pm, pd.B / pm);
+                    sun.LightEnergy = Mathf.Clamp(pm * (float)J.Num(CL, "PointDimmer", 0.7) * 1.3f, 0.15f, 1.0f);
+                    var ca = Col(CL, "Ambient", 0.3) + Col(CL, "PointAmbient", 0.4);
+                    e.AmbientLightColor = new Color(Mathf.Max(ca.R, 0.25f), Mathf.Max(ca.G, 0.25f), Mathf.Max(ca.B, 0.25f));
+                    e.AmbientLightEnergy = 1.25f;
+                }
+                else
+                {
+                    sun.LightColor = Colors.White;
+                    sun.LightEnergy = Mathf.Clamp(dim * 0.55f, 0.1f, 1.1f);
+                    e.AmbientLightColor = new Color(0.55f, 0.55f, 0.6f) * tint;
+                    e.AmbientLightEnergy = 1.6f;
+                }
             }
             var fog = J.Obj(Sim.Map.Env, "FOG");
             string pre = new[] { "Noon", "Dusk", "Night" }[p];

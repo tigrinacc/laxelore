@@ -111,6 +111,13 @@ namespace LaxeLore.Core.Data
                     ItemSets.Add(set);
                 }
             }
+            // conjuntos das joias dos chefes (data/boss_jewels.json, PROJETO)
+            foreach (var so in pendingSets ?? new List<object>())
+            {
+                var set = new LaxeLore.Core.Rules.ItemSet { Id = J.Int(so, "id"), Name = J.Str(so, "name"), Items = J.Strs(so, "items") };
+                foreach (var b in J.Arr(so, "bonus") ?? new List<object>()) set.Bonus.Add((J.Int(b, "pieces"), J.Int(b, "code"), J.Int(b, "value")));
+                ItemSets.Add(set);
+            }
         }
 
         /// <summary>Receitas de uma categoria da janela de criação, na ordem do id.</summary>
