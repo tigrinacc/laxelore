@@ -84,19 +84,9 @@ namespace LaxeLore
                 var holder = ModelKit.Attach(Model, BoneOverride.TryGetValue(it.Bone, out var b) ? b : it.Bone, m);
                 attachments.Add(holder is BoneAttachment3D ? holder : m);
                 if (it.Tint != null) ModelKit.Tint(m, it.Tint, 0.4f);   // itens acima do nível 40 (PROJETO)
-                // brilho do refino (IntensifyEffect de 2008): o efeito vai preso na arma e fica em loop
-                if (slot == "weapon" && db.RefineGlowFx(iid) is string fx && fx != "")
-                {
-                    // o efeito foi feito no espaço da arma: a raiz dele já traz o giro e a escala (0,04) do conversor,
-                    // iguais aos da raiz da arma; então desfaz a transformação da raiz da arma
-                    var glow = Fx.Spawn(m, fx, m.GlobalPosition, null, 1f, true);
-                    if (glow != null)
-                    {
-                        var rootT = new Transform3D(new Basis(new Quaternion(-0.70710678f, 0, 0, 0.70710678f)).Scaled(Vector3.One * 0.04f), Vector3.Zero);
-                        glow.GlobalTransform = m.GlobalTransform * rootT.AffineInverse();
-                        glow.Name = "RefineGlow";
-                    }
-                }
+                // brilho do refino (PROJETO): toda a arma brilha na cor do nível, pulsando (ModelKit.ApplyRefineGlow).
+                // Substitui o IntensifyEffect de 2008, que era um efeito solto preso perto do cabo.
+                if (slot == "weapon") ModelKit.ApplyRefineGlow(m, LaxeLore.Core.Rules.ItemRef.Parse(iid).level);
             }
             Ground();
         }

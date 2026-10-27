@@ -6,7 +6,8 @@ using LaxeLore.Core.Rules;
 
 namespace LaxeLore.Tests
 {
-    /// <summary>Brilho do refino (IntensifyEffect): espada, machado, arco e cajado refinados. Capturas em screenshots/glow_*.png.</summary>
+    /// <summary>Brilho do refino (PROJETO, shaders/refine_glow.gdshader): espada do +1 ao +11 e machado, arco e cajado no +11.
+    /// Capturas em screenshots/glow_*.png (duas por caso: aceso e apagando).</summary>
     public partial class GlowShot : SceneTree
     {
         int fails;
@@ -35,16 +36,20 @@ namespace LaxeLore.Tests
             var sim = w.Sim;
             sim.GmInvisible = true;
             w.Rig.Dist = 3.2f; w.Rig.Pitch = Mathf.DegToRad(-12);
-            var cases = new[] { ("1111208", 5, "espada5"), ("1111208", 11, "espada11"), ("1122208", 9, "machado2m9"), ("1142208", 7, "arco7"), ("1161208", 11, "cajado11") };
+            var cases = Enumerable.Range(1, 11).Select(l => ("1111208", l, $"espada{l:00}")).Concat(new[] { ("1122208", 11, "machado2m11"), ("1142208", 11, "arco11"), ("1161208", 11, "cajado11") }).ToList();
             foreach (var (bid, lv, name) in cases)
             {
                 c.Equip["weapon"] = Intensify.Make(bid, lv, Intensify.TypesFor(db.Item(bid))[0]);
                 c.Equip.Remove("shield");
                 sim.Recalc(sim.Player);
-                await Wait(1.6f);
-                var glow = w.FindChildren("RefineGlow", "", true, false);
-                Check(glow.Count > 0 && db.RefineGlowFx(c.Equip["weapon"]) != "", $"{db.Item(bid).Name} +{lv}: brilho {db.RefineGlowFx(c.Equip["weapon"])}");
-                await Shot("glow_" + name);
+                await Wait(0.8f);
+                int glowing = w.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+                    .Count(mi => mi.Mesh != null && Enumerable.Range(0, mi.Mesh.GetSurfaceCount()).Any(i => mi.GetSurfaceOverrideMaterial(i) is BaseMaterial3D bm && bm.NextPass is ShaderMaterial));
+                Check(glowing > 0, $"{db.Item(bid).Name} +{lv}: {glowing} malha(s) com brilho");
+                // o ciclo começa aceso: captura perto do pico e depois apagando
+                // ciclo: 8 quadros ao longo de um período (o shader usa TIME; aqui só espaça as capturas)
+                float period = ModelKit.RefinePeriod(lv);
+                for (int f = 0; f < 8; f++) { await Shot($"glow_{name}_{f}"); await Wait(period / 8f); }
             }
             GD.Print($"RESULTADO: {(fails == 0 ? "PASSOU" : "FALHOU")} ({fails} falhas)");
             Quit(fails == 0 ? 0 : 1);
