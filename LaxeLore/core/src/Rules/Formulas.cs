@@ -57,6 +57,8 @@ namespace LaxeLore.Core.Rules
             public static float MonAttackInterval = 1.7f;
             public static float HpRegen = 0.4f, HpRegenPerHealth = 0.04f, MpRegen = 0.5f, MpRegenPerSpirit = 0.08f;
             public static float DropChance = 0.35f, DropEquipShare = 0.30f, DropMpShare = 0.25f;
+            /// <summary>PROJETO: chance de um monstro deixar um Fragmento do Orbe da Memória (3 viram um Orbe no Artesão).</summary>
+            public static float MemoryShardChance = 0.02f;
             public static float SellRatio = 0.25f;            // loja compra de volta por 25% do preço
             public static float MagicPerInt = 0.5f;            // magia: valor da skill + Int/2
             public static float CarryBase = 60, CarryPerStr = 2, CarryPerHealth = 1, CarryPerLevel = 2;   // limite de peso
@@ -316,9 +318,12 @@ namespace LaxeLore.Core.Rules
         }
 
         /// <summary>PROJETO: o MONSTER_S não tem tabela de drop (os itens em +60 são o que o monstro veste).</summary>
+        public const string MemoryShard = "5161001";
+
         public static List<string> RollDrops(GameDb db, MonsterDef m, Random rng)
         {
             var outp = new List<string>();
+            if (rng.NextDouble() < F.MemoryShardChance && db.Items.ContainsKey(MemoryShard)) outp.Add(MemoryShard);
             if (rng.NextDouble() > F.DropChance) return outp;
             double roll = rng.NextDouble();
             int lvl = m.Level;

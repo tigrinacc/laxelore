@@ -1,7 +1,7 @@
 [
  {
-  "monster_id": 120161,
-  "name": "Chefe de Guerra Marid Sombrio Infernal",
+  "monster_id": 20161,
+  "name": "Chefe de Guerra Marid Sombrio",
   "model": "51201610",
   "count": 1,
   "respawn": 10,
@@ -11,8 +11,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -22,8 +22,8 @@
   "z2": -113.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -33,8 +33,8 @@
   "z2": -481.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -44,8 +44,8 @@
   "z2": -494.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -55,8 +55,8 @@
   "z2": -494.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -66,8 +66,8 @@
   "z2": -489.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -77,8 +77,8 @@
   "z2": -506.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -88,8 +88,8 @@
   "z2": -510.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -99,8 +99,8 @@
   "z2": -499.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -110,8 +110,8 @@
   "z2": -499.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -121,8 +121,8 @@
   "z2": -493.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -132,8 +132,8 @@
   "z2": -481.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -143,8 +143,8 @@
   "z2": -481.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -154,8 +154,8 @@
   "z2": -481.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -165,8 +165,8 @@
   "z2": -478.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -176,8 +176,8 @@
   "z2": -478.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -187,8 +187,8 @@
   "z2": -478.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -198,8 +198,8 @@
   "z2": -471.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -209,8 +209,8 @@
   "z2": -468.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -220,8 +220,8 @@
   "z2": -482.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -231,8 +231,8 @@
   "z2": -482.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -242,8 +242,8 @@
   "z2": -500.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -253,8 +253,8 @@
   "z2": -500.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -264,8 +264,8 @@
   "z2": -494.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -275,8 +275,8 @@
   "z2": -496.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -286,8 +286,8 @@
   "z2": -496.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -297,8 +297,8 @@
   "z2": -511.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -308,8 +308,8 @@
   "z2": -511.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -319,8 +319,8 @@
   "z2": -504.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -330,8 +330,8 @@
   "z2": -529.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -341,8 +341,8 @@
   "z2": -529.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -352,8 +352,8 @@
   "z2": -514.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -363,8 +363,8 @@
   "z2": -552.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -374,8 +374,8 @@
   "z2": -573.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -385,8 +385,8 @@
   "z2": -582.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -396,8 +396,8 @@
   "z2": -621.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -407,8 +407,8 @@
   "z2": -621.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -418,8 +418,8 @@
   "z2": -618.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -429,8 +429,8 @@
   "z2": -623.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -440,8 +440,8 @@
   "z2": -623.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -451,8 +451,8 @@
   "z2": -620.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -462,8 +462,8 @@
   "z2": -620.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -473,8 +473,8 @@
   "z2": -607.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -484,8 +484,8 @@
   "z2": -578.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -495,8 +495,8 @@
   "z2": -556.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -506,8 +506,8 @@
   "z2": -535.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -517,8 +517,8 @@
   "z2": -535.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -528,8 +528,8 @@
   "z2": -545.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -539,8 +539,8 @@
   "z2": -545.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -550,8 +550,8 @@
   "z2": -530.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -561,8 +561,8 @@
   "z2": -536.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -572,8 +572,8 @@
   "z2": -536.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -583,8 +583,8 @@
   "z2": -545.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -594,8 +594,8 @@
   "z2": -545.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -605,8 +605,8 @@
   "z2": -531.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -616,8 +616,8 @@
   "z2": -545.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -627,8 +627,8 @@
   "z2": -574.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -638,8 +638,8 @@
   "z2": -604.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -649,8 +649,8 @@
   "z2": -601.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -660,8 +660,8 @@
   "z2": -601.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -671,8 +671,8 @@
   "z2": -619.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -682,8 +682,8 @@
   "z2": -619.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -693,8 +693,8 @@
   "z2": -609.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -704,8 +704,8 @@
   "z2": -572.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -715,8 +715,8 @@
   "z2": -572.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -726,8 +726,8 @@
   "z2": -584.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -737,8 +737,8 @@
   "z2": -584.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -748,8 +748,8 @@
   "z2": -584.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -759,8 +759,8 @@
   "z2": -565.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -770,8 +770,8 @@
   "z2": -590.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -781,8 +781,8 @@
   "z2": -592.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -792,8 +792,8 @@
   "z2": -592.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -803,8 +803,8 @@
   "z2": -567.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -814,8 +814,8 @@
   "z2": -567.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -825,8 +825,8 @@
   "z2": -573.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -836,8 +836,8 @@
   "z2": -547.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -847,8 +847,8 @@
   "z2": -547.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -858,8 +858,8 @@
   "z2": -522.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -869,8 +869,8 @@
   "z2": -522.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -880,8 +880,8 @@
   "z2": -498.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -891,8 +891,8 @@
   "z2": -473.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -902,8 +902,8 @@
   "z2": -473.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -913,8 +913,8 @@
   "z2": -468.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -924,8 +924,8 @@
   "z2": -454.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -935,8 +935,8 @@
   "z2": -454.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -946,8 +946,8 @@
   "z2": -609.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -957,8 +957,8 @@
   "z2": -609.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -968,8 +968,8 @@
   "z2": -610.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -979,8 +979,8 @@
   "z2": -594.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -990,8 +990,8 @@
   "z2": -580.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -1001,8 +1001,8 @@
   "z2": -556.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -1012,8 +1012,8 @@
   "z2": -522.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -1023,8 +1023,8 @@
   "z2": -522.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -1034,8 +1034,8 @@
   "z2": -508.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -1045,8 +1045,8 @@
   "z2": -508.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -1056,8 +1056,8 @@
   "z2": -590.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1067,8 +1067,8 @@
   "z2": -577.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1078,8 +1078,8 @@
   "z2": -581.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1089,8 +1089,8 @@
   "z2": -583.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1100,8 +1100,8 @@
   "z2": -615.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1111,8 +1111,8 @@
   "z2": -606.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1122,8 +1122,8 @@
   "z2": -603.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1133,8 +1133,8 @@
   "z2": -597.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1144,8 +1144,8 @@
   "z2": -637.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1155,8 +1155,8 @@
   "z2": -628.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1166,8 +1166,8 @@
   "z2": -628.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1177,8 +1177,8 @@
   "z2": -616.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1188,8 +1188,8 @@
   "z2": -568.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1199,8 +1199,8 @@
   "z2": -584.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1210,8 +1210,8 @@
   "z2": -554.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -1221,8 +1221,8 @@
   "z2": -554.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1232,8 +1232,8 @@
   "z2": -597.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1243,8 +1243,8 @@
   "z2": -459.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1254,8 +1254,8 @@
   "z2": -567.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1265,8 +1265,8 @@
   "z2": -550.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1276,8 +1276,8 @@
   "z2": -536.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1287,8 +1287,8 @@
   "z2": -508.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1298,8 +1298,8 @@
   "z2": -568.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1309,8 +1309,8 @@
   "z2": -551.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1320,8 +1320,8 @@
   "z2": -541.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1331,8 +1331,8 @@
   "z2": -467.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1342,8 +1342,8 @@
   "z2": -513.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1353,8 +1353,8 @@
   "z2": -494.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1364,8 +1364,8 @@
   "z2": -494.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1375,8 +1375,8 @@
   "z2": -446.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1386,8 +1386,8 @@
   "z2": -439.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1397,8 +1397,8 @@
   "z2": -439.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1408,8 +1408,8 @@
   "z2": -430.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1419,8 +1419,8 @@
   "z2": -451.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1430,8 +1430,8 @@
   "z2": -434.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1441,8 +1441,8 @@
   "z2": -384.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1452,8 +1452,8 @@
   "z2": -364.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1463,8 +1463,8 @@
   "z2": -358.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1474,8 +1474,8 @@
   "z2": -336.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1485,8 +1485,8 @@
   "z2": -327.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1496,8 +1496,8 @@
   "z2": -319.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1507,8 +1507,8 @@
   "z2": -293.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1518,8 +1518,8 @@
   "z2": -280.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1529,8 +1529,8 @@
   "z2": -319.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1540,8 +1540,8 @@
   "z2": -319.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1551,8 +1551,8 @@
   "z2": -329.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1562,8 +1562,8 @@
   "z2": -301.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1573,8 +1573,8 @@
   "z2": -291.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1584,8 +1584,8 @@
   "z2": -276.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1595,8 +1595,8 @@
   "z2": -276.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1606,8 +1606,8 @@
   "z2": -260.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1617,8 +1617,8 @@
   "z2": -245.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1628,8 +1628,8 @@
   "z2": -222.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1639,8 +1639,8 @@
   "z2": -222.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1650,8 +1650,8 @@
   "z2": -200.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1661,8 +1661,8 @@
   "z2": -200.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1672,8 +1672,8 @@
   "z2": -172.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1683,8 +1683,8 @@
   "z2": -172.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1694,8 +1694,8 @@
   "z2": -206.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1705,8 +1705,8 @@
   "z2": -241.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1716,8 +1716,8 @@
   "z2": -241.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -1727,8 +1727,8 @@
   "z2": -263.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1738,8 +1738,8 @@
   "z2": -562.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -1749,8 +1749,8 @@
   "z2": -562.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -1760,8 +1760,8 @@
   "z2": -562.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1771,8 +1771,8 @@
   "z2": -582.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1782,8 +1782,8 @@
   "z2": -576.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1793,8 +1793,8 @@
   "z2": -556.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -1804,8 +1804,8 @@
   "z2": -556.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -1815,8 +1815,8 @@
   "z2": -554.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -1826,8 +1826,8 @@
   "z2": -576.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -1837,8 +1837,8 @@
   "z2": -589.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -1848,8 +1848,8 @@
   "z2": -589.0
  },
  {
-  "monster_id": 110011,
-  "name": "Bring Sombrio Infernal",
+  "monster_id": 10011,
+  "name": "Bring Sombrio",
   "model": "51100110",
   "count": 1,
   "respawn": 5,
@@ -1859,8 +1859,8 @@
   "z2": -609.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -1870,8 +1870,8 @@
   "z2": -609.0
  },
  {
-  "monster_id": 110021,
-  "name": "Puring Sombrio Infernal",
+  "monster_id": 10021,
+  "name": "Puring Sombrio",
   "model": "51100210",
   "count": 1,
   "respawn": 5,
@@ -1881,8 +1881,8 @@
   "z2": -612.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -1892,8 +1892,8 @@
   "z2": -627.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1903,8 +1903,8 @@
   "z2": -509.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1914,8 +1914,8 @@
   "z2": -479.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1925,8 +1925,8 @@
   "z2": -476.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1936,8 +1936,8 @@
   "z2": -472.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1947,8 +1947,8 @@
   "z2": -488.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1958,8 +1958,8 @@
   "z2": -507.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -1969,8 +1969,8 @@
   "z2": -533.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1980,8 +1980,8 @@
   "z2": -561.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -1991,8 +1991,8 @@
   "z2": -364.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -2002,8 +2002,8 @@
   "z2": -364.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -2013,8 +2013,8 @@
   "z2": -344.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -2024,8 +2024,8 @@
   "z2": -171.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -2035,8 +2035,8 @@
   "z2": -155.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -2046,8 +2046,8 @@
   "z2": -155.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -2057,8 +2057,8 @@
   "z2": -143.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -2068,8 +2068,8 @@
   "z2": -143.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -2079,8 +2079,8 @@
   "z2": -151.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -2090,8 +2090,8 @@
   "z2": -127.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -2101,8 +2101,8 @@
   "z2": -127.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -2112,8 +2112,8 @@
   "z2": -125.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -2123,8 +2123,8 @@
   "z2": -125.0
  },
  {
-  "monster_id": 110031,
-  "name": "Dix Sombrio Infernal",
+  "monster_id": 10031,
+  "name": "Dix Sombrio",
   "model": "51100310",
   "count": 1,
   "respawn": 5,
@@ -2134,8 +2134,8 @@
   "z2": -589.0
  },
  {
-  "monster_id": 110041,
-  "name": "Dixie Sombria Infernal",
+  "monster_id": 10041,
+  "name": "Dixie Sombria",
   "model": "51100410",
   "count": 1,
   "respawn": 5,
@@ -2145,8 +2145,8 @@
   "z2": -589.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2156,8 +2156,8 @@
   "z2": -375.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2167,8 +2167,8 @@
   "z2": -367.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2178,8 +2178,8 @@
   "z2": -370.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2189,8 +2189,8 @@
   "z2": -366.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2200,8 +2200,8 @@
   "z2": -338.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2211,8 +2211,8 @@
   "z2": -322.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2222,8 +2222,8 @@
   "z2": -322.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2233,8 +2233,8 @@
   "z2": -348.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2244,8 +2244,8 @@
   "z2": -310.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2255,8 +2255,8 @@
   "z2": -349.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2266,8 +2266,8 @@
   "z2": -319.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2277,8 +2277,8 @@
   "z2": -310.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2288,8 +2288,8 @@
   "z2": -301.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2299,8 +2299,8 @@
   "z2": -296.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2310,8 +2310,8 @@
   "z2": -301.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2321,8 +2321,8 @@
   "z2": -301.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2332,8 +2332,8 @@
   "z2": -248.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2343,8 +2343,8 @@
   "z2": -240.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2354,8 +2354,8 @@
   "z2": -257.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2365,8 +2365,8 @@
   "z2": -257.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2376,8 +2376,8 @@
   "z2": -257.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2387,8 +2387,8 @@
   "z2": -257.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2398,8 +2398,8 @@
   "z2": -222.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2409,8 +2409,8 @@
   "z2": -221.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2420,8 +2420,8 @@
   "z2": -221.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2431,8 +2431,8 @@
   "z2": -204.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2442,8 +2442,8 @@
   "z2": -204.0
  },
  {
-  "monster_id": 110071,
-  "name": "Cogumelo Nojento Infernal",
+  "monster_id": 10071,
+  "name": "Cogumelo Nojento",
   "model": "51100710",
   "count": 1,
   "respawn": 5,
@@ -2453,8 +2453,8 @@
   "z2": -196.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2464,8 +2464,8 @@
   "z2": -180.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2475,8 +2475,8 @@
   "z2": -167.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2486,8 +2486,8 @@
   "z2": -179.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2497,8 +2497,8 @@
   "z2": -167.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2508,8 +2508,8 @@
   "z2": -152.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2519,8 +2519,8 @@
   "z2": -139.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2530,8 +2530,8 @@
   "z2": -139.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2541,8 +2541,8 @@
   "z2": -140.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2552,8 +2552,8 @@
   "z2": -131.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2563,8 +2563,8 @@
   "z2": -131.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2574,8 +2574,8 @@
   "z2": -119.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2585,8 +2585,8 @@
   "z2": -127.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2596,8 +2596,8 @@
   "z2": -203.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2607,8 +2607,8 @@
   "z2": -221.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2618,8 +2618,8 @@
   "z2": -207.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2629,8 +2629,8 @@
   "z2": -262.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2640,8 +2640,8 @@
   "z2": -262.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2651,8 +2651,8 @@
   "z2": -262.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2662,8 +2662,8 @@
   "z2": -262.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2673,8 +2673,8 @@
   "z2": -262.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2684,8 +2684,8 @@
   "z2": -264.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2695,8 +2695,8 @@
   "z2": -241.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2706,8 +2706,8 @@
   "z2": -241.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2717,8 +2717,8 @@
   "z2": -231.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2728,8 +2728,8 @@
   "z2": -216.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2739,8 +2739,8 @@
   "z2": -206.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2750,8 +2750,8 @@
   "z2": -195.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2761,8 +2761,8 @@
   "z2": -165.0
  },
  {
-  "monster_id": 110072,
-  "name": "Cogumelo Venenoso Sombrio Infernal",
+  "monster_id": 10072,
+  "name": "Cogumelo Venenoso Sombrio",
   "model": "51100720",
   "count": 1,
   "respawn": 5,
@@ -2772,8 +2772,8 @@
   "z2": -149.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2783,8 +2783,8 @@
   "z2": -149.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2794,8 +2794,8 @@
   "z2": -127.0
  },
  {
-  "monster_id": 110073,
-  "name": "Cogumelo Nojento Sombrio Infernal",
+  "monster_id": 10073,
+  "name": "Cogumelo Nojento Sombrio",
   "model": "51100730",
   "count": 1,
   "respawn": 5,
@@ -2805,8 +2805,8 @@
   "z2": -106.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2816,8 +2816,8 @@
   "z2": -366.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2827,8 +2827,8 @@
   "z2": -372.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2838,8 +2838,8 @@
   "z2": -372.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2849,8 +2849,8 @@
   "z2": -360.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2860,8 +2860,8 @@
   "z2": -360.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2871,8 +2871,8 @@
   "z2": -361.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2882,8 +2882,8 @@
   "z2": -371.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2893,8 +2893,8 @@
   "z2": -410.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2904,8 +2904,8 @@
   "z2": -387.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2915,8 +2915,8 @@
   "z2": -389.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2926,8 +2926,8 @@
   "z2": -393.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2937,8 +2937,8 @@
   "z2": -364.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2948,8 +2948,8 @@
   "z2": -365.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2959,8 +2959,8 @@
   "z2": -375.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2970,8 +2970,8 @@
   "z2": -382.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2981,8 +2981,8 @@
   "z2": -340.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -2992,8 +2992,8 @@
   "z2": -347.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3003,8 +3003,8 @@
   "z2": -329.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3014,8 +3014,8 @@
   "z2": -403.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3025,8 +3025,8 @@
   "z2": -390.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3036,8 +3036,8 @@
   "z2": -327.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3047,8 +3047,8 @@
   "z2": -330.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3058,8 +3058,8 @@
   "z2": -321.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3069,8 +3069,8 @@
   "z2": -305.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3080,8 +3080,8 @@
   "z2": -294.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3091,8 +3091,8 @@
   "z2": -299.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3102,8 +3102,8 @@
   "z2": -296.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3113,8 +3113,8 @@
   "z2": -301.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3124,8 +3124,8 @@
   "z2": -296.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3135,8 +3135,8 @@
   "z2": -304.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3146,8 +3146,8 @@
   "z2": -331.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3157,8 +3157,8 @@
   "z2": -320.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3168,8 +3168,8 @@
   "z2": -274.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3179,8 +3179,8 @@
   "z2": -262.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3190,8 +3190,8 @@
   "z2": -252.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3201,8 +3201,8 @@
   "z2": -247.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3212,8 +3212,8 @@
   "z2": -256.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3223,8 +3223,8 @@
   "z2": -297.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3234,8 +3234,8 @@
   "z2": -295.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3245,8 +3245,8 @@
   "z2": -293.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3256,8 +3256,8 @@
   "z2": -272.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3267,8 +3267,8 @@
   "z2": -256.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3278,8 +3278,8 @@
   "z2": -244.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3289,8 +3289,8 @@
   "z2": -230.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3300,8 +3300,8 @@
   "z2": -226.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3311,8 +3311,8 @@
   "z2": -232.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3322,8 +3322,8 @@
   "z2": -355.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3333,8 +3333,8 @@
   "z2": -352.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3344,8 +3344,8 @@
   "z2": -345.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3355,8 +3355,8 @@
   "z2": -328.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3366,8 +3366,8 @@
   "z2": -321.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3377,8 +3377,8 @@
   "z2": -317.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3388,8 +3388,8 @@
   "z2": -322.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3399,8 +3399,8 @@
   "z2": -327.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3410,8 +3410,8 @@
   "z2": -331.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3421,8 +3421,8 @@
   "z2": -340.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3432,8 +3432,8 @@
   "z2": -356.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3443,8 +3443,8 @@
   "z2": -349.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3454,8 +3454,8 @@
   "z2": -363.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3465,8 +3465,8 @@
   "z2": -238.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3476,8 +3476,8 @@
   "z2": -237.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3487,8 +3487,8 @@
   "z2": -233.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3498,8 +3498,8 @@
   "z2": -217.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3509,8 +3509,8 @@
   "z2": -204.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3520,8 +3520,8 @@
   "z2": -196.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3531,8 +3531,8 @@
   "z2": -188.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3542,8 +3542,8 @@
   "z2": -188.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3553,8 +3553,8 @@
   "z2": -188.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3564,8 +3564,8 @@
   "z2": -199.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3575,8 +3575,8 @@
   "z2": -209.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3586,8 +3586,8 @@
   "z2": -217.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3597,8 +3597,8 @@
   "z2": -231.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3608,8 +3608,8 @@
   "z2": -242.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3619,8 +3619,8 @@
   "z2": -243.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3630,8 +3630,8 @@
   "z2": -375.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3641,8 +3641,8 @@
   "z2": -380.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3652,8 +3652,8 @@
   "z2": -373.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3663,8 +3663,8 @@
   "z2": -379.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3674,8 +3674,8 @@
   "z2": -371.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3685,8 +3685,8 @@
   "z2": -367.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3696,8 +3696,8 @@
   "z2": -344.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3707,8 +3707,8 @@
   "z2": -324.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3718,8 +3718,8 @@
   "z2": -324.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3729,8 +3729,8 @@
   "z2": -315.0
  },
  {
-  "monster_id": 110081,
-  "name": "Sapo Gigante Sombrio Infernal",
+  "monster_id": 10081,
+  "name": "Sapo Gigante Sombrio",
   "model": "51100810",
   "count": 1,
   "respawn": 5,
@@ -3740,8 +3740,8 @@
   "z2": -304.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3751,8 +3751,8 @@
   "z2": -292.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3762,8 +3762,8 @@
   "z2": -284.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3773,8 +3773,8 @@
   "z2": -273.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3784,8 +3784,8 @@
   "z2": -305.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3795,8 +3795,8 @@
   "z2": -298.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3806,8 +3806,8 @@
   "z2": -280.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3817,8 +3817,8 @@
   "z2": -287.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3828,8 +3828,8 @@
   "z2": -268.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3839,8 +3839,8 @@
   "z2": -272.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3850,8 +3850,8 @@
   "z2": -275.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3861,8 +3861,8 @@
   "z2": -270.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3872,8 +3872,8 @@
   "z2": -260.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3883,8 +3883,8 @@
   "z2": -248.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3894,8 +3894,8 @@
   "z2": -248.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3905,8 +3905,8 @@
   "z2": -226.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3916,8 +3916,8 @@
   "z2": -208.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3927,8 +3927,8 @@
   "z2": -193.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3938,8 +3938,8 @@
   "z2": -190.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3949,8 +3949,8 @@
   "z2": -201.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3960,8 +3960,8 @@
   "z2": -302.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3971,8 +3971,8 @@
   "z2": -291.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -3982,8 +3982,8 @@
   "z2": -280.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -3993,8 +3993,8 @@
   "z2": -303.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -4004,8 +4004,8 @@
   "z2": -286.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -4015,8 +4015,8 @@
   "z2": -207.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -4026,8 +4026,8 @@
   "z2": -197.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -4037,8 +4037,8 @@
   "z2": -191.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -4048,8 +4048,8 @@
   "z2": -176.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4059,8 +4059,8 @@
   "z2": -137.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4070,8 +4070,8 @@
   "z2": -110.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4081,8 +4081,8 @@
   "z2": -101.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4092,8 +4092,8 @@
   "z2": -97.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4103,8 +4103,8 @@
   "z2": -113.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4114,8 +4114,8 @@
   "z2": -81.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4125,8 +4125,8 @@
   "z2": -93.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4136,8 +4136,8 @@
   "z2": -129.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4147,8 +4147,8 @@
   "z2": -140.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4158,8 +4158,8 @@
   "z2": -141.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4169,8 +4169,8 @@
   "z2": -135.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4180,8 +4180,8 @@
   "z2": -139.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4191,8 +4191,8 @@
   "z2": -161.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4202,8 +4202,8 @@
   "z2": -164.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4213,8 +4213,8 @@
   "z2": -166.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4224,8 +4224,8 @@
   "z2": -176.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4235,8 +4235,8 @@
   "z2": -191.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4246,8 +4246,8 @@
   "z2": -206.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4257,8 +4257,8 @@
   "z2": -184.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4268,8 +4268,8 @@
   "z2": -173.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4279,8 +4279,8 @@
   "z2": -228.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4290,8 +4290,8 @@
   "z2": -228.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4301,8 +4301,8 @@
   "z2": -239.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4312,8 +4312,8 @@
   "z2": -253.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4323,8 +4323,8 @@
   "z2": -256.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4334,8 +4334,8 @@
   "z2": -261.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4345,8 +4345,8 @@
   "z2": -266.0
  },
  {
-  "monster_id": 110091,
-  "name": "Lobo Infernal Infernal",
+  "monster_id": 10091,
+  "name": "Lobo Infernal",
   "model": "51100910",
   "count": 1,
   "respawn": 5,
@@ -4356,8 +4356,8 @@
   "z2": -263.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4367,8 +4367,8 @@
   "z2": -250.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4378,8 +4378,8 @@
   "z2": -234.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4389,8 +4389,8 @@
   "z2": -221.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4400,8 +4400,8 @@
   "z2": -131.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4411,8 +4411,8 @@
   "z2": -127.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4422,8 +4422,8 @@
   "z2": -140.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4433,8 +4433,8 @@
   "z2": -139.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4444,8 +4444,8 @@
   "z2": -118.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4455,8 +4455,8 @@
   "z2": -100.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4466,8 +4466,8 @@
   "z2": -99.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4477,8 +4477,8 @@
   "z2": -96.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4488,8 +4488,8 @@
   "z2": -92.0
  },
  {
-  "monster_id": 110141,
-  "name": "Slime Sombrio Infernal",
+  "monster_id": 10141,
+  "name": "Slime Sombrio",
   "model": "51101410",
   "count": 1,
   "respawn": 5,
@@ -4499,8 +4499,8 @@
   "z2": -108.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4510,8 +4510,8 @@
   "z2": -296.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4521,8 +4521,8 @@
   "z2": -288.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4532,8 +4532,8 @@
   "z2": -262.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4543,8 +4543,8 @@
   "z2": -244.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4554,8 +4554,8 @@
   "z2": -264.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4565,8 +4565,8 @@
   "z2": -250.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4576,8 +4576,8 @@
   "z2": -233.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4587,8 +4587,8 @@
   "z2": -221.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4598,8 +4598,8 @@
   "z2": -227.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4609,8 +4609,8 @@
   "z2": -203.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4620,8 +4620,8 @@
   "z2": -165.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4631,8 +4631,8 @@
   "z2": -212.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4642,8 +4642,8 @@
   "z2": -161.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4653,8 +4653,8 @@
   "z2": -233.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4664,8 +4664,8 @@
   "z2": -229.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4675,8 +4675,8 @@
   "z2": -225.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4686,8 +4686,8 @@
   "z2": -240.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4697,8 +4697,8 @@
   "z2": -229.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4708,8 +4708,8 @@
   "z2": -235.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4719,8 +4719,8 @@
   "z2": -211.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4730,8 +4730,8 @@
   "z2": -191.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4741,8 +4741,8 @@
   "z2": -203.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4752,8 +4752,8 @@
   "z2": -176.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4763,8 +4763,8 @@
   "z2": -161.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4774,8 +4774,8 @@
   "z2": -188.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4785,8 +4785,8 @@
   "z2": -178.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4796,8 +4796,8 @@
   "z2": -157.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4807,8 +4807,8 @@
   "z2": -146.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4818,8 +4818,8 @@
   "z2": -124.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4829,8 +4829,8 @@
   "z2": -164.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4840,8 +4840,8 @@
   "z2": -151.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4851,8 +4851,8 @@
   "z2": -147.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4862,8 +4862,8 @@
   "z2": -150.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4873,8 +4873,8 @@
   "z2": -147.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4884,8 +4884,8 @@
   "z2": -110.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4895,8 +4895,8 @@
   "z2": -129.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -4906,8 +4906,8 @@
   "z2": -130.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -4917,8 +4917,8 @@
   "z2": -150.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -4928,8 +4928,8 @@
   "z2": -151.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -4939,8 +4939,8 @@
   "z2": -141.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -4950,8 +4950,8 @@
   "z2": -115.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -4961,8 +4961,8 @@
   "z2": -100.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -4972,8 +4972,8 @@
   "z2": -93.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -4983,8 +4983,8 @@
   "z2": -79.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -4994,8 +4994,8 @@
   "z2": -106.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5005,8 +5005,8 @@
   "z2": -123.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5016,8 +5016,8 @@
   "z2": -129.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5027,8 +5027,8 @@
   "z2": -110.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5038,8 +5038,8 @@
   "z2": -128.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5049,8 +5049,8 @@
   "z2": -103.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5060,8 +5060,8 @@
   "z2": -96.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5071,8 +5071,8 @@
   "z2": -97.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5082,8 +5082,8 @@
   "z2": -96.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5093,8 +5093,8 @@
   "z2": -86.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5104,8 +5104,8 @@
   "z2": -65.0
  },
  {
-  "monster_id": 110131,
-  "name": "Gorila Sombrio Infernal",
+  "monster_id": 10131,
+  "name": "Gorila Sombrio",
   "model": "51101310",
   "count": 1,
   "respawn": 5,
@@ -5115,8 +5115,8 @@
   "z2": -65.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -5126,8 +5126,8 @@
   "z2": -183.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -5137,8 +5137,8 @@
   "z2": -354.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -5148,8 +5148,8 @@
   "z2": -367.0
  },
  {
-  "monster_id": 110111,
-  "name": "Gibão Sombrio Infernal",
+  "monster_id": 10111,
+  "name": "Gibão Sombrio",
   "model": "51101110",
   "count": 1,
   "respawn": 5,
@@ -5159,8 +5159,8 @@
   "z2": -353.0
  },
  {
-  "monster_id": 110121,
-  "name": "Tigre das Trevas Infernal",
+  "monster_id": 10121,
+  "name": "Tigre das Trevas",
   "model": "51101210",
   "count": 1,
   "respawn": 5,
@@ -5170,8 +5170,8 @@
   "z2": -253.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -5181,8 +5181,8 @@
   "z2": -493.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -5192,8 +5192,8 @@
   "z2": -480.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -5203,8 +5203,8 @@
   "z2": -495.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -5214,8 +5214,8 @@
   "z2": -482.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -5225,8 +5225,8 @@
   "z2": -473.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -5236,8 +5236,8 @@
   "z2": -469.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -5247,8 +5247,8 @@
   "z2": -461.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -5258,8 +5258,8 @@
   "z2": -463.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -5269,8 +5269,8 @@
   "z2": -430.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -5280,8 +5280,8 @@
   "z2": -459.0
  },
  {
-  "monster_id": 110051,
-  "name": "Devorador de Cadáveres Infernal",
+  "monster_id": 10051,
+  "name": "Devorador de Cadáveres",
   "model": "51100510",
   "count": 1,
   "respawn": 5,
@@ -5291,8 +5291,8 @@
   "z2": -452.0
  },
  {
-  "monster_id": 110061,
-  "name": "Rafflesia Sombria Infernal",
+  "monster_id": 10061,
+  "name": "Rafflesia Sombria",
   "model": "51100610",
   "count": 1,
   "respawn": 5,
@@ -5302,8 +5302,8 @@
   "z2": -462.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5313,8 +5313,8 @@
   "z2": -30.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5324,8 +5324,8 @@
   "z2": -30.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5335,8 +5335,8 @@
   "z2": -30.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5346,8 +5346,8 @@
   "z2": -30.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5357,8 +5357,8 @@
   "z2": -31.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5368,8 +5368,8 @@
   "z2": -31.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5379,8 +5379,8 @@
   "z2": -31.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5390,8 +5390,8 @@
   "z2": -31.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5401,8 +5401,8 @@
   "z2": -31.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5412,8 +5412,8 @@
   "z2": -31.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5423,8 +5423,8 @@
   "z2": -32.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5434,8 +5434,8 @@
   "z2": -32.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5445,8 +5445,8 @@
   "z2": -32.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5456,8 +5456,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5467,8 +5467,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5478,8 +5478,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5489,8 +5489,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5500,8 +5500,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5511,8 +5511,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5522,8 +5522,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5533,8 +5533,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5544,8 +5544,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5555,8 +5555,8 @@
   "z2": -32.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5566,8 +5566,8 @@
   "z2": -32.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5577,8 +5577,8 @@
   "z2": -32.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5588,8 +5588,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5599,8 +5599,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5610,8 +5610,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5621,8 +5621,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5632,8 +5632,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5643,8 +5643,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5654,8 +5654,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5665,8 +5665,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5676,8 +5676,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5687,8 +5687,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5698,8 +5698,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5709,8 +5709,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5720,8 +5720,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5731,8 +5731,8 @@
   "z2": -33.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5742,8 +5742,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5753,8 +5753,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5764,8 +5764,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110154,
-  "name": "Marid Arqueiro Sombrio Infernal",
+  "monster_id": 10154,
+  "name": "Marid Arqueiro Sombrio",
   "model": "51101540",
   "count": 1,
   "respawn": 5,
@@ -5775,8 +5775,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5786,8 +5786,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5797,8 +5797,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5808,8 +5808,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5819,8 +5819,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -5830,8 +5830,8 @@
   "z2": -35.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5841,8 +5841,8 @@
   "z2": -37.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5852,8 +5852,8 @@
   "z2": -37.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -5863,8 +5863,8 @@
   "z2": -37.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5874,8 +5874,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5885,8 +5885,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -5896,8 +5896,8 @@
   "z2": -34.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5907,8 +5907,8 @@
   "z2": -38.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5918,8 +5918,8 @@
   "z2": -38.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -5929,8 +5929,8 @@
   "z2": -38.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -5940,8 +5940,8 @@
   "z2": -40.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -5951,8 +5951,8 @@
   "z2": -39.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5962,8 +5962,8 @@
   "z2": -36.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -5973,8 +5973,8 @@
   "z2": -36.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -5984,8 +5984,8 @@
   "z2": -36.0
  },
  {
-  "monster_id": 110155,
-  "name": "Marid Assassino Sombrio Infernal",
+  "monster_id": 10155,
+  "name": "Marid Assassino Sombrio",
   "model": "51101550",
   "count": 1,
   "respawn": 5,
@@ -5995,8 +5995,8 @@
   "z2": -37.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -6006,8 +6006,8 @@
   "z2": -37.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -6017,8 +6017,8 @@
   "z2": -37.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -6028,8 +6028,8 @@
   "z2": -40.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -6039,8 +6039,8 @@
   "z2": -40.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -6050,8 +6050,8 @@
   "z2": -42.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -6061,8 +6061,8 @@
   "z2": -42.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -6072,8 +6072,8 @@
   "z2": -41.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -6083,8 +6083,8 @@
   "z2": -41.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -6094,8 +6094,8 @@
   "z2": -43.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -6105,8 +6105,8 @@
   "z2": -45.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -6116,8 +6116,8 @@
   "z2": -45.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,
@@ -6127,8 +6127,8 @@
   "z2": -45.0
  },
  {
-  "monster_id": 110156,
-  "name": "Marid Guerreiro Sombrio Infernal",
+  "monster_id": 10156,
+  "name": "Marid Guerreiro Sombrio",
   "model": "51101560",
   "count": 1,
   "respawn": 5,
@@ -6138,8 +6138,8 @@
   "z2": -44.0
  },
  {
-  "monster_id": 110157,
-  "name": "Marid Bruxo Sombrio Infernal",
+  "monster_id": 10157,
+  "name": "Marid Bruxo Sombrio",
   "model": "51101570",
   "count": 1,
   "respawn": 5,

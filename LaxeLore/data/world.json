@@ -14224,18 +14224,2199 @@
     241
    ],
    "high_zone": true
+  },
+  "60001": {
+   "id": 60001,
+   "source": "2008",
+   "folder": "EvilSpiritIsland",
+   "name": "Ilha dos Espíritos Malignos (Infernal)",
+   "name_ko": "악령의섬",
+   "collect": [
+    {
+     "collect": 50050,
+     "cell": [
+      599,
+      608
+     ],
+     "cell2": [
+      613,
+      625
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      527,
+      470
+     ],
+     "cell2": [
+      535,
+      487
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      422,
+      169
+     ],
+     "cell2": [
+      426,
+      174
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      196,
+      606
+     ],
+     "cell2": [
+      213,
+      616
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      155,
+      568
+     ],
+     "cell2": [
+      165,
+      582
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      309,
+      478
+     ],
+     "cell2": [
+      333,
+      488
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      312,
+      521
+     ],
+     "cell2": [
+      322,
+      529
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      324,
+      517
+     ],
+     "cell2": [
+      335,
+      525
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      288,
+      571
+     ],
+     "cell2": [
+      300,
+      581
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      260,
+      564
+     ],
+     "cell2": [
+      272,
+      579
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      243,
+      588
+     ],
+     "cell2": [
+      260,
+      600
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      302,
+      585
+     ],
+     "cell2": [
+      309,
+      600
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      315,
+      594
+     ],
+     "cell2": [
+      321,
+      608
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      325,
+      609
+     ],
+     "cell2": [
+      333,
+      623
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      342,
+      537
+     ],
+     "cell2": [
+      363,
+      549
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      374,
+      554
+     ],
+     "cell2": [
+      383,
+      566
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      351,
+      489
+     ],
+     "cell2": [
+      370,
+      500
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      421,
+      535
+     ],
+     "cell2": [
+      433,
+      550
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      397,
+      516
+     ],
+     "cell2": [
+      410,
+      528
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      392,
+      562
+     ],
+     "cell2": [
+      405,
+      574
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      530,
+      602
+     ],
+     "cell2": [
+      552,
+      609
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      556,
+      601
+     ],
+     "cell2": [
+      568,
+      613
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      584,
+      581
+     ],
+     "cell2": [
+      596,
+      591
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      655,
+      635
+     ],
+     "cell2": [
+      666,
+      649
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      697,
+      635
+     ],
+     "cell2": [
+      714,
+      646
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      720,
+      629
+     ],
+     "cell2": [
+      733,
+      639
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      710,
+      589
+     ],
+     "cell2": [
+      724,
+      600
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      745,
+      604
+     ],
+     "cell2": [
+      752,
+      611
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      744,
+      619
+     ],
+     "cell2": [
+      754,
+      628
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      724,
+      559
+     ],
+     "cell2": [
+      734,
+      567
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      771,
+      518
+     ],
+     "cell2": [
+      779,
+      534
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      716,
+      448
+     ],
+     "cell2": [
+      727,
+      462
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      553,
+      499
+     ],
+     "cell2": [
+      561,
+      505
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      576,
+      442
+     ],
+     "cell2": [
+      592,
+      453
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      555,
+      457
+     ],
+     "cell2": [
+      575,
+      468
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      511,
+      110
+     ],
+     "cell2": [
+      524,
+      115
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      375,
+      504
+     ],
+     "cell2": [
+      384,
+      512
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      739,
+      479
+     ],
+     "cell2": [
+      746,
+      484
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      760,
+      477
+     ],
+     "cell2": [
+      767,
+      484
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      737,
+      458
+     ],
+     "cell2": [
+      745,
+      464
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      642,
+      462
+     ],
+     "cell2": [
+      646,
+      467
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      649,
+      458
+     ],
+     "cell2": [
+      654,
+      462
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      659,
+      459
+     ],
+     "cell2": [
+      663,
+      463
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      645,
+      363
+     ],
+     "cell2": [
+      652,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      635,
+      366
+     ],
+     "cell2": [
+      642,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      620,
+      364
+     ],
+     "cell2": [
+      627,
+      370
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      659,
+      384
+     ],
+     "cell2": [
+      665,
+      390
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50041,
+     "cell": [
+      656,
+      376
+     ],
+     "cell2": [
+      661,
+      382
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      658,
+      348
+     ],
+     "cell2": [
+      662,
+      356
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      658,
+      337
+     ],
+     "cell2": [
+      665,
+      344
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      655,
+      311
+     ],
+     "cell2": [
+      660,
+      318
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      701,
+      350
+     ],
+     "cell2": [
+      706,
+      356
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      691,
+      350
+     ],
+     "cell2": [
+      699,
+      353
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      735,
+      348
+     ],
+     "cell2": [
+      742,
+      350
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      724,
+      343
+     ],
+     "cell2": [
+      734,
+      349
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50041,
+     "cell": [
+      732,
+      370
+     ],
+     "cell2": [
+      739,
+      377
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      722,
+      362
+     ],
+     "cell2": [
+      731,
+      366
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      758,
+      371
+     ],
+     "cell2": [
+      767,
+      377
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      744,
+      367
+     ],
+     "cell2": [
+      754,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      585,
+      325
+     ],
+     "cell2": [
+      593,
+      334
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      581,
+      314
+     ],
+     "cell2": [
+      587,
+      320
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      573,
+      329
+     ],
+     "cell2": [
+      577,
+      338
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      566,
+      318
+     ],
+     "cell2": [
+      574,
+      327
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50041,
+     "cell": [
+      558,
+      313
+     ],
+     "cell2": [
+      564,
+      318
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50051,
+     "cell": [
+      614,
+      147
+     ],
+     "cell2": [
+      632,
+      166
+     ],
+     "count": 3,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      607,
+      172
+     ],
+     "cell2": [
+      620,
+      185
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      648,
+      160
+     ],
+     "cell2": [
+      659,
+      168
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50051,
+     "cell": [
+      626,
+      196
+     ],
+     "cell2": [
+      639,
+      203
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      619,
+      209
+     ],
+     "cell2": [
+      628,
+      216
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      510,
+      263
+     ],
+     "cell2": [
+      518,
+      269
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      506,
+      276
+     ],
+     "cell2": [
+      514,
+      283
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      480,
+      278
+     ],
+     "cell2": [
+      487,
+      284
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50041,
+     "cell": [
+      397,
+      162
+     ],
+     "cell2": [
+      406,
+      173
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50051,
+     "cell": [
+      417,
+      164
+     ],
+     "cell2": [
+      426,
+      170
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      429,
+      170
+     ],
+     "cell2": [
+      439,
+      179
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      394,
+      139
+     ],
+     "cell2": [
+      402,
+      146
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      408,
+      144
+     ],
+     "cell2": [
+      420,
+      151
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      425,
+      143
+     ],
+     "cell2": [
+      432,
+      153
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      341,
+      123
+     ],
+     "cell2": [
+      351,
+      132
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      357,
+      132
+     ],
+     "cell2": [
+      364,
+      141
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50042,
+     "cell": [
+      308,
+      144
+     ],
+     "cell2": [
+      317,
+      151
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50022,
+     "cell": [
+      273,
+      146
+     ],
+     "cell2": [
+      283,
+      156
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51012,
+     "cell": [
+      255,
+      132
+     ],
+     "cell2": [
+      265,
+      139
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50012,
+     "cell": [
+      270,
+      133
+     ],
+     "cell2": [
+      285,
+      140
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50052,
+     "cell": [
+      292,
+      132
+     ],
+     "cell2": [
+      303,
+      138
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50032,
+     "cell": [
+      103,
+      168
+     ],
+     "cell2": [
+      113,
+      179
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50052,
+     "cell": [
+      100,
+      139
+     ],
+     "cell2": [
+      109,
+      149
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51012,
+     "cell": [
+      103,
+      126
+     ],
+     "cell2": [
+      111,
+      137
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50042,
+     "cell": [
+      105,
+      110
+     ],
+     "cell2": [
+      115,
+      122
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50012,
+     "cell": [
+      113,
+      97
+     ],
+     "cell2": [
+      124,
+      109
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50012,
+     "cell": [
+      122,
+      144
+     ],
+     "cell2": [
+      131,
+      153
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50022,
+     "cell": [
+      135,
+      140
+     ],
+     "cell2": [
+      142,
+      146
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50012,
+     "cell": [
+      141,
+      147
+     ],
+     "cell2": [
+      149,
+      157
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50032,
+     "cell": [
+      161,
+      125
+     ],
+     "cell2": [
+      175,
+      135
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50052,
+     "cell": [
+      201,
+      130
+     ],
+     "cell2": [
+      217,
+      138
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50032,
+     "cell": [
+      296,
+      237
+     ],
+     "cell2": [
+      303,
+      249
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50022,
+     "cell": [
+      297,
+      219
+     ],
+     "cell2": [
+      306,
+      233
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50012,
+     "cell": [
+      311,
+      212
+     ],
+     "cell2": [
+      326,
+      219
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50032,
+     "cell": [
+      259,
+      341
+     ],
+     "cell2": [
+      271,
+      350
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50012,
+     "cell": [
+      256,
+      332
+     ],
+     "cell2": [
+      268,
+      339
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      470,
+      361
+     ],
+     "cell2": [
+      479,
+      369
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      482,
+      367
+     ],
+     "cell2": [
+      492,
+      375
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      497,
+      368
+     ],
+     "cell2": [
+      508,
+      378
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      488,
+      332
+     ],
+     "cell2": [
+      496,
+      340
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      501,
+      327
+     ],
+     "cell2": [
+      511,
+      335
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50041,
+     "cell": [
+      530,
+      365
+     ],
+     "cell2": [
+      536,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      540,
+      365
+     ],
+     "cell2": [
+      545,
+      369
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50051,
+     "cell": [
+      529,
+      90
+     ],
+     "cell2": [
+      551,
+      97
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      253,
+      510
+     ],
+     "cell2": [
+      264,
+      523
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      253,
+      510
+     ],
+     "cell2": [
+      264,
+      523
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      155,
+      619
+     ],
+     "cell2": [
+      181,
+      637
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      155,
+      619
+     ],
+     "cell2": [
+      181,
+      637
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      155,
+      619
+     ],
+     "cell2": [
+      181,
+      637
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      155,
+      619
+     ],
+     "cell2": [
+      181,
+      637
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      155,
+      619
+     ],
+     "cell2": [
+      181,
+      637
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      155,
+      619
+     ],
+     "cell2": [
+      181,
+      637
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      155,
+      601
+     ],
+     "cell2": [
+      181,
+      617
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      155,
+      601
+     ],
+     "cell2": [
+      181,
+      617
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      155,
+      601
+     ],
+     "cell2": [
+      181,
+      617
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      155,
+      601
+     ],
+     "cell2": [
+      181,
+      617
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      155,
+      601
+     ],
+     "cell2": [
+      181,
+      617
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      155,
+      601
+     ],
+     "cell2": [
+      181,
+      617
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      169,
+      662
+     ],
+     "cell2": [
+      193,
+      687
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      169,
+      662
+     ],
+     "cell2": [
+      193,
+      687
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      169,
+      662
+     ],
+     "cell2": [
+      193,
+      687
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      169,
+      662
+     ],
+     "cell2": [
+      193,
+      687
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      169,
+      662
+     ],
+     "cell2": [
+      193,
+      687
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      169,
+      662
+     ],
+     "cell2": [
+      193,
+      687
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      163,
+      456
+     ],
+     "cell2": [
+      189,
+      486
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      163,
+      456
+     ],
+     "cell2": [
+      189,
+      486
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      163,
+      456
+     ],
+     "cell2": [
+      189,
+      486
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      163,
+      456
+     ],
+     "cell2": [
+      189,
+      486
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      163,
+      456
+     ],
+     "cell2": [
+      189,
+      486
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51010,
+     "cell": [
+      163,
+      456
+     ],
+     "cell2": [
+      189,
+      486
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      235,
+      503
+     ],
+     "cell2": [
+      264,
+      515
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      235,
+      503
+     ],
+     "cell2": [
+      264,
+      515
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      280,
+      492
+     ],
+     "cell2": [
+      302,
+      509
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      280,
+      492
+     ],
+     "cell2": [
+      302,
+      509
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      442,
+      620
+     ],
+     "cell2": [
+      470,
+      636
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      442,
+      620
+     ],
+     "cell2": [
+      470,
+      636
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      599,
+      585
+     ],
+     "cell2": [
+      630,
+      594
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      599,
+      585
+     ],
+     "cell2": [
+      630,
+      594
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      756,
+      567
+     ],
+     "cell2": [
+      769,
+      584
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      756,
+      567
+     ],
+     "cell2": [
+      769,
+      584
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50010,
+     "cell": [
+      768,
+      490
+     ],
+     "cell2": [
+      780,
+      504
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50020,
+     "cell": [
+      768,
+      490
+     ],
+     "cell2": [
+      780,
+      504
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      692,
+      493
+     ],
+     "cell2": [
+      719,
+      508
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50050,
+     "cell": [
+      692,
+      493
+     ],
+     "cell2": [
+      719,
+      508
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50030,
+     "cell": [
+      612,
+      466
+     ],
+     "cell2": [
+      641,
+      478
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50040,
+     "cell": [
+      612,
+      466
+     ],
+     "cell2": [
+      641,
+      478
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      790,
+      376
+     ],
+     "cell2": [
+      814,
+      403
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      790,
+      376
+     ],
+     "cell2": [
+      814,
+      403
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      790,
+      376
+     ],
+     "cell2": [
+      814,
+      403
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50041,
+     "cell": [
+      790,
+      376
+     ],
+     "cell2": [
+      814,
+      403
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50051,
+     "cell": [
+      790,
+      376
+     ],
+     "cell2": [
+      814,
+      403
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      790,
+      376
+     ],
+     "cell2": [
+      814,
+      403
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50011,
+     "cell": [
+      771,
+      347
+     ],
+     "cell2": [
+      790,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50021,
+     "cell": [
+      771,
+      347
+     ],
+     "cell2": [
+      790,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50031,
+     "cell": [
+      771,
+      347
+     ],
+     "cell2": [
+      790,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50041,
+     "cell": [
+      771,
+      347
+     ],
+     "cell2": [
+      790,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 50051,
+     "cell": [
+      771,
+      347
+     ],
+     "cell2": [
+      790,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    },
+    {
+     "collect": 51011,
+     "cell": [
+      771,
+      347
+     ],
+     "cell2": [
+      790,
+      372
+     ],
+     "count": 1,
+     "respawn": 10
+    }
+   ],
+   "bgm": 34015,
+   "minimap": {
+    "image": "assets/minimap/50001.png",
+    "name_ko": "악령의섬",
+    "bounds": [
+     0.0,
+     -140.0,
+     1024.0,
+     884.0
+    ]
+   },
+   "npcs": [
+    {
+     "npc": 49901,
+     "cell": [
+      853,
+      360
+     ],
+     "angle": 180.0
+    }
+   ],
+   "spawns": "EvilSpiritIsland_hl",
+   "gm_only": true,
+   "high_zone": true,
+   "entry": [
+    851,
+    358
+   ],
+   "projeto": "highlevel"
+  },
+  "60002": {
+   "id": 60002,
+   "source": "2008",
+   "folder": "StormSongForest",
+   "name": "Floresta Canção da Tempestade (Furiosa)",
+   "name_ko": "폭풍노래 숲",
+   "collect": [],
+   "bgm": 34015,
+   "minimap": {
+    "image": "assets/minimap/50002.png",
+    "name_ko": "폭풍노래 숲",
+    "bounds": [
+     -44.76,
+     -26.68,
+     1070.76,
+     1088.84
+    ]
+   },
+   "npcs": [
+    {
+     "npc": 49901,
+     "cell": [
+      69,
+      330
+     ],
+     "angle": 180.0
+    }
+   ],
+   "spawns": "StormSongForest_hl",
+   "gm_only": true,
+   "high_zone": true,
+   "entry": [
+    67,
+    328
+   ],
+   "projeto": "highlevel"
   }
  },
  "high_zones": [
   {
-   "map": 50001,
+   "map": 60001,
    "min_level": 40,
-   "name": "Ilha dos Espíritos Malignos"
+   "name": "Ilha dos Espíritos Malignos (Infernal)"
   },
   {
-   "map": 50002,
+   "map": 60002,
    "min_level": 55,
-   "name": "Floresta Canção da Tempestade"
+   "name": "Floresta Canção da Tempestade (Furiosa)"
   },
   {
    "map": 40004,

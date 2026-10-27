@@ -488,7 +488,8 @@ namespace LaxeLore.Core.Data
                         X2 = System.Math.Max(a[0], b[0]), Y2 = System.Math.Max(a[1], b[1]), Count = J.Int(c, "count", 1), Respawn = J.Int(c, "respawn", 10),
                     });
                 }
-                string sp = $"data/{m.Folder}_spawns.json";
+                // "spawns": outro arquivo de monstros para a mesma pasta (zona de nível alto que reusa um mapa normal)
+                string sp = $"data/{J.Str(o, "spawns", m.Folder)}_spawns.json";
                 if (fs.Exists(sp))
                     foreach (var s in (List<object>)Json.Parse(fs.ReadText(sp)))
                         m.Spawns.Add(new SpawnDef

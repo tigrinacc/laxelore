@@ -222,6 +222,13 @@ ZONES = [
     (50004, "EvilCave", 97, 100, "Abissal", (0.8, 0.5, 1.2), 97),
 ]
 ELITE_BASE = 100000   # id da elite = zona × 100000 + id do monstro original
+# mapas normais (com porto e quests de nível baixo) viram zona alta numa CÓPIA: mesmo cenário, outro id e outro arquivo
+# de monstros; o original continua com os monstros e as quests de sempre (Ilha dos Espíritos Malignos: nível 5 a 23).
+COPIES = {50001: (60001, "EvilSpiritIsland_hl", "Infernal"), 50002: (60002, "StormSongForest_hl", "Furiosa")}
+
+
+def zone_map(mid):
+    return COPIES[mid][0] if mid in COPIES else mid
 
 
 def build_monsters(mons, explv):
@@ -231,6 +238,8 @@ def build_monsters(mons, explv):
     for zi, (mid, folder, lo, hi, adj, color, _) in enumerate(ZONES, start=1):
         path = os.path.join(DATA, f"{folder}_spawns.json")
         spawns = json.load(open(path, encoding="utf-8"))
+        if mid in COPIES:
+            path = os.path.join(DATA, f"{COPIES[mid][1]}_spawns.json")
         bases = []
         for s in spawns:
             base = str(int(s["monster_id"]) % ELITE_BASE)
@@ -280,7 +289,16 @@ GUARDIAN = "49901"
 
 
 def build_world(world, npcs, texts):
-    world["high_zones"] = [{"map": mid, "min_level": need, "name": None} for (mid, _, _, _, _, _, need) in ZONES]
+    # cópias das zonas que eram mapas normais (só o Darion leva até elas)
+    for src, (cid, stem, adj) in COPIES.items():
+        orig = world["maps"][str(src)]
+        port = next((p for p in world.get("portals", {}).values() if p.get("map") == src), None)
+        cp = {k: json.loads(json.dumps(v)) for k, v in orig.items() if k not in ("ports", "npcs")}
+        cp.update({"id": cid, "name": f"{orig['name']} ({adj})", "npcs": [], "spawns": stem, "gm_only": True, "high_zone": True,
+                   "entry": list(port["arrival"]) if port else None, "projeto": MARK})
+        world.setdefault("gm_maps", {})[str(cid)] = cp
+        orig.pop("high_zone", None)
+    world["high_zones"] = [{"map": zone_map(mid), "min_level": need, "name": None} for (mid, _, _, _, _, _, need) in ZONES]
     names = {}
     for sect in ("maps", "gm_maps"):
         for k, m in world.get(sect, {}).items():
@@ -302,6 +320,7 @@ def build_world(world, npcs, texts):
 
     place(world["maps"]["40006"], [44, 276])      # Mioden, ao lado do capitão Lionel
     for (mid, *_rest) in ZONES:
+        mid = zone_map(mid)
         m = world["maps"].get(str(mid)) or world["gm_maps"].get(str(mid))
         if str(mid) in world.get("gm_maps", {}):
             m["high_zone"] = True

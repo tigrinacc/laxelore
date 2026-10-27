@@ -27,13 +27,17 @@ static class Program
         var fs = new Disk(root);
         var db = GameDb.Load(fs);
         if (args.Contains("--audit")) return Audit.Run(root, db);
+        if (args.Contains("--quests")) { int i = Array.IndexOf(args, "--quests"); return QuestAudit.Run(root, db, i + 1 < args.Length ? args[i + 1] : null); }
         Console.WriteLine("== dados");
         Check(db.Items.Count > 500, $"itens {db.Items.Count}");
         Check(db.Classes.Count == 40 && db.CreatableClasses.Count == 8, $"classes {db.Classes.Count}, criáveis {db.CreatableClasses.Count}");
         Check(db.Skills.Count > 140, $"skills {db.Skills.Count}");
         Check(db.Npcs.Count >= 30, $"NPCs {db.Npcs.Count}");
         Check(db.Npcs.Values.All(n => !string.IsNullOrEmpty(n.Model) && fs.Exists($"assets/npcs/{n.Model}.glb")), "todo NPC tem modelo exportado");
-        Check(db.Maps.Values.Count(m => !m.GmOnly) == 12 && db.Maps.Values.Count(m => m.GmOnly) == 1 && db.Ports.Count == 6, $"mapas {db.Maps.Count} (6 zonas de nível alto sem porto, 1 só de GM), portos {db.Ports.Count}");
+        Check(db.Maps.Values.Count(m => !m.GmOnly) == 14 && db.Maps.Values.Count(m => m.GmOnly) == 1 && db.Ports.Count == 6 && db.HighZones.Count == 8 && db.HighZones.All(z => z.Port == null),
+              $"mapas {db.Maps.Count} (6 normais com porto, 8 zonas de nível alto sem porto, 1 só de GM), portos {db.Ports.Count}");
+        Check(db.Maps[50001].Spawns.Any(s => s.MonsterId == "10011") && !db.Maps[50001].HighZone && db.Maps[60001].Folder == db.Maps[50001].Folder
+              && db.Maps[60001].Spawns.All(s => db.Monsters[s.MonsterId].Elite), "Ilha dos Espíritos Malignos com os monstros originais; a versão Infernal é outro mapa (mesmo cenário)");
         Check(db.Genders["man"].Faces.Count == 10 && db.Genders["woman"].Faces.Count == 10 && db.Genders["woman"].Hairs.Count >= 9, "10 rostos (cliente 2008) e 9 cabelos nos dois gêneros");
 
         Console.WriteLine("== criação");
@@ -338,7 +342,7 @@ static class Program
             gs.AddPlayer(gc);
             var gp = gs.Player;
             Check(gs.CmdGm("/ajuda").Count == Simulation.GmHelp.Length + 1, "/ajuda lista os comandos");
-            Check(gs.CmdGm("/mapas").Count == db.Maps.Count, "/mapas lista os 13 mapas");
+            Check(gs.CmdGm("/mapas").Count == db.Maps.Count, $"/mapas lista os {db.Maps.Count} mapas");
             gs.CmdGm("/nivel 50");
             Check(gc.Level == 50 && gc.Points > 0, "/nivel 50");
             int invGm = gc.Inventory.Count;
@@ -678,7 +682,8 @@ static class Program
                   && ss2.Entities.Values.OfType<NpcEntity>().Any(n => n.Def.Id == 49901), "Catacumbas: elites 70+ e o guardião na entrada");
             Check(ss2.CmdEnterZone(40006) == "" && hc.MapId == 40006, "volta para Mioden");
             hc.Level = 20; hc.MapId = 40001;
-            Check(hs.CmdTravel(50202) != "", "navio para a Floresta da Tempestade pede nível 55");
+            Check(hs.CmdEnterZone(60002) != "", "nível 20 não entra na Floresta da Tempestade (zona alta, nível 55)");
+            Check(hs.CmdTravel(50202) == "", "navio para a Floresta Canção da Tempestade normal é livre");
         }
 
         // save de versão antiga (rosto/cabelo/itens/mapa que não existem mais) é consertado

@@ -101,7 +101,14 @@ namespace LaxeLore.Core.World
                         }
                         break;
                     case "collect":
-                        foreach (var pr in s.Pairs) r.Add($"{Db.Item(pr[0].ToString())?.Name ?? "item"}: {Math.Min(pr[1], Have(pr[0].ToString()))}/{pr[1]}");
+                        foreach (var pr in s.Pairs)
+                        {
+                            // de onde vem: os monstros (nomes sem repetir) ou o ponto de coleta
+                            string from = s.From.TryGetValue(pr[0], out var ms) && ms.Count > 0
+                                ? " (" + string.Join(", ", ms.Select(x => Db.Monsters.TryGetValue(x.ToString(), out var md) ? md.Name : null).Where(x => x != null).Distinct().Take(3)) + ")"
+                                : " (ponto de coleta)";
+                            r.Add($"{Db.Item(pr[0].ToString())?.Name ?? "item"}: {Math.Min(pr[1], Have(pr[0].ToString()))}/{pr[1]}{from}");
+                        }
                         break;
                     case "deliver":
                         if (q.Steps.Any(x => x.Type == "collect")) break;

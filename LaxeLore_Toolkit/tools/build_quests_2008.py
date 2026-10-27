@@ -63,6 +63,12 @@ SKIP = {10970, 10980, 10990, 11000}
 CLASS_ALIAS = {2: 1, 5: 1, 6: 4}
 
 
+# PROJETO: de quem cai o item de "juntar", tirado do texto da quest (o palpite automático errava: caninos de
+# Goblin-urso caindo de Espantalho, ossos de esqueleto de Minig...). None = todos os itens da quest; [] = só de
+# ponto de coleta (a lenha).
+DROP_FROM = {10530: {6100044: [10110, 10112]}, 10610: {None: [10120, 10122]}, 10680: {None: [10130, 10132]}, 10690: {None: [10150, 10151, 10152, 10153, 10160, 10161, 10162, 10163]}, 10740: {None: [10031, 10041]}, 10890: {None: [10081, 10083]}, 11060: {None: [10170, 10172]}, 11090: {None: [10190, 10193]}, 11100: {None: [10382, 10385]}, 11170: {None: [10230, 10231]}, 11220: {None: [10200, 10201]}, 11230: {None: [10210, 10211, 10212, 10213, 10214, 10215]}, 11340: {None: [10263, 10267]}, 11360: {None: [10320, 10321]}, 11470: {None: [10290, 10292]}, 11480: {None: [10291, 10293]}, 11620: {None: [10380, 10381, 10382, 10383, 10384, 10385]}, 11720: {None: []}}
+
+
 def main():
     big, proj = sys.argv[1], sys.argv[2]
     T = Tables(os.path.join(big, "resource"))
@@ -194,11 +200,15 @@ def main():
             steps.append({"type": "talk", "npc": end})
         # itens de "juntar": de quem caem
         gmap = npc_map.get(q["giver"], 0)
+        fixed_drop = DROP_FROM.get(qid, {})
         for s in steps:
             if s["type"] == "collect":
                 fixed = ov[3] if ov and ov[3] else {}
-                s["from"] = {str(a): fixed.get(a) or droppers(a, gmap, level_ref or q["min_level"] or 5) for a, _ in s["items"]}
-                s["chance"] = 35
+                s["from"] = {str(a): (fixed_drop[a] if a in fixed_drop else fixed_drop[None] if None in fixed_drop else
+                                      fixed.get(a) or droppers(a, gmap, level_ref or q["min_level"] or 5)) for a, _ in s["items"]}
+                # PROJETO: item que só um chefe (id 2xxxx, um por mapa) deixa cai sempre; dos outros, 35%
+                bosses = all(len(str(m)) == 5 and str(m).startswith("2") for ms in s["from"].values() for m in ms)
+                s["chance"] = 100 if bosses and s["from"] else 35
         q.update({"steps": steps, "give": give, "take": take, "reward": reward, "end": end,
                   "giver_map": gmap, "end_map": npc_map.get(end, 0)})
         q["alias_classes"] = [k for k, v in CLASS_ALIAS.items() if v == cls] if cls else []
