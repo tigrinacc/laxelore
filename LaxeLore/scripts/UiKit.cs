@@ -267,6 +267,11 @@ namespace LaxeLore
             }
             if (it.Durability > 0 && !it.IsPotion && it.Stack <= 1) t += $"\nDurabilidade: {it.Durability}/{it.Durability}";
             if (it.ReqLevel > 1) t += $"\nNível necessário: {it.ReqLevel}";
+            if (Game.I?.Current is LaxeLore.Core.Model.Character who && db != null)
+            {
+                var (attr, need) = Formulas.AttrRequirement(it, who.Class(db)?.BaseClass ?? 0);
+                if (need > 0) t += $"\n{Attr.NamesPt[attr]} necessária: {need}" + (who.Attrs[attr] < need ? $"  (você tem {who.Attrs[attr]})" : "");
+            }
             if (it.Classes.Count > 0 && db != null)
                 t += "\nClasses: " + string.Join(", ", it.Classes.Select(c => db.Classes.TryGetValue(c, out var cd) ? cd.Name : c.ToString()));
             if (it.Stack > 1) t += $"\nAcumula até {it.Stack}";

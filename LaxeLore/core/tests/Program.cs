@@ -382,6 +382,28 @@ static class Program
             Check(cs.Grid.Walkable(cs.Player.X, cs.Player.Z), "chegou num lugar andável da catacumba");
         }
 
+        Console.WriteLine("== exigência de atributo por classe");
+        {
+            var sw = db.Items.Values.Where(i => i.Slot == "weapon" && (i.Classes.Count == 0 || i.Classes.Contains(1))).OrderBy(i => Math.Abs(i.ReqLevel - 30)).FirstOrDefault();
+            var (at, need) = Formulas.AttrRequirement(sw, 1);
+            var weak = new[] { 13, 11, 11, 10, 10 };
+            var strong = new[] { need, 11, 11, 10, 10 };
+            Check(sw != null && at == Attr.Str && need > 13 && Formulas.CanEquip(sw, 99, weak, 1).Contains("Força") && Formulas.CanEquip(sw, 99, strong, 1) == "",
+                $"{sw?.Name} (nível {sw?.ReqLevel}) pede Força {need} ao Fighter");
+            Check(Formulas.AttrRequirement(sw, 7).attr == Attr.Int && Formulas.AttrRequirement(sw, 8).attr == Attr.Spirit && Formulas.AttrRequirement(sw, 2).attr == Attr.Health,
+                "Magician pede Inteligência, Priest Espírito, Mechanician Vitalidade");
+            var ring = db.Items.Values.First(i => i.Slot == "ring" && i.ReqLevel > 20);
+            Check(Formulas.AttrRequirement(ring, 1).value == 0, "anel não pede atributo");
+            // personagem montado pelo /full (pontos pela proporção da classe) usa o melhor equipamento do nível
+            foreach (int cls in new[] { 1, 2, 3, 4, 5, 6, 7, 8 })
+            {
+                var fc2 = Character.Create(db, "Req" + cls, cls % 2 == 0 ? "woman" : "man", cls, db.Genders[cls % 2 == 0 ? "woman" : "man"].Faces[0], db.Genders[cls % 2 == 0 ? "woman" : "man"].Hairs[0]);
+                FullCharacter.Apply(db, fc2);
+                var bad = fc2.Equip.Values.Where(id => Formulas.CanEquip(db.Item(id), fc2.Level, fc2.Attrs, fc2.Class(db).BaseClass) != "").ToList();
+                Check(bad.Count == 0, $"{db.Classes[cls].Name} full: todo o equipamento serve ({string.Join(", ", bad.Select(b => db.Item(b)?.Name))})");
+            }
+        }
+
         Console.WriteLine("== joias dos chefes");
         {
             var jew = db.Items.Values.Where(i => i.Id.StartsWith("3129") || i.Id.StartsWith("3139")).ToList();

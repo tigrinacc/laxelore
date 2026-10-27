@@ -314,7 +314,29 @@ namespace LaxeLore.Core.Rules
             if (it == null || !it.IsEquip) return "não é equipável";
             if (level < it.ReqLevel) return $"requer nível {it.ReqLevel}";
             if (baseClass > 0 && it.Classes.Count > 0 && !it.Classes.Contains(baseClass)) return "não é para a sua classe";
+            var (attr, need) = AttrRequirement(it, baseClass);
+            if (need > 0 && attrs != null && attr < attrs.Length && attrs[attr] < need) return $"requer {Attr.NamesPt[attr]} {need}";
             return "";
+        }
+
+        /// <summary>
+        /// PROJETO: atributo principal de cada classe base para equipar armas e armaduras (o cliente de 2008 não traz
+        /// a exigência). Fighter, Knight e Atalanta: Força; Mechanician: Vitalidade; Blade Runner e Ranger: Agilidade;
+        /// Magician: Inteligência; Priest: Espírito.
+        /// </summary>
+        public static readonly int[] MainAttr = { -1, Attr.Str, Attr.Health, Attr.Agi, Attr.Agi, Attr.Str, Attr.Str, Attr.Int, Attr.Spirit };
+
+        /// <summary>
+        /// PROJETO: quanto do atributo principal da classe a peça pede. Arma e escudo: 10 + 1,2 por nível exigido;
+        /// armaduras (corpo, luvas, botas, elmo): 10 + 0,9 por nível. Quem põe ao menos ~1/4 dos pontos no atributo
+        /// principal sempre consegue usar o equipamento do próprio nível. Cinto, anel, colar e joia não pedem nada.
+        /// </summary>
+        public static (int attr, int value) AttrRequirement(ItemDef it, int baseClass)
+        {
+            if (it == null || baseClass <= 0 || baseClass >= MainAttr.Length || it.ReqLevel <= 1) return (-1, 0);
+            float per = it.Slot is "weapon" or "shield" ? 1.2f : it.Slot is "body" or "arms" or "feet" or "head" ? 0.9f : 0f;
+            if (per <= 0) return (-1, 0);
+            return (MainAttr[baseClass], (int)(10 + per * (it.ReqLevel - 1)));
         }
 
         /// <summary>PROJETO: o MONSTER_S não tem tabela de drop (os itens em +60 são o que o monstro veste).</summary>
