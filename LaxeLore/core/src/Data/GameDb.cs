@@ -261,6 +261,7 @@ namespace LaxeLore.Core.Data
             if (fs.Exists("data/quests.json") && J.Obj(Json.Parse(fs.ReadText("data/quests.json")), "quests") is Dictionary<string, object> qs)
                 foreach (var kv in qs) { var q = QuestDef.From(kv.Value); db.Quests[q.Id] = q; }
             db.LoadCraft(fs);
+            if (fs.Exists("data/balance.json")) db.LoadBalance(Json.Parse(fs.ReadText("data/balance.json")));
             if (fs.Exists("data/speech.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/speech.json")))
                     if (db.Monsters.TryGetValue(kv.Key, out var md) && kv.Value is Dictionary<string, object> groups)
@@ -271,6 +272,38 @@ namespace LaxeLore.Core.Data
             if (fs.Exists("data/effects.json"))
                 db.EffectIds = ((Dictionary<string, object>)Json.Parse(fs.ReadText("data/effects.json"))).Keys.ToList();
             return db;
+        }
+
+        // ---------------------------------------------------------------- balanceamento (data/balance.json, PROJETO)
+        /// <summary>Multiplicador do dano em monstros por classe base.</summary>
+        public Dictionary<int, float> ClassDamage = new Dictionary<int, float>();
+        /// <summary>Pontos (nível, taxa) da taxa de EXP de monstros, interpolados.</summary>
+        public List<(int level, float rate)> ExpRatePoints = new List<(int, float)>();
+
+        void LoadBalance(object root)
+        {
+            var cd = J.Obj(root, "class_damage");
+            if (cd != null) foreach (var kv in cd) if (int.TryParse(kv.Key, out int c)) ClassDamage[c] = (float)System.Convert.ToDouble(kv.Value);
+            foreach (var pt in J.Arr(root, "exp_rate") ?? new List<object>())
+                if (pt is List<object> a && a.Count == 2) ExpRatePoints.Add(((int)System.Convert.ToDouble(a[0]), (float)System.Convert.ToDouble(a[1])));
+            ExpRatePoints.Sort((x, y) => x.level.CompareTo(y.level));
+        }
+
+        public float ClassDamageMult(int baseClass) => ClassDamage.TryGetValue(baseClass, out var m) ? m : 1f;
+
+        /// <summary>Taxa de EXP de monstros para um personagem desse nível (1 sem balance.json).</summary>
+        public float ExpRate(int level)
+        {
+            var p = ExpRatePoints;
+            if (p.Count == 0) return 1f;
+            if (level <= p[0].level) return p[0].rate;
+            for (int i = 1; i < p.Count; i++)
+                if (level <= p[i].level)
+                {
+                    float t = (level - p[i - 1].level) / (float)System.Math.Max(1, p[i].level - p[i - 1].level);
+                    return p[i - 1].rate + (p[i].rate - p[i - 1].rate) * t;
+                }
+            return p[p.Count - 1].rate;
         }
 
         public string Text(string key, string fallback = "") => Texts.TryGetValue(key, out var s) ? s : fallback;

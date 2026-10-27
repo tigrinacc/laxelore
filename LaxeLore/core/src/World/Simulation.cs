@@ -955,6 +955,12 @@ namespace LaxeLore.Core.World
         // --------------------------------------------------------------- dano / morte
         void DamageMonster(PlayerEntity p, MonsterEntity m, HitResult r, string fx)
         {
+            // PROJETO: balanceamento por classe (data/balance.json); online o cliente já aplicou antes de mandar
+            if (r.Hit && r.Damage > 0 && NetRole != SimRole.Server)
+            {
+                float mult = Db.ClassDamageMult(p.C.Class(Db)?.BaseClass ?? p.C.ClassId);
+                if (mult != 1f) r.Damage = Math.Max(1, (int)Math.Round(r.Damage * mult));
+            }
             if (NetRole == SimRole.Client)
             {
                 // online: o servidor é quem tira a vida do monstro; aqui só o golpe na tela e o desgaste da arma
@@ -1002,6 +1008,8 @@ namespace LaxeLore.Core.World
         /// <summary>Dá EXP e ouro ao jogador. own = foi ele que matou (barra de combate e quests contam só para quem matou).</summary>
         public void GiveReward(PlayerEntity p, MonsterEntity m, int exp, int gold, bool own)
         {
+            // PROJETO: taxa de EXP de monstros pelo nível do personagem (data/balance.json)
+            exp = (int)Math.Round(exp * Db.ExpRate(p.C.Level));
             if (own && m != null) GaugeKill(p, m);
             p.C.Gold += gold;
             Emit(EvType.Message, p.Id, text: own ? $"{m?.Def.Name ?? "Monstro"} derrotado: +{exp} EXP{(gold > 0 ? $", +{gold} ouro" : "")}" : $"Grupo: +{exp} EXP");
