@@ -65,6 +65,8 @@ namespace LaxeLore.Core.Data
     {
         public string Id, Name, Model;
         /// <summary>Chefe: id de 5 dígitos começando com 2 (tabela Monster de 2008) ou a cópia de elite (22xxxx).</summary>
+        /// <summary>Espantalho de treino (10001/10002, 허수아비): não deixa item.</summary>
+        public bool IsDummy => Id == "10001" || Id == "10002";
         public bool IsBoss => Id != null && ((Id.Length == 5 && Id[0] == '2') || (Id.Length == 6 && Id.StartsWith("22")));
         public int Level, Job;
         public float Scale = 1, Ground;
@@ -374,6 +376,8 @@ namespace LaxeLore.Core.Data
                 itd.MoveSpeed = J.Int(o, "move_speed"); itd.HpRegen = J.Int(o, "hp_regen"); itd.MpRegen = J.Int(o, "mp_regen");
                 itd.TeleportMap = J.Int(o, "teleport_map"); itd.Stack = Math.Max(1, J.Int(o, "stack", 1));
                 itd.Classes = J.Ints(o, "classes");
+                // PROJETO: consumíveis (poções, comidas, livros, materiais) se agrupam no mesmo espaço da mochila
+                if (itd.Stack <= 1 && !itd.IsEquip) itd.Stack = 100;
                 itd.Tint = Floats(o, "tint");
                 itd.NameKo = J.Str(o, "name_ko"); itd.DescKo = J.Str(o, "desc_ko"); itd.Desc = J.Str(o, "desc_pt");
                 var ef = J.Arr(o, "effects");

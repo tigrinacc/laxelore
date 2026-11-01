@@ -28,7 +28,7 @@ namespace LaxeLore.Core.World
 
         static int SlotOrder(string slot) => slot switch
         {
-            "weapon" => 0, "shield" => 1, "body" => 2, "head" => 3, "arms" => 4, "feet" => 5, "belt" => 6, "ring" => 7, "amulet" => 8, _ => 9,
+            "weapon" => 0, "shield" => 1, "body" => 2, "head" => 3, "arms" => 4, "feet" => 5, "belt" => 6, "ring" => 7, "ring2" => 7, "amulet" => 8, _ => 9,
         };
 
         /// <summary>"" se pode entrar; senão o motivo.</summary>

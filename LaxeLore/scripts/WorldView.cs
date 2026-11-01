@@ -261,7 +261,11 @@ namespace LaxeLore
                 if (v is CharacterView cv)
                 {
                     cv.Sync(e.Anim, e.AnimSpeed, e.AnimLoop, e.AnimSerial);
-                    if (cv.Jump != null) cv.Jump.Progress = e is PlayerEntity jp && jp.Jumping ? 1 - jp.JumpT / Simulation.JumpTime : -1;
+                    if (cv.Jump != null)
+                    {
+                        cv.Jump.Progress = e is PlayerEntity jp && jp.Jumping ? 1 - jp.JumpT / Simulation.JumpTime : -1;
+                        cv.Jump.Moving = e is PlayerEntity jm && (jm.JumpVX != 0 || jm.JumpVZ != 0);
+                    }
                 }
                 else if (v is ActorView av) av.Sync(e.Anim, e.AnimSpeed, e.AnimLoop, e.AnimSerial);
             }
@@ -339,6 +343,10 @@ namespace LaxeLore
                     case EvType.Travel: Sfx.I?.Ui("travel"); traveling = true; CallDeferred(nameof(DoTravel)); break;
                     case EvType.Died:
                         SoundDied(ev.Entity);
+                        // monstros sem animação de morte no cliente (os esqueletos 1021x não têm o 82026451): tomba
+                        if (Sim.Entities.TryGetValue(ev.Entity, out var de) && de is MonsterEntity dm && ViewOf(ev.Entity) is ActorView dv
+                            && (dm.Def.Roles == null || !dm.Def.Roles.TryGetValue("die", out var dieA) || string.IsNullOrEmpty(dieA)))
+                            dv.FallOver();
                         if (selected?.Id == ev.Entity) Select(null);
                         break;
                 }
@@ -416,6 +424,7 @@ namespace LaxeLore
                     AddChild(av);
                     av.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
                     av.Load($"res://assets/npcs/{n.Def.Model}.glb", 1f, n.Def.Ground);
+                    av.SnapFeet = true;
                     var name = new Label3D
                     {
                         Text = $"{n.Def.Name}\n<{n.Def.Title}>", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30,
@@ -490,6 +499,26 @@ namespace LaxeLore
 
         float HeightOf(int id) => ViewOf(id) is ActorView av ? av.Height : 1.7f;
         public float HeightOfEntity(int id) => HeightOf(id);
+
+        /// <summary>Altura de verdade do modelo desenhado (topo da caixa das malhas acima dos pés), para enquadrar a conversa.</summary>
+        public float VisualHeight(int id)
+        {
+            if (ViewOf(id) is not Node3D v || !Sim.Entities.TryGetValue(id, out var e)) return HeightOf(id);
+            // a caixa das malhas com pele não acompanha a pose: usa o osso da cabeça (Biped "Bip01 Head") + o crânio
+            var sk = ModelKit.Skeleton(v);
+            if (sk != null)
+            {
+                int b = sk.FindBone("Bip01 Head");
+                if (b < 0) for (int i = 0; i < sk.GetBoneCount(); i++) if (sk.GetBoneName(i).Contains("Head")) { b = i; break; }
+                if (b >= 0)
+                {
+                    float headY = (sk.GlobalTransform * sk.GetBoneGlobalPose(b)).Origin.Y;
+                    float h = headY - e.Y + 0.18f;
+                    if (h > 0.4f && h < 8f) return h;
+                }
+            }
+            return HeightOf(id);
+        }
 
         /// <summary>Conversa com NPC: esconde o próprio personagem (fica entre a câmera e o NPC) e os nomes.</summary>
         bool talking;

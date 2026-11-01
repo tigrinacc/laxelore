@@ -11,6 +11,8 @@ namespace LaxeLore
     public partial class JumpPose : SkeletonModifier3D
     {
         public float Progress = -1;
+        /// <summary>Pulo andando/correndo: a animação de corrida já dobra as pernas, então a pose soma bem menos.</summary>
+        public bool Moving;
         int pelvis = -1, spine = -1, lThigh, rThigh, lCalf, rCalf, lArm, rArm, lFore, rFore, head;
         Vector3 side, up, fwd;
         bool ready;
@@ -48,15 +50,17 @@ namespace LaxeLore
             // encolhe rápido na subida, segura no alto e estica antes de tocar o chão
             float tuck = t < 0.35f ? Mathf.SmoothStep(0, 1, t / 0.35f) : t < 0.7f ? 1 : Mathf.SmoothStep(1, 0, (t - 0.7f) / 0.3f);
             float lean = Mathf.Sin(t * Mathf.Pi);
-            Turn(sk, spine, side, 10 * lean * Sign);
-            Turn(sk, lThigh, side, -55 * tuck * Sign);
-            Turn(sk, rThigh, side, -40 * tuck * Sign);
-            Turn(sk, lCalf, side, 95 * tuck * Sign);
-            Turn(sk, rCalf, side, 75 * tuck * Sign);
-            Turn(sk, lArm, fwd, -35 * lean);
-            Turn(sk, rArm, fwd, 35 * lean);
-            Turn(sk, lFore, side, -25 * lean * Sign);
-            Turn(sk, rFore, side, -25 * lean * Sign);
+            // parado: encolhe moderado; correndo: só um toque (a corrida já levanta os joelhos)
+            float k = Moving ? 0.35f : 1f;
+            Turn(sk, spine, side, 6 * lean * Sign * k);
+            Turn(sk, lThigh, side, -32 * tuck * Sign * k);
+            Turn(sk, rThigh, side, -24 * tuck * Sign * k);
+            Turn(sk, lCalf, side, 50 * tuck * Sign * k);
+            Turn(sk, rCalf, side, 40 * tuck * Sign * k);
+            Turn(sk, lArm, fwd, -28 * lean);
+            Turn(sk, rArm, fwd, 28 * lean);
+            Turn(sk, lFore, side, -18 * lean * Sign);
+            Turn(sk, rFore, side, -18 * lean * Sign);
         }
 
         /// <summary>Sentido da rotação no eixo lateral (ajustado pelo teste de captura).</summary>

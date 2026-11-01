@@ -179,6 +179,12 @@ namespace LaxeLore
             else k = on ? 4 : 0;
             var t = State(k);
             var r0 = Def.Draw != null && Def.Draw[2] > 0 ? new Rect2(Def.Draw[0], Def.Draw[1], Def.Draw[2], Def.Draw[3]) : (t != null ? new Rect2(Vector2.Zero, t.GetSize()) : new Rect2());
+            // botão alargado pelo código (ex.: "Novo personagem"): a arte estica junto
+            if (Def.W > 0 && Def.H > 0 && (Mathf.Abs(Size.X - Def.W) > 0.5f || Mathf.Abs(Size.Y - Def.H) > 0.5f))
+            {
+                var k2 = new Vector2(Size.X / Def.W, Size.Y / Def.H);
+                r0 = new Rect2(r0.Position * k2, r0.Size * k2);
+            }
             var mod = Disabled ? new Color(0.6f, 0.6f, 0.6f) : Colors.White;
             // estado sem recorte = moldura por cima da imagem normal (ícones de símbolo)
             if (k < overlay.Length && overlay[k] && k != 0 && State(0) != null) DrawTextureRect(State(0), r0, false, mod);

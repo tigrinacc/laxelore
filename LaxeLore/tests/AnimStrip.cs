@@ -34,6 +34,7 @@ namespace LaxeLore.Tests
                     for (int f = 0; f < 8; f++)
                     {
                         cv.Jump.Progress = f / 7f;
+                        cv.Jump.Moving = clip == "jumprun";
                         cv.Position = new Vector3(0, 0.6f * 4 * (f / 7f) * (1 - f / 7f), 0);
                         await Draw(); await Draw();
                         Root.GetViewport().GetTexture().GetImage().SavePng($"res://screenshots/anim_{clip}_{f}.png");

@@ -345,6 +345,8 @@ namespace LaxeLore.Core.Rules
         public static List<string> RollDrops(GameDb db, MonsterDef m, Random rng)
         {
             var outp = new List<string>();
+            // espantalhos de treino (Mioden, 허수아비) não deixam nada
+            if (m.IsDummy) return outp;
             if (rng.NextDouble() < F.MemoryShardChance && db.Items.ContainsKey(MemoryShard)) outp.Add(MemoryShard);
             // PROJETO: joias dos chefes, cada uma com chance própria e independente do drop comum
             if (db.RareDrops.TryGetValue(m.Id, out var rare))

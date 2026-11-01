@@ -37,11 +37,61 @@ namespace LaxeLore
             Height = Mathf.Clamp(box.Size.Y, 0.6f, 6f);
         }
 
+        /// <summary>
+        /// NPCs: depois que a animação começa, põe os pés no chão. Os ferreiros agachados (8341120x) vêm com o corpo
+        /// "sentado" uns 70 cm acima da origem, como se houvesse um banquinho que o mapa não tem; ficavam flutuando
+        /// em cima da bancada.
+        /// </summary>
+        public bool SnapFeet;
+        float snapT;
+        bool snapped;
+
+        public override void _Process(double delta)
+        {
+            if (!SnapFeet || snapped || Model == null) return;
+            snapT += (float)delta;
+            if (snapT < 0.4f) return;
+            snapped = true;
+            var sk = ModelKit.Skeleton(Model);
+            if (sk == null) return;
+            float low = float.MaxValue;
+            for (int i = 0; i < sk.GetBoneCount(); i++)
+            {
+                string n = sk.GetBoneName(i);
+                if (!(n.Contains("Foot") || n.Contains("Toe"))) continue;
+                low = Mathf.Min(low, (sk.GlobalTransform * sk.GetBoneGlobalPose(i)).Origin.Y);
+            }
+            if (low == float.MaxValue) return;
+            float lift = low - GlobalPosition.Y - 0.06f;   // o osso do pé fica uns 6 cm acima da sola
+            if (lift > 0.15f) Model.Position -= new Vector3(0, lift, 0);
+        }
+
+        /// <summary>Morte sem animação: o corpo tomba para trás (meio segundo), assenta no chão e para de animar.</summary>
+        bool fallen;
+        float fallBaseY;
+        public void FallOver()
+        {
+            if (Model == null || fallen) return;
+            fallen = true; fallBaseY = Model.Position.Y;
+            Ap?.Pause();
+            var tw = CreateTween();
+            tw.TweenProperty(Model, "rotation:x", -Mathf.Pi / 2, 0.55f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+            tw.Parallel().TweenProperty(Model, "position:y", Model.Position.Y + Height * 0.12f, 0.55f);
+        }
+
         public void Sync(string anim, float speed, bool loop, int serial)
         {
             if (Ap == null || string.IsNullOrEmpty(anim) || !Ap.HasAnimation(anim)) return;
             if (serial == lastSerial) return;
             lastSerial = serial;
+            if (fallen && Model != null)
+            {
+                // renasceu: levanta de novo
+                fallen = false;
+                Model.Rotation = new Vector3(0, Model.Rotation.Y, Model.Rotation.Z);
+                Model.Position = new Vector3(Model.Position.X, fallBaseY, Model.Position.Z);
+                Ap?.Play();
+            }
             ModelKit.SetLoop(Ap, anim, loop);
             Ap.Play(anim, 0.15);
             Ap.SpeedScale = speed;

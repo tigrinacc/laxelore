@@ -39,6 +39,10 @@ namespace LaxeLore.Tests
             foreach (var s in game.ListSaves().Where(s => s.Name.StartsWith("Teste"))) game.Delete(s.Name);
             game.Save(Character.Create(db, "TesteKnight", "man", 5, db.Genders["man"].Faces[1], db.Genders["man"].Hairs[2], 4));
             game.Save(Character.Create(db, "TesteMaga", "woman", 7, db.Genders["woman"].Faces[2], db.Genders["woman"].Hairs[4], 7));
+            // 5 personagens: a câmera da seleção tem de enquadrar todos
+            game.Save(Character.Create(db, "TesteFighter", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0], 2));
+            game.Save(Character.Create(db, "TesteRanger", "woman", 4, db.Genders["woman"].Faces[0], db.Genders["woman"].Hairs[1], 3));
+            game.Save(Character.Create(db, "TestePriest", "woman", 8, db.Genders["woman"].Faces[1], db.Genders["woman"].Hairs[2], 5));
             var fe = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<FrontEnd>();
             Root.AddChild(fe);
             await Wait(0.8f);

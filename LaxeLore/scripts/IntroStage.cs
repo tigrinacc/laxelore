@@ -51,11 +51,46 @@ namespace LaxeLore
             if (FindChild("Dummy_ch_new", true, false) is Node3D nw) NewSlot = Flat(nw.GlobalTransform);
             if (FindChild("font01_Camera01", true, false) is Node3D c) selectCam = c.GlobalTransform.Orthonormalized();
             else if (SelectSlots.Count > 0) selectCam = Transform3D.Identity.LookingAt(SelectSlots[0].Origin, Vector3.Up).Translated(SelectSlots[0].Origin + new Vector3(8, 3, 8));
+            selectCam = FitSelect(selectCam);
             // a criação não tem câmera no arquivo: fica de frente para o personagem
             var front = NewSlot.Basis.Z.Normalized();
             var eye = NewSlot.Origin + front * 4.3f + Vector3.Up * 1.25f;
             createCam = Transform3D.Identity.Translated(eye).LookingAt(NewSlot.Origin + Vector3.Up * 0.95f, Vector3.Up);
             Cam.GlobalTransform = selectCam;
+        }
+
+        /// <summary>
+        /// A câmera do arquivo mostra o cenário de longe: aproxima na mesma direção até os 5 lugares de personagem
+        /// (dos pés à cabeça) ocuparem a tela com uma margem, mirando no centro deles.
+        /// </summary>
+        Transform3D FitSelect(Transform3D cam)
+        {
+            if (SelectSlots.Count == 0) return cam;
+            var pts = new List<Vector3>();
+            foreach (var t in SelectSlots) { pts.Add(t.Origin); pts.Add(t.Origin + Vector3.Up * 1.9f); }
+            var center = Vector3.Zero;
+            foreach (var p in pts) center += p;
+            center /= pts.Count;
+            var dir = (cam.Origin - center).Normalized();
+            float aspect = 16f / 10f;
+            var vs = GetViewport()?.GetVisibleRect().Size ?? Vector2.Zero;
+            if (vs.Y > 0) aspect = vs.X / vs.Y;
+            float tanV = Mathf.Tan(Mathf.DegToRad(Cam.Fov * 0.5f)), tanH = tanV * aspect;
+            float best = (cam.Origin - center).Length();
+            for (float d = best; d > 2f; d -= 0.1f)
+            {
+                var t = Transform3D.Identity.Translated(center + dir * d).LookingAt(center, Vector3.Up);
+                var inv = t.AffineInverse();
+                bool fits = true;
+                foreach (var p in pts)
+                {
+                    var q = inv * p;
+                    if (q.Z > -0.5f || Mathf.Abs(q.X / -q.Z) > tanH * 0.86f || Mathf.Abs(q.Y / -q.Z) > tanV * 0.8f) { fits = false; break; }
+                }
+                if (!fits) break;
+                best = d;
+            }
+            return Transform3D.Identity.Translated(center + dir * best).LookingAt(center + Vector3.Up * 0.1f, Vector3.Up);
         }
 
         /// <summary>Tira escala e inclinação: fica só a posição e o giro em torno do eixo vertical.</summary>

@@ -367,6 +367,19 @@ namespace LaxeLore.Core.World
             return "";
         }
 
+        /// <summary>Equipa num espaço escolhido (o 2º anel, ao arrastar para ele).</summary>
+        public string CmdEquipTo(int index, string slot)
+        {
+            var p = Player;
+            if (p == null || p.Dead || index < 0 || index >= p.C.Inventory.Count) return "";
+            var it = Db.Item(p.C.Inventory[index]);
+            var why = p.C.EquipFromInventory(Db, index, slot);
+            if (why != "") { Emit(EvType.Message, p.Id, text: why); return why; }
+            Emit(EvType.Message, p.Id, text: $"Equipou {it?.Name}.");
+            AfterEquip(p);
+            return "";
+        }
+
         public void CmdQuickPotion(string kind)
         {
             var p = Player;
@@ -1287,11 +1300,31 @@ namespace LaxeLore.Core.World
                 n.Path = pl.Path.Select(pt => Grid.CellCenter(pt[0], pt[1])).ToList();
                 n.PathIndex = 1;
             }
+            // ferreiros que trabalham agachados (animação 8341120x): a posição do .cfg cai em cima da bancada;
+            // recua para trás dela (PROJETO, medido no cais de Mioden)
+            if (def.Animations.Count > 0 && def.Animations[0].StartsWith("834112"))
+            {
+                n.X -= (float)Math.Sin(n.Facing) * SmithBack; n.Z -= (float)Math.Cos(n.Facing) * SmithBack;
+            }
             Add(n);
+            // o chão de um NPC parado é a mediana das alturas em volta (5×5 células): a grade sobe em cima de
+            // bigornas, balcões e caixotes (GroundBake pega o topo do objeto), e os ferreiros ficavam em cima da bigorna
+            if (pl.Path == null)
+            {
+                var hs = new List<float>();
+                for (int dy = -2; dy <= 2; dy++)
+                    for (int dx = -2; dx <= 2; dx++)
+                    {
+                        var cc = Grid.CellCenter(pl.CellX + dx, pl.CellY + dy);
+                        if (Grid.Inside(pl.CellX + dx, pl.CellY + dy)) hs.Add(Grid.HeightAt(cc.x, cc.z));
+                    }
+                if (hs.Count > 0) { hs.Sort(); float med = hs[hs.Count / 2]; if (n.Y - med > 0.25f) n.Y = med; }
+            }
             n.Play(def.Animations.Count > 0 ? def.Animations[0] : "", true);
         }
 
         public const float NpcWalkSpeed = 1.4f, NpcPathPause = 3f;
+        public static float SmithBack = 0f;
 
         static string NpcWalkAnim(NpcDef d) => d.Animations.FirstOrDefault(a => a.EndsWith("11")) ?? "";
 

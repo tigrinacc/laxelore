@@ -16,7 +16,7 @@ namespace LaxeLore.Core.Model
         public const int HotbarSize = 10;              // barra de atalhos original (teclas 1..0)
         /// <summary>Pontos livres para distribuir na criação (tela original "Pontos restantes").</summary>
         public const int CreationPoints = 5;
-        public static readonly string[] Slots = { "weapon", "shield", "body", "arms", "feet", "head", "belt", "ring", "amulet" };
+        public static readonly string[] Slots = { "weapon", "shield", "body", "arms", "feet", "head", "belt", "ring", "ring2", "amulet" };
 
         public string Name = "Aventureiro";
         public string Gender = "woman";          // "man" | "woman"
@@ -183,7 +183,7 @@ namespace LaxeLore.Core.Model
             return "";
         }
 
-        public string EquipFromInventory(GameDb db, int index)
+        public string EquipFromInventory(GameDb db, int index, string toSlot = null)
         {
             if (index < 0 || index >= Inventory.Count) return "";
             var id = Inventory[index];
@@ -196,8 +196,12 @@ namespace LaxeLore.Core.Model
             { Inventory.Add(Equip["shield"]); Equip.Remove("shield"); }
             if (it.Slot == "shield" && w != null && w.TwoHanded)
             { Inventory.Add(Equip["weapon"]); Equip.Remove("weapon"); }
-            if (Equip.TryGetValue(it.Slot, out var old)) Inventory.Add(old);
-            Equip[it.Slot] = id;
+            // dois anéis (PROJETO, o 2º espaço do inventário original): vai para o livre, ou para o pedido ao arrastar
+            string slot = it.Slot;
+            if (slot == "ring")
+                slot = toSlot == "ring" || toSlot == "ring2" ? toSlot : Equip.ContainsKey("ring") && !Equip.ContainsKey("ring2") ? "ring2" : "ring";
+            if (Equip.TryGetValue(slot, out var old)) Inventory.Add(old);
+            Equip[slot] = id;
             return "";
         }
 

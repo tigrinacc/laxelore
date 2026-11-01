@@ -188,6 +188,18 @@ namespace LaxeLore
                 Go(Mode.Create);
             });
             select.OnPress("INTER_CHAR_SELECT_DELETE", AskDelete);
+            // "Novo personagem" não cabe nos 91 px do original: os dois botões ficam mais largos, com o texto centrado
+            foreach (var n in new[] { "INTER_CHAR_SELECT_NEW", "INTER_CHAR_SELECT_DELETE" })
+                if (select.N(n) is Control bt)
+                {
+                    bt.Size = new Vector2(128, bt.Size.Y);
+                    foreach (var l in bt.GetChildren().OfType<Label>())
+                    {
+                        l.Position = Vector2.Zero; l.Size = bt.Size;
+                        l.HorizontalAlignment = HorizontalAlignment.Center; l.VerticalAlignment = VerticalAlignment.Center;
+                        l.ClipText = false;
+                    }
+                }
             select.OnPress("INTER_CHAR_SELECT_OK", Start);
             select.OnPress("INTER_CHAR_SELECT_LOGIN", () => Go(Mode.Login));
         }

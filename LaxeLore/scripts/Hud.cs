@@ -110,6 +110,7 @@ namespace LaxeLore
             BuildGauge();
             BuildBuffs();
             BuildSkillTree();
+            CallDeferred(nameof(DraggableWindows));
             BuildSettings();
             BuildHelp();
             WireCloseButtons();
@@ -178,6 +179,43 @@ namespace LaxeLore
         }
 
         /// <summary>Janelas arrastáveis pela parte de fundo (grupos *_DRAG_GROUP do original).</summary>
+        /// <summary>
+        /// Qualquer janela arrasta pela faixa de cima (título, 30 px), além das que já têm o grupo de arrasto do
+        /// original. Chamado depois de todas as janelas existirem.
+        /// </summary>
+        public void MakeDraggable(Control win, float band = 30)
+        {
+            if (win == null || win.HasMeta("drag")) return;
+            win.SetMeta("drag", true);
+            if (win.MouseFilter == Control.MouseFilterEnum.Ignore) win.MouseFilter = Control.MouseFilterEnum.Pass;
+            bool dragging = false;
+            win.GuiInput += e =>
+            {
+                if (e is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left)
+                {
+                    if (mb.Pressed && mb.Position.Y <= band) { dragging = true; win.MoveToFront(); win.AcceptEvent(); }
+                    else if (!mb.Pressed) dragging = false;
+                }
+                else if (e is InputEventMouseMotion mm && dragging)
+                {
+                    var vs = win.GetViewportRect().Size;
+                    var np = win.Position + mm.Relative;
+                    // não deixa a janela sair inteira da tela
+                    np.X = Mathf.Clamp(np.X, -win.Size.X + 60, vs.X - 60);
+                    np.Y = Mathf.Clamp(np.Y, 0, vs.Y - 30);
+                    win.Position = np;
+                    win.AcceptEvent();
+                }
+            };
+        }
+
+        public void DraggableWindows()
+        {
+            foreach (var w in new[] { InvWin, CharWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin,
+                                      QuestWin, NpcQuestWin, CraftWin, AgingWin, AgingResWin, ZonesWin, TreeWin, tradeWin, commWin })
+                MakeDraggable(w);
+        }
+
         void WireDrag()
         {
             foreach (var kv in ui.Named.Where(k => k.Key.EndsWith("_DRAG_GROUP")))
@@ -433,15 +471,19 @@ namespace LaxeLore
             foreach (var o in over) o.Visible = false;
             System.Action[] acts =
             {
-                () => Toggle(CharWin), () => Toggle(InvWin), () => Log("Comunidade (grupo, clã e amigos) ainda não existe nesta versão."),
-                () => Toggle(MapWin), () => Toggle(SystemWin), () => Toggle(HelpWin),
+                () => Toggle(CharWin), () => Toggle(InvWin), ToggleCommunity,
+                ToggleQuests, () => Toggle(SystemWin), () => Toggle(HelpWin),
             };
-            string[] tips = { "Personagem ( C )", "Inventário ( I )", "Comunidade", "Mapa ( M )", "Sistema ( Esc )", "Ajuda" };
+            // o 4º ícone do original (rolos de papel) é o diário de quests
+            string[] tips = { "Personagem ( C )", "Inventário ( I )", "Comunidade ( P )", "Quests ( L )", "Sistema ( Esc )", "Ajuda" };
             for (int i = 0; i < 6; i++)
             {
                 var b = ui.N<BaseButton>($"INTER_MENU_BUTTON_00{i + 1}");
                 if (b == null) continue;
                 int k = i;
+                // os 6 botões vêm invisíveis no GameUI.UID (o desenho é dos ícones atrás): escondidos não recebem clique
+                b.Visible = true;
+                b.TooltipText = tips[i];
                 var label = b.GetChildren().OfType<Label>().FirstOrDefault();
                 if (label != null) { label.Text = tips[i]; label.Visible = false; }
                 b.Pressed += acts[k];
@@ -575,7 +617,19 @@ namespace LaxeLore
                 int k = i;
                 var b = ui.N<BaseButton>(ChatTabs[i]);
                 if (b == null) continue;
-                foreach (var l in b.GetChildren().OfType<Label>()) l.Text = OrigUiDb.Text(sids[i]);
+                foreach (var l in b.GetChildren().OfType<Label>())
+                {
+                    // o texto ocupa a aba inteira e fica centrado nos dois sentidos (o original tem 53×20 numa aba de 19)
+                    l.Text = OrigUiDb.Text(sids[i]);
+                    l.Position = Vector2.Zero;
+                    l.Size = b.Size;
+                    l.HorizontalAlignment = HorizontalAlignment.Center;
+                    l.VerticalAlignment = VerticalAlignment.Center;
+                    l.ClipText = false;
+                    l.AutowrapMode = TextServer.AutowrapMode.Off;
+                    l.AddThemeFontSizeOverride("font_size", 11);
+                    l.AddThemeConstantOverride("line_spacing", 0);
+                }
                 b.Pressed += () => { chatTab = k; chatScroll = 0; RefreshChat(); };
             }
             ui.Show("INTER_CHAT_WINDOW_HELP_BUTTON", false);
@@ -961,7 +1015,7 @@ namespace LaxeLore
         {
             ("EQUIP_HELMET", "head"), ("EQUIP_RIGHTHAND_01", "weapon"), ("EQUIP_LEFTHAND_01", "shield"), ("EQUIP_BODY", "body"),
             ("EQUIP_BELT", "belt"), ("EQUIP_GLOVE", "arms"), ("EQUIP_FOOT", "feet"), ("EQUIP_RIGHT_RING", "ring"),
-            ("EQUIP_AMULET", "amulet"), ("EQUIP_SHELTOM", "sheltom"),
+            ("EQUIP_LEFT_RING", "ring2"), ("EQUIP_AMULET", "amulet"), ("EQUIP_SHELTOM", "sheltom"),
         };
         readonly Dictionary<string, UiSlot> equipSlots = new Dictionary<string, UiSlot>();
         readonly List<UiSlot> bag = new List<UiSlot>();
@@ -998,7 +1052,7 @@ namespace LaxeLore
         void BuildInventory()
         {
             ui.SetText("INTER_INVEN_TEXT", OrigUiDb.Text(472));
-            foreach (var n in new[] { "INTER_INVEN_RIGHT_TAB_GROUP", "INTER_INVEN_LEFT_TAB_GROUP", "EQUIP_LEFTHAND_02", "EQUIP_RIGHTHAND_02", "EQUIP_LEFT_RING", "INTER_INVEN_SLOT_SELECT" })
+            foreach (var n in new[] { "INTER_INVEN_RIGHT_TAB_GROUP", "INTER_INVEN_LEFT_TAB_GROUP", "EQUIP_LEFTHAND_02", "EQUIP_RIGHTHAND_02", "INTER_INVEN_SLOT_SELECT" })
                 ui.Show(n, false);
             foreach (var (node, slot) in EquipSlots)
             {
@@ -1008,8 +1062,9 @@ namespace LaxeLore
                 equipSlots[slot] = s;
                 s.RightClick += _ => Sim.CmdUnequip(sl);
                 s.DragPayload = () => C.Equip.ContainsKey(sl) ? "equip:" + sl : null;
-                s.Accepts = d => d.StartsWith("inv:") && InvItem(d) is ItemDef it && (it.Slot == sl);
-                s.Dropped = d => Sim.CmdUseItem(int.Parse(d.Substring(4)));
+                string want = sl == "ring2" ? "ring" : sl;
+                s.Accepts = d => d.StartsWith("inv:") && InvItem(d) is ItemDef it && (it.Slot == want);
+                s.Dropped = d => { if (want == "ring") Sim.CmdEquipTo(int.Parse(d.Substring(4)), sl); else Sim.CmdUseItem(int.Parse(d.Substring(4))); };
             }
             for (int i = 0; i < 20; i++)
             {
@@ -1413,12 +1468,19 @@ namespace LaxeLore
             NpcWin.MoveToFront();
             SetCinema(true);
             ShowNpcQuests(n);
-            // câmera de frente para o NPC, na altura do rosto (a parte de baixo da tela é o diálogo)
-            float h = W.HeightOfEntity(n.Id);
+            // câmera de frente para o NPC: do topo da cabeça até a cintura (3/4 de cima do corpo) cabem entre 8% e 66%
+            // da altura da tela (embaixo fica o diálogo). Com o FOV vertical da câmera, a distância sai da conta.
+            float h = W.VisualHeight(n.Id);
             var front = new Vector3(Mathf.Sin(n.Facing), 0, Mathf.Cos(n.Facing));
-            var head = new Vector3(n.X, n.Y + h * 0.82f, n.Z);
             var side = new Vector3(front.Z, 0, -front.X);
-            W.Rig.CloseUp = (head + front * (0.9f + h * 0.6f) + side * 0.25f, head - Vector3.Up * h * 0.3f);
+            float tanHalf = Mathf.Tan(Mathf.DegToRad(W.Rig.Cam.Fov * 0.5f));
+            float span = 0.75f * h;                                   // do topo da cabeça até a cintura
+            float dist = span / ((0.84f + 0.32f) * tanHalf);              // 8%..66% da tela
+            dist = Mathf.Max(dist, 1.1f);
+            float top = n.Y + h;
+            float centerY = top - 0.84f * tanHalf * dist;
+            var look = new Vector3(n.X, centerY, n.Z);
+            W.Rig.CloseUp = (look + front * dist + side * 0.12f * dist, look);
             W.SetConversation(n.Id, true);
             ui.Show("INTER_AREA_TEXT", false);
         }
