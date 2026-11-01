@@ -37,10 +37,14 @@ namespace LaxeLore.Tests
             sim.GmInvisible = true;
             w.Rig.Dist = 3.2f; w.Rig.Pitch = Mathf.DegToRad(-12);
             var cases = Enumerable.Range(1, 11).Select(l => ("1111208", l, $"espada{l:00}")).Concat(new[] { ("1122208", 11, "machado2m11"), ("1142208", 11, "arco11"), ("1161208", 11, "cajado11") }).ToList();
+            var only = OS.GetCmdlineUserArgs();
+            cases.Add(("1111208", 7, "escudo07")); cases.Add(("1111208", 11, "escudo11"));
+            if (only.Length > 0) cases = cases.Where(cs => only.Any(o => cs.Item3.StartsWith(o))).ToList();
             foreach (var (bid, lv, name) in cases)
             {
                 c.Equip["weapon"] = Intensify.Make(bid, lv, Intensify.TypesFor(db.Item(bid))[0]);
                 c.Equip.Remove("shield");
+                if (name.StartsWith("escudo")) c.Equip["shield"] = Intensify.Make("1191006", lv, Intensify.TypesFor(db.Item("1191006"))[0]);
                 sim.Recalc(sim.Player);
                 await Wait(0.8f);
                 int glowing = w.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()

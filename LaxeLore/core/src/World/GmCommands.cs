@@ -40,7 +40,7 @@ namespace LaxeLore.Core.World
             ("/invisivel", "", "liga/desliga: os monstros não veem você"),
             ("/velocidade", "<x>", "multiplica a velocidade de movimento (1 = normal, até 10)"),
             ("/monstros", "[texto]", "procura monstros pelo nome (mostra o id e o nível)"),
-            ("/monstro", "<id ou nome> [qtd]", "cria monstros perto de você"),
+            ("/monstro", "<id ou nome> [qtd] [passivo] [parado] [forte|x5]", "cria monstros perto de você: passivo não ataca nem revida, parado não sai do lugar, forte = 3× vida e dano (x5, x10… escolhe o multiplicador)"),
             ("/matar", "[raio]", "derrota o alvo, ou todos os monstros no raio (padrão 10 m)"),
             ("/limpar", "", "esvazia o inventário"),
             ("/barra", "[0-5]", "acende lâmpadas da barra de combate (padrão: 5)"),
@@ -301,15 +301,43 @@ namespace LaxeLore.Core.World
 
                 case "/monstro":
                 {
-                    if (a.Length == 0) { o.Add("Use: /monstro <id ou nome> [qtd]"); break; }
-                    int qty = a.Length > 1 && int.TryParse(a[a.Length - 1], out int qn) ? Math.Max(1, Math.Min(30, qn)) : 1;
-                    string q = a.Length > 1 && int.TryParse(a[a.Length - 1], out _) ? string.Join(" ", a.Take(a.Length - 1)) : rest;
+                    if (a.Length == 0) { o.Add("Use: /monstro <id ou nome> [qtd] [passivo] [parado] [forte|x5]"); break; }
+                    // modos (em qualquer ordem depois do nome): passivo, parado, forte [N]
+                    bool passive = false, fixedPos = false; float power = 1;
+                    var words = new List<string>();
+                    int qty = 1;
+                    for (int w = 0; w < a.Length; w++)
+                    {
+                        string t = Norm(a[w]);
+                        if (t == "passivo" || t == "pacifico" || t == "manso") passive = true;
+                        else if (t == "parado" || t == "fixo") fixedPos = true;
+                        else if (t.StartsWith("forte") || (t.Length > 1 && (t[0] == 'x' || t[0] == '×') && char.IsDigit(t[1])))
+                        {
+                            string num = t.StartsWith("forte") ? t.Substring(5).TrimStart('x', '×') : t.Substring(1);
+                            power = num != "" && float.TryParse(num, NumberStyles.Float, CultureInfo.InvariantCulture, out var pw) ? Math.Clamp(pw, 1, 50) : 3;
+                        }
+                        else words.Add(a[w]);
+                    }
+                    if (words.Count > 1 && int.TryParse(words[words.Count - 1], out int qn)) { qty = Math.Max(1, Math.Min(30, qn)); words.RemoveAt(words.Count - 1); }
+                    string q = string.Join(" ", words);
                     var def = Db.Monsters.TryGetValue(q, out var md) ? md
                               : Db.Monsters.Values.Where(m => Norm(m.Name).Contains(Norm(q))).OrderBy(m => m.Level).FirstOrDefault();
                     if (def == null) { o.Add($"Monstro \"{q}\" não encontrado (use /monstros)."); break; }
                     var zone = new SpawnDef { MonsterId = def.Id, Count = qty, Respawn = 1000000, X1 = p.X - 3, X2 = p.X + 3, Z1 = p.Z - 3, Z2 = p.Z + 3 };
-                    for (int k = 0; k < qty; k++) SpawnMonster(zone);
-                    o.Add($"{qty}× {def.Name} (nível {def.Level}) criado(s).");
+                    for (int k = 0; k < qty; k++)
+                    {
+                        var m = SpawnMonster(zone);
+                        m.Passive = passive; m.Fixed = fixedPos;
+                        if (power != 1)
+                        {
+                            m.Sheet.MaxHp = (float)Math.Round(m.Sheet.MaxHp * power); m.Hp = m.Sheet.MaxHp;
+                            m.Sheet.DmgMin = (float)Math.Round(m.Sheet.DmgMin * power); m.Sheet.DmgMax = (float)Math.Round(m.Sheet.DmgMax * power);
+                            NetMonsterState(m);
+                        }
+                    }
+                    var modes = new List<string>();
+                    if (passive) modes.Add("passivo"); if (fixedPos) modes.Add("parado"); if (power != 1) modes.Add($"forte ×{power:0.#}");
+                    o.Add($"{qty}× {def.Name} (nível {def.Level}) criado(s){(modes.Count > 0 ? " — " + string.Join(", ", modes) : "")}.");
                     break;
                 }
 

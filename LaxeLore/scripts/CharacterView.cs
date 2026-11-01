@@ -93,7 +93,8 @@ namespace LaxeLore
                 if (it.Tint != null) ModelKit.Tint(m, it.Tint, 0.4f);   // itens acima do nível 40 (PROJETO)
                 // brilho do refino (PROJETO): toda a arma brilha na cor do nível, pulsando (ModelKit.ApplyRefineGlow).
                 // Substitui o IntensifyEffect de 2008, que era um efeito solto preso perto do cabo.
-                if (slot == "weapon") { WeaponModel = m; ModelKit.ApplyRefineGlow(m, LaxeLore.Core.Rules.ItemRef.Parse(iid).level); }
+                if (slot == "weapon") WeaponModel = m;
+                ModelKit.ApplyRefineGlow(m, LaxeLore.Core.Rules.ItemRef.Parse(iid).level);   // arma e escudo
             }
             Ground();
         }

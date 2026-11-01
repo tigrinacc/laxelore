@@ -64,9 +64,9 @@ namespace LaxeLore.Core.Data
     public sealed class MonsterDef
     {
         public string Id, Name, Model;
-        /// <summary>Chefe: id de 5 dígitos começando com 2 (tabela Monster de 2008) ou a cópia de elite (22xxxx).</summary>
         /// <summary>Espantalho de treino (10001/10002, 허수아비): não deixa item.</summary>
         public bool IsDummy => Id == "10001" || Id == "10002";
+        /// <summary>Chefe: id de 5 dígitos começando com 2 (tabela Monster de 2008) ou a cópia de elite (22xxxx).</summary>
         public bool IsBoss => Id != null && ((Id.Length == 5 && Id[0] == '2') || (Id.Length == 6 && Id.StartsWith("22")));
         public int Level, Job;
         public float Scale = 1, Ground;
@@ -299,6 +299,29 @@ namespace LaxeLore.Core.Data
             foreach (var pt in J.Arr(root, "exp_rate") ?? new List<object>())
                 if (pt is List<object> a && a.Count == 2) ExpRatePoints.Add(((int)System.Convert.ToDouble(a[0]), (float)System.Convert.ToDouble(a[1])));
             ExpRatePoints.Sort((x, y) => x.level.CompareTo(y.level));
+            float cdMult = (float)J.Num(root, "cooldown_mult", 1), buffMult = (float)J.Num(root, "buff_duration_mult", 1);
+            if (cdMult != 1 || buffMult != 1) ScaleSkills(cdMult, buffMult);
+            float bossHp = (float)J.Num(root, "boss_hp_mult", 1), bossDmg = (float)J.Num(root, "boss_dmg_mult", 1);
+            foreach (var m in Monsters.Values)
+                if (m.IsBoss) { m.HpMult *= bossHp; m.DmgMult *= bossDmg; }
+        }
+
+        /// <summary>PROJETO: recarga de todas as skills e duração dos buffs (2007 e 2008) multiplicadas pelo balance.json.</summary>
+        void ScaleSkills(float cdMult, float buffMult)
+        {
+            foreach (var s in Skills.Values)
+            {
+                if (s.IsPassive) continue;
+                string n = (s.Name ?? "").ToLowerInvariant();
+                bool buff2007 = (s.Type == "self_buff" || s.Type == "target") && !(n.Contains("heal") || n.Contains("recovery") || n.Contains("life"));
+                bool buff2008 = s.Type == "buff";
+                foreach (var L in s.Levels)
+                {
+                    if (L.Cooldown > 0) L.Cooldown = System.Math.Max(1, (int)System.Math.Round(L.Cooldown * cdMult));
+                    if ((buff2007 || buff2008) && L.Duration > 0) L.Duration = (int)System.Math.Round(L.Duration * buffMult);
+                    if (buff2008) foreach (var e in L.States) if (e.Length > 4 && e[4] > 0) e[4] = (int)System.Math.Round(e[4] * buffMult);
+                }
+            }
         }
 
         public float ClassDamageMult(int baseClass) => ClassDamage.TryGetValue(baseClass, out var m) ? m : 1f;

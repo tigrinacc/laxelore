@@ -71,8 +71,8 @@ namespace LaxeLore
             new Color("#ff2a2a"), new Color("#ff3fc8"), new Color("#00ff9c"), new Color("#e8f4ff"), new Color("#c24dff"), new Color("#8a00ff"),
         };
         static Shader refineShader, refineTint;
-        public static float RefineStrength(int lv) => 1.0f + 1.5f * (lv - 1) / 10f + (lv >= 11 ? 0.8f : 0);
-        public static float RefinePeriod(int lv) => 2.6f - 0.8f * (lv - 1) / 10f;
+        public static float RefineStrength(int lv) => 0.6f + 1.0f * (lv - 1) / 10f + (lv >= 11 ? 0.4f : 0);
+        public static float RefinePeriod(int lv) => 3.6f - 1.0f * (lv - 1) / 10f;
 
         /// <summary>
         /// PROJETO: brilho do refino em toda a arma, seguindo o formato dela (shaders/refine_glow.gdshader como segunda
@@ -97,17 +97,15 @@ namespace LaxeLore
                     var g = new ShaderMaterial { Shader = refineShader };
                     g.SetShaderParameter("glow_color", RefineColors[lv - 1]);
                     g.SetShaderParameter("strength", RefineStrength(lv));
-                    g.SetShaderParameter("grow", 0.01f + 0.02f * k);
+                    g.SetShaderParameter("grow", 0.006f + 0.014f * k);
                     g.SetShaderParameter("period", RefinePeriod(lv));
-                    if (d.AlbedoTexture != null && d.Transparency != BaseMaterial3D.TransparencyEnum.Disabled)
-                    {
-                        g.SetShaderParameter("albedo_tex", d.AlbedoTexture);
-                        g.SetShaderParameter("use_alpha", true);
-                    }
+                    if (d.AlbedoTexture != null) g.SetShaderParameter("albedo_tex", d.AlbedoTexture);
+                    if (d.AlbedoTexture != null && d.Transparency != BaseMaterial3D.TransparencyEnum.Disabled) g.SetShaderParameter("use_alpha", true);
                     // pinta a arma na cor do nível e, por cima, o halo que segue o formato dela
                     var tint = new ShaderMaterial { Shader = refineTint };
                     foreach (var pn in new[] { "glow_color", "strength", "period", "albedo_tex", "use_alpha" })
                         tint.SetShaderParameter(pn, g.GetShaderParameter(pn));
+                    tint.SetShaderParameter("has_tex", d.AlbedoTexture != null);
                     tint.NextPass = g;
                     d.NextPass = tint;
                     mi.SetSurfaceOverrideMaterial(i, d);

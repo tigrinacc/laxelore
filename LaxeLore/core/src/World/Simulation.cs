@@ -134,6 +134,8 @@ namespace LaxeLore.Core.World
         public bool HitDone;
         public HitResult Pending;
         public SpawnDef Zone;
+        /// <summary>PROJETO (comando de GM /monstro): não ataca nem revida / fica parado no lugar.</summary>
+        public bool Passive, Fixed;
         public override string Name => Def.Name;
     }
 
@@ -818,7 +820,9 @@ namespace LaxeLore.Core.World
             p.Facing = (float)Math.Atan2(m.X - p.X, m.Z - p.Z);
             p.Play(a, false, rate, true);
             // dardo: um espectro da arma voa até o alvo (o cliente desenha; o golpe continua no mesmo tempo)
-            if (p.C.Weapon(Db)?.Kind == "javelin") Emit(EvType.Throw, p.Id, m.Id, value: (int)(p.HitTimes[0] * 1000));
+            // arco/besta: uma flecha voa até o alvo (só visual)
+            string wk = p.C.Weapon(Db)?.Kind;
+            if (wk == "javelin" || wk == "bow" || wk == "crossbow") Emit(EvType.Throw, p.Id, m.Id, wk, value: (int)(p.HitTimes[0] * 1000));
         }
 
         void UpdateAttack(PlayerEntity p, float dt)
@@ -874,6 +878,10 @@ namespace LaxeLore.Core.World
             if (s.Is2008) p.HiddenT = 0;   // atacar ou usar skill revela
             if (castFx == "" && (an == null || an.FxHit == "") && s.Fx == "") castFx = GenericCastFx;
             Emit(EvType.SkillCast, p.Id, target?.Id ?? 0, s.Name, castFx, value: s.Id);
+            // skills de ataque à distância com arco, besta ou dardo: flecha / espectro do dardo a cada acerto
+            string wk = p.C.Weapon(Db)?.Kind;
+            if (target is MonsterEntity && IsOffensive(s) && (wk == "bow" || wk == "crossbow" || (wk == "javelin" && p.Dist(target) > 2.2f)))
+                foreach (var ht in p.HitTimes) Emit(EvType.Throw, p.Id, target.Id, wk, value: (int)(ht * 1000));
             Bump("use_skill", 1);
             Emit(EvType.Stats, p.Id);
         }
@@ -894,6 +902,9 @@ namespace LaxeLore.Core.World
                 p.Action = "idle"; p.CastSkill = null;
             }
         }
+
+        static bool IsOffensive(SkillDef s) =>
+            s.Type == "melee" || s.Type == "ranged" || s.Type == "magic" || s.Type == "other" || s.Type == "throw_area" || s.Type == "melee_area";
 
         static bool IsDefensive(SkillDef s)
         {
@@ -1134,7 +1145,7 @@ namespace LaxeLore.Core.World
         string Role(MonsterEntity m, string role) => m.Def.Roles.TryGetValue(role, out var a) ? a : "";
         float RoleLen(MonsterEntity m, string role) => m.Def.Lengths.TryGetValue(role, out var l) ? l : 1f;
 
-        MonsterEntity SpawnMonster(SpawnDef s)
+        internal MonsterEntity SpawnMonster(SpawnDef s)
         {
             var def = Db.Monsters[s.MonsterId];
             var m = new MonsterEntity { Def = def, Zone = s };
@@ -1203,11 +1214,23 @@ namespace LaxeLore.Core.World
                 return;
             }
             bool pdead = p == null || p.Dead;
+            if (m.Passive && m.State != "wander") { m.State = "wander"; m.Aggro = null; }
+            if (m.Fixed && m.State == "return") { m.State = "wander"; m.Hp = m.Sheet.MaxHp; }
+            if (m.Fixed && m.State == "chase" && !pdead && p.HiddenT <= 0)
+            {
+                // parado: vira para o alvo e bate se ele estiver ao alcance; não sai do lugar
+                float fx = p.X - m.X, fz = p.Z - m.Z, fd = (float)Math.Sqrt(fx * fx + fz * fz);
+                if (fd > m.Sheet.Range + m.Radius + 6f) { m.State = "wander"; m.Aggro = null; m.Play(Role(m, "idle"), true); return; }
+                m.Facing = TurnTo(m.Facing, (float)Math.Atan2(fx, fz), 8 * dt);
+                if (fd <= m.Sheet.Range + m.Radius + 0.3f && m.Cool <= 0) StartMonsterAttack(m, p);
+                else m.Play(Role(m, "idle"), true);
+                return;
+            }
             switch (m.State)
             {
                 case "wander":
-                    if (!pdead && p.HiddenT <= 0 && m.Def.Level >= 6 && m.Dist(p) < AggroRange) { m.State = "chase"; m.Aggro = p; }
-                    Wander(m, dt);
+                    if (!m.Passive && !pdead && p.HiddenT <= 0 && m.Def.Level >= 6 && m.Dist(p) < AggroRange && !NearBoss(m)) { m.State = "chase"; m.Aggro = p; }
+                    if (m.Fixed) m.Play(Role(m, "idle"), true); else Wander(m, dt);
                     break;
                 case "chase":
                 {
@@ -1231,6 +1254,16 @@ namespace LaxeLore.Core.World
                     break;
                 }
             }
+        }
+
+        /// <summary>PROJETO: monstros comuns perto de um chefe não atacam primeiro (o chefe é o desafio da área).</summary>
+        public const float BossCalmRadius = 22f;
+        bool NearBoss(MonsterEntity m)
+        {
+            if (m.Def.IsBoss) return false;
+            foreach (var e in Entities.Values)
+                if (e is MonsterEntity b && b.Def.IsBoss && !b.Dead && m.Dist(b.X, b.Z) < BossCalmRadius) return true;
+            return false;
         }
 
         void Wander(MonsterEntity m, float dt)

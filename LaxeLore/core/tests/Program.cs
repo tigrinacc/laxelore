@@ -357,6 +357,14 @@ static class Program
             int beforeGm = gs.Entities.Values.OfType<MonsterEntity>().Count();
             gs.CmdGm("/monstro bring 3");
             Check(gs.Entities.Values.OfType<MonsterEntity>().Count() == beforeGm + 3, "/monstro bring 3");
+            {
+                var ids0 = gs.Entities.Values.OfType<MonsterEntity>().Select(m => m.Id).ToHashSet();
+                gs.CmdGm("/monstro bring 2 passivo parado x5");
+                var nw = gs.Entities.Values.OfType<MonsterEntity>().Where(m => !ids0.Contains(m.Id)).ToList();
+                var refm = gs.Entities.Values.OfType<MonsterEntity>().First(m => ids0.Contains(m.Id) && m.Def == nw[0].Def);
+                Check(nw.Count == 2 && nw.All(m => m.Passive && m.Fixed) && Math.Abs(nw[0].Sheet.MaxHp - refm.Sheet.MaxHp * 5) <= 1,
+                      $"/monstro passivo parado x5: {nw.Count} criados, vida {refm.Sheet.MaxHp} → {nw[0].Sheet.MaxHp}");
+            }
             var killed = gs.CmdGm("/matar 6");
             Check(killed.Count == 1 && killed[0].StartsWith("") && gs.Entities.Values.OfType<MonsterEntity>().Count(m => !m.Dead && m.Dist(gp) <= 6) == 0, "/matar 6: " + killed[0]);
             gs.CmdGm("/tp 300 300");
