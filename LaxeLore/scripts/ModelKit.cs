@@ -141,7 +141,10 @@ namespace LaxeLore
                     if (d.AlbedoTexture != null) d.EmissionTexture = d.AlbedoTexture;
                     d.EmissionEnergyMultiplier = 0;
                     pulse.Add(d);
-                    d.NextPass = g;
+                    // sem a 2ª passada (o halo do contorno): numa lâmina fina, a casca crescida pela normal abria e fechava
+                    // conforme a câmera e o personagem se mexiam, e a borda cintilava. Fica só a cor no próprio material.
+                    // A cor sobe um pouco para compensar o halo
+                    d.EmissionEnergyMultiplier = 0;
                     mi.SetSurfaceOverrideMaterial(i, d);
                 }
             }
@@ -342,7 +345,7 @@ namespace LaxeLore
         {
             t += (float)delta;
             float w = 0.5f - 0.5f * Mathf.Cos(Mathf.Tau * t / Period);
-            float e = Strength * 0.13f * (0.35f + 0.65f * w * w * (3 - 2 * w));
+            float e = Strength * 0.17f * (0.4f + 0.6f * w * w * (3 - 2 * w));
             foreach (var m in Mats) if (m != null) m.EmissionEnergyMultiplier = e;
         }
     }

@@ -277,25 +277,27 @@ namespace LaxeLore
         public UiDef RootDef;
         static Font font;
 
-        public static Font UiFont
+        /// <summary>
+        /// Fonte do texto comum (descrições, chat, falas, números das janelas): sem serifa, a mais fácil de ler.
+        /// PROJETO, divisão das fontes: Morris Roman nos títulos (janelas, dicas, área) e nos números de combate;
+        /// White Storm nos nomes (NPCs, jogadores, itens no chão, quem fala no diálogo); esta no resto.
+        /// </summary>
+        public static Font UiFont => font ??= new SystemFont { FontNames = new[] { "Noto Sans", "DejaVu Sans", "Arial", "Segoe UI", "Tahoma" }, Antialiasing = TextServer.FontAntialiasing.Gray };
+
+        static Font deco;
+        /// <summary>White Storm (do usuário) com os acentos de tools/fix_whitestorm.py, um pouco mais grossa e maior.</summary>
+        public static Font NameFont
         {
             get
             {
-                if (font == null)
+                if (deco != null) return deco;
+                if (ResourceLoader.Exists("res://assets/fonts/WhiteStormPT.ttf") && GD.Load<FontFile>("res://assets/fonts/WhiteStormPT.ttf") is FontFile ws)
                 {
-                    var sys = new SystemFont { FontNames = new[] { "Noto Sans", "DejaVu Sans", "Arial", "Segoe UI", "Tahoma" }, Antialiasing = TextServer.FontAntialiasing.Gray };
-                    // PROJETO: fonte geral do jogo = White Storm (do usuário) com os acentos montados por
-                    // tools/fix_whitestorm.py; símbolos que ela não tem (☀ ☾ ★ ⇧) caem na fonte do sistema
-                    if (ResourceLoader.Exists("res://assets/fonts/WhiteStormPT.ttf") && GD.Load<FontFile>("res://assets/fonts/WhiteStormPT.ttf") is FontFile ws)
-                    {
-                        ws.Fallbacks = new Godot.Collections.Array<Font> { sys };
-                        // a White Storm é fina e de letra baixa: um pouco mais grossa e maior para ler bem nos tamanhos
-                        // pequenos da interface original
-                        font = new FontVariation { BaseFont = ws, VariationEmbolden = 0.45f, VariationTransform = new Transform2D(1.28f, 0, 0, 1.28f, 0, 0), SpacingGlyph = 1 };
-                    }
-                    else font = sys;
+                    ws.Fallbacks = new Godot.Collections.Array<Font> { UiFont };
+                    deco = new FontVariation { BaseFont = ws, VariationEmbolden = 0.45f, VariationTransform = new Transform2D(1.28f, 0, 0, 1.28f, 0, 0), SpacingGlyph = 1 };
                 }
-                return font;
+                else deco = UiFont;
+                return deco;
             }
         }
 

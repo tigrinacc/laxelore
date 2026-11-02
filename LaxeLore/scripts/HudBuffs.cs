@@ -12,15 +12,17 @@ namespace LaxeLore
     /// </summary>
     public partial class Hud
     {
-        HBoxContainer buffBar;
+        GridContainer buffBar;
         float buffT;
         readonly List<(Control box, TextureRect icon, Label time)> buffSlots = new List<(Control, TextureRect, Label)>();
 
         void BuildBuffs()
         {
             if (mainChar == null) return;
-            buffBar = new HBoxContainer { Position = new Vector2(8, 120), MouseFilter = Control.MouseFilterEnum.Ignore, Name = "BuffBar" };
-            buffBar.AddThemeConstantOverride("separation", 3);
+            // embaixo das barras de HP/MP, 5 por linha (a 6ª desce): não chega no retrato do alvo
+            buffBar = new GridContainer { Columns = 5, Position = new Vector2(8, 120), MouseFilter = Control.MouseFilterEnum.Ignore, Name = "BuffBar" };
+            buffBar.AddThemeConstantOverride("h_separation", 3);
+            buffBar.AddThemeConstantOverride("v_separation", 2);
             mainChar.AddChild(buffBar);
         }
 

@@ -184,7 +184,7 @@ namespace LaxeLore
             if (tier > 0) name = $"{name}  [{LaxeLore.Core.Rules.Rarity.Names[tier]}]";
             label = new Label3D
             {
-                Text = name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, Font = RichTip.TitleFont,
+                Text = name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 34, Font = OrigView.NameFont,
                 PixelSize = 0.00052f, FixedSize = true, OutlineSize = 8, Position = new Vector3(0, BaseY, 0), NoDepthTest = false,
                 Modulate = new Color(tint, alpha), OutlineModulate = new Color(0, 0, 0, alpha * 0.9f), RenderPriority = 2, OutlineRenderPriority = 1,
             };
@@ -326,7 +326,7 @@ namespace LaxeLore
             else AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.25f, Height = 0.5f }, Position = new Vector3(0, 0.25f, 0) });
             AddChild(new Label3D
             {
-                Text = n.Def.Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Font = OrigView.UiFont, FontSize = 30, PixelSize = 0.006f, OutlineSize = 6,
+                Text = n.Def.Name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Font = OrigView.NameFont, FontSize = 30, PixelSize = 0.006f, OutlineSize = 6,
                 Position = new Vector3(0, 1.0f, 0), Modulate = new Color(0.7f, 1f, 0.6f), VisibilityRangeEnd = 12f,
             });
         }

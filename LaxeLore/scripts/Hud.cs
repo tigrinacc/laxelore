@@ -352,6 +352,9 @@ namespace LaxeLore
         UiGauge tHp, tMp;
         void BuildTarget()
         {
+            // PROJETO: o alvo fica um pouco à direita; no lugar original o arco da moldura tampava o fim das barras do
+            // personagem e os 5 botões da barra de combate ficavam por baixo do retrato do alvo
+            if (targetWin != null) targetWin.Position += new Vector2(112, 0);
             tHp = ui.N<UiGauge>("INTER_MAIN_NPC_HP_GAGE");
             tMp = ui.N<UiGauge>("INTER_MAIN_NPC_MANA_GAGE");
             ui.Show("INTER_MAIN_NPC_HP_TEXT", true);

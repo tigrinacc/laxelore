@@ -85,7 +85,7 @@ namespace LaxeLore
             e.GlowEnabled = Enhanced;
             if (Enhanced)
             {
-                e.GlowIntensity = 0.45f; e.GlowStrength = 0.9f; e.GlowBloom = 0.02f; e.GlowHdrThreshold = 0.9f;
+                e.GlowIntensity = 0.45f; e.GlowStrength = 0.9f; e.GlowBloom = 0.02f; e.GlowHdrThreshold = 1.2f;
                 e.GlowBlendMode = Environment.GlowBlendModeEnum.Softlight;
             }
             e.AdjustmentEnabled = true;

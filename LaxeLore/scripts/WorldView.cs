@@ -493,7 +493,7 @@ namespace LaxeLore
                     ov.Build(Db, rp.C);
                     var tag = new Label3D
                     {
-                        Text = RemoteTag(rp), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Font = OrigView.UiFont, FontSize = 34, PixelSize = 0.006f, OutlineSize = 8,
+                        Text = RemoteTag(rp), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Font = OrigView.NameFont, FontSize = 34, PixelSize = 0.006f, OutlineSize = 8,
                         Position = new Vector3(0, 2.05f, 0), Modulate = new Color(0.75f, 0.9f, 1f), Name = "Tag",
                     };
                     ov.AddChild(tag);
@@ -525,7 +525,7 @@ namespace LaxeLore
                     av.SnapFeet = true;
                     var name = new Label3D
                     {
-                        Text = $"{n.Def.Name}\n<{n.Def.Title}>", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Font = OrigView.UiFont, FontSize = 34,
+                        Text = $"{n.Def.Name}\n<{n.Def.Title}>", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Font = OrigView.NameFont, FontSize = 34,
                         PixelSize = 0.006f, OutlineSize = 8, Position = new Vector3(0, av.Height + 0.35f, 0), NoDepthTest = false,
                         Modulate = new Color(0.75f, 1f, 0.75f),
                     };
@@ -886,7 +886,7 @@ namespace LaxeLore
             var l = new Label3D
             {
                 Text = txt, Modulate = new Color(c, FloatAlpha), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
-                FontSize = (int)(68 * size), PixelSize = 0.006f, OutlineSize = 14, Font = OrigView.UiFont,   // fonte geral do jogo (White Storm), igual em todo o combate
+                FontSize = (int)(56 * size), PixelSize = 0.006f, OutlineSize = 12, Font = RichTip.TitleFont,   // Morris Roman em todo o combate (PROJETO)
                 OutlineModulate = new Color(0.08f, 0.04f, 0f, 0.45f),
             };
             AddChild(l);
@@ -903,7 +903,7 @@ namespace LaxeLore
             if (v == null || string.IsNullOrEmpty(text)) return;
             var l = new Label3D
             {
-                Text = text, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Font = OrigView.UiFont, FontSize = 34, PixelSize = 0.006f,
+                Text = text, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Font = OrigView.UiFont, FontSize = 30, PixelSize = 0.006f,
                 OutlineSize = 8, Width = 420, AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 Position = new Vector3(0, HeightOf(entity) + 0.9f, 0), Modulate = new Color(1, 1, 0.85f),
             };

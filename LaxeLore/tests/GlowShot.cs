@@ -50,7 +50,7 @@ namespace LaxeLore.Tests
                 sim.Recalc(sim.Player);
                 await Wait(0.8f);
                 int glowing = w.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
-                    .Count(mi => mi.Mesh != null && Enumerable.Range(0, mi.Mesh.GetSurfaceCount()).Any(i => mi.GetSurfaceOverrideMaterial(i) is BaseMaterial3D bm && bm.NextPass is ShaderMaterial));
+                    .Count(mi => mi.Mesh != null && Enumerable.Range(0, mi.Mesh.GetSurfaceCount()).Any(i => mi.GetSurfaceOverrideMaterial(i) is BaseMaterial3D bm && bm.EmissionEnabled));
                 Check(glowing > 0, $"{db.Item(bid).Name} +{lv}: {glowing} malha(s) com brilho");
                 // o ciclo começa aceso: captura perto do pico e depois apagando
                 // ciclo: 8 quadros ao longo de um período (o shader usa TIME; aqui só espaça as capturas)
