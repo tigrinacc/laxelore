@@ -155,6 +155,8 @@ namespace LaxeLore.Core.World
     public sealed class GroundItem : Entity
     {
         public string ItemId;
+        /// <summary>Quantidade (pilha jogada no chão pelo jogador; drop de monstro = 1).</summary>
+        public int Count = 1;
         public float Life = 120f;
         public override string Name => ItemId;
     }
@@ -396,6 +398,37 @@ namespace LaxeLore.Core.World
             p.C.Equip.TryGetValue("weapon", out var w);
             Emit(EvType.Message, p.Id, text: $"Conjunto de armas {p.C.ActiveSet}: {Db.Item(w)?.Name ?? "mãos livres"}.");
             AfterEquip(p);
+            return "";
+        }
+
+        /// <summary>
+        /// PROJETO: jogar um item do inventário no chão (arrastar para fora das janelas). Itens que se acumulam vão
+        /// com a pilha inteira (todos iguais), num monte só; equipamento vai um por vez. Item de quest não sai.
+        /// </summary>
+        public string CmdDropItem(int index)
+        {
+            var p = Player;
+            if (p == null || p.Dead || index < 0 || index >= p.C.Inventory.Count) return "";
+            string id = p.C.Inventory[index];
+            var it = Db.Item(id);
+            if (it == null) return "";
+            if (it.Kind == "quest") { Emit(EvType.Message, p.Id, text: $"{it.Name} é item de quest: não dá para jogar fora."); return "quest"; }
+            int count = 1;
+            if (it.Stack > 1)
+            {
+                count = 0;
+                for (int i = p.C.Inventory.Count - 1; i >= 0 && count < it.Stack; i--)
+                    if (p.C.Inventory[i] == id) { p.C.Inventory.RemoveAt(i); count++; }
+            }
+            else p.C.Inventory.RemoveAt(index);
+            // um pouco à frente do personagem, num ponto andável
+            float fx = p.X + (float)Math.Sin(p.Facing) * 0.9f + (float)(Rng.NextDouble() - 0.5) * 0.3f;
+            float fz = p.Z + (float)Math.Cos(p.Facing) * 0.9f + (float)(Rng.NextDouble() - 0.5) * 0.3f;
+            if (!Grid.Walkable(fx, fz)) { fx = p.X; fz = p.Z; }
+            if (NetRole == SimRole.Client) NetSend("drop", "item", id, "x", fx, "z", fz, "n", count);
+            else { var g = DropItem(id, fx, fz, count); g.Y = Grid.HeightAt(fx, fz); }
+            Emit(EvType.Message, p.Id, text: $"Jogou no chão: {(count > 1 ? count + "× " : "")}{it.Name}.");
+            Emit(EvType.Inventory, p.Id);
             return "";
         }
 
@@ -1082,9 +1115,9 @@ namespace LaxeLore.Core.World
             Emit(EvType.Stats, p.Id);
         }
 
-        public GroundItem DropItem(string id, float x, float z)
+        public GroundItem DropItem(string id, float x, float z, int count = 1)
         {
-            var g = Add(new GroundItem { ItemId = id, X = x, Z = z, Radius = 0.3f });
+            var g = Add(new GroundItem { ItemId = id, X = x, Z = z, Radius = 0.3f, Count = Math.Max(1, count) });
             Emit(EvType.ItemDropped, g.Id, item: id);
             return g;
         }
@@ -1110,13 +1143,15 @@ namespace LaxeLore.Core.World
             }
             if (p.Target is GroundItem g && Entities.ContainsKey(g.Id))
             {
-                var why = p.C.Give(Db, g.ItemId);
-                if (why != "") Emit(EvType.Message, p.Id, text: why);
+                // pilha: pega o quanto couber; o resto fica no chão
+                int got = 0; string why = "";
+                while (got < g.Count && (why = p.C.Give(Db, g.ItemId)) == "") got++;
+                if (got == 0) Emit(EvType.Message, p.Id, text: why);
                 else
                 {
-                    Emit(EvType.ItemPicked, p.Id, g.Id, item: g.ItemId);
-                    Emit(EvType.Message, p.Id, text: $"Pegou {Db.Item(g.ItemId)?.Name}.");
-                    Remove(g);
+                    Emit(EvType.Message, p.Id, text: $"Pegou {(got > 1 ? got + "× " : "")}{Db.Item(g.ItemId)?.Name}." + (got < g.Count ? $" ({why})" : ""));
+                    g.Count -= got;
+                    if (g.Count <= 0) { Emit(EvType.ItemPicked, p.Id, g.Id, item: g.ItemId); Remove(g); }
                     Emit(EvType.Inventory, p.Id);
                 }
             }

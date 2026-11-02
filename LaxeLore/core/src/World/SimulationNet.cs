@@ -120,10 +120,10 @@ namespace LaxeLore.Core.World
             if (e is PlayerEntity p && p.Remote) p.Hp = hp;
         }
 
-        public GroundItem NetItem(int netId, string itemId, float x, float z)
+        public GroundItem NetItem(int netId, string itemId, float x, float z, int count = 1)
         {
             if (NetEntity(netId) is GroundItem old) return old;
-            var g = AddNet(new GroundItem { ItemId = itemId, X = x, Z = z, Radius = 0.3f }, netId);
+            var g = AddNet(new GroundItem { ItemId = itemId, X = x, Z = z, Radius = 0.3f, Count = Math.Max(1, count) }, netId);
             Emit(EvType.ItemDropped, g.Id, item: itemId);
             return g;
         }
@@ -174,20 +174,18 @@ namespace LaxeLore.Core.World
         }
 
         /// <summary>O servidor confirmou que eu peguei o item do chão.</summary>
-        public void NetPicked(int groundNetId, string itemId)
+        public void NetPicked(int groundNetId, string itemId, int count = 1)
         {
             var p = Player;
             if (p == null) return;
-            var why = p.C.Give(Db, itemId);
-            if (why != "")
-            {
-                Emit(EvType.Message, p.Id, text: why);
-                NetSend("drop", "item", itemId, "x", p.X, "z", p.Z);   // sem espaço: volta para o chão
-            }
+            int got = 0; string why = "";
+            while (got < count && (why = p.C.Give(Db, itemId)) == "") got++;
+            if (got < count) NetSend("drop", "item", itemId, "x", p.X, "z", p.Z, "n", count - got);   // sem espaço: o resto volta para o chão
+            if (got == 0) Emit(EvType.Message, p.Id, text: why);
             else
             {
                 Emit(EvType.ItemPicked, p.Id, NetIdBase + groundNetId, item: itemId);
-                Emit(EvType.Message, p.Id, text: $"Pegou {Db.Item(itemId)?.Name}.");
+                Emit(EvType.Message, p.Id, text: $"Pegou {(got > 1 ? got + "× " : "")}{Db.Item(itemId)?.Name}.");
                 Emit(EvType.Inventory, p.Id);
             }
             NetRemove(groundNetId);
@@ -333,10 +331,14 @@ namespace LaxeLore.Core.World
         }
 
         /// <summary>Servidor: quem pegou o item primeiro leva (devolve o id do item ou null).</summary>
-        public string ServerPickup(PlayerEntity p, int groundId)
+        public string ServerPickup(PlayerEntity p, int groundId) => ServerPickup(p, groundId, out _);
+
+        public string ServerPickup(PlayerEntity p, int groundId, out int count)
         {
+            count = 0;
             if (!Entities.TryGetValue(groundId, out var e) || !(e is GroundItem g) || p.Dist(g) > 6f) return null;
             Remove(g);
+            count = g.Count;
             return g.ItemId;
         }
     }

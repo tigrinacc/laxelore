@@ -28,6 +28,7 @@ var follow_offset := Vector3.ZERO
 var follow_turn := false      # gira junto com quem segue (efeitos de skill no espaço do personagem)
 var effect_scale := 1.0
 var loop := false
+var time_scale := 1.0     # PROJETO: velocidade do efeito (golpes tocam 2x mais rápido)
 var hold := false          # toca uma vez e fica parado (item no chão)
 var hold_at := 0.999       # fração da animação onde para
 var time := 0.0
@@ -224,7 +225,7 @@ func _setup_materials() -> void:
 
 # ------------------------------------------------------------------ loop
 func _process(delta: float) -> void:
-	time += delta
+	time += delta * time_scale
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position + follow_offset
 		if follow_turn:
@@ -554,7 +555,7 @@ func _spawn_particle(s: PSys, t: float) -> void:
 
 
 func _update_system(s: PSys, t: float) -> void:
-	var dt := get_process_delta_time()
+	var dt := get_process_delta_time() * time_scale
 	var cfg := s.cfg
 	# nascimento
 	var active := true

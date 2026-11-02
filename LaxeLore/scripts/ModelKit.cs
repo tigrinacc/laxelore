@@ -277,7 +277,7 @@ namespace LaxeLore
         /// então giram junto com ele; NaN = sem giro. Com <paramref name="follow"/>, <paramref name="turn"/> faz o efeito
         /// continuar girando com quem ele segue.</param>
         public static Node3D Spawn(Node parent, string id, Vector3 pos, Node3D follow = null, float scale = 1f, bool loop = false,
-                                   float yaw = float.NaN, bool turn = false)
+                                   float yaw = float.NaN, bool turn = false, float speed = 1f)
         {
             if (!Available(id) || parent == null) return null;
             script ??= GD.Load<GDScript>("res://scripts/effect_player.gd");
@@ -286,6 +286,7 @@ namespace LaxeLore
             if (follow != null) e.Set("follow", follow);
             e.Set("effect_scale", scale);
             e.Set("loop", loop);
+            if (speed != 1f) e.Set("time_scale", speed);
             parent.AddChild(e);
             e.GlobalPosition = pos;
             if (!float.IsNaN(yaw)) e.Rotation = new Vector3(0, yaw, 0);

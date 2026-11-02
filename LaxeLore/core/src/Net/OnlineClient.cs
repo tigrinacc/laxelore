@@ -151,7 +151,7 @@ namespace LaxeLore.Core.Net
                     foreach (var o in J.Arr(m, "add") ?? new List<object>())
                     {
                         int id = J.Int(o, "id");
-                        if (J.Str(o, "k") == "g") sim.NetItem(id, J.Str(o, "item"), (float)J.Num(o, "x"), (float)J.Num(o, "z"));
+                        if (J.Str(o, "k") == "g") sim.NetItem(id, J.Str(o, "item"), (float)J.Num(o, "x"), (float)J.Num(o, "z"), J.Int(o, "n", 1));
                         else if (sim.NetMonster(id, J.Str(o, "def"), (float)J.Num(o, "x"), (float)J.Num(o, "z")) != null) Upd(sim.NetEntity(id), o);
                     }
                     foreach (var o in J.Arr(m, "upd") ?? new List<object>()) Upd(sim.NetEntity(J.Int(o, "id")), o);
@@ -169,7 +169,7 @@ namespace LaxeLore.Core.Net
                 case "pleave": sim.NetRemovePlayer(J.Int(m, "id")); break;
                 case "hurt": HurtCount++; sim.NetHurt(J.Int(m, "m"), Hit(m)); break;
                 case "kill": sim.NetKill(J.Int(m, "m"), J.Int(m, "exp"), J.Int(m, "gold"), J.Bool(m, "own")); break;
-                case "picked": sim.NetPicked(J.Int(m, "g"), J.Str(m, "item")); break;
+                case "picked": sim.NetPicked(J.Int(m, "g"), J.Str(m, "item"), J.Int(m, "n", 1)); break;
                 case "rmone": sim.NetRemove(J.Int(m, "id")); break;
                 case "party_skill": sim.NetPartySkill(J.Str(m, "from"), J.Int(m, "skill"), J.Int(m, "lv")); break;
                 case "res": sim.NetResurrect(J.Str(m, "from")); break;

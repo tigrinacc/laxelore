@@ -1713,6 +1713,45 @@ namespace LaxeLore
             SettingsWin.Visible = false;
         }
 
+        // ---------------------------------------------------------------- jogar item no chão (PROJETO)
+        string dragPayload;
+
+        /// <summary>
+        /// Arrastar um item do inventário e soltar fora das janelas joga o item no chão (peça rara, épica, lendária ou
+        /// refinada pede confirmação). Tirar um atalho da barra arrastando para fora apaga o atalho.
+        /// </summary>
+        public override void _Notification(int what)
+        {
+            if (what == NotificationDragBegin)
+            {
+                var d = GetViewport().GuiGetDragData();
+                dragPayload = d.VariantType == Variant.Type.String ? (string)d : null;
+            }
+            else if (what == NotificationDragEnd)
+            {
+                var pl = dragPayload;
+                dragPayload = null;
+                if (pl == null || W?.Sim?.Player == null || GetViewport().GuiIsDragSuccessful()) return;
+                var over = GetViewport().GuiGetHoveredControl();
+                if (over != null && over.IsVisibleInTree() && over.MouseFilter != Control.MouseFilterEnum.Ignore) return;   // soltou em cima de uma janela
+                if (pl.StartsWith("inv:") && int.TryParse(pl.Substring(4), out int idx) && idx < C.Inventory.Count)
+                {
+                    string id = C.Inventory[idx];
+                    var it = Db.Item(id);
+                    if (it == null) return;
+                    bool valuable = Rarity.Of(id).tier > 0 || Intensify.Parse(id).level > 0;
+                    if (valuable) Msg.Confirm($"Jogar {it.Name} no chão?", () => { if (idx < C.Inventory.Count && C.Inventory[idx] == id) Sim.CmdDropItem(idx); RefreshInventory(); });
+                    else Sim.CmdDropItem(idx);
+                    RefreshInventory();
+                }
+                else if (pl.StartsWith("hot:") && int.TryParse(pl.Substring(4), out int hk) && hk < C.Hotbar.Length)
+                {
+                    C.Hotbar[hk] = "";
+                    RefreshHotbar();
+                }
+            }
+        }
+
         // ---------------------------------------------------------------- opções → Atalhos (PROJETO)
         int capturing = -1;
         readonly List<Button> keyButtons = new List<Button>();

@@ -243,7 +243,7 @@ namespace LaxeLore.Server
                     seen.Add(g.Id);
                     if (s.Known.ContainsKey(g.Id)) continue;
                     s.Known[g.Id] = "g";
-                    add.Add(new Dictionary<string, object> { ["k"] = "g", ["id"] = (double)g.Id, ["item"] = g.ItemId, ["x"] = (double)g.X, ["z"] = (double)g.Z });
+                    add.Add(new Dictionary<string, object> { ["k"] = "g", ["id"] = (double)g.Id, ["item"] = g.ItemId, ["x"] = (double)g.X, ["z"] = (double)g.Z, ["n"] = (double)g.Count });
                 }
             }
             var gone = s.Known.Keys.Where(k => !seen.Contains(k)).ToList();
@@ -306,8 +306,8 @@ namespace LaxeLore.Server
                 case "pickup":
                 {
                     int g = J.Int(m, "g");
-                    var item = s.World.Sim.ServerPickup(s.Proxy, g);
-                    if (item != null) s.Send("picked", "g", g, "item", item);
+                    var item = s.World.Sim.ServerPickup(s.Proxy, g, out int n);
+                    if (item != null) s.Send("picked", "g", g, "item", item, "n", n);
                     else s.Send("rmone", "id", g);
                     break;
                 }
@@ -326,7 +326,7 @@ namespace LaxeLore.Server
                     break;
                 }
                 case "drop":
-                    s.World.Sim.DropItem(J.Str(m, "item"), (float)J.Num(m, "x"), (float)J.Num(m, "z"));
+                    s.World.Sim.DropItem(J.Str(m, "item"), (float)J.Num(m, "x"), (float)J.Num(m, "z"), Math.Clamp(J.Int(m, "n", 1), 1, 100));
                     break;
                 case "chat": Chat(s, J.Str(m, "ch", "all"), J.Str(m, "text"), J.Str(m, "to")); break;
                 case "party_invite": PartyInvite(s, Find(J.Str(m, "to"))); break;

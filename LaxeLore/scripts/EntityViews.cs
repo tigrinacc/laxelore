@@ -121,11 +121,13 @@ namespace LaxeLore
     {
         Node3D still;
         Label3D label;
-        float t, alpha = 0.55f;
+        float t, alpha = 0f;
         int tier;
         MeshInstance3D ring, beam;
         Color tint = new Color(1, 0.92f, 0.55f);
         const float BaseY = 0.62f;
+        /// <summary>Tab segurado: mostra o nome de todos os itens no chão (WorldView).</summary>
+        public static bool ShowAll;
         float lift, liftGoal;
         static readonly System.Collections.Generic.List<ItemView> all = new System.Collections.Generic.List<ItemView>();
         static ulong laidOut;
@@ -143,7 +145,7 @@ namespace LaxeLore
             float tanH = Mathf.Tan(Mathf.DegToRad(cam.Fov * 0.5f));
             var placed = new System.Collections.Generic.List<Rect2>();
             var list = new System.Collections.Generic.List<(ItemView v, float d)>();
-            foreach (var v in all) if (v.label != null && v.IsInsideTree()) list.Add((v, cam.GlobalPosition.DistanceTo(v.GlobalPosition)));
+            foreach (var v in all) if (v.label != null && v.IsInsideTree() && (ShowAll || v.alpha > 0.01f)) list.Add((v, cam.GlobalPosition.DistanceTo(v.GlobalPosition)));
             list.Sort((a, b) => a.d.CompareTo(b.d));
             foreach (var (v, d) in list)
             {
@@ -165,7 +167,7 @@ namespace LaxeLore
             }
         }
 
-        public void Setup(ItemDef it, string id = null)
+        public void Setup(ItemDef it, string id = null, int count = 1)
         {
             tier = LaxeLore.Core.Rules.Rarity.Of(id ?? it?.Id).tier;
             if (it != null && it.Ground != "") Fx.Spawn(this, it.Ground, Vector3.Zero, null, 1f, false);
@@ -176,6 +178,7 @@ namespace LaxeLore
             else still.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.3f, 0.3f, 0.3f) }, Position = new Vector3(0, 0.2f, 0) });
             tint = tier > 0 ? UiKit.RarityColor(tier) : it != null && it.IsPotion ? new Color(0.85f, 1, 0.85f) : new Color(1, 0.92f, 0.55f);
             string name = it?.Name ?? "?";
+            if (count > 1) name = $"{name} ×{count}";
             if (tier > 0) name = $"{name}  [{LaxeLore.Core.Rules.Rarity.Names[tier]}]";
             label = new Label3D
             {
@@ -274,8 +277,10 @@ namespace LaxeLore
                     hover = cam.UnprojectPosition(p).DistanceTo(m) < 34f
                          || (Mathf.Abs(cam.UnprojectPosition(lp).Y - m.Y) < 10 && Mathf.Abs(cam.UnprojectPosition(lp).X - m.X) < label.Text.Length * 3.6f + 6);
             }
-            float want = hover ? 1f : 0.5f;
-            alpha = Mathf.MoveToward(alpha, want, dt * 4f);
+            // PROJETO: o nome só aparece com o mouse em cima do item ou com Tab segurado
+            float want = hover || ShowAll ? 1f : 0f;
+            alpha = Mathf.MoveToward(alpha, want, dt * 6f);
+            if (label != null) label.Visible = alpha > 0.01f;
             if (label != null) { label.Modulate = new Color(tint, alpha); label.OutlineModulate = new Color(0, 0, 0, alpha * 0.9f); }
             if (ring != null) { float k = 0.75f + 0.25f * Mathf.Sin(t * 2.4f); ring.Scale = new Vector3(k, 1, k); }
             if (beam != null && beam.MaterialOverride is StandardMaterial3D bm) bm.AlbedoColor = new Color(tint, (tier == 2 ? 0.35f : 0.5f) + 0.15f * Mathf.Sin(t * 1.7f));

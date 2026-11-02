@@ -14,6 +14,8 @@ namespace LaxeLore
     public partial class WorldView : Node3D
     {
         const float PickRadiusPx = 55f;
+        /// <summary>PROJETO: o clarão de golpe/crítico do original durava 1–1,7 s e ficava muito tempo na tela.</summary>
+        const float HitFxSpeed = 2.4f;
         const string FxClick = "42108110", FxSelect = "42108140", FxHit = "42103202", FxCritSword = "42101312", FxCritBare = "42101212";
 
         public GameDb Db;
@@ -24,6 +26,7 @@ namespace LaxeLore
         public SkyDome sky;
         DirectionalLight3D sun;
         public Weather Weather;
+        ulong tabDown;
         WorldEnvironment env;
         readonly Dictionary<int, Node3D> views = new Dictionary<int, Node3D>();
         CharacterView playerView;
@@ -338,6 +341,7 @@ namespace LaxeLore
             Sim.Tick(dt);
             DrainEvents();
             CullMonsters(dt);
+            ItemView.ShowAll = tabDown > 0 && Time.GetTicksMsec() - tabDown >= 150 && Input.IsKeyPressed(Key.Tab);
             lightT += dt;
             if (lightT > 0.5f) { lightT = 0; UpdateDayLight(); }
             SoundSteps(dt);
@@ -548,7 +552,7 @@ namespace LaxeLore
                     var iv = new ItemView();
                     AddChild(iv);
                     iv.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
-                    iv.Setup(Db.Item(g.ItemId), g.ItemId);
+                    iv.Setup(Db.Item(g.ItemId), g.ItemId, g.Count);
                     v = iv;
                     break;
                 }
@@ -860,11 +864,11 @@ namespace LaxeLore
             {
                 var av = ViewOf(ev.Entity);
                 float hitYaw = av != null ? av.GlobalRotation.Y : float.NaN;
-                Fx.Spawn(this, string.IsNullOrEmpty(ev.Fx) ? FxHit : ev.Fx, chest, null, 1f, false, hitYaw);
+                Fx.Spawn(this, string.IsNullOrEmpty(ev.Fx) ? FxHit : ev.Fx, chest, null, 1f, false, hitYaw, false, string.IsNullOrEmpty(ev.Fx) ? HitFxSpeed : 1.4f);
                 if (ev.Hit.Crit)
                 {
                     var w = Sim.Player.C.Weapon(Db);
-                    Fx.Spawn(this, w != null && w.Kind.EndsWith("sword") ? FxCritSword : FxCritBare, chest);
+                    Fx.Spawn(this, w != null && w.Kind.EndsWith("sword") ? FxCritSword : FxCritBare, chest, null, 1f, false, float.NaN, false, HitFxSpeed);
                     FloatText(chest, ev.Hit.Damage + "!", new Color(1, 0.55f, 0.1f), 1.4f);
                 }
                 else FloatText(chest, ev.Hit.Damage.ToString(), onPlayer ? new Color(1, 0.3f, 0.3f) : new Color(1, 0.95f, 0.6f));
@@ -882,8 +886,8 @@ namespace LaxeLore
             AddChild(l);
             l.GlobalPosition = at;
             var tw = CreateTween();
-            tw.TweenProperty(l, "global_position", at + Vector3.Up * 1.2f, 0.9);
-            tw.Parallel().TweenProperty(l, "modulate:a", 0.0, 0.9).SetDelay(0.3);
+            tw.TweenProperty(l, "global_position", at + Vector3.Up * 1.0f, 0.65);
+            tw.Parallel().TweenProperty(l, "modulate:a", 0.0, 0.4).SetDelay(0.25);
             tw.TweenCallback(Callable.From(l.QueueFree));
         }
 
@@ -947,6 +951,11 @@ namespace LaxeLore
                 if (Hud.MouseOverUi()) return;
                 Click(mb.Position);
             }
+            else if (ev is InputEventKey kr && !kr.Pressed && kr.Keycode == Key.Tab && tabDown > 0)
+            {
+                if (Time.GetTicksMsec() - tabDown < 300) TargetNext();
+                tabDown = 0;
+            }
             else if (ev is InputEventKey k && k.Pressed && !k.Echo)
             {
                 // barra de atalhos: teclas configuráveis (opções → Atalhos); vêm antes das outras teclas
@@ -968,7 +977,7 @@ namespace LaxeLore
                     case Key.P: Hud.ToggleCommunity(); break;
                     case Key.Equal: case Key.KpAdd: Hud.Minimap.Zoom(-1); break;
                     case Key.Minus: case Key.KpSubtract: Hud.Minimap.Zoom(+1); break;
-                    case Key.Tab: TargetNext(); break;
+                    case Key.Tab: tabDown = Time.GetTicksMsec(); break;   // soltar rápido: próximo alvo; segurar: nomes dos itens no chão
                     case Key.Space: { var why = Sim.CmdJump(); if (why != "") Hud.Log(why); } break;
                     case Key.F: ActOnNearest(); break;
                     case Key.Y: Sim.CmdSwapWeapons(); break;
