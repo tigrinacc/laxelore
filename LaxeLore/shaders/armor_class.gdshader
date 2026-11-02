@@ -27,26 +27,34 @@ vec3 shade(vec3 target, float v, float ref) {
 	return clamp(target * (v / max(ref, 0.05)), 0.0, 1.0);
 }
 
+vec3 to_srgb(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
+vec3 to_lin(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
+
 void fragment() {
 	vec4 tx = texture(albedo_tex, UV);
-	vec3 hsv = rgb2hsv(tx.rgb);
+	// as contas de cor são feitas como a gente enxerga (sRGB); a textura e as cores chegam lineares
+	vec3 src = to_srgb(tx.rgb);
+	vec3 pm = to_srgb(c_main), pd = to_srgb(c_dark), pt = to_srgb(c_trim), pa = to_srgb(c_accent);
+	vec3 hsv = rgb2hsv(src);
 	float h = hsv.x * 360.0, s = hsv.y, v = hsv.z;
-	vec3 col = tx.rgb;
+	vec3 col = src;
 	bool skin = h > 6.0 && h < 42.0 && s > 0.15 && s < 0.58 && v > 0.42;
-	bool gold = h >= 36.0 && h <= 62.0 && s > 0.45 && v > 0.35;
+	bool gold = h >= 36.0 && h <= 56.0 && s > 0.5 && v > 0.4;
 	if (skin) {
-		col = tx.rgb;
+		col = src;
 	} else if (gold) {
-		col = shade(c_trim, v, 0.85);
-	} else if (s >= 0.22) {
-		vec3 t = v < 0.38 ? c_dark : (s > 0.8 && v > 0.82 ? c_accent : c_main);
-		float ref = v < 0.38 ? 0.3 : 0.7;
-		col = mix(shade(t, v, ref), t * v, 0.25);
+		col = shade(pt, v, max(pt.r, max(pt.g, pt.b)));
+	} else if (s >= 0.14) {
+		vec3 t = v < 0.32 ? pd : (s > 0.8 && v > 0.82 ? pa : pm);
+		// mantém a claridade do pixel original (nunca escurece mais que a textura)
+		float tv = max(t.r, max(t.g, t.b));
+		col = shade(t, v, tv);
+		if (v < 0.32) col = mix(col, t, 0.35);
 	} else {
 		// metal e tecido claro: quase como era, puxado de leve para a cor principal
-		col = mix(tx.rgb, tx.rgb * mix(vec3(1.0), c_main * 1.6, metal_tint), 1.0);
+		col = mix(src, src * normalize(pm + 0.25) * 1.73, metal_tint);
 	}
-	ALBEDO = col * level_tint;
+	ALBEDO = to_lin(col) * level_tint;
 	ALPHA = tx.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
 	ROUGHNESS = 1.0;

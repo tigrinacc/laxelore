@@ -132,7 +132,7 @@ namespace LaxeLore
                 m.SetShaderParameter("c_trim", pal[2]); m.SetShaderParameter("c_accent", pal[3]);
                 m.SetShaderParameter("alpha_cut", bm.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? bm.AlphaScissorThreshold : 0.5f);
                 // armaduras acima do nível 40: o tom do nível entra de leve por cima da cor da classe
-                if (tint != null && tint.Length >= 3) m.SetShaderParameter("level_tint", new Color(1, 1, 1).Lerp(new Color(tint[0], tint[1], tint[2]), 0.35f));
+                if (tint != null && tint.Length >= 3) m.SetShaderParameter("level_tint", new Color(1, 1, 1).Lerp(new Color(tint[0], tint[1], tint[2]), 0.12f));
                 mi.SetSurfaceOverrideMaterial(i, m);
             }
         }
