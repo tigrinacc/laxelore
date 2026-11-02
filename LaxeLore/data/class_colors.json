@@ -1,5 +1,6 @@
 {
  "_doc": "PROJETO: cores da armadura por classe base (1 Fighter, 2 Mechanician, 3 Blade Runner, 4 Ranger, 5 Knight, 6 Atalanta, 7 Magician, 8 Priest). main = cor principal, dark = partes escuras, trim = acabamento (onde a textura é dourada), accent = detalhes muito vivos. Usado por shaders/armor_class.gdshader; classe sem entrada fica com a cor original.",
  "1": {"main": "#b81c1c", "dark": "#1c1416", "trim": "#e8b02c", "accent": "#ff4a1a"},
+ "5": {"main": "#1d6ea6", "dark": "#0e1f36", "trim": "#e8b52a", "accent": "#7fe6ff"},
  "3": {"main": "#5a2fb4", "dark": "#1e1640", "trim": "#e6b830", "accent": "#ff2e9a"}
 }
