@@ -1,0 +1,22 @@
+{
+ "_doc": "PROJETO: fortalecimentos que não acumulam entre si (por classe). Usar um do grupo tira o outro que estiver ativo. A dica da skill mostra os outros do grupo.",
+ "groups": [
+  {"name": "Fúria", "skills": [131, 132, 133, 153, 10209]},
+  {"name": "Armadura mecânica", "skills": [212, 223, 243, 252]},
+  {"name": "Furtividade", "skills": [331, 10404]},
+  {"name": "Esquiva", "skills": [333, 10403]},
+  {"name": "Velocidade", "skills": [332, 10409]},
+  {"name": "Cartas", "skills": [352, 353]},
+  {"name": "Canções", "skills": [421, 422, 423, 424, 452, 10508, 10509]},
+  {"name": "Mira", "skills": [10504, 10507, 434]},
+  {"name": "Auras sagradas", "skills": [532, 533, 534]},
+  {"name": "Arma sagrada", "skills": [524, 542, 551]},
+  {"name": "Proteção sagrada", "skills": [511, 552, 553]},
+  {"name": "Formas animais", "skills": [631, 632, 633, 634]},
+  {"name": "Barreiras", "skills": [712, 713, 714, 741, 10803, 10808]},
+  {"name": "Arma encantada", "skills": [732, 733, 734, 753]},
+  {"name": "Bênção de ataque", "skills": [841, 853, 10903]},
+  {"name": "Bênção de defesa", "skills": [833, 834, 844, 10904]},
+  {"name": "Vida abençoada", "skills": [824, 852, 10909]}
+ ]
+}

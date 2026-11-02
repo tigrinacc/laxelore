@@ -219,6 +219,7 @@ namespace LaxeLore.Core.World
             if (timed.Count > 0)
             {
                 p.Buffs.RemoveAll(b => b.SkillId == s.Id);
+                RemoveConflicts(p, s);
                 var b = new Buff { SkillId = s.Id, Left = timed.Max(e => e[4]) / 1000f, States = timed.Select(e => (int[])e.Clone()).ToList() };
                 p.Buffs.Add(b);
                 Recalc(p);

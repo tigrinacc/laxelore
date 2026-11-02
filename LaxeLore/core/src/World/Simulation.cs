@@ -997,7 +997,21 @@ namespace LaxeLore.Core.World
         static bool IsDefensive(SkillDef s)
         {
             string n = s.Name.ToLowerInvariant();
-            return n.Contains("shield") || n.Contains("guard") || n.Contains("armor") || n.Contains("barrier") || n.Contains("skin") || n.Contains("form");
+            return n.Contains("shield") || n.Contains("guard") || n.Contains("armor") || n.Contains("barrier") || n.Contains("skin") || n.Contains("form")
+                || n == "bless" || n.Contains("salvation") || n.Contains("aria") || n.Contains("wall") || n.Contains("body");
+        }
+
+        /// <summary>Tira os fortalecimentos do mesmo grupo (data/buff_groups.json) antes de pôr um novo.</summary>
+        void RemoveConflicts(PlayerEntity p, SkillDef s)
+        {
+            var gone = Db.BuffConflicts(s).Select(c => c.Id).ToHashSet();
+            if (gone.Count == 0) return;
+            var removed = p.Buffs.Where(b => gone.Contains(b.SkillId)).ToList();
+            if (removed.Count == 0) return;
+            p.Buffs.RemoveAll(b => gone.Contains(b.SkillId));
+            if (removed.Any(b => b.SkillId == 10404 || b.SkillId == 331)) p.HiddenT = 0;
+            Emit(EvType.Message, p.Id, text: $"{s.Name} substitui {string.Join(", ", removed.Select(b => Db.Skills[b.SkillId].Name))} (não acumulam).");
+            Recalc(p);
         }
 
         void ApplySkill(PlayerEntity p, SkillDef s, int lv, bool last)
@@ -1052,8 +1066,10 @@ namespace LaxeLore.Core.World
                     else if (L.Duration > 0)
                     {
                         p.Buffs.RemoveAll(b => b.SkillId == s.Id);
+                        RemoveConflicts(p, s);
                         var b = new Buff { SkillId = s.Id, Left = L.Duration };
-                        if (IsDefensive(s)) b.DefPct = Math.Max(5, L.Value); else b.DmgPct = Math.Max(5, L.Value);
+                        // valores da tabela em % de outra coisa (Striking 200%, Jihad 200%): no máximo 40% (PROJETO)
+                        if (IsDefensive(s)) b.DefPct = Math.Clamp(L.Value, 5, 40); else b.DmgPct = Math.Clamp(L.Value, 5, 40);
                         p.Buffs.Add(b);
                         Recalc(p);
                         Emit(EvType.BuffStart, p.Id, value: s.Id, text: s.Name, fx: fxHit);

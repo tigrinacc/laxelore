@@ -53,6 +53,8 @@ namespace LaxeLore
             if (p.ExpBonusT > 0)
                 list.Add(new BuffInfo { Icon = Db.Skills.Values.Where(s => s.Name.Contains("Crescimento") || s.Name.Contains("Growth")).Select(UiKit.SkillIcon).FirstOrDefault(),
                     Name = "Bônus de EXP", Text = $"Experiência +{p.ExpBonusPct:0}%", Left = p.ExpBonusT });
+            if (p.HiddenT > 0 && !p.Buffs.Any(b => b.SkillId == 10404 || b.SkillId == 331))
+                list.Add(new BuffInfo { Icon = Db.Skills.TryGetValue(10404, out var hid) ? UiKit.SkillIcon(hid) : null, Name = "Invisível", Text = "Os monstros não veem você (atacar revela)", Left = p.HiddenT });
             if (p.InvincibleT > 0)
                 list.Add(new BuffInfo { Icon = Db.Skills.TryGetValue(12001, out var inv) ? UiKit.SkillIcon(inv) : null, Name = "Invencível", Text = "Não recebe dano", Left = p.InvincibleT });
             return list;

@@ -27,7 +27,8 @@ namespace LaxeLore.Tests
             string t1 = UiKit.ItemTooltip(w, leg) + UiKit.Hint("(botão direito ou arrastar: equipar)") + UiKit.ItemTooltip(cur, Rarity.With(cur.Id, 1), "Equipado agora");
             var armor = db.Items.Values.First(i => i.Slot == "body" && i.ReqLevel >= 10 && i.ReqLevel <= 20 && i.Icon != "");
             string t2 = UiKit.ItemTooltip(armor, Rarity.With(armor.Id, 2));
-            var sk = db.Skills.Values.Where(s => s.Is2008 && !s.IsPassive && s.Type == "buff").OrderBy(s => s.Id).First();
+            var sk = db.Skills[133];   // Blood Rage (Fighter): grupo Fúria
+            c.ClassId = 1;
             c.Skills[sk.Id] = 2;
             string t3 = UiKit.SkillTooltip(sk, 2);
             var x = 10f;

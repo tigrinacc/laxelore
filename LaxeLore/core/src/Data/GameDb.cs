@@ -275,6 +275,13 @@ namespace LaxeLore.Core.Data
             db.LoadCraft(fs);
             // PROJETO: ouro no chão (monte de moedas). Não é item de inventário: pegar soma no ouro do personagem.
             db.Items[GoldId] = new ItemDef { Id = GoldId, Name = "Ouro", Kind = "gold", Slot = "", Model = "", Bone = "", Icon = "", Ground = "", PartCode = "" };
+            db.FixZeroDurationBuffs();
+            if (fs.Exists("data/buff_groups.json"))
+                foreach (var g in J.Arr(Json.Parse(fs.ReadText("data/buff_groups.json")), "groups") ?? new List<object>())
+                {
+                    var ids = J.Ints(g, "skills").ToList();
+                    foreach (var id in ids) db.BuffGroups[id] = (J.Str(g, "name"), ids);
+                }
             if (fs.Exists("data/balance.json")) db.LoadBalance(Json.Parse(fs.ReadText("data/balance.json")));
             if (fs.Exists("data/speech.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/speech.json")))
@@ -323,6 +330,31 @@ namespace LaxeLore.Core.Data
                     if ((buff2007 || buff2008) && L.Duration > 0) L.Duration = (int)System.Math.Round(L.Duration * buffMult);
                     if (buff2008) foreach (var e in L.States) if (e.Length > 4 && e[4] > 0) e[4] = (int)System.Math.Round(e[4] * buffMult);
                 }
+            }
+        }
+
+        /// <summary>PROJETO: grupo de fortalecimentos que não acumulam (data/buff_groups.json): skill → (nome, ids do grupo).</summary>
+        public Dictionary<int, (string name, List<int> skills)> BuffGroups = new Dictionary<int, (string, List<int>)>();
+
+        /// <summary>Outros fortalecimentos que não acumulam com esta skill (só os que existem).</summary>
+        public List<SkillDef> BuffConflicts(SkillDef s) =>
+            BuffGroups.TryGetValue(s.Id, out var g) ? g.skills.Where(i => i != s.Id && Skills.ContainsKey(i)).Select(i => Skills[i]).ToList() : new List<SkillDef>();
+
+        /// <summary>Skills de 2007 que só têm efeito (sem fortalecimento de verdade): não ganham duração.</summary>
+        static readonly HashSet<int> UtilityBuffs = new HashSet<int> { 522, 544, 813, 823, 832, 851, 531 };
+
+        /// <summary>
+        /// PROJETO: fortalecimentos de 2007 que vieram com duração 0 na tabela (Guard Form, Striking, Bless, Jihad, as canções
+        /// do Ranger...) não faziam nada nem apareciam nos buffs: ganham 60 s (antes do multiplicador do balance.json).
+        /// </summary>
+        void FixZeroDurationBuffs()
+        {
+            foreach (var s in Skills.Values)
+            {
+                if (s.Is2008 || UtilityBuffs.Contains(s.Id) || !(s.Type == "self_buff" || s.Type == "target")) continue;
+                string n = (s.Name ?? "").ToLowerInvariant();
+                if (n.Contains("heal") || n.Contains("recovery") || n.Contains("cure")) continue;
+                foreach (var L in s.Levels) if (L.Duration <= 0) L.Duration = 60;
             }
         }
 

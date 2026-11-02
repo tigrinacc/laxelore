@@ -421,7 +421,25 @@ namespace LaxeLore
                 else if (level <= 0)
                     b.Append(RichTip.Line).Append(RichTip.C(who == null || who.Level >= L.ReqLevel ? CReqOk : CReqBad, $"Requer nível {L.ReqLevel}")).Append(RichTip.C(CDim, $"\nAprende-se com o livro ({L.Price} de ouro no mestre)."));
             }
+            b.Append(ConflictLine(s));
             return RichTip.Make(new Color(1f, 0.86f, 0.55f), "skill:" + s.Id, s.Name, $"{type} · {grp} · " + (level <= 0 ? $"não aprendida (máx. {s.MaxLevel})" : $"nível {level}/{s.MaxLevel}"), b.ToString());
+        }
+
+        /// <summary>Linha "não acumula com" (data/buff_groups.json), só com as skills que a classe do personagem usa.</summary>
+        static string ConflictLine(SkillDef s)
+        {
+            var db = Game.I?.Db;
+            if (db == null) return "";
+            var list = db.BuffConflicts(s);
+            if (Game.I?.Current is LaxeLore.Core.Model.Character who)
+            {
+                var mine = who.AvailableSkills(db).Select(x => x.Id).ToHashSet();
+                var own = list.Where(x => mine.Contains(x.Id)).ToList();
+                if (own.Count > 0) list = own;
+            }
+            if (list.Count == 0) return "";
+            var names = list.Select(x => x.Name).Distinct();
+            return RichTip.Line + RichTip.C("ff9a5a", RichTip.Wrap($"Não acumula com: {string.Join(", ", names)} ({db.BuffGroups[s.Id].name})", 50));
         }
 
         public static string SkillTooltip(SkillDef s, int level)
@@ -459,6 +477,7 @@ namespace LaxeLore
                     b.Append('\n').Append(RichTip.C(CDim, $"MP {s.At(level + 1).Mp}"));
                 }
             }
+            b.Append(ConflictLine(s));
             return RichTip.Make(new Color(1f, 0.86f, 0.55f), "skill:" + s.Id, s.Name, $"{type} · camada {Math.Max(1, s.Tier)} · " + (level <= 0 ? $"não aprendida (máx. {s.MaxLevel})" : $"nível {level}/{s.MaxLevel}"), b.ToString());
         }
     }

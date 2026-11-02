@@ -28,6 +28,7 @@ static class Program
         var db = GameDb.Load(fs);
         if (args.Contains("--audit")) return Audit.Run(root, db);
         if (args.Contains("--killtime")) { int i = Array.IndexOf(args, "--killtime"); return KillTime.Run(root, db, i + 2 < args.Length ? new[] { args[i + 1], args[i + 2] } : null); }
+        if (args.Contains("--buffs")) return BuffAudit.Run(root, db);
         if (args.Contains("--quests")) { int i = Array.IndexOf(args, "--quests"); return QuestAudit.Run(root, db, i + 1 < args.Length ? args[i + 1] : null); }
         Console.WriteLine("== dados");
         Check(db.Items.Count > 500, $"itens {db.Items.Count}");
