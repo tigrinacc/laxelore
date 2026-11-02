@@ -80,7 +80,7 @@ namespace LaxeLore
                 {
                     if (!IsInstanceValid(mi) || mi.Mesh == null) continue;
                     for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++) mi.SetSurfaceOverrideMaterial(i, null);
-                    if (pal != null) ApplyClassColor(mi, pal, tint);
+                    if (pal != null) ApplyClassColor(mi, pal, tint, styles.GetValueOrDefault(c.Class(db)?.BaseClass ?? 0));
                     else if (tint != null) ModelKit.Tint(mi, tint, 0.15f);
                 }
             }
@@ -104,6 +104,7 @@ namespace LaxeLore
         }
 
         static Dictionary<int, Color[]> palettes;
+        static readonly Dictionary<int, Dictionary<string, object>> styles = new Dictionary<int, Dictionary<string, object>>();
         static Shader armorShader;
 
         /// <summary>Paleta da classe (main, dark, trim, accent) ou null se a classe não tiver.</summary>
@@ -115,12 +116,48 @@ namespace LaxeLore
                 if (FileAccess.FileExists("res://data/class_colors.json") && LaxeLore.Core.Data.Json.Parse(FileAccess.GetFileAsString("res://data/class_colors.json")) is Dictionary<string, object> d)
                     foreach (var kv in d)
                         if (int.TryParse(kv.Key, out int cls) && kv.Value is Dictionary<string, object> o)
+                        {
                             palettes[cls] = new[] { "main", "dark", "trim", "accent" }.Select(k => new Color(o.TryGetValue(k, out var v) ? (string)v : "#ffffff")).ToArray();
+                            styles[cls] = o;
+                        }
             }
             return palettes.TryGetValue(baseClass, out var p) ? p : null;
         }
 
-        static void ApplyClassColor(MeshInstance3D mi, Color[] pal, float[] tint)
+        static readonly Dictionary<Texture2D, bool> goldTex = new Dictionary<Texture2D, bool>();
+
+        /// <summary>A textura é quase toda amarela/dourada (mais de 35% das partes coloridas, sem contar a pele)?</summary>
+        static bool MostlyGold(Texture2D tex)
+        {
+            if (goldTex.TryGetValue(tex, out var r)) return r;
+            r = false;
+            try
+            {
+                var img = tex.GetImage();
+                if (img != null)
+                {
+                    if (img.IsCompressed()) img.Decompress();
+                    int gold = 0, colored = 0;
+                    for (int y = 0; y < img.GetHeight(); y += 4)
+                        for (int x = 0; x < img.GetWidth(); x += 4)
+                        {
+                            var c = img.GetPixel(x, y);
+                            if (c.A < 0.5f) continue;
+                            float h = c.H * 360, s = c.S, v = c.V;
+                            bool skin = h > 8 && h < 40 && s > 0.18 && s < 0.58 && v > 0.56;
+                            if (skin || s < 0.25) continue;
+                            colored++;
+                            if (h >= 36 && h <= 60 && s > 0.45) gold++;
+                        }
+                    r = colored > 0 && gold > colored * 0.35f;
+                }
+            }
+            catch { }
+            goldTex[tex] = r;
+            return r;
+        }
+
+        static void ApplyClassColor(MeshInstance3D mi, Color[] pal, float[] tint, Dictionary<string, object> style = null)
         {
             armorShader ??= GD.Load<Shader>("res://shaders/armor_class.gdshader");
             for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
@@ -131,6 +168,18 @@ namespace LaxeLore
                 m.SetShaderParameter("c_main", pal[0]); m.SetShaderParameter("c_dark", pal[1]);
                 m.SetShaderParameter("c_trim", pal[2]); m.SetShaderParameter("c_accent", pal[3]);
                 m.SetShaderParameter("alpha_cut", bm.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? bm.AlphaScissorThreshold : 0.5f);
+                m.SetShaderParameter("gold_is_main", MostlyGold(bm.AlbedoTexture));
+                if (style != null)
+                {
+                    float F(string k) => style.TryGetValue(k, out var v) && v is double dv ? (float)dv : 0f;
+                    if (style.TryGetValue("rim", out var rc) && rc is string rs) m.SetShaderParameter("rim_color", new Color(rs));
+                    m.SetShaderParameter("rim_strength", F("rim_strength"));
+                    m.SetShaderParameter("metal_amount", F("metal"));
+                    m.SetShaderParameter("sheen", F("sheen"));
+                    m.SetShaderParameter("gem_glow", F("gem"));
+                    m.SetShaderParameter("dark_metal", F("dark_metal"));
+                    m.SetShaderParameter("pastel", F("pastel"));
+                }
                 // armaduras acima do nível 40: o tom do nível entra de leve por cima da cor da classe
                 if (tint != null && tint.Length >= 3) m.SetShaderParameter("level_tint", new Color(1, 1, 1).Lerp(new Color(tint[0], tint[1], tint[2]), 0.12f));
                 mi.SetSurfaceOverrideMaterial(i, m);

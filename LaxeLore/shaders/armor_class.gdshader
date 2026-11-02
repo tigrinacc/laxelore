@@ -12,6 +12,15 @@ uniform vec3 c_trim : source_color = vec3(0.95, 0.72, 0.2);
 uniform vec3 c_accent : source_color = vec3(1.0, 0.35, 0.15);
 uniform vec3 level_tint : source_color = vec3(1.0);
 uniform float metal_tint = 0.18;
+uniform bool gold_is_main = false;
+// detalhes próprios de cada classe (data/class_colors.json, "style")
+uniform vec3 rim_color : source_color = vec3(1.0);
+uniform float rim_strength = 0.0;   // contorno de luz (Knight: ciano gelo; Priest: luz suave)
+uniform float metal_amount = 0.0;   // metal e dourado viram metal de verdade (brilho que muda com a luz)
+uniform float sheen = 0.0;          // a cor principal puxa para o destaque de lado (Blade Runner: roxo → magenta)
+uniform float gem_glow = 0.0;       // pontos muito vivos acendem e respiram (pedras)
+uniform float dark_metal = 0.0;     // metal claro vira aço escuro (Fighter)
+uniform float pastel = 0.0;         // clareia a cor principal (Priest)   // peça quase toda amarela (as iniciais): o amarelo vira a cor principal
 uniform float alpha_cut = 0.5;
 
 vec3 rgb2hsv(vec3 c) {
@@ -30,33 +39,44 @@ vec3 shade(vec3 target, float v, float ref) {
 vec3 to_srgb(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
 vec3 to_lin(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
 
+float band(float x, float a, float b, float c, float d) { return smoothstep(a, b, x) * (1.0 - smoothstep(c, d, x)); }
+
 void fragment() {
 	vec4 tx = texture(albedo_tex, UV);
 	// as contas de cor são feitas como a gente enxerga (sRGB); a textura e as cores chegam lineares
 	vec3 src = to_srgb(tx.rgb);
 	vec3 pm = to_srgb(c_main), pd = to_srgb(c_dark), pt = to_srgb(c_trim), pa = to_srgb(c_accent);
+	pm = mix(pm, vec3(1.0), pastel);
 	vec3 hsv = rgb2hsv(src);
 	float h = hsv.x * 360.0, s = hsv.y, v = hsv.z;
-	vec3 col = src;
-	bool skin = h > 6.0 && h < 42.0 && s > 0.15 && s < 0.58 && v > 0.42;
-	bool gold = h >= 36.0 && h <= 56.0 && s > 0.5 && v > 0.4;
-	if (skin) {
-		col = src;
-	} else if (gold) {
-		col = shade(pt, v, max(pt.r, max(pt.g, pt.b)));
-	} else if (s >= 0.14) {
-		vec3 t = v < 0.32 ? pd : (s > 0.8 && v > 0.82 ? pa : pm);
-		// mantém a claridade do pixel original (nunca escurece mais que a textura)
-		float tv = max(t.r, max(t.g, t.b));
-		col = shade(t, v, tv);
-		if (v < 0.32) col = mix(col, t, 0.35);
-	} else {
-		// metal e tecido claro: quase como era, puxado de leve para a cor principal
-		col = mix(src, src * normalize(pm + 0.25) * 1.73, metal_tint);
-	}
+	// pesos suaves (nada de cortes secos: a textura tem ruído e os cortes deixavam manchas soltas)
+	float skin = band(h, 6.0, 12.0, 34.0, 42.0) * band(s, 0.16, 0.24, 0.5, 0.6) * smoothstep(0.52, 0.64, v);
+	float goldw = band(h, 33.0, 39.0, 56.0, 63.0) * smoothstep(0.38, 0.55, s);
+	float satw = smoothstep(0.1, 0.3, s);
+	// cor: escura nas partes escuras, principal no resto, com a claridade do pixel original
+	vec3 t = mix(pd, pm, smoothstep(0.22, 0.42, v));
+	vec3 colored = clamp(t * (v / max(max(t.r, max(t.g, t.b)), 0.05)), 0.0, 1.0);
+	colored = mix(colored, t, (1.0 - smoothstep(0.22, 0.42, v)) * 0.35);
+	// dourado: acabamento (ou a cor principal, quando a peça é quase toda amarela, como as iniciais)
+	vec3 gt = gold_is_main ? pm : pt;
+	vec3 goldc = clamp(gt * (v / max(max(gt.r, max(gt.g, gt.b)), 0.05)), 0.0, 1.0);
+	// metal e tecido claro: quase como era, puxado de leve para a cor principal
+	vec3 neutral = mix(src, src * normalize(pm + 0.25) * 1.73, metal_tint);
+	neutral = mix(neutral, mix(pd, vec3(0.32), 0.5) * (0.35 + 0.9 * v), dark_metal * (1.0 - skin));
+	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	colored = mix(colored, clamp(pa * (v / max(max(pa.r, max(pa.g, pa.b)), 0.05)), 0.0, 1.0), sheen * pow(1.0 - facing, 1.5));
+	vec3 col = mix(neutral, colored, satw);
+	col = mix(col, goldc, goldw);
+	col = mix(col, src, skin);
 	ALBEDO = to_lin(col) * level_tint;
 	ALPHA = tx.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
-	ROUGHNESS = 1.0;
-	SPECULAR = 0.15;
+	float metalw = metal_amount * max(goldw, (1.0 - satw)) * (1.0 - skin);
+	METALLIC = metalw * 0.7;
+	ROUGHNESS = mix(1.0, 0.35, metalw);
+	SPECULAR = mix(0.15, 0.6, metalw);
+	float rim = pow(1.0 - facing, 3.0) * (1.0 - skin);
+	float gem = gem_glow * smoothstep(0.7, 0.9, s) * smoothstep(0.75, 0.95, v) * (1.0 - goldw) * (1.0 - skin);
+	float breath = 0.6 + 0.4 * sin(TIME * 2.1);
+	EMISSION = rim_color * rim * rim_strength + to_lin(col) * gem * breath;
 }
