@@ -21,6 +21,7 @@ namespace LaxeLore
         public GameDb Db;
         public Simulation Sim;
         public TerrainGrid Grid;
+        public MapLamps Lamps;
         public Hud Hud;
         public CameraRig Rig;
         public SkyDome sky;
@@ -52,6 +53,7 @@ namespace LaxeLore
             ModelKit.FixTerrainLayers(mapNode);
             CollectMapMaterials(mapNode);
             LiveGrass(mapNode);
+            Lamps = MapLamps.Build(this, mapNode, Db);   // postes e lanternas acendem à noite (PROJETO)
             sky = new SkyDome();
             AddChild(sky);
             sky.LoadSkies(J.Strs(map.Env, "skies"));
@@ -130,7 +132,7 @@ namespace LaxeLore
 
         // ---------------------------------------------------------------- grama viva (PROJETO)
         readonly List<ShaderMaterial> grassMats = new List<ShaderMaterial>();
-        static readonly string[] GrassTex = { "grass", "fieldgrass", "_pul", "pool" };
+        static readonly string[] GrassTex = { "grass", "fieldgrass", "_pul", "pul_", "pool", "cao0" };
 
         /// <summary>Troca o material dos tufos de grama pelo shaders/grass.gdshader (vento e o jogador abrindo a grama).</summary>
         void LiveGrass(Node mapNode)
@@ -171,21 +173,22 @@ namespace LaxeLore
         /// O balanço é só para tufos: no chão ele entortava e borrava a textura.</summary>
         static bool IsGroundLayer(Mesh mesh, int surf)
         {
+            // camada de chão = deitada (quase sem altura perto da largura) ou com a textura repetida; tufo em pé (mesmo
+            // com as normais viradas para cima, como muitos tufos do original) continua balançando
             try
             {
                 var arr = mesh.SurfaceGetArrays(surf);
-                var nrm = arr[(int)Mesh.ArrayType.Normal].AsVector3Array();
                 var uv = arr[(int)Mesh.ArrayType.TexUV].AsVector2Array();
                 var vtx = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 if (vtx.Length == 0) return true;
-                float up = 0; int n = 0;
-                for (int k = 0; k < nrm.Length; k += 3) { up += Mathf.Abs(nrm[k].Y); n++; }
-                float minY = float.MaxValue, maxY = float.MinValue, minV = float.MaxValue, maxV = float.MinValue;
-                foreach (var v in vtx) { minY = Mathf.Min(minY, v.Y); maxY = Mathf.Max(maxY, v.Y); }
+                var bb = new Aabb(vtx[0], Vector3.Zero);
+                foreach (var v in vtx) bb = bb.Expand(v);
+                float flat = Mathf.Max(bb.Size.X, bb.Size.Z);
+                float minV = float.MaxValue, maxV = float.MinValue;
                 foreach (var t in uv) { minV = Mathf.Min(minV, t.Y); maxV = Mathf.Max(maxV, t.Y); }
-                bool flatNormals = n > 0 && up / n > 0.8f;
+                bool lying = flat > 1.5f && bb.Size.Y < flat * 0.08f;
                 bool tiled = uv.Length > 0 && (maxV - minV) > 1.6f;
-                return flatNormals || tiled;
+                return lying || tiled;
             }
             catch { return false; }
         }

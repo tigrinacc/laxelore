@@ -21,7 +21,10 @@ uniform float sheen = 0.0;          // a cor principal puxa para o destaque de l
 uniform float gem_glow = 0.0;       // pontos muito vivos acendem e respiram (pedras)
 uniform float dark_metal = 0.0;     // metal claro vira aço escuro (Fighter)
 uniform float pastel = 0.0;         // clareia a cor principal (Priest)   // peça quase toda amarela (as iniciais): o amarelo vira a cor principal
-uniform float shade_mult = 1.0;     // escurece a armadura toda (Blade Runner: mais fechado, gótico)
+uniform float shade_mult = 1.0;
+// detalhamento (Blade Runner): mais contraste do desenho original (sombreado), relevos claros viram metal polido
+// (prateado, com reflexo de lado), cavidades mais escuras e os detalhes saturados puxam para a cor de destaque
+uniform float detail = 0.0;     // escurece a armadura toda (Blade Runner: mais fechado, gótico)
 uniform float skin_mail = 0.0;      // a pele pintada na armadura vira cota de malha cinza escura (Blade Runner)
 uniform float alpha_cut = 0.5;
 // máscara de pele calculada da textura (CharacterView.SkinMask): só áreas grandes de pele; listras e filetes finos da
@@ -106,10 +109,26 @@ void fragment() {
 	vec3 skinc = mix(src, mail, skin_mail);
 	col = mix(col, skinc, skin);
 	col = mix(col, col * shade_mult, 1.0 - skin);
+	if (detail > 0.0) {
+		float nskin = 1.0 - skin;
+		// sombreado: a claridade do desenho original pesa mais (dobras e placas ganham volume)
+		float occl = smoothstep(0.05, 0.45, v);
+		col = mix(col, col * (0.55 + 0.75 * occl), detail * nskin);
+		// cavidades bem escuras quase pretas, com um toque da cor escura
+		col = mix(col, pd * 0.35, (1.0 - smoothstep(0.08, 0.22, v)) * 0.6 * detail * nskin);
+		// relevos claros: metal polido (prata da classe), mais forte de lado
+		float ridge = smoothstep(0.55, 0.9, v) * (1.0 - satw * 0.5);
+		float sideLit = 0.55 + 0.45 * pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 1.5);
+		col = mix(col, mix(pt, vec3(1.0), 0.3) * (0.6 + 0.6 * v), ridge * 0.55 * sideLit * detail * nskin);
+		// detalhes bem saturados: brilho da cor de destaque
+		col = mix(col, pa * (0.45 + 0.7 * v), smoothstep(0.55, 0.85, s) * smoothstep(0.35, 0.6, v) * (1.0 - goldw) * 0.4 * detail * nskin);
+		// leve variação de tom pela altura da textura (degradê suave entre a cor principal e a escura)
+		col = mix(col, col * mix(vec3(1.0), pm * 1.4, 0.25), (0.5 + 0.5 * sin(UV.y * 18.0 + UV.x * 6.0)) * 0.15 * detail * nskin);
+	}
 	ALBEDO = to_lin(col) * level_tint;
 	ALPHA = tx.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
-	float metalw = metal_amount * max(goldw, (1.0 - satw)) * (1.0 - skin);
+	float metalw = max(metal_amount, detail * 0.55 * smoothstep(0.35, 0.8, v)) * max(goldw, (1.0 - satw)) * (1.0 - skin);
 	METALLIC = metalw * 0.7;
 	ROUGHNESS = mix(1.0, 0.35, metalw);
 	SPECULAR = mix(0.15, 0.6, metalw);

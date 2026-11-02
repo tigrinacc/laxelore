@@ -1,0 +1,8 @@
+{
+ "_doc": "PROJETO: peças do mapa que acendem à noite (scripts/MapLamps.cs). match = parte do nome da textura. Sem top: a luz fica onde a textura tem vidro âmbar (cada lanterna vira uma luz). top = a luz fica no alto da peça (castiçal, farol). color = cor da luz, halo = raio do brilho em volta (m), pool = raio da mancha de luz no chão (m), range = alcance da luz em personagens (m).",
+ "lamps": [
+  {"match": "qiguo_ludeng", "color": "#ffc070", "halo": 0.8, "pool": 3.2, "range": 6},
+  {"match": "candlestick", "color": "#ffb45a", "halo": 0.45, "pool": 1.6, "range": 3.5, "top": true},
+  {"match": "lighthouse_01", "color": "#ffd28a", "halo": 2.4, "pool": 0, "range": 10, "top": true}
+ ]
+}

@@ -284,6 +284,7 @@ namespace LaxeLore
                     m.SetShaderParameter("pastel", F("pastel"));
                     m.SetShaderParameter("skin_mail", F("mail"));
                     if (style.ContainsKey("shade")) m.SetShaderParameter("shade_mult", F("shade"));
+                    m.SetShaderParameter("detail", F("detail"));
                 }
                 // armaduras acima do nível 40: o tom do nível entra de leve por cima da cor da classe
                 if (tint != null && tint.Length >= 3) m.SetShaderParameter("level_tint", new Color(1, 1, 1).Lerp(new Color(tint[0], tint[1], tint[2]), 0.12f));
