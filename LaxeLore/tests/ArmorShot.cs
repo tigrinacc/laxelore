@@ -43,9 +43,11 @@ namespace LaxeLore.Tests
                 else if (a.Contains("lado")) cv.RotationDegrees = new Vector3(0, 90, 0);
                 cv.Ap?.Play("81100012");
             }
-            await Wait(2.5f);
+            float wait = 2.5f; foreach (var x in a) if (x.StartsWith("espera=")) wait = float.Parse(x.Substring(7), System.Globalization.CultureInfo.InvariantCulture);
+            await Wait(wait);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Root.GetViewport().GetTexture().GetImage().SavePng($"res://screenshots/armor_classes{(a.Contains("costas") ? "_costas" : a.Contains("lado") ? "_lado" : "")}.png");
+            foreach (var n in root.FindChildren("*", "", true, false)) { if (n is not Cloth cl) continue; var P = cl.Points; if (P != null) GD.Print("CLOTH top=", P[cl.Cols / 2], " bot=", P[P.Length - cl.Cols / 2 - 1], " fwd=", cl.DebugFwd); }
             GD.Print("classes: ", string.Join(",", classes));
             Quit();
         }

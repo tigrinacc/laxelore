@@ -89,7 +89,7 @@ namespace LaxeLore
             foreach (var gnode in gear) if (IsInstanceValid(gnode)) gnode.QueueFree();
             gear.Clear();
             if (c.Equip.TryGetValue("body", out var bodyId) && db.Item(bodyId) is ItemDef bodyIt && ClassPalette(c.Class(db)?.BaseClass ?? 0) is Color[] gpal)
-                gear.AddRange(ClassGear.Build(Model, c.Class(db)?.BaseClass ?? 0, gpal, bodyIt.ReqLevel));
+                gear.AddRange(ClassGear.Build(Model, c.Class(db)?.BaseClass ?? 0, gpal, bodyIt.ReqLevel, bodyIt.Id));
             foreach (var a in attachments) if (IsInstanceValid(a)) a.QueueFree();
             attachments.Clear();
             WeaponModel = null;

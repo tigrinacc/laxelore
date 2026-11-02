@@ -152,6 +152,7 @@ namespace LaxeLore
                     if (m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaScissor && m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaHash && m.Transparency != BaseMaterial3D.TransparencyEnum.Alpha) continue;
                     string tn = (m.AlbedoTexture.ResourcePath + " " + m.AlbedoTexture.ResourceName).ToLowerInvariant();
                     if (!GrassTex.Any(tn.Contains)) continue;
+                    if (IsGroundLayer(mi.Mesh, i)) continue;   // camada de grama pintada no chão: fica como no mapa
                     if (!made.TryGetValue(m, out var g))
                     {
                         g = new ShaderMaterial { Shader = shader };
@@ -164,6 +165,29 @@ namespace LaxeLore
                     mi.SetSurfaceOverrideMaterial(i, g);
                 }
             }
+        }
+
+        /// <summary>A superfície é chão (camada deitada, normais para cima, textura repetida) e não tufo em pé?
+        /// O balanço é só para tufos: no chão ele entortava e borrava a textura.</summary>
+        static bool IsGroundLayer(Mesh mesh, int surf)
+        {
+            try
+            {
+                var arr = mesh.SurfaceGetArrays(surf);
+                var nrm = arr[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                var uv = arr[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                var vtx = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                if (vtx.Length == 0) return true;
+                float up = 0; int n = 0;
+                for (int k = 0; k < nrm.Length; k += 3) { up += Mathf.Abs(nrm[k].Y); n++; }
+                float minY = float.MaxValue, maxY = float.MinValue, minV = float.MaxValue, maxV = float.MinValue;
+                foreach (var v in vtx) { minY = Mathf.Min(minY, v.Y); maxY = Mathf.Max(maxY, v.Y); }
+                foreach (var t in uv) { minV = Mathf.Min(minV, t.Y); maxV = Mathf.Max(maxV, t.Y); }
+                bool flatNormals = n > 0 && up / n > 0.8f;
+                bool tiled = uv.Length > 0 && (maxV - minV) > 1.6f;
+                return flatNormals || tiled;
+            }
+            catch { return false; }
         }
 
         /// <summary>Vento e posição do jogador para a grama (todo quadro).</summary>
