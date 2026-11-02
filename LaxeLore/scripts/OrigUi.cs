@@ -283,8 +283,17 @@ namespace LaxeLore
             {
                 if (font == null)
                 {
-                    var f = new SystemFont { FontNames = new[] { "Noto Sans", "DejaVu Sans", "Arial", "Segoe UI", "Tahoma" }, Antialiasing = TextServer.FontAntialiasing.Gray };
-                    font = f;
+                    var sys = new SystemFont { FontNames = new[] { "Noto Sans", "DejaVu Sans", "Arial", "Segoe UI", "Tahoma" }, Antialiasing = TextServer.FontAntialiasing.Gray };
+                    // PROJETO: fonte geral do jogo = White Storm (do usuário) com os acentos montados por
+                    // tools/fix_whitestorm.py; símbolos que ela não tem (☀ ☾ ★ ⇧) caem na fonte do sistema
+                    if (ResourceLoader.Exists("res://assets/fonts/WhiteStormPT.ttf") && GD.Load<FontFile>("res://assets/fonts/WhiteStormPT.ttf") is FontFile ws)
+                    {
+                        ws.Fallbacks = new Godot.Collections.Array<Font> { sys };
+                        // a White Storm é fina e de letra baixa: um pouco mais grossa e maior para ler bem nos tamanhos
+                        // pequenos da interface original
+                        font = new FontVariation { BaseFont = ws, VariationEmbolden = 0.45f, VariationTransform = new Transform2D(1.28f, 0, 0, 1.28f, 0, 0), SpacingGlyph = 1 };
+                    }
+                    else font = sys;
                 }
                 return font;
             }

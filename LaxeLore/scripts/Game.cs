@@ -42,6 +42,9 @@ namespace LaxeLore
             DirAccess.MakeDirRecursiveAbsolute(SaveDir);
             LoadWarehouse();
             AddChild(new Sfx { Name = "Sfx" });
+            // PROJETO: fonte geral (White Storm com acentos) em tudo que não escolhe fonte: botões, campos, textos novos
+            ThemeDB.FallbackFont = OrigView.UiFont;
+            ThemeDB.GetDefaultTheme().DefaultFont = OrigView.UiFont;
             // opções gráficas (resolução, tela cheia, qualidade); os testes (-s) mantêm a janela que pediram
             var args = OS.GetCmdlineArgs();
             if (System.Array.IndexOf(args, "-s") < 0 && System.Array.IndexOf(args, "--script") < 0)
