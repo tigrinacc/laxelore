@@ -283,6 +283,34 @@ namespace LaxeLore.Core.Rules
         /// Armas permitidas de uma skill de 2008 (SKILL_N +184): bits 1-3 mãos (uma, duas, duas armas),
         /// bits 4-12 tipo (espada, machado, maça/martelo, garra, foice, lança, arco, cajado, escudo).
         /// </summary>
+        /// <summary>
+        /// Skills de 2007: o campo de arma da tabela (1 espada, 2 machado, 3 maça/martelo, 4 garra, 5 foice, 6 escudo,
+        /// 7 arco/besta, 8 cajado, 11 dardo; 13, 15 e 16 = qualquer arma corpo a corpo). PROJETO: na Atalanta, as skills
+        /// de ataque sem campo de arma também pedem dardo (todas as dela são de lança).
+        /// Devolve "" se pode usar, senão o que falta.
+        /// </summary>
+        public static string Weapon2007(SkillDef s, ItemDef w, ItemDef shield)
+        {
+            string k = w?.Kind ?? "";
+            bool melee = w != null && !(k == "bow" || k == "crossbow" || k == "staff" || k == "javelin");
+            int f = s.WeaponFlags;
+            if (f == 0 && s.ClassId == 6 && (s.Type == "melee" || s.Type == "melee_area" || s.Type == "magic" || s.Type == "throw_area")) f = 11;
+            switch (f)
+            {
+                case 1: return k.Contains("sword") ? "" : "uma espada";
+                case 2: return k.Contains("axe") ? "" : "um machado";
+                case 3: return k.Contains("mace") || k.Contains("hammer") ? "" : "uma maça ou martelo";
+                case 4: return k == "claw" ? "" : "uma garra";
+                case 5: return k == "scythe" ? "" : "uma foice";
+                case 6: return shield != null ? "" : "um escudo equipado";
+                case 7: return k == "bow" || k == "crossbow" ? "" : "um arco ou besta";
+                case 8: return k == "staff" ? "" : "um cajado";
+                case 11: return k == "javelin" ? "" : "uma lança (dardo)";
+                case 13: case 15: case 16: return melee ? "" : "uma arma corpo a corpo";
+                default: return "";
+            }
+        }
+
         public static bool WeaponOk(int mask, ItemDef w, ItemDef shield)
         {
             int types = (mask >> 4) & 0x1FF;

@@ -437,6 +437,13 @@ namespace LaxeLore
             };
             var b = new System.Text.StringBuilder();
             if (s.Desc != "") b.Append("[i]").Append(RichTip.C(CDesc, RichTip.Wrap(s.Desc))).Append("[/i]");
+            // arma exigida (amarelo: você está com ela; vermelho: falta)
+            string reqW = Formulas.Weapon2007(s, null, null);
+            if (reqW != "" && Game.I?.Current is LaxeLore.Core.Model.Character wc && Game.I.Db is GameDb wdb)
+            {
+                bool okW = Formulas.Weapon2007(s, wc.Weapon(wdb), wdb.Item(wc.Equip.TryGetValue("shield", out var wsh) ? wsh : null)) == "";
+                b.Append(RichTip.Line).Append(RichTip.C(okW ? CReqOk : CReqBad, "Precisa de " + reqW));
+            }
             var fx = SkillEffects(s, lv);
             b.Append(RichTip.Line).Append("[b]").Append(RichTip.C("d9b46a", level <= 0 ? "No nível 1" : $"Nível {lv}")).Append("[/b]");
             if (fx.Count > 0) foreach (var f in fx) b.Append('\n').Append(RichTip.C(CMagic, "• " + f));

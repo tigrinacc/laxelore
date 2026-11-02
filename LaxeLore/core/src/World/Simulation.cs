@@ -300,6 +300,8 @@ namespace LaxeLore.Core.World
             if (s.IsPassive) return $"{s.Name} é passiva (sempre ativa).";
             if (s.Is2008 && !Formulas.WeaponOk(s.WeaponMask, p.C.Weapon(Db), Db.Item(p.C.Equip.TryGetValue("shield", out var shid) ? shid : null)))
                 return $"{s.Name}: precisa de {Formulas.WeaponNames(s.WeaponMask)}.";
+            if (!s.Is2008 && Formulas.Weapon2007(s, p.C.Weapon(Db), Db.Item(p.C.Equip.TryGetValue("shield", out var sh7) ? sh7 : null)) is string need && need != "")
+                return $"{s.Name}: precisa de {need}.";
             if (p.Cooldowns.TryGetValue(skillId, out float cd) && cd > 0) return $"{s.Name}: recarregando ({cd:0.0} s).";
             var L = s.At(lv);
             if (p.Mp < L.Mp) return $"MP insuficiente ({L.Mp}).";

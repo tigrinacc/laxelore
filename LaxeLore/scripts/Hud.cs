@@ -466,6 +466,9 @@ namespace LaxeLore
                 {
                     C.Skills.TryGetValue(sk.Id, out int lv);
                     s.Icon = UiKit.SkillIcon(sk);
+                    // sem a arma (ou o escudo) que a skill pede: o ícone fica apagado em vermelho
+                    var shItem = Db.Item(C.Equip.TryGetValue("shield", out var shid) ? shid : null);
+                    s.Dim = sk.Is2008 ? !Formulas.WeaponOk(sk.WeaponMask, C.Weapon(Db), shItem) : Formulas.Weapon2007(sk, C.Weapon(Db), shItem) != "";
                     s.TooltipText = UiKit.SkillTooltip(sk, Mathf.Max(1, lv)) + UiKit.Hint("(botão direito: tirar)");
                 }
                 else if (h.StartsWith("item:") && Db.Item(h.Substring(5)) is ItemDef it)

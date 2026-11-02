@@ -63,6 +63,19 @@ static class Audit
                     c.Equip["weapon"] = w.Id; if (w.TwoHanded) c.Equip.Remove("shield");
                     sim.Recalc(p);
                 }
+                // skills de 2007: arma (ou escudo) que a tabela pede
+                if (!s.Is2008 && Formulas.Weapon2007(s, c.Weapon(db), db.Item(c.Equip.TryGetValue("shield", out var sh7) ? sh7 : null)) is string need7 && need7 != "")
+                {
+                    var shield = db.Items.Values.Where(i => i.Slot == "shield" && i.Icon != "" && i.ReqLevel <= c.Level).OrderByDescending(i => i.ReqLevel).FirstOrDefault();
+                    var w = db.Items.Values.Where(i => i.Slot == "weapon" && i.Model != "" && i.Icon != "" && i.ReqLevel <= c.Level && !i.TwoHanded && Formulas.Weapon2007(s, i, shield) == "")
+                              .OrderByDescending(i => i.ReqLevel).FirstOrDefault()
+                         ?? db.Items.Values.Where(i => i.Slot == "weapon" && i.Model != "" && i.Icon != "" && i.ReqLevel <= c.Level && Formulas.Weapon2007(s, i, null) == "")
+                              .OrderByDescending(i => i.ReqLevel).FirstOrDefault();
+                    if (w == null) { Bad($"{cls.Name}: {s.Name} ({s.Id}) pede {need7} e não há arma assim"); continue; }
+                    c.Equip["weapon"] = w.Id;
+                    if (!w.TwoHanded && shield != null) c.Equip["shield"] = shield.Id; else c.Equip.Remove("shield");
+                    sim.Recalc(p);
+                }
                 // monstro vivo perto
                 var m = sim.Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead).OrderBy(x => x.Dist(p)).FirstOrDefault();
                 if (m == null) { Bad("sem monstro para testar"); break; }

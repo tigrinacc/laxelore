@@ -112,6 +112,11 @@ static class Program
 
         // buff
         c.Level = 12; c.Gold = 99999;
+        // Holly Shield pede escudo (campo de arma 6 da tabela de 2007)
+        var hsShield = db.Items.Values.First(i => i.Slot == "shield" && i.ReqLevel <= 12 && i.Icon != "");
+        if (c.Weapon(db)?.TwoHanded == true) c.Equip["weapon"] = db.Items.Values.First(i => i.Kind == "one-hand sword" && i.ReqLevel <= 12 && i.Model != "").Id;
+        c.Equip["shield"] = hsShield.Id;
+        sim.Recalc(p);
         var lr = sim.CmdLearn(511);
         var before = p.Sheet.DmgMax;
         var sr = sim.CmdSkill(511, 0);
