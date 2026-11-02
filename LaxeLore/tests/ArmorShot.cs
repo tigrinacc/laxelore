@@ -39,11 +39,13 @@ namespace LaxeLore.Tests
                 }
                 var cv = new CharacterView(); root.AddChild(cv); cv.Build(db, c);
                 cv.Position = new Vector3(k * spacing, 0, 0);
+                if (a.Contains("costas")) cv.RotationDegrees = new Vector3(0, 180, 0);
+                else if (a.Contains("lado")) cv.RotationDegrees = new Vector3(0, 90, 0);
                 cv.Ap?.Play("81100012");
             }
-            await Wait(1f);
+            await Wait(2.5f);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            Root.GetViewport().GetTexture().GetImage().SavePng("res://screenshots/armor_classes.png");
+            Root.GetViewport().GetTexture().GetImage().SavePng($"res://screenshots/armor_classes{(a.Contains("costas") ? "_costas" : a.Contains("lado") ? "_lado" : "")}.png");
             GD.Print("classes: ", string.Join(",", classes));
             Quit();
         }

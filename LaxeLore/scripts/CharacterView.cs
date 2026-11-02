@@ -25,6 +25,7 @@ namespace LaxeLore
         string gender = "", sig = "";
         readonly Dictionary<string, List<MeshInstance3D>> parts = new Dictionary<string, List<MeshInstance3D>>();
         readonly List<Node> attachments = new List<Node>();
+        readonly List<Node> gear = new List<Node>();
         int lastSerial = -1;
 
         public void Build(GameDb db, Character c)
@@ -84,6 +85,11 @@ namespace LaxeLore
                     else if (tint != null) ModelKit.Tint(mi, tint, 0.15f);
                 }
             }
+            // peças extras da classe (PROJETO, ClassGear): com armadura no corpo
+            foreach (var gnode in gear) if (IsInstanceValid(gnode)) gnode.QueueFree();
+            gear.Clear();
+            if (c.Equip.TryGetValue("body", out var bodyId) && db.Item(bodyId) is ItemDef bodyIt && ClassPalette(c.Class(db)?.BaseClass ?? 0) is Color[] gpal)
+                gear.AddRange(ClassGear.Build(Model, c.Class(db)?.BaseClass ?? 0, gpal, bodyIt.ReqLevel));
             foreach (var a in attachments) if (IsInstanceValid(a)) a.QueueFree();
             attachments.Clear();
             WeaponModel = null;
