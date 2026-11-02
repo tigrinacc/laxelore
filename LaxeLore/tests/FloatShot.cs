@@ -32,8 +32,16 @@ namespace LaxeLore.Tests
             w.FloatText(at + new Vector3(0.6f, 0.2f, 0), "412!", new Color(1, 0.55f, 0.1f), 1.4f);
             w.FloatText(at + new Vector3(0, -0.5f, 0), "Esquivou", new Color(0.8f, 0.8f, 0.8f));
             w.FloatText(at + new Vector3(-0.2f, 0.5f, 0), "32", new Color(1, 0.3f, 0.3f));
-            await Wait(0.15f);
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            Fx.Spawn(w, "42101312", at, null, 0.8f, false, float.NaN, false, 2.4f, 0.5f * 2.4f, true);
+            Fx.Spawn(w, "42103202", at + new Vector3(-0.8f, 0, 0), null, 1f, false, float.NaN, false, 2.4f, 0.35f * 2.4f, true);
+            // sequência: como o golpe aparece e some (0,1 / 0,25 / 0,45 / 0,7 s)
+            ulong t0 = Time.GetTicksMsec(); int k = 0;
+            foreach (var ms in new[] { 100, 250, 450, 700 })
+            {
+                while (Time.GetTicksMsec() - t0 < (ulong)ms) await ToSignal(this, SceneTree.SignalName.ProcessFrame);
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                Root.GetViewport().GetTexture().GetImage().SavePng($"res://screenshots/float_{k++}.png");
+            }
             Root.GetViewport().GetTexture().GetImage().SavePng("res://screenshots/float.png");
             Quit();
         }

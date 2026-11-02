@@ -942,11 +942,13 @@ namespace LaxeLore
             {
                 var av = ViewOf(ev.Entity);
                 float hitYaw = av != null ? av.GlobalRotation.Y : float.NaN;
-                Fx.Spawn(this, string.IsNullOrEmpty(ev.Fx) ? FxHit : ev.Fx, chest, null, 1f, false, hitYaw, false, string.IsNullOrEmpty(ev.Fx) ? HitFxSpeed : 1.4f);
+                // golpe comum: faísca rápida (~0,35 s); crítico: estouro maior (~0,5 s); os dois com impacto e somem sozinhos
+                bool plain = string.IsNullOrEmpty(ev.Fx);
+                Fx.Spawn(this, plain ? FxHit : ev.Fx, chest, null, 1f, false, hitYaw, false, plain ? HitFxSpeed : 1.4f, plain ? 0.35f * HitFxSpeed : Fx.DefaultMaxTime, plain);
                 if (ev.Hit.Crit)
                 {
                     var w = Sim.Player.C.Weapon(Db);
-                    Fx.Spawn(this, w != null && w.Kind.EndsWith("sword") ? FxCritSword : FxCritBare, chest, null, 1f, false, float.NaN, false, HitFxSpeed);
+                    Fx.Spawn(this, w != null && w.Kind.EndsWith("sword") ? FxCritSword : FxCritBare, chest, null, 0.8f, false, float.NaN, false, HitFxSpeed, 0.5f * HitFxSpeed, true);
                     FloatText(chest, ev.Hit.Damage + "!", new Color(1, 0.55f, 0.1f), 1.4f);
                 }
                 else FloatText(chest, ev.Hit.Damage.ToString(), onPlayer ? new Color(1, 0.3f, 0.3f) : new Color(1, 0.95f, 0.6f));
@@ -966,10 +968,15 @@ namespace LaxeLore
                 OutlineModulate = new Color(0.08f, 0.04f, 0f, 0.45f),
             };
             AddChild(l);
-            l.GlobalPosition = at;
+            // sai de um lado um pouco aleatório, estoura (maior no crítico), sobe rápido e some em ~0,55 s
+            var side = new Vector3((float)GD.RandRange(-0.35, 0.35), 0, (float)GD.RandRange(-0.15, 0.15));
+            l.GlobalPosition = at + side * 0.3f;
+            bool big = size > 1.1f;
+            l.Scale = Vector3.One * (big ? 1.9f : 1.35f);
             var tw = CreateTween();
-            tw.TweenProperty(l, "global_position", at + Vector3.Up * 1.0f, 0.65);
-            tw.Parallel().TweenProperty(l, "modulate:a", 0.0, 0.4).SetDelay(0.25);
+            tw.TweenProperty(l, "scale", Vector3.One, big ? 0.14 : 0.1).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            tw.Parallel().TweenProperty(l, "global_position", at + side + Vector3.Up * (big ? 0.9f : 0.7f), 0.55).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+            tw.Parallel().TweenProperty(l, "modulate:a", 0.0, 0.25).SetDelay(0.3);
             tw.TweenCallback(Callable.From(l.QueueFree));
         }
 

@@ -70,13 +70,17 @@ void fragment() {
 	colored = mix(colored, clamp(pa * (v / max(max(pa.r, max(pa.g, pa.b)), 0.05)), 0.0, 1.0), sheen * pow(1.0 - facing, 1.5));
 	vec3 col = mix(neutral, colored, satw);
 	col = mix(col, goldc, goldw);
-	// cota de malha: anéis encaixados (fileiras desencontradas), cinza escuro, com a sombra da pele original
-	vec2 mg = UV * vec2(150.0, 190.0);
+	// cota de malha: anéis encaixados (fileiras desencontradas), cinza escuro, com a sombra da pele original;
+	// de longe (anéis menores que o pixel) vira um cinza liso para não chuviscar
+	vec2 mg = UV * vec2(70.0, 90.0);
 	mg.x += step(1.0, mod(floor(mg.y), 2.0)) * 0.5;
 	float md = length(fract(mg) - 0.5);
-	float ringm = smoothstep(0.16, 0.26, md) * (1.0 - smoothstep(0.36, 0.48, md));
-	float lit = clamp(0.6 + 0.6 * (fract(mg.y) - 0.5) * -1.0, 0.3, 1.0);
-	vec3 mail = mix(vec3(0.13, 0.125, 0.14), vec3(0.5, 0.49, 0.53) * lit, ringm) * (0.6 + 0.55 * v);
+	float aa = max(fwidth(md) * 1.5, 0.02);
+	float ringm = smoothstep(0.16 - aa, 0.24 + aa, md) * (1.0 - smoothstep(0.38 - aa, 0.48 + aa, md));
+	float far = smoothstep(0.12, 0.3, fwidth(mg.y));
+	ringm = mix(ringm, 0.5, far);
+	float lit = clamp(0.75 - (fract(mg.y) - 0.5) * 0.6, 0.45, 1.0);
+	vec3 mail = mix(vec3(0.27, 0.265, 0.29), vec3(0.62, 0.61, 0.66) * lit, ringm) * (0.65 + 0.5 * v);
 	vec3 skinc = mix(src, mail, skin_mail);
 	col = mix(col, skinc, skin);
 	ALBEDO = to_lin(col) * level_tint;

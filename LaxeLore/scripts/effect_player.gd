@@ -31,6 +31,7 @@ var loop := false
 var time_scale := 1.0     # PROJETO: velocidade do efeito (golpes tocam 2x mais rápido)
 var max_time := 0.0       # PROJETO: corta o efeito neste tempo (s), sumindo nos últimos 0,35 s; 0 = inteiro
 var _fade_from := 1.0
+var punch := false        # PROJETO: golpes — estoura (cresce rápido), abre e gira um pouco enquanto some
 var hold := false          # toca uma vez e fica parado (item no chão)
 var hold_at := 0.999       # fração da animação onde para
 var time := 0.0
@@ -253,11 +254,21 @@ func _process(delta: float) -> void:
 			queue_free()
 			return
 	_apply(time)
+	# PROJETO: golpe com impacto: estoura grande no começo, abre girando e vai sumindo durante toda a vida
+	if punch and _root:
+		var life := clampf(time / maxf(end_time, 0.001), 0.0, 1.0)
+		var pop := lerpf(0.55, 1.25, clampf(life / 0.12, 0.0, 1.0)) if life < 0.12 else lerpf(1.25, 1.55, (life - 0.12) / 0.88)
+		_root.scale = Vector3.ONE * pop
+		_root.rotation.y += delta * 2.5
+		var a := 1.0 - smoothstep(0.25, 1.0, life)
+		_set_alpha(a)
+		return
 	# PROJETO: some encolhendo no fim quando foi cortado (sem sumir de estalo)
 	if max_time > 0.0 and not loop and not hold and _root:
 		var left := end_time - time
-		if left < 0.35:
-			var k := clampf(left / 0.35, 0.0, 1.0)
+		var fl := minf(0.35, max_time * 0.5)
+		if left < fl:
+			var k := clampf(left / fl, 0.0, 1.0)
 			_root.scale = Vector3.ONE * (0.25 + 0.75 * k)
 			_set_alpha(k)
 
