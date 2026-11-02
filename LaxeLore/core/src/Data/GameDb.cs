@@ -276,6 +276,7 @@ namespace LaxeLore.Core.Data
             // PROJETO: ouro no chão (monte de moedas). Não é item de inventário: pegar soma no ouro do personagem.
             db.Items[GoldId] = new ItemDef { Id = GoldId, Name = "Ouro", Kind = "gold", Slot = "", Model = "", Bone = "", Icon = "", Ground = "", PartCode = "" };
             db.FixZeroDurationBuffs();
+            db.FixUnnamedVariants();
             if (fs.Exists("data/buff_groups.json"))
                 foreach (var g in J.Arr(Json.Parse(fs.ReadText("data/buff_groups.json")), "groups") ?? new List<object>())
                 {
@@ -342,6 +343,94 @@ namespace LaxeLore.Core.Data
 
         /// <summary>Skills de 2007 que só têm efeito (sem fortalecimento de verdade): não ganham duração.</summary>
         static readonly HashSet<int> UtilityBuffs = new HashSet<int> { 522, 544, 813, 823, 832, 851, 531 };
+
+        /// <summary>
+        /// PROJETO: o cliente de 2008 traz 228 itens de "variante" sem nome, nível nem preço (nome técnico do ITEM_N, como
+        /// Sword1_5_04 → "Espada 5-4", Armor_03_02, Robe_02_01, Ring_4_02, Amulet_10_03). Cada um é outro visual (ícone e
+        /// modelo próprios) de uma peça da linha normal: armas e escudos na 5ª qualidade (dígito 4 do id), armaduras,
+        /// robes, luvas e botas numa 2ª/3ª aparência, anéis e colares em 3 aparências. Aqui cada variante herda da peça
+        /// base (o mesmo id com o dígito da variante menor) nome + título, nível, força, preço, classes e durabilidade;
+        /// armas sobem uma qualidade (dano e bônus na mesma proporção da qualidade anterior), armaduras ganham um pouco
+        /// de defesa. Os "Amuleto 9..12" da linha normal (sem nível) viram colares antigos entre os níveis 48 e 63.
+        /// </summary>
+        void FixUnnamedVariants()
+        {
+            var tech = new System.Text.RegularExpressions.Regex(@"^[A-Za-z]+\d*_\d+_\d+$");
+            // colares "Amuleto 9..12" da linha normal, sem nível nem preço
+            int n = 0;
+            foreach (var id in new[] { "3130009", "3130010", "3130011", "3130012" })
+            {
+                n++;
+                if (!Items.TryGetValue(id, out var a) || a.ReqLevel > 0) continue;
+                a.Name = "Colar Antigo " + new[] { "I", "II", "III", "IV" }[n - 1];
+                a.ReqLevel = 43 + 5 * n; a.Price = 40000 + 2600 * n;
+                string[] titles = { "", "de Elite", "Real", "Imperial", "Imperial" };
+            foreach (var it in Items.Values.ToList())
+            {
+                if (it.ReqLevel > 0 || it.Price > 0 || !tech.IsMatch(it.NameKo ?? "") || it.Id.Length < 7) continue;
+                ItemDef baseIt = null, prev = null; int step = 0;
+                foreach (int pos in new[] { 4, 3 })
+                {
+                    int d = it.Id[pos] - '0';
+                    for (int k = d - 1; k >= 0 && baseIt == null; k--)
+                    {
+                        var cand = it.Id.Substring(0, pos) + k + it.Id.Substring(pos + 1);
+                        if (Items.TryGetValue(cand, out var b) && !tech.IsMatch(b.NameKo ?? "") && b.ReqLevel > 0)
+                        {
+                            baseIt = b; step = d - k;
+                            if (k > 0) Items.TryGetValue(it.Id.Substring(0, pos) + (k - 1) + it.Id.Substring(pos + 1), out prev);
+                        }
+                    }
+                    if (baseIt != null) { step = it.Id[pos] - '0'; break; }
+                }
+                if (baseIt == null) continue;
+                string title = titles[Math.Clamp(step, 0, titles.Length - 1)];
+                it.Name = baseIt.Name + " " + title;
+                it.ReqLevel = baseIt.ReqLevel; it.ReqStr = baseIt.ReqStr;
+                it.Price = (int)(baseIt.Price * (1.25f + 0.25f * step));
+                it.Durability = Math.Max(it.Durability, baseIt.Durability);
+                it.Classes = new List<int>(baseIt.Classes);
+                it.LimitType = baseIt.LimitType; it.LimitValue = baseIt.LimitValue;
+                if (string.IsNullOrEmpty(it.Desc)) it.Desc = baseIt.Desc;
+                if (it.Slot == "weapon" || it.Slot == "shield")
+                {
+                    // uma qualidade acima da base: mesma proporção de prev → base
+                    float k = 1.18f;
+                    if (prev != null && prev.AtkMax > 0 && baseIt.AtkMax > 0) k = Math.Clamp((float)baseIt.AtkMax / prev.AtkMax, 1.05f, 1.4f);
+                    if (baseIt.AtkMax > 0) { it.AtkMin = (int)Math.Round(baseIt.AtkMin * k); it.AtkMax = (int)Math.Round(baseIt.AtkMax * k); }
+                    if (baseIt.Defense > 0) it.Defense = (int)Math.Round(baseIt.Defense * k);
+                    if (baseIt.Block > 0) it.Block = baseIt.Block + 1;
+                    if (baseIt.Magic > 0) it.Magic = (int)Math.Round(baseIt.Magic * k);
+                    it.AttackRating = (int)Math.Round(baseIt.AttackRating * k);
+                    it.Speed = baseIt.Speed; it.Range = baseIt.Range;
+                    it.Effects = baseIt.Effects.Select(e =>
+                    {
+                        var c = (int[])e.Clone();
+                        if (c[0] == 13120 && c.Length >= 4) { c[2] = it.AtkMin; c[3] = it.AtkMax; }
+                        else if (c.Length >= 3 && c[2] > 0) c[2] = Math.Max(c[2] + 1, (int)Math.Round(c[2] * k));
+                        return c;
+                    }).ToList();
+                }
+                else if (it.Slot == "ring" || it.Slot == "amulet")
+                {
+                    it.Effects = baseIt.Effects.Select(e => (int[])e.Clone()).ToList();
+                    it.Resist = (int[])baseIt.Resist.Clone();
+                }
+                else
+                {
+                    float k = 1f + 0.06f * step;
+                    it.Defense = (int)Math.Round(Math.Max(baseIt.Defense, 1) * k);
+                    it.Absorb = baseIt.Absorb; it.Avoid = baseIt.Avoid; it.Block = baseIt.Block;
+                    it.Effects = baseIt.Effects.Select(e =>
+                    {
+                        var c = (int[])e.Clone();
+                        if (c.Length >= 3 && c[2] > 0) c[2] = (int)Math.Round(c[2] * k);
+                        return c;
+                    }).ToList();
+                }
+            }
+        }
+        }
 
         /// <summary>
         /// PROJETO: fortalecimentos de 2007 que vieram com duração 0 na tabela (Guard Form, Striking, Bless, Jihad, as canções

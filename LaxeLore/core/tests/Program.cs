@@ -32,6 +32,11 @@ static class Program
         if (args.Contains("--quests")) { int i = Array.IndexOf(args, "--quests"); return QuestAudit.Run(root, db, i + 1 < args.Length ? args[i + 1] : null); }
         Console.WriteLine("== dados");
         Check(db.Items.Count > 500, $"itens {db.Items.Count}");
+        var unnamed = db.Items.Values.Where(i => i.IsEquip && System.Text.RegularExpressions.Regex.IsMatch(i.Name, @"\d+-\d+$")).ToList();
+        Check(unnamed.Count == 0, $"nenhum item com nome técnico (\"Espada 5-4\"): {unnamed.Count}" + (unnamed.Count > 0 ? " ex.: " + string.Join(", ", unnamed.Take(5).Select(i => i.Id + " " + i.Name)) : ""));
+        if (args.Contains("--variantes"))
+            foreach (var id in new[] { "1111405", "1111305", "2111203", "2131102", "3122004", "3131010", "3130010", "1191403" })
+                if (db.Items.TryGetValue(id, out var vi)) Console.WriteLine($"   {id} {vi.Name} nv{vi.ReqLevel} R${vi.Price} atk {vi.AtkMin}-{vi.AtkMax} def {vi.Defense} ef {string.Join(";", vi.Effects.Select(e => string.Join(",", e)))}");
         Check(db.Classes.Count == 40 && db.CreatableClasses.Count == 8, $"classes {db.Classes.Count}, criáveis {db.CreatableClasses.Count}");
         Check(db.Skills.Count > 140, $"skills {db.Skills.Count}");
         Check(db.Npcs.Count >= 30, $"NPCs {db.Npcs.Count}");
