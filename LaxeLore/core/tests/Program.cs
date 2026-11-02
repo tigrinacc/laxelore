@@ -372,6 +372,21 @@ static class Program
             }
             var killed = gs.CmdGm("/matar 6");
             Check(killed.Count == 1 && killed[0].StartsWith("") && gs.Entities.Values.OfType<MonsterEntity>().Count(m => !m.Dead && m.Dist(gp) <= 6) == 0, "/matar 6: " + killed[0]);
+            {
+                long g0 = gp.C.Gold;
+                var piles = gs.Entities.Values.OfType<GroundItem>().Where(g => g.ItemId == GameDb.GoldId).ToList();
+                bool picked = false;
+                if (piles.Count > 0)
+                {
+                    var pile = piles[0]; int amt = pile.Count;
+                    gp.X = pile.X; gp.Z = pile.Z;
+                    gs.CmdInteract(pile.Id);
+                    for (int i = 0; i < 120 && gs.Entities.ContainsKey(pile.Id); i++) gs.Tick(1 / 30f);
+                    picked = gp.C.Gold == g0 + amt;
+                }
+                Check(piles.Count > 0 && picked && gs.Entities.Values.OfType<GroundItem>().All(g => g.ItemId != GameDb.GoldId || g.Count > 0),
+                      $"ouro cai no chão ({piles.Count} monte(s): {string.Join(", ", piles.Select(g => g.Count))}) e pegar soma no ouro ({g0} → {gp.C.Gold})");
+            }
             gs.CmdGm("/tp 300 300");
             var cell = gs.Grid.CellOf(gp.X, gp.Z);
             Check(Math.Abs(cell.x - 300) < 41 && Math.Abs(cell.y - 300) < 41, $"/tp 300 300 → {cell.x} {cell.y}");

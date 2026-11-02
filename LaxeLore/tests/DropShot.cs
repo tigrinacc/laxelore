@@ -35,6 +35,7 @@ namespace LaxeLore.Tests
                 var g = sim.DropItem(ids[i], p.X + off.X, p.Z + off.Y);
                 g.Y = w.Grid.HeightAt(g.X, g.Z);
             }
+            var gold = sim.DropItem("gold", p.X + fwd.X * 2f - side.X * 1.5f, p.Z + fwd.Y * 2f - side.Y * 1.5f, 137); gold.Y = w.Grid.HeightAt(gold.X, gold.Z);
             var pot = db.Items.Values.First(i => i.IsPotion && i.Icon != "");
             var gp = sim.DropItem(pot.Id, p.X + fwd.X * 5.5f, p.Z + fwd.Y * 5.5f); gp.Y = w.Grid.HeightAt(gp.X, gp.Z);
             w.Rig.Dist = 7; w.Rig.Pitch = Mathf.DegToRad(-22);
@@ -45,6 +46,7 @@ namespace LaxeLore.Tests
             var sp = cam.UnprojectPosition(new Vector3(leg.X, leg.Y + 0.45f, leg.Z));
             Root.GetViewport().WarpMouse(sp);
             Input.WarpMouse(sp);
+            w.ShowGroundNames = true;
             await Wait(0.8f);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Root.GetViewport().GetTexture().GetImage().SavePng("res://screenshots/drop_dia.png");

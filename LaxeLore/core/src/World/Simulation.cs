@@ -1083,15 +1083,36 @@ namespace LaxeLore.Core.World
             {
                 // online: a recompensa vai para o cliente de quem matou (e o grupo); os drops ficam no mapa do servidor
                 OnServerKill?.Invoke(p, m);
+                DropGold(m);
                 foreach (var id in Formulas.RollDrops(Db, m.Def, Rng))
                     DropItem(id, m.X + (float)(Rng.NextDouble() - 0.5), m.Z + (float)(Rng.NextDouble() - 0.5));
                 return;
             }
             var rw = Reward(m.Def.Level);
             if (p.ExpBonusT > 0) rw.exp = (int)(rw.exp * (1f + p.ExpBonusPct / 100f));
-            GiveReward(p, m, rw.exp, rw.gold, true);
+            GiveReward(p, m, rw.exp, 0, true);
+            DropGold(m);
             foreach (var id in Formulas.RollDrops(Db, m.Def, Rng))
                 DropItem(id, m.X + (float)(Rng.NextDouble() - 0.5), m.Z + (float)(Rng.NextDouble() - 0.5));
+        }
+
+        /// <summary>
+        /// PROJETO: o ouro cai no chão num montinho em vez de ir direto para o inventário. 80% dos monstros deixam ouro;
+        /// o valor varia de 60% a 190% do ouro da tabela pelo nível (média ~1,25×, então a média por abate fica igual à
+        /// de antes); elite 2×, chefe 12× (sempre). Espantalhos não deixam.
+        /// </summary>
+        void DropGold(MonsterEntity m)
+        {
+            if (m.Def.IsDummy) return;
+            bool boss = m.Def.IsBoss;
+            if (!boss && Rng.NextDouble() > 0.8) return;
+            int baseGold = Reward(m.Def.Level).gold;
+            double k = 0.6 + Rng.NextDouble() * 1.3;
+            if (m.Def.Elite) k *= 2;
+            if (boss) k *= 12;
+            int amount = Math.Max(1, (int)Math.Round(baseGold * k));
+            var g = DropItem(GameDb.GoldId, m.X + (float)(Rng.NextDouble() - 0.5) * 0.8f, m.Z + (float)(Rng.NextDouble() - 0.5) * 0.8f, amount);
+            g.Y = Grid.HeightAt(g.X, g.Z);
         }
 
         /// <summary>EXP e ouro de um monstro do nível (tabela do jogo).</summary>
@@ -1143,7 +1164,16 @@ namespace LaxeLore.Core.World
                 p.Target = null;
                 return;
             }
-            if (p.Target is GroundItem g && Entities.ContainsKey(g.Id))
+            if (p.Target is GroundItem gg && Entities.ContainsKey(gg.Id) && gg.ItemId == GameDb.GoldId)
+            {
+                p.C.Gold += gg.Count;
+                Emit(EvType.Message, p.Id, text: $"+{gg.Count} de ouro.");
+                Emit(EvType.ItemPicked, p.Id, gg.Id, item: gg.ItemId);
+                Remove(gg);
+                Emit(EvType.Inventory, p.Id);
+                Emit(EvType.Stats, p.Id);
+            }
+            else if (p.Target is GroundItem g && Entities.ContainsKey(g.Id))
             {
                 // pilha: pega o quanto couber; o resto fica no chão
                 int got = 0; string why = "";

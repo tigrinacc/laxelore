@@ -174,11 +174,13 @@ namespace LaxeLore
             still = new Node3D { Visible = false };
             AddChild(still);
             var tex = UiKit.ItemIcon(it);
-            if (tex != null) still.AddChild(new Sprite3D { Texture = tex, PixelSize = 0.0075f, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Position = new Vector3(0, 0.3f, 0), Shaded = false });
+            if (it?.Id == LaxeLore.Core.Data.GameDb.GoldId) { GoldPile(count); still.Visible = true; }
+            else if (tex != null) still.AddChild(new Sprite3D { Texture = tex, PixelSize = 0.0075f, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Position = new Vector3(0, 0.3f, 0), Shaded = false });
             else still.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.3f, 0.3f, 0.3f) }, Position = new Vector3(0, 0.2f, 0) });
             tint = tier > 0 ? UiKit.RarityColor(tier) : it != null && it.IsPotion ? new Color(0.85f, 1, 0.85f) : new Color(1, 0.92f, 0.55f);
             string name = it?.Name ?? "?";
-            if (count > 1) name = $"{name} ×{count}";
+            if (it?.Id == LaxeLore.Core.Data.GameDb.GoldId) name = $"{count} de ouro";
+            else if (count > 1) name = $"{name} ×{count}";
             if (tier > 0) name = $"{name}  [{LaxeLore.Core.Rules.Rarity.Names[tier]}]";
             label = new Label3D
             {
@@ -188,6 +190,28 @@ namespace LaxeLore
             };
             AddChild(label);
             if (tier > 0) Glow();
+        }
+
+        static StandardMaterial3D coinMat;
+        static CylinderMesh coinMesh;
+
+        /// <summary>Montinho de moedas: mais moedas quanto mais ouro (de 3 a 16), empilhadas meio tortas.</summary>
+        void GoldPile(int count)
+        {
+            coinMat ??= new StandardMaterial3D { AlbedoColor = new Color(1f, 0.78f, 0.25f), Metallic = 0.85f, Roughness = 0.3f, EmissionEnabled = true, Emission = new Color(0.35f, 0.24f, 0.05f) };
+            coinMesh ??= new CylinderMesh { TopRadius = 0.08f, BottomRadius = 0.08f, Height = 0.018f, RadialSegments = 12, Rings = 1, Material = coinMat };
+            int n = Mathf.Clamp(3 + (int)Mathf.Sqrt(count), 3, 16);
+            var rng = new RandomNumberGenerator { Seed = (ulong)(count * 7919 + 13) };
+            for (int i = 0; i < n; i++)
+            {
+                float r = 0.15f * Mathf.Sqrt(rng.Randf()), a = rng.Randf() * Mathf.Tau;
+                float h = 0.008f + 0.012f * (n - i) / n * rng.Randf() * 3f;
+                var coin = new MeshInstance3D { Mesh = coinMesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                coin.Position = new Vector3(Mathf.Cos(a) * r * (1 - i / (float)n * 0.6f), h + i * 0.006f, Mathf.Sin(a) * r * (1 - i / (float)n * 0.6f));
+                coin.Rotation = new Vector3(rng.RandfRange(-0.35f, 0.35f), rng.Randf() * Mathf.Tau, rng.RandfRange(-0.35f, 0.35f));
+                still.AddChild(coin);
+            }
+            still.AddChild(new OmniLight3D { LightColor = new Color(1f, 0.8f, 0.35f), LightEnergy = 0.35f, OmniRange = 1.2f, Position = new Vector3(0, 0.3f, 0), ShadowEnabled = false });
         }
 
         static readonly System.Collections.Generic.Dictionary<string, Texture2D> grad = new System.Collections.Generic.Dictionary<string, Texture2D>();

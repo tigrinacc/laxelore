@@ -170,7 +170,7 @@ namespace LaxeLore.Core.World
             if (Player == null) return;
             var m = NetEntity(monsterNetId) as MonsterEntity;
             if (own && Player.ExpBonusT > 0) exp = (int)(exp * (1f + Player.ExpBonusPct / 100f));
-            GiveReward(Player, m, exp, gold, own);
+            GiveReward(Player, m, exp, 0, own);   // o ouro agora cai no chão (DropGold no servidor)
         }
 
         /// <summary>O servidor confirmou que eu peguei o item do chão.</summary>
@@ -178,6 +178,15 @@ namespace LaxeLore.Core.World
         {
             var p = Player;
             if (p == null) return;
+            if (itemId == GameDb.GoldId)
+            {
+                p.C.Gold += Math.Max(1, count);
+                Emit(EvType.ItemPicked, p.Id, NetIdBase + groundNetId, item: itemId);
+                Emit(EvType.Message, p.Id, text: $"+{Math.Max(1, count)} de ouro.");
+                Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);
+                NetRemove(groundNetId);
+                return;
+            }
             int got = 0; string why = "";
             while (got < count && (why = p.C.Give(Db, itemId)) == "") got++;
             if (got < count) NetSend("drop", "item", itemId, "x", p.X, "z", p.Z, "n", count - got);   // sem espaço: o resto volta para o chão

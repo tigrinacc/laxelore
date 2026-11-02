@@ -273,6 +273,8 @@ namespace LaxeLore.Core.Data
             if (fs.Exists("data/quests.json") && J.Obj(Json.Parse(fs.ReadText("data/quests.json")), "quests") is Dictionary<string, object> qs)
                 foreach (var kv in qs) { var q = QuestDef.From(kv.Value); db.Quests[q.Id] = q; }
             db.LoadCraft(fs);
+            // PROJETO: ouro no chão (monte de moedas). Não é item de inventário: pegar soma no ouro do personagem.
+            db.Items[GoldId] = new ItemDef { Id = GoldId, Name = "Ouro", Kind = "gold", Slot = "", Model = "", Bone = "", Icon = "", Ground = "", PartCode = "" };
             if (fs.Exists("data/balance.json")) db.LoadBalance(Json.Parse(fs.ReadText("data/balance.json")));
             if (fs.Exists("data/speech.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/speech.json")))
@@ -345,6 +347,8 @@ namespace LaxeLore.Core.Data
 
         /// <summary>Nomes dos códigos de atributo (StateEffect do cliente 2008), para os tooltips.</summary>
         public Dictionary<int, string> StatNames = new Dictionary<int, string>();
+        /// <summary>Id do monte de ouro no chão (PROJETO).</summary>
+        public const string GoldId = "gold";
         /// <summary>Textos dos efeitos de skill de 2008 ({v}, {v1}, {v2}, {d}).</summary>
         public Dictionary<int, string> StateTexts = new Dictionary<int, string>();
         /// <summary>Livro de skill (item) -> (skill, nível que ensina).</summary>

@@ -27,6 +27,8 @@ namespace LaxeLore
         DirectionalLight3D sun;
         public Weather Weather;
         ulong tabDown;
+        /// <summary>Testes: mostra os nomes do chão como se Tab estivesse segurado.</summary>
+        public bool ShowGroundNames;
         WorldEnvironment env;
         readonly Dictionary<int, Node3D> views = new Dictionary<int, Node3D>();
         CharacterView playerView;
@@ -341,7 +343,7 @@ namespace LaxeLore
             Sim.Tick(dt);
             DrainEvents();
             CullMonsters(dt);
-            ItemView.ShowAll = tabDown > 0 && Time.GetTicksMsec() - tabDown >= 150 && Input.IsKeyPressed(Key.Tab);
+            ItemView.ShowAll = ShowGroundNames || (tabDown > 0 && Time.GetTicksMsec() - tabDown >= 150 && Input.IsKeyPressed(Key.Tab));
             lightT += dt;
             if (lightT > 0.5f) { lightT = 0; UpdateDayLight(); }
             SoundSteps(dt);
