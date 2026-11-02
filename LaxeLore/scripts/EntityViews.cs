@@ -103,31 +103,173 @@ namespace LaxeLore
     /// Item no chão: a animação original de drop (o item caindo e quicando) toca uma vez; depois fica
     /// o ícone do item em pé sobre o chão (lido de longe, como no original), com o nome em cima.
     /// </summary>
+    /// <summary>
+    /// Item no chão. PROJETO: o nome fica meio apagado e acende por inteiro com o mouse em cima; respeita a
+    /// profundidade (personagens e construções na frente cobrem o nome). Peças raras para cima ganham um brilho
+    /// próprio da raridade: anel no chão (raro), anel e facho curto (épico), facho alto dourado e faíscas (lendário).
+    /// </summary>
     public partial class ItemView : Node3D
     {
         Node3D still;
-        float t;
+        Label3D label;
+        float t, alpha = 0.55f;
+        int tier;
+        MeshInstance3D ring, beam;
+        Color tint = new Color(1, 0.92f, 0.55f);
+        const float BaseY = 0.62f;
+        float lift, liftGoal;
+        static readonly System.Collections.Generic.List<ItemView> all = new System.Collections.Generic.List<ItemView>();
+        static ulong laidOut;
 
-        public void Setup(ItemDef it)
+        public override void _EnterTree() => all.Add(this);
+        public override void _ExitTree() => all.Remove(this);
+
+        /// <summary>
+        /// Os nomes não se encavalam: do mais perto da câmera para o mais longe, cada nome que bateria num já
+        /// posto na tela sobe até ficar livre (uma vez por quadro, para todos os itens).
+        /// </summary>
+        static void Layout(Camera3D cam, Viewport vp)
         {
+            var vs = vp.GetVisibleRect().Size;
+            float tanH = Mathf.Tan(Mathf.DegToRad(cam.Fov * 0.5f));
+            var placed = new System.Collections.Generic.List<Rect2>();
+            var list = new System.Collections.Generic.List<(ItemView v, float d)>();
+            foreach (var v in all) if (v.label != null && v.IsInsideTree()) list.Add((v, cam.GlobalPosition.DistanceTo(v.GlobalPosition)));
+            list.Sort((a, b) => a.d.CompareTo(b.d));
+            foreach (var (v, d) in list)
+            {
+                var anchor = v.GlobalPosition + Vector3.Up * BaseY;
+                if (cam.IsPositionBehind(anchor) || d > 40) { v.liftGoal = 0; continue; }
+                var sp = cam.UnprojectPosition(anchor);
+                float w = v.label.Text.Length * 7.2f + 10, h = 17;
+                var r = new Rect2(sp.X - w / 2, sp.Y - h / 2, w, h);
+                float up = 0;
+                for (int guard = 0; guard < 8; guard++)
+                {
+                    bool hit = false;
+                    foreach (var q in placed) if (q.Intersects(r)) { float dy = r.End.Y - q.Position.Y + 1; r.Position -= new Vector2(0, dy); up += dy; hit = true; break; }
+                    if (!hit) break;
+                }
+                placed.Add(r);
+                float worldPerPx = d * 2 * tanH / Mathf.Max(1, vs.Y);
+                v.liftGoal = up * worldPerPx;
+            }
+        }
+
+        public void Setup(ItemDef it, string id = null)
+        {
+            tier = LaxeLore.Core.Rules.Rarity.Of(id ?? it?.Id).tier;
             if (it != null && it.Ground != "") Fx.Spawn(this, it.Ground, Vector3.Zero, null, 1f, false);
             still = new Node3D { Visible = false };
             AddChild(still);
             var tex = UiKit.ItemIcon(it);
             if (tex != null) still.AddChild(new Sprite3D { Texture = tex, PixelSize = 0.0075f, Billboard = BaseMaterial3D.BillboardModeEnum.FixedY, Position = new Vector3(0, 0.3f, 0), Shaded = false });
             else still.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.3f, 0.3f, 0.3f) }, Position = new Vector3(0, 0.2f, 0) });
-            AddChild(new Label3D
+            tint = tier > 0 ? UiKit.RarityColor(tier) : it != null && it.IsPotion ? new Color(0.85f, 1, 0.85f) : new Color(1, 0.92f, 0.55f);
+            string name = it?.Name ?? "?";
+            if (tier > 0) name = $"{name}  [{LaxeLore.Core.Rules.Rarity.Names[tier]}]";
+            label = new Label3D
             {
-                Text = it?.Name ?? "?", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 28,
-                PixelSize = 0.006f, OutlineSize = 6, Position = new Vector3(0, 0.75f, 0), NoDepthTest = true,
-                Modulate = it != null && it.IsPotion ? new Color(0.85f, 1, 0.85f) : new Color(1, 0.92f, 0.55f),
-            });
+                Text = name, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, FontSize = 30, Font = RichTip.TitleFont,
+                PixelSize = 0.00052f, FixedSize = true, OutlineSize = 8, Position = new Vector3(0, BaseY, 0), NoDepthTest = false,
+                Modulate = new Color(tint, alpha), OutlineModulate = new Color(0, 0, 0, alpha * 0.9f), RenderPriority = 2, OutlineRenderPriority = 1,
+            };
+            AddChild(label);
+            if (tier > 0) Glow();
+        }
+
+        static readonly System.Collections.Generic.Dictionary<string, Texture2D> grad = new System.Collections.Generic.Dictionary<string, Texture2D>();
+        static Texture2D Radial()
+        {
+            if (grad.TryGetValue("r", out var t)) return t;
+            var g = new Gradient(); g.SetColor(0, new Color(1, 1, 1, 1)); g.SetColor(1, new Color(1, 1, 1, 0)); g.AddPoint(0.45f, new Color(1, 1, 1, 0.55f));
+            return grad["r"] = new GradientTexture2D { Gradient = g, Fill = GradientTexture2D.FillEnum.Radial, FillFrom = new Vector2(0.5f, 0.5f), FillTo = new Vector2(0.5f, 0f), Width = 64, Height = 64 };
+        }
+        static Texture2D Vertical()
+        {
+            if (grad.TryGetValue("v", out var t)) return t;
+            var g = new Gradient(); g.SetColor(0, new Color(1, 1, 1, 0)); g.SetColor(1, new Color(1, 1, 1, 0.9f)); g.AddPoint(0.75f, new Color(1, 1, 1, 0.5f));
+            return grad["v"] = new GradientTexture2D { Gradient = g, FillFrom = new Vector2(0, 0), FillTo = new Vector2(0, 1), Width = 4, Height = 64 };
+        }
+
+        void Glow()
+        {
+            var add = new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Add, CullMode = BaseMaterial3D.CullModeEnum.Disabled, AlbedoTexture = Radial(),
+                AlbedoColor = new Color(tint, 0.9f), DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
+            };
+            float r = tier == 1 ? 0.55f : tier == 2 ? 0.7f : 0.9f;
+            ring = new MeshInstance3D { Mesh = new PlaneMesh { Size = new Vector2(r * 2, r * 2) }, Position = new Vector3(0, 0.04f, 0), MaterialOverride = add, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            AddChild(ring);
+            if (tier >= 2)
+            {
+                float h = tier == 2 ? 1.1f : 2.6f;
+                var bm = new StandardMaterial3D
+                {
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                    BlendMode = BaseMaterial3D.BlendModeEnum.Add, CullMode = BaseMaterial3D.CullModeEnum.Disabled, AlbedoTexture = Vertical(),
+                    AlbedoColor = new Color(tint, tier == 2 ? 0.45f : 0.6f), DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
+                };
+                beam = new MeshInstance3D
+                {
+                    Mesh = new CylinderMesh { TopRadius = tier == 2 ? 0.12f : 0.2f, BottomRadius = tier == 2 ? 0.2f : 0.26f, Height = h, RadialSegments = 16, Rings = 1, CapTop = false, CapBottom = false },
+                    Position = new Vector3(0, h * 0.5f, 0), MaterialOverride = bm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                };
+                AddChild(beam);
+            }
+            AddChild(new OmniLight3D { LightColor = tint, LightEnergy = tier == 3 ? 1.2f : 0.6f, OmniRange = tier == 3 ? 3.5f : 2.2f, Position = new Vector3(0, 0.5f, 0), ShadowEnabled = false });
+            if (tier == 3)
+            {
+                var sp = new GpuParticles3D
+                {
+                    Amount = 18, Lifetime = 1.6f, Position = new Vector3(0, 0.2f, 0), LocalCoords = true,
+                    ProcessMaterial = new ParticleProcessMaterial
+                    {
+                        EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring, EmissionRingRadius = 0.45f, EmissionRingInnerRadius = 0.2f, EmissionRingHeight = 0.05f,
+                        EmissionRingAxis = Vector3.Up, Direction = Vector3.Up, Spread = 12, InitialVelocityMin = 0.6f, InitialVelocityMax = 1.2f, Gravity = Vector3.Zero,
+                        ScaleMin = 0.5f, ScaleMax = 1f,
+                    },
+                    DrawPass1 = new QuadMesh
+                    {
+                        Size = new Vector2(0.07f, 0.07f),
+                        Material = new StandardMaterial3D
+                        {
+                            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha, BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+                            BillboardMode = BaseMaterial3D.BillboardModeEnum.Enabled, AlbedoTexture = Radial(), AlbedoColor = new Color(1f, 0.85f, 0.4f, 1f),
+                        },
+                    },
+                };
+                AddChild(sp);
+            }
         }
 
         public override void _Process(double delta)
         {
-            t += (float)delta;
+            float dt = (float)delta;
+            t += dt;
             if (!still.Visible && t > 0.55f) still.Visible = true;   // aparece quando a queda termina
+            // nome: meio apagado; aceso com o mouse perto (na tela)
+            var cam = GetViewport()?.GetCamera3D();
+            if (cam != null && laidOut != Engine.GetProcessFrames()) { laidOut = Engine.GetProcessFrames(); Layout(cam, GetViewport()); }
+            lift = Mathf.Lerp(lift, liftGoal, Mathf.Min(1, dt * 10));
+            if (label != null) label.Position = new Vector3(0, BaseY + lift, 0);
+            bool hover = false;
+            if (cam != null && label != null)
+            {
+                var p = GlobalPosition + Vector3.Up * 0.3f;
+                var lp = GlobalPosition + Vector3.Up * (BaseY + lift);
+                var m = GetViewport().GetMousePosition();
+                if (!cam.IsPositionBehind(p))
+                    hover = cam.UnprojectPosition(p).DistanceTo(m) < 34f
+                         || (Mathf.Abs(cam.UnprojectPosition(lp).Y - m.Y) < 10 && Mathf.Abs(cam.UnprojectPosition(lp).X - m.X) < label.Text.Length * 3.6f + 6);
+            }
+            float want = hover ? 1f : 0.5f;
+            alpha = Mathf.MoveToward(alpha, want, dt * 4f);
+            if (label != null) { label.Modulate = new Color(tint, alpha); label.OutlineModulate = new Color(0, 0, 0, alpha * 0.9f); }
+            if (ring != null) { float k = 0.75f + 0.25f * Mathf.Sin(t * 2.4f); ring.Scale = new Vector3(k, 1, k); }
+            if (beam != null && beam.MaterialOverride is StandardMaterial3D bm) bm.AlbedoColor = new Color(tint, (tier == 2 ? 0.35f : 0.5f) + 0.15f * Mathf.Sin(t * 1.7f));
         }
     }
     /// <summary>Ponto de coleta (planta ou lenha, Object/Collect do cliente 2008) com o nome por perto.</summary>

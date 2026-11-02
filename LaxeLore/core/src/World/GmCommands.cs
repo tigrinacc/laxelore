@@ -29,7 +29,7 @@ namespace LaxeLore.Core.World
             ("/ouro", "<n>", "ganha ouro"),
             ("/pontos", "<n>", "ganha pontos de atributo"),
             ("/itens", "<texto>", "procura itens pelo nome (mostra o id)"),
-            ("/item", "<id ou nome> [qtd]", "ganha o item"),
+            ("/item", "<id ou nome> [qtd] [raro|epico|lendario]", "ganha o item (com raridade, se for equipamento)"),
             ("/skill", "<id ou nome> [nível]", "aprende a skill (padrão: nível máximo)"),
             ("/skills", "", "aprende todas as skills da sua classe no nível máximo"),
             ("/classe", "[id ou nome]", "muda de classe (sem argumento: lista as classes)"),
@@ -187,14 +187,27 @@ namespace LaxeLore.Core.World
 
                 case "/item":
                 {
-                    if (a.Length == 0) { o.Add("Use: /item <id ou nome> [qtd]"); break; }
+                    if (a.Length == 0) { o.Add("Use: /item <id ou nome> [qtd] [raro|epico|lendario]"); break; }
+                    // raridade (PROJETO): última palavra raro/épico/lendário (lendário de arma: efeito sorteado)
+                    int rtier = 0;
+                    if (a.Length > 1)
+                    {
+                        string lw = Norm(a[a.Length - 1]);
+                        rtier = lw == "raro" ? 1 : lw == "epico" ? 2 : lw == "lendario" ? 3 : 0;
+                        if (rtier > 0) { a = a.Take(a.Length - 1).ToArray(); rest = string.Join(" ", a); }
+                    }
                     int qty = a.Length > 1 && int.TryParse(a[a.Length - 1], out int qn) ? Math.Max(1, Math.Min(60, qn)) : 1;
                     string q = a.Length > 1 && int.TryParse(a[a.Length - 1], out _) && Db.Item(rest) == null ? string.Join(" ", a.Take(a.Length - 1)) : rest;
                     var it = Db.Item(q) ?? Db.Items.Values.Where(i => Norm(i.Name) == Norm(q)).FirstOrDefault()
                              ?? Db.Items.Values.Where(i => Norm(i.Name).Contains(Norm(q))).OrderBy(i => i.Name.Length).FirstOrDefault();
                     if (it == null) { o.Add($"Item \"{q}\" não encontrado (use /itens)."); break; }
                     int got = 0;
-                    for (int k = 0; k < qty; k++) if (c.Give(Db, it.Id) == "") got++;
+                    for (int k = 0; k < qty; k++)
+                    {
+                        string gid = it.Id;
+                        if (rtier > 0 && Rarity.CanHave(it)) gid = Rarity.With(gid, rtier, rtier == 3 && it.Slot == "weapon" ? Rng.Next(Rarity.Effects.Length) : -1);
+                        if (c.Give(Db, gid) == "") got++;
+                    }
                     Emit(EvType.Inventory, p.Id);
                     o.Add(got > 0 ? $"Recebeu {got}× {it.Name} ({it.Id})." : "Inventário cheio.");
                     break;

@@ -456,7 +456,7 @@ namespace LaxeLore
                     var iv = new ItemView();
                     AddChild(iv);
                     iv.GlobalPosition = new Vector3(e.X, e.Y, e.Z);
-                    iv.Setup(Db.Item(g.ItemId));
+                    iv.Setup(Db.Item(g.ItemId), g.ItemId);
                     v = iv;
                     break;
                 }
@@ -865,6 +865,7 @@ namespace LaxeLore
                     case Key.Tab: TargetNext(); break;
                     case Key.Space: { var why = Sim.CmdJump(); if (why != "") Hud.Log(why); } break;
                     case Key.F: ActOnNearest(); break;
+                    case Key.Y: Sim.CmdSwapWeapons(); break;
                     default:
                         if (k.Keycode >= Key.Key1 && k.Keycode <= Key.Key9) UseHotbar((int)(k.Keycode - Key.Key1));
                         else if (k.Keycode == Key.Key0) UseHotbar(9);

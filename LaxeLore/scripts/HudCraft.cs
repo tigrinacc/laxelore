@@ -239,7 +239,7 @@ namespace LaxeLore
             var it = Db.Item(r.Result);
             var head = new HBoxContainer();
             head.AddThemeConstantOverride("separation", 6);
-            var icon = new TextureRect { Texture = UiKit.ItemIcon(it), CustomMinimumSize = new Vector2(32, 32), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TooltipText = it != null ? UiKit.ItemTooltip(it) : "" };
+            var icon = new TextureRect { Texture = UiKit.ItemIcon(it), CustomMinimumSize = new Vector2(32, 32), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TooltipText = it != null ? RichTip.Plain(UiKit.ItemTooltip(it)) : "" };
             head.AddChild(icon);
             var hl = new Label { Text = it?.Name ?? r.Name, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(140, 0), VerticalAlignment = VerticalAlignment.Center };
             UiKit.Style(hl, 13, UiKit.Gold);
@@ -254,7 +254,7 @@ namespace LaxeLore
                 var ml = new HBoxContainer();
                 ml.AddThemeConstantOverride("separation", 4);
                 var mi = Db.Item(item);
-                ml.AddChild(new TextureRect { Texture = UiKit.ItemIcon(mi), CustomMinimumSize = new Vector2(20, 20), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TooltipText = mi != null ? UiKit.ItemTooltip(mi) : "" });
+                ml.AddChild(new TextureRect { Texture = UiKit.ItemIcon(mi), CustomMinimumSize = new Vector2(20, 20), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TooltipText = mi != null ? RichTip.Plain(UiKit.ItemTooltip(mi)) : "" });
                 var t = new Label { Text = $"{mi?.Name ?? item}  {have}/{count}", VerticalAlignment = VerticalAlignment.Center };
                 UiKit.Style(t, 12, have >= count ? new Color(0.55f, 0.95f, 0.55f) : new Color(1f, 0.55f, 0.45f));
                 ml.AddChild(t);

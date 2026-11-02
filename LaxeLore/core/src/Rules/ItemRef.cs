@@ -6,13 +6,14 @@ namespace LaxeLore.Core.Rules
     /// <summary>
     /// Id de um item no inventário/equipamento com o estado da própria peça:
     /// "1111003" (novo), "1111003+5.1" (refinado +5 em ataque físico), "1111003~12" (durabilidade 12),
-    /// "1111003+5.1~12" (os dois). <see cref="GameDb.Item"/> ignora os sufixos.
+    /// "1111003+5.1~12" (os dois). PROJETO: "*n.e" antes do "~" é a raridade (<see cref="Rarity"/>). <see cref="GameDb.Item"/> ignora os sufixos.
     /// </summary>
     public static class ItemRef
     {
         public static (string baseId, int level, int type, int dur) Parse(string id)
         {
             if (string.IsNullOrEmpty(id)) return (id, 0, 0, -1);
+            id = Rarity.Split(id).rest;   // raridade (PROJETO) não entra aqui: Rarity.Of
             int dur = -1;
             int t = id.IndexOf('~');
             if (t >= 0)
@@ -54,7 +55,8 @@ namespace LaxeLore.Core.Rules
         {
             var (b, lv, ty, _) = Parse(id);
             var (_, max) = Durability(db, id);
-            return Build(b, lv, ty, max == 0 || cur >= max ? -1 : Math.Max(0, cur));
+            var (rt, rf) = Rarity.Of(id);
+            return Rarity.With(Build(b, lv, ty, max == 0 || cur >= max ? -1 : Math.Max(0, cur)), rt, rf);
         }
     }
 }

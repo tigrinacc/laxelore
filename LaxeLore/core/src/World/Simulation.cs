@@ -382,6 +382,20 @@ namespace LaxeLore.Core.World
             return "";
         }
 
+        /// <summary>PROJETO: tecla Y troca entre os dois conjuntos de arma e escudo (só fora de ação).</summary>
+        public string CmdSwapWeapons()
+        {
+            var p = Player;
+            if (p == null || p.Dead) return "";
+            if (p.Action == "attack" || p.Action == "skill") return "";
+            var why = p.C.SwapWeapons(Db);
+            if (why != "") { Emit(EvType.Message, p.Id, text: why); return why; }
+            p.C.Equip.TryGetValue("weapon", out var w);
+            Emit(EvType.Message, p.Id, text: $"Conjunto de armas {p.C.ActiveSet}: {Db.Item(w)?.Name ?? "mãos livres"}.");
+            AfterEquip(p);
+            return "";
+        }
+
         public void CmdQuickPotion(string kind)
         {
             var p = Player;

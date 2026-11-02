@@ -28,6 +28,10 @@ namespace LaxeLore.Core.Model
         public int Points;
         public int[] Attrs = { 10, 10, 10, 10, 10 };
         public Dictionary<string, string> Equip = new Dictionary<string, string>();
+        /// <summary>PROJETO (troca de armas, tecla Y): o outro conjunto de arma e escudo, guardado fora das mãos, e qual está em uso (1 ou 2).</summary>
+        public Dictionary<string, string> OtherSet = new Dictionary<string, string>();
+        public int ActiveSet = 1;
+        public static readonly string[] SetSlots = { "weapon", "shield" };
         public List<string> Inventory = new List<string>();
         public Dictionary<int, int> Skills = new Dictionary<int, int>();   // skill id -> nível aprendido
         public string[] Hotbar = new string[HotbarSize];                            // "skill:111" | "item:71111"
@@ -96,7 +100,7 @@ namespace LaxeLore.Core.Model
         {
             var states = PassiveStates(db);
             if (buffStates != null) states.AddRange(buffStates);
-            foreach (var id in Equip.Values) if (!ItemRef.Broken(db, id)) states.AddRange(Intensify.Bonus(db, id));
+            foreach (var id in Equip.Values) if (!ItemRef.Broken(db, id)) { states.AddRange(Intensify.Bonus(db, id)); states.AddRange(Rarity.Bonus(db, id)); }
             states.AddRange(Intensify.SetBonus(db, Equip.Values));
             return Formulas.Make(db, Attrs, Level, Equip, false, dmgBonusPct, defBonusPct, MasteryBonus(db), states);
         }
@@ -422,13 +426,35 @@ namespace LaxeLore.Core.Model
             return price * f + (price - price * f) * 0.25f;
         }
 
-        public int SellPrice(GameDb db, string itemId) => (int)(PureSellPrice(db, itemId) / 5f);
+        public int SellPrice(GameDb db, string itemId) => (int)(PureSellPrice(db, itemId) / 5f * Rarity.PriceMult(itemId));
 
         public string Sell(GameDb db, int index)
         {
             if (index < 0 || index >= Inventory.Count) return "";
             Gold += SellPrice(db, Inventory[index]);
             Inventory.RemoveAt(index);
+            return "";
+        }
+
+        /// <summary>
+        /// Troca o conjunto de armas (arma e escudo) pelo outro. O que sai das mãos fica guardado no conjunto
+        /// de fora; se o outro conjunto tiver uma peça que o personagem não pode usar, ela continua guardada.
+        /// </summary>
+        public string SwapWeapons(GameDb db)
+        {
+            var cur = new Dictionary<string, string>();
+            foreach (var sl in SetSlots) if (Equip.TryGetValue(sl, out var id)) cur[sl] = id;
+            var next = new Dictionary<string, string>(OtherSet);
+            foreach (var kv in next)
+            {
+                var it = db.Item(kv.Value);
+                string why = it == null ? "item desconhecido" : Formulas.CanEquip(it, Level, Attrs, Class(db)?.BaseClass ?? 0);
+                if (why != "") return $"{it?.Name ?? kv.Value}: {why}";
+            }
+            foreach (var sl in SetSlots) Equip.Remove(sl);
+            foreach (var kv in next) Equip[kv.Key] = kv.Value;
+            OtherSet = cur;
+            ActiveSet = ActiveSet == 1 ? 2 : 1;
             return "";
         }
 
@@ -441,6 +467,7 @@ namespace LaxeLore.Core.Model
                 ["level"] = Level, ["exp"] = Exp, ["gold"] = Gold, ["points"] = Points,
                 ["attrs"] = Attrs.Select(x => (object)x).ToList(),
                 ["equip"] = Equip.ToDictionary(k => k.Key, v => (object)v.Value),
+                ["other_set"] = OtherSet.ToDictionary(k => k.Key, v => (object)v.Value), ["active_set"] = ActiveSet,
                 ["inventory"] = Inventory.Select(x => (object)x).ToList(),
                 ["skills"] = Skills.ToDictionary(k => k.Key.ToString(), v => (object)v.Value),
                 ["hotbar"] = Hotbar.Select(x => (object)(x ?? "")).ToList(),
@@ -469,6 +496,9 @@ namespace LaxeLore.Core.Model
             };
             var eq = J.Obj(o, "equip");
             if (eq != null) foreach (var kv in eq) c.Equip[kv.Key] = (string)kv.Value;
+            var os = J.Obj(o, "other_set");
+            if (os != null) foreach (var kv in os) if (kv.Value is string sv && sv != "") c.OtherSet[kv.Key] = sv;
+            c.ActiveSet = J.Int(o, "active_set", 1) == 2 ? 2 : 1;
             var sk = J.Obj(o, "skills");
             if (sk != null) foreach (var kv in sk) c.Skills[int.Parse(kv.Key)] = (int)(double)kv.Value;
             var qs = J.Obj(o, "quests");

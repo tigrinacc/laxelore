@@ -259,12 +259,12 @@ namespace LaxeLore
                 if (ui.N<UiSlot>($"INTER_TRADE_MY_SLOT_{i:000}") is UiSlot s)
                 {
                     var it = i < t.Mine.Count ? Db.Item(t.Mine[i]) : null;
-                    s.Icon = UiKit.ItemIcon(it); s.TooltipText = it != null ? UiKit.ItemTooltip(it) + "\n\n(botão direito: tirar)" : "Arraste itens do inventário"; s.QueueRedraw();
+                    s.Icon = UiKit.ItemIcon(it); s.TooltipText = it != null ? UiKit.ItemTooltip(it, t.Mine[i]) + UiKit.Hint("(botão direito: tirar)") : "Arraste itens do inventário"; s.QueueRedraw();
                 }
                 if (ui.N<UiSlot>($"INTER_TRADE_USER_SLOT_{i:000}") is UiSlot u)
                 {
                     var it = i < t.Theirs.Count ? Db.Item(t.Theirs[i]) : null;
-                    u.Icon = UiKit.ItemIcon(it); u.TooltipText = it != null ? UiKit.ItemTooltip(it) : ""; u.QueueRedraw();
+                    u.Icon = UiKit.ItemIcon(it); u.TooltipText = it != null ? UiKit.ItemTooltip(it, t.Theirs[i]) : ""; u.QueueRedraw();
                 }
             }
         }

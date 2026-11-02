@@ -638,7 +638,7 @@ namespace LaxeLore.Core.Data
         {
             if (id == null) return null;
             if (Items.TryGetValue(id, out var it)) return it;
-            int p = id.IndexOfAny(new[] { '+', '~' });
+            int p = id.IndexOfAny(new[] { '+', '~', '*' });
             return p > 0 && Items.TryGetValue(id.Substring(0, p), out it) ? it : null;
         }
 

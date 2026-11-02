@@ -120,8 +120,8 @@ namespace LaxeLore
                 {
                     us.Icon = UiKit.SkillIcon(s);
                     us.Dim = lv <= 0 && !s.IsGauge;
-                    string state = lv > 0 ? "" : s.IsGauge ? "" : mine.Contains(s.Id) ? "\n\nAinda não aprendida (livro ou mestre de skills)." : "\n\nLibera num estágio mais alto da classe.";
-                    us.TooltipText = UiKit.SkillTooltip(s, Mathf.Max(1, lv)) + state + (lv > 0 && !s.IsPassive ? "\n\nArraste para a barra de atalhos." : "");
+                    string state = lv > 0 ? "" : s.IsGauge ? "" : UiKit.Hint(mine.Contains(s.Id) ? "Ainda não aprendida (livro ou mestre de skills)." : "Libera num estágio mais alto da classe.");
+                    us.TooltipText = UiKit.SkillTooltip(s, Mathf.Max(1, lv)) + state + (lv > 0 && !s.IsPassive ? UiKit.Hint("Arraste para a barra de atalhos.") : "");
                     int sid = s.Id;
                     us.DragPayload = () => (C.Skills.TryGetValue(sid, out int l2) && l2 > 0 || Db.Skills[sid].IsGauge) && !Db.Skills[sid].IsPassive ? "skill:" + sid : null;
                     us.QueueRedraw();

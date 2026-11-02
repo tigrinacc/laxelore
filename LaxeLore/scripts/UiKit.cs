@@ -194,7 +194,7 @@ namespace LaxeLore
         {
             b.Icon = ItemIcon(it);
             b.Text = it != null && b.Icon == null ? it.Name.Substring(0, Math.Min(4, it.Name.Length)) : "";
-            b.TooltipText = it != null ? ItemTooltip(it) + extra : "";
+            b.TooltipText = it != null ? RichTip.Plain(ItemTooltip(it)) + extra : "";
             b.Modulate = Colors.White;
         }
 
@@ -210,84 +210,133 @@ namespace LaxeLore
             ["skillbook"] = "livro de skill", ["material"] = "material", ["quest"] = "item de missão", ["misc"] = "outro",
         };
 
+        const string CStat = "efe6d4", CDim = "a39882", CDesc = "c9bb9c", CRefine = "7fe0ff", CSet = "8fe388", CReqOk = "ffd75e", CReqBad = "ff5a4a", CMagic = "b7a6ff";
+
+        /// <summary>Cor do título pela raridade (PROJETO; comum = dourado claro).</summary>
+        public static Color RarityColor(int tier)
+        {
+            if (tier <= 0) return new Color(1f, 0.86f, 0.55f);
+            var c = Rarity.Colors[tier];
+            return new Color(c[0], c[1], c[2]);
+        }
+
         /// <summary>
-        /// Tooltip no estilo do original. Itens de 2008 trazem a lista de efeitos (ITEM_N: código StateEffect,
-        /// base ou %, valor mínimo e máximo); os nomes vêm de data/stat_names.json. Itens antigos usam os campos fixos.
+        /// Dica estilizada do item (<see cref="RichTip"/>). Com <paramref name="id"/> (o id da peça, com refino, raridade e
+        /// durabilidade) mostra também esses estados. Atributos exigidos ficam numa parte à parte: amarelo se você tem,
+        /// vermelho se não. Itens de 2008 trazem a lista de efeitos (StateEffect); os antigos usam os campos fixos.
         /// </summary>
-        public static string ItemTooltip(ItemDef it)
+        public static string ItemTooltip(ItemDef it, string id = null, string tag = null)
         {
             var db = Game.I?.Db;
-            var t = $"{it.Name}\n[{(KindPt.TryGetValue(it.Kind, out var k) ? k : it.Kind)}]";
-            if (it.Desc != "") t += "\n" + it.Desc;
+            id ??= it.Id;
+            var (tier, _) = Rarity.Of(id);
+            var (_, rlv, _) = Intensify.Parse(id);
+            string kind = KindPt.TryGetValue(it.Kind, out var k) ? k : it.Kind;
+            string sub = (tag != null ? tag + " · " : "") + (tier > 0 ? Rarity.Names[tier] + " · " : "") + kind;
+            string title = it.Name + (rlv > 0 ? $" +{rlv}" : "");
+            var b = new System.Text.StringBuilder();
+            void L(string hex, string text) { if (b.Length > 0 && b[b.Length - 1] != '\n' && b[b.Length - 1] != RichTip.Line[0]) b.Append('\n'); b.Append(RichTip.C(hex, text)); }
+            void Sec() => b.Append(RichTip.Line);
+            if (it.Desc != "") { b.Append("[i]").Append(RichTip.C(CDesc, RichTip.Wrap(it.Desc))).Append("[/i]"); Sec(); }
+            // status da peça
             if (it.Effects.Count > 0 && db != null)
             {
-                if (it.AtkMax > 0) t += $"\nVel. ataque: {it.Speed / 100f:0.0}   Alcance: {it.Range}";
+                if (it.AtkMax > 0) L(CStat, $"Vel. ataque: {it.Speed / 100f:0.0}   Alcance: {it.Range}");
                 foreach (var e in it.Effects)
                 {
                     if (e.Length < 3) continue;
                     if (e[0] == 13200)
                     {
                         if (db.BookSkill.TryGetValue(it.Id, out var bk) && db.Skills.TryGetValue(bk.skill, out var bs))
-                            t += $"\nEnsina: {bs.Name} nível {bk.level}\nRequer nível {bs.At(bk.level).ReqLevel}" + (bk.level > 1 ? $" e o nível {bk.level - 1} da skill" : "")
-                               + "\n(botão direito: ler)";
+                        {
+                            L(CMagic, $"Ensina: {bs.Name} nível {bk.level}");
+                            var who0 = Game.I?.Current as LaxeLore.Core.Model.Character;
+                            int need = bs.At(bk.level).ReqLevel;
+                            L(who0 == null || who0.Level >= need ? CReqOk : CReqBad, $"Requer nível {need}" + (bk.level > 1 ? $" e o nível {bk.level - 1} da skill" : ""));
+                            L(CDim, "(botão direito: ler)");
+                        }
                         continue;
                     }
                     string name = db.StatNames.TryGetValue(e[0], out var n) ? n : $"Efeito {e[0]}";
                     bool pct = e.Length > 1 && e[1] == 1;
                     int v1 = e[2], v2 = e.Length > 3 ? e[3] : 0;
-                    if (e[0] == 11100) { t += $"\nTeleporte: {(db.Maps.TryGetValue(v1, out var md) ? md.Name : v1.ToString())}"; continue; }
+                    if (e[0] == 11100) { L(CStat, $"Teleporte: {(db.Maps.TryGetValue(v1, out var md) ? md.Name : v1.ToString())}"); continue; }
                     string val = v2 > v1 ? $"{v1}-{v2}" : (v1 >= 0 && !(e[0] >= 13120 && e[0] <= 13140) && e[0] < 11000 ? "+" : "") + v1;
-                    t += $"\n{name}: {val}{(pct ? "%" : "")}";
+                    L(CStat, $"{name}: {val}{(pct ? "%" : "")}");
                 }
             }
             else
             {
-                if (it.AtkMax > 0) t += $"\nDano: {it.AtkMin}-{it.AtkMax}\nVel. ataque: {it.Speed / 100f:0.0}\nAlcance: {it.Range}";
-                if (it.AttackRating > 0) t += $"\nAcerto: +{it.AttackRating}";
-                if (it.Magic > 0) t += $"\nAtaque mágico: +{it.Magic}";
-                if (it.Defense > 0) t += $"\nDefesa: {it.Defense}";
-                if (it.Absorb > 0) t += $"\nAbsorção: {it.Absorb}";
-                if (it.Block > 0) t += $"\nBloqueio: {it.Block}%";
-                if (it.AddHp > 0) t += $"\nHP adicional: +{it.AddHp}";
-                if (it.AddMp > 0) t += $"\nMP adicional: +{it.AddMp}";
-                if (it.Avoid > 0) t += $"\nEvasão: +{it.Avoid}%";
+                if (it.AtkMax > 0) { L(CStat, $"Dano: {it.AtkMin}-{it.AtkMax}"); L(CStat, $"Vel. ataque: {it.Speed / 100f:0.0}   Alcance: {it.Range}"); }
+                if (it.AttackRating > 0) L(CStat, $"Acerto: +{it.AttackRating}");
+                if (it.Magic > 0) L(CStat, $"Ataque mágico: +{it.Magic}");
+                if (it.Defense > 0) L(CStat, $"Defesa: {it.Defense}");
+                if (it.Absorb > 0) L(CStat, $"Absorção: {it.Absorb}");
+                if (it.Block > 0) L(CStat, $"Bloqueio: {it.Block}%");
+                if (it.AddHp > 0) L(CStat, $"HP adicional: +{it.AddHp}");
+                if (it.AddMp > 0) L(CStat, $"MP adicional: +{it.AddMp}");
+                if (it.Avoid > 0) L(CStat, $"Evasão: +{it.Avoid}%");
                 if (it.BonusValue > 0)
-                    t += it.BonusType switch
-                    {
-                        1 => $"\nAcerto adicional: +{it.BonusValue}",
-                        2 => $"\nVelocidade de movimento: +{it.BonusValue}%",
-                        4 => $"\nCrítico: +{it.BonusValue}%",
-                        _ => "",
-                    };
-                if (it.Carry > 0) t += $"\nLimite de peso: +{it.Carry}";
-                if (it.Resist.Any(r => r > 0))
-                    t += $"\nResistência: terra {it.Resist[0]} · água {it.Resist[1]} · fogo {it.Resist[2]} · vento {it.Resist[3]}";
-                if (it.Hp > 0) t += $"\nRecupera HP: {it.Hp:0}";
-                if (it.Mp > 0) t += $"\nRecupera MP: {it.Mp:0}";
+                {
+                    string bt = it.BonusType switch { 1 => $"Acerto adicional: +{it.BonusValue}", 2 => $"Velocidade de movimento: +{it.BonusValue}%", 4 => $"Crítico: +{it.BonusValue}%", _ => "" };
+                    if (bt != "") L(CStat, bt);
+                }
+                if (it.Carry > 0) L(CStat, $"Limite de peso: +{it.Carry}");
+                if (it.Resist.Any(r => r > 0)) L(CStat, $"Resistência: terra {it.Resist[0]} · água {it.Resist[1]} · fogo {it.Resist[2]} · vento {it.Resist[3]}");
+                if (it.Hp > 0) L(CStat, $"Recupera HP: {it.Hp:0}");
+                if (it.Mp > 0) L(CStat, $"Recupera MP: {it.Mp:0}");
             }
-            if (it.Durability > 0 && !it.IsPotion && it.Stack <= 1) t += $"\nDurabilidade: {it.Durability}/{it.Durability}";
-            if (it.ReqLevel > 1) t += $"\nNível necessário: {it.ReqLevel}";
-            if (Game.I?.Current is LaxeLore.Core.Model.Character who && db != null)
+            if (it.Stack > 1) L(CDim, $"Acumula até {it.Stack}");
+            // raridade e refino da peça
+            if (db != null && (tier > 0 || rlv > 0))
+            {
+                Sec();
+                if (tier > 0)
+                {
+                    string hex = RarityColor(tier).ToHtml(false);
+                    foreach (var line in Rarity.Describe(db, id)) L(hex, line);
+                }
+                if (rlv > 0) L(CRefine, Intensify.Describe(db, id));
+            }
+            var (dcur, dmax) = db != null ? ItemRef.Durability(db, id) : (0, 0);
+            if (dmax > 0 && !it.IsPotion && it.Stack <= 1) L(dcur <= 0 ? CReqBad : dcur * 4 < dmax ? "ffa04a" : CStat, $"Durabilidade: {dcur}/{dmax}{(dcur <= 0 ? "  (QUEBRADO)" : "")}");
+            // requisitos
+            var who = Game.I?.Current as LaxeLore.Core.Model.Character;
+            var req = new System.Text.StringBuilder();
+            void R(bool ok, string text) { if (req.Length > 0) req.Append('\n'); req.Append(RichTip.C(ok ? CReqOk : CReqBad, text)); }
+            if (it.ReqLevel > 1) R(who == null || who.Level >= it.ReqLevel, $"Nível necessário: {it.ReqLevel}" + (who != null && who.Level < it.ReqLevel ? $"  (você: {who.Level})" : ""));
+            if (who != null && db != null)
             {
                 var (attr, need) = Formulas.AttrRequirement(it, who.Class(db)?.BaseClass ?? 0);
-                if (need > 0) t += $"\n{Attr.NamesPt[attr]} necessária: {need}" + (who.Attrs[attr] < need ? $"  (você tem {who.Attrs[attr]})" : "");
+                if (need > 0) R(who.Attrs[attr] >= need, $"{Attr.NamesPt[attr]} necessária: {need}" + (who.Attrs[attr] < need ? $"  (você tem {who.Attrs[attr]})" : ""));
             }
             if (it.Classes.Count > 0 && db != null)
-                t += "\nClasses: " + string.Join(", ", it.Classes.Select(c => db.Classes.TryGetValue(c, out var cd) ? cd.Name : c.ToString()));
-            if (it.Stack > 1) t += $"\nAcumula até {it.Stack}";
+            {
+                int mine = who?.Class(db)?.BaseClass ?? 0;
+                bool okc = who == null || it.Classes.Contains(mine) || it.Classes.Contains(who.ClassId);
+                R(okc, "Classes: " + string.Join(", ", it.Classes.Select(c => db.Classes.TryGetValue(c, out var cd) ? cd.Name : c.ToString())));
+            }
+            if (req.Length > 0) { Sec(); b.Append("[b]").Append(RichTip.C("d9b46a", "Requisitos")).Append("[/b]\n").Append(req); }
             if (db != null)
                 foreach (var set in db.ItemSets.Where(st => st.Items.Contains(it.Id)))
                 {
-                    t += $"\n\n{set.Name} ({set.Items.Count} peças)";
+                    Sec();
+                    b.Append("[b]").Append(RichTip.C(CSet, $"{set.Name} ({set.Items.Count} peças)")).Append("[/b]");
                     foreach (var (pieces, code, value) in set.Bonus)
                     {
                         string name = db.StatNames.TryGetValue(code, out var sn) ? sn : $"Efeito {code}";
-                        t += code == 10050 ? $"\n  {pieces} peças: {name} +{value / 10f:0.#}%" : $"\n  {pieces} peças: {name} +{value}";
+                        L(CSet, code == 10050 ? $"  {pieces} peças: {name} +{value / 10f:0.#}%" : $"  {pieces} peças: {name} +{value}");
                     }
                 }
-            t += $"\nPeso: {it.Weight}   Preço: {it.Price}";
-            return t;
+            Sec();
+            int price = it.Price;
+            if (tier > 0) price = (int)(price * Rarity.PriceMult(id));
+            b.Append("[font_size=11]").Append(RichTip.C(CDim, $"Peso: {it.Weight}   Preço: {price}")).Append("[/font_size]");
+            return RichTip.Make(RarityColor(tier), "item:" + id, title, sub, b.ToString());
         }
+
+        /// <summary>Linha de dica (ação do clique etc.) no fim do corpo, em cinza.</summary>
+        public static string Hint(string text) => RichTip.Line + "[font_size=11]" + RichTip.C(CDim, RichTip.Wrap(text.Trim('\n'), 52)) + "[/font_size]";
 
         static string Fill(string line, int[] v, int duration = 0)
         {
@@ -349,22 +398,29 @@ namespace LaxeLore
             };
             string target = s.Target switch { "self" => "si mesmo", "user" => "jogador", "party" => "grupo", "dead" => "jogador caído", _ => "inimigo" };
             string grp = s.IsPassive ? "comum" : s.Tier >= 2 ? "2º estágio" : "classe";
-            var t = $"{s.Name}  (nível {level}/{s.MaxLevel})\n[{type} · {grp}]";
-            if (s.Desc != "") t += "\n" + s.Desc;
-            if (!s.IsPassive) t += $"\nAlvo: {target}" + (s.Area > 0 ? " (em área)" : "");
-            if (s.WeaponMask != 8191 && s.WeaponMask != 8190 && s.WeaponMask != 0) t += $"\nArmas: {Formulas.WeaponNames(s.WeaponMask)}";
+            var b = new System.Text.StringBuilder();
+            if (s.Desc != "") b.Append("[i]").Append(RichTip.C(CDesc, RichTip.Wrap(s.Desc))).Append("[/i]");
+            var info = new System.Collections.Generic.List<string>();
+            if (!s.IsPassive) info.Add($"Alvo: {target}" + (s.Area > 0 ? " (em área)" : ""));
+            if (s.WeaponMask != 8191 && s.WeaponMask != 8190 && s.WeaponMask != 0) info.Add($"Armas: {Formulas.WeaponNames(s.WeaponMask)}");
+            if (info.Count > 0) b.Append(RichTip.Line).Append(RichTip.C(CStat, string.Join("\n", info)));
             if (db != null)
             {
-                t += "\n\n" + (level <= 0 ? "No nível 1:" : $"Nível {lv}:") + "\n• " + string.Join("\n• ", L.States.Select(e => StateLine(db, e)));
-                if (!s.IsPassive) t += $"\nMP: {L.Mp}   Recarga: {L.Cooldown} s";
+                b.Append(RichTip.Line).Append("[b]").Append(RichTip.C("d9b46a", level <= 0 ? "No nível 1" : $"Nível {lv}")).Append("[/b]");
+                foreach (var e in L.States) b.Append('\n').Append(RichTip.C(CMagic, "• " + StateLine(db, e)));
+                if (!s.IsPassive) b.Append('\n').Append(RichTip.C(CRefine, $"MP {L.Mp}   ·   Recarga {L.Cooldown} s" + (L.Duration > 0 && s.Type == "buff" ? $"   ·   Duração {L.Duration} s" : "")));
+                var who = Game.I?.Current as LaxeLore.Core.Model.Character;
                 if (level > 0 && level < s.MaxLevel)
                 {
                     var nx = s.At(level + 1);
-                    t += $"\n\nPróximo nível ({level + 1}): livro {nx.Price} de ouro, nível {nx.ReqLevel}\n• " + string.Join("\n• ", nx.States.Select(e => StateLine(db, e)));
+                    b.Append(RichTip.Line).Append("[b]").Append(RichTip.C("d9b46a", $"Próximo nível ({level + 1})")).Append("[/b]");
+                    foreach (var e in nx.States) b.Append('\n').Append(RichTip.C(CDim, "• " + StateLine(db, e)));
+                    b.Append('\n').Append(RichTip.C(who == null || who.Level >= nx.ReqLevel ? CReqOk : CReqBad, $"Requer nível {nx.ReqLevel}")).Append(RichTip.C(CDim, $"   ·   livro: {nx.Price} de ouro"));
                 }
-                else if (level <= 0) t += $"\n\nAprende-se com o livro (nível {L.ReqLevel}, {L.Price} de ouro no mestre).";
+                else if (level <= 0)
+                    b.Append(RichTip.Line).Append(RichTip.C(who == null || who.Level >= L.ReqLevel ? CReqOk : CReqBad, $"Requer nível {L.ReqLevel}")).Append(RichTip.C(CDim, $"\nAprende-se com o livro ({L.Price} de ouro no mestre)."));
             }
-            return t;
+            return RichTip.Make(new Color(1f, 0.86f, 0.55f), "skill:" + s.Id, s.Name, $"{type} · {grp} · nível {level}/{s.MaxLevel}", b.ToString());
         }
 
         public static string SkillTooltip(SkillDef s, int level)
@@ -378,19 +434,24 @@ namespace LaxeLore
                 "throw_area" => "arremesso em área", "self_buff" => "fortalecimento", "passive" => "passiva",
                 "target" => "suporte", "resurrect" => "ressurreição", _ => s.Type,
             };
-            var t = $"{s.Name}  (nível {level}/{s.MaxLevel})\n[{type} · camada {Math.Max(1, s.Tier)}]";
-            if (s.Desc != "") t += "\n" + s.Desc;
+            var b = new System.Text.StringBuilder();
+            if (s.Desc != "") b.Append("[i]").Append(RichTip.C(CDesc, RichTip.Wrap(s.Desc))).Append("[/i]");
             var fx = SkillEffects(s, lv);
-            if (fx.Count > 0) t += "\n\n" + (level <= 0 ? "No nível 1:" : $"Nível {lv}:") + "\n• " + string.Join("\n• ", fx);
-            else if (L.Value > 0) t += $"\nValor: {L.Value}" + (L.Value2 > 0 ? $" / {L.Value2}" : "");
-            if (!s.IsPassive) t += $"\nMP: {L.Mp}   Recarga: {L.Cooldown} s";
-            if (L.Duration > 0) t += $"   Duração: {L.Duration} s";
+            b.Append(RichTip.Line).Append("[b]").Append(RichTip.C("d9b46a", level <= 0 ? "No nível 1" : $"Nível {lv}")).Append("[/b]");
+            if (fx.Count > 0) foreach (var f in fx) b.Append('\n').Append(RichTip.C(CMagic, "• " + f));
+            else if (L.Value > 0) b.Append('\n').Append(RichTip.C(CMagic, $"Valor: {L.Value}" + (L.Value2 > 0 ? $" / {L.Value2}" : "")));
+            if (!s.IsPassive) b.Append('\n').Append(RichTip.C(CRefine, $"MP {L.Mp}   ·   Recarga {L.Cooldown} s" + (L.Duration > 0 ? $"   ·   Duração {L.Duration} s" : "")));
             if (level > 0 && level < s.MaxLevel)
             {
                 var nx = SkillEffects(s, level + 1);
-                if (nx.Count > 0) t += $"\n\nPróximo nível ({level + 1}):\n• " + string.Join("\n• ", nx) + $"\nMP: {s.At(level + 1).Mp}";
+                if (nx.Count > 0)
+                {
+                    b.Append(RichTip.Line).Append("[b]").Append(RichTip.C("d9b46a", $"Próximo nível ({level + 1})")).Append("[/b]");
+                    foreach (var f in nx) b.Append('\n').Append(RichTip.C(CDim, "• " + f));
+                    b.Append('\n').Append(RichTip.C(CDim, $"MP {s.At(level + 1).Mp}"));
+                }
             }
-            return t;
+            return RichTip.Make(new Color(1f, 0.86f, 0.55f), "skill:" + s.Id, s.Name, $"{type} · camada {Math.Max(1, s.Tier)} · nível {level}/{s.MaxLevel}", b.ToString());
         }
     }
 }

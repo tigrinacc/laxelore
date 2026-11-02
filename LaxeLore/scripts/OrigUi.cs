@@ -147,6 +147,7 @@ namespace LaxeLore
     /// no retângulo "draw" relativo ao botão; o tamanho do controle é a área clicável.</summary>
     public partial class UiButton : BaseButton
     {
+        public override GodotObject _MakeCustomTooltip(string forText) => RichTip.Build(forText);
         public UiDef Def;
         Texture2D[] tex;
         public Texture2D Icon;   // ícone extra (ex.: item/skill), desenhado no tamanho do botão
@@ -224,6 +225,8 @@ namespace LaxeLore
         public Action<string> Dropped;
 
         public override void _Ready() { MouseFilter = MouseFilterEnum.Stop; }
+
+        public override GodotObject _MakeCustomTooltip(string forText) => RichTip.Build(forText);
 
         public override Variant _GetDragData(Vector2 atPosition)
         {

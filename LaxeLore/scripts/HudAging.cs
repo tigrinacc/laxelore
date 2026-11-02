@@ -208,7 +208,7 @@ namespace LaxeLore
             if (s1 != null)
             {
                 s1.Icon = UiKit.ItemIcon(it); s1.Badge = RefineBadge(id);
-                s1.TooltipText = it != null ? UiKit.ItemTooltip(it) + RefineLine(id) + "\n\n(botão direito: tirar)" : "Arraste aqui o item a refinar";
+                s1.TooltipText = it != null ? UiKit.ItemTooltip(it, id) + UiKit.Hint("(botão direito: tirar)") : "Arraste aqui o item a refinar";
                 s1.QueueRedraw();
             }
             var next = it != null ? Sim.RefineNext(agingRef, agingType) : default;

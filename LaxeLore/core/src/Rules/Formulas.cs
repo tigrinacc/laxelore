@@ -369,7 +369,7 @@ namespace LaxeLore.Core.Rules
                             (it.Slot != "weapon" || it.Model != ""))
                             pool.Add(it.Id);
                     }
-                if (pool.Count > 0) { outp.Add(pool[rng.Next(pool.Count)]); return outp; }
+                if (pool.Count > 0) { outp.Add(Rarity.Roll(db, pool[rng.Next(pool.Count)], rng, m.IsBoss, m.Elite)); return outp; }
             }
             // poção pela faixa de nível (a mais barata, a média ou a melhor do tipo)
             int grade = lvl < 12 ? 0 : (lvl < 30 ? 1 : 2);

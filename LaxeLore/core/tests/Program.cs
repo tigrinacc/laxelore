@@ -412,6 +412,43 @@ static class Program
             }
         }
 
+        Console.WriteLine("== raridade dos itens");
+        {
+            var R = LaxeLore.Core.Rules.Rarity.With("1111003+5.1~12", 3, 2);
+            var pr = LaxeLore.Core.Rules.ItemRef.Parse(R);
+            Check(R == "1111003+5.1*3.2~12" && pr.baseId == "1111003" && pr.level == 5 && pr.dur == 12 && LaxeLore.Core.Rules.Rarity.Of(R) == (3, 2), $"id com raridade: {R}");
+            var r2 = LaxeLore.Core.Rules.Intensify.Make(R, 7, 1);
+            var r3 = LaxeLore.Core.Rules.ItemRef.WithDurability(db, R, 5);
+            Check(LaxeLore.Core.Rules.Rarity.Of(r2) == (3, 2) && LaxeLore.Core.Rules.Rarity.Of(r3) == (3, 2) && db.Item(R)?.Id == "1111003", $"refinar e gastar mantêm a raridade: {r2}, {r3}");
+            var bon = LaxeLore.Core.Rules.Rarity.Bonus(db, R).ToList();
+            Check(bon.Count >= 2 && bon.Any(e => e[0] == 10110 && e[1] == 1), $"lendário com Precisão: {string.Join(" ", bon.Select(e => string.Join(",", e)))}");
+            var rng = new Random(5); var cnt = new int[4];
+            for (int i = 0; i < 20000; i++) cnt[LaxeLore.Core.Rules.Rarity.Of(LaxeLore.Core.Rules.Rarity.Roll(db, "1111003", rng)).tier]++;
+            Check(cnt[3] > 100 && cnt[3] < 400 && cnt[1] > cnt[2] && cnt[2] > cnt[3], $"sorteio comum/raro/épico/lendário: {string.Join("/", cnt)}");
+            var ch = Character.Create(db, "Rar", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            ch.Equip["weapon"] = "1111003"; float d0 = ch.MakeSheet(db).DmgMax;
+            ch.Equip["weapon"] = "1111003*2"; float d2 = ch.MakeSheet(db).DmgMax;
+            Check(d2 > d0, $"épico bate mais: {d0} → {d2}");
+            Check(ch.SellPrice(db, "1111003*3") >= ch.SellPrice(db, "1111003") * 4, "lendário vende por 5×");
+        }
+
+        Console.WriteLine("== troca de armas (Y)");
+        {
+            var ch = Character.Create(db, "Troca", "man", 3, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            ch.Level = 30; for (int i = 0; i < 5; i++) ch.Attrs[i] = 80;
+            var claw = db.Items.Values.First(i => i.Kind == "claw" && i.ReqLevel <= 10 && i.Icon != "");
+            var shield = db.Items.Values.First(i => i.Slot == "shield" && i.ReqLevel <= 10 && i.Icon != "");
+            var scythe = db.Items.Values.First(i => i.Kind == "scythe" && i.ReqLevel <= 20 && i.Icon != "");
+            ch.Equip["weapon"] = claw.Id; ch.Equip["shield"] = shield.Id;
+            ch.OtherSet["weapon"] = scythe.Id;
+            string w1 = ch.SwapWeapons(db);
+            bool ok1 = w1 == "" && ch.ActiveSet == 2 && ch.Equip["weapon"] == scythe.Id && !ch.Equip.ContainsKey("shield") && ch.OtherSet["shield"] == shield.Id;
+            string w2 = ch.SwapWeapons(db);
+            bool ok2 = w2 == "" && ch.ActiveSet == 1 && ch.Equip["weapon"] == claw.Id && ch.Equip["shield"] == shield.Id && ch.OtherSet["weapon"] == scythe.Id;
+            var back = Character.FromJson(Json.Parse(Json.Write(ch.ToJson())));
+            Check(ok1 && ok2 && back.OtherSet.TryGetValue("weapon", out var bw) && bw == scythe.Id && back.ActiveSet == 1, $"garra+escudo ⇄ foice ({w1}{w2}), salva o outro conjunto");
+        }
+
         Console.WriteLine("== joias dos chefes");
         {
             var jew = db.Items.Values.Where(i => i.Id.StartsWith("3129") || i.Id.StartsWith("3139")).ToList();

@@ -71,7 +71,8 @@ namespace LaxeLore.Core.Rules
         public static string Make(string id, int level, int type)
         {
             var r = ItemRef.Parse(id);
-            return ItemRef.Build(r.baseId, level, type, r.dur);
+            var (rt, rf) = Rarity.Of(id);
+            return Rarity.With(ItemRef.Build(r.baseId, level, type, r.dur), rt, rf);
         }
 
         /// <summary>Tipos de refino que servem para o item (arma: ataque físico; cajado: mágico; armaduras e escudo: defesa, HP, MP).</summary>

@@ -430,7 +430,7 @@ namespace LaxeLore
                 {
                     C.Skills.TryGetValue(sk.Id, out int lv);
                     s.Icon = UiKit.SkillIcon(sk);
-                    s.TooltipText = UiKit.SkillTooltip(sk, Mathf.Max(1, lv)) + "\n(botão direito: tirar)";
+                    s.TooltipText = UiKit.SkillTooltip(sk, Mathf.Max(1, lv)) + UiKit.Hint("(botão direito: tirar)");
                 }
                 else if (h.StartsWith("item:") && Db.Item(h.Substring(5)) is ItemDef it)
                 {
@@ -978,7 +978,7 @@ namespace LaxeLore
                     }
                     us.Icon = UiKit.SkillIcon(s);
                     us.Dim = lv <= 0;
-                    us.TooltipText = UiKit.SkillTooltip(s, Mathf.Max(1, lv)) + (lv > 0 && !s.IsPassive ? "\n\nArraste para a barra de atalhos." : "");
+                    us.TooltipText = UiKit.SkillTooltip(s, Mathf.Max(1, lv)) + (lv > 0 && !s.IsPassive ? UiKit.Hint("Arraste para a barra de atalhos.") : "");
                     var sid = s.Id;
                     us.DragPayload = () => hud.C.Skills.TryGetValue(sid, out int l2) && l2 > 0 && !hud.Db.Skills[sid].IsPassive ? "skill:" + sid : null;
                     us.QueueRedraw();
@@ -1052,7 +1052,7 @@ namespace LaxeLore
         void BuildInventory()
         {
             ui.SetText("INTER_INVEN_TEXT", OrigUiDb.Text(472));
-            foreach (var n in new[] { "INTER_INVEN_RIGHT_TAB_GROUP", "INTER_INVEN_LEFT_TAB_GROUP", "EQUIP_LEFTHAND_02", "EQUIP_RIGHTHAND_02", "INTER_INVEN_SLOT_SELECT" })
+            foreach (var n in new[] { "EQUIP_LEFTHAND_02", "EQUIP_RIGHTHAND_02", "INTER_INVEN_SLOT_SELECT" })
                 ui.Show(n, false);
             foreach (var (node, slot) in EquipSlots)
             {
@@ -1087,6 +1087,13 @@ namespace LaxeLore
                 int k = t;
                 ui.OnPress($"INTER_INVEN_TAB_0{t + 1}", () => { invTab = k; RefreshInventory(); });
             }
+            // troca de armas (as abas "1" e "2" do original em cima da arma e do escudo; tecla Y)
+            foreach (var side in new[] { "RIGHT", "LEFT" })
+                for (int n = 1; n <= 2; n++)
+                {
+                    int set = n;
+                    ui.OnPress($"INTER_INVEN_{side}_TAB_0{n}", () => { if (C.ActiveSet != set) Sim.CmdSwapWeapons(); else RefreshInventory(); });
+                }
             // prévia 3D do personagem no lugar da imagem "INVEN_CHAR_VIEW"
             var view = ui.N("INVEN_CHAR_VIEW");
             if (view is TextureRect tr)
@@ -1147,12 +1154,22 @@ namespace LaxeLore
                 var it = Db.Item(id);
                 s.Icon = UiKit.ItemIcon(it);
                 s.Badge = RefineBadge(id);
-                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + RefineLine(id) + DurLine(id) + "\n\n(botão direito: tirar)" : "";
+                s.TooltipText = it != null ? UiKit.ItemTooltip(it, id) + UiKit.Hint("(botão direito: tirar)") : "";
                 s.Dim = ItemRef.Broken(Db, id);
                 s.QueueRedraw();
             }
             for (int t = 0; t < 3; t++)
                 if (ui.N<UiButton>($"INTER_INVEN_TAB_0{t + 1}") is UiButton b) { b.ToggleMode = true; b.SetPressedNoSignal(t == invTab); b.QueueRedraw(); }
+            foreach (var side in new[] { "RIGHT", "LEFT" })
+                for (int n = 1; n <= 2; n++)
+                    if (ui.N<UiButton>($"INTER_INVEN_{side}_TAB_0{n}") is UiButton sb)
+                    {
+                        sb.ToggleMode = true; sb.SetPressedNoSignal(C.ActiveSet == n);
+                        var src = C.ActiveSet == n ? C.Equip : C.OtherSet;
+                        src.TryGetValue("weapon", out var sw); src.TryGetValue("shield", out var ss);
+                        sb.TooltipText = $"Conjunto de armas {n}{(C.ActiveSet == n ? " (em uso)" : "")}\nArma: {Db.Item(sw)?.Name ?? "—"}\nEscudo: {Db.Item(ss)?.Name ?? "—"}\n\nY ou clique: trocar de conjunto";
+                        sb.QueueRedraw();
+                    }
             var view = BagView();
             for (int k = 0; k < bag.Count; k++)
             {
@@ -1166,25 +1183,25 @@ namespace LaxeLore
                 string extra = "";
                 if (it != null)
                 {
-                    if (CraftOpen && it.IsEquip) extra = "\n\n(botão direito: decompor)";
-                    else if (AgingOpen && (it.IsEquip || it.Id.StartsWith("51510"))) extra = "\n\n(botão direito: pôr no refino)";
-                    else if (ShopOpen) extra = $"\n\n(botão direito: vender por {C.SellPrice(Db, it.Id)})";
-                    else if (WarehouseOpen) extra = Warehouse.CanStore(it) ? "\n\n(botão direito: guardar no armazém)" : "\n\n(não pode ir para o armazém)";
-                    else if (it.IsPotion) extra = "\n\n(botão direito: usar   Shift+botão direito: pôr na barra)";
+                    if (CraftOpen && it.IsEquip) extra = UiKit.Hint("(botão direito: decompor)");
+                    else if (AgingOpen && (it.IsEquip || it.Id.StartsWith("51510"))) extra = UiKit.Hint("(botão direito: pôr no refino)");
+                    else if (ShopOpen) extra = UiKit.Hint($"(botão direito: vender por {C.SellPrice(Db, bid)})");
+                    else if (WarehouseOpen) extra = UiKit.Hint(Warehouse.CanStore(it) ? "(botão direito: guardar no armazém)" : "(não pode ir para o armazém)");
+                    else if (it.IsPotion) extra = UiKit.Hint("(botão direito: usar   Shift+botão direito: pôr na barra)");
                     else if (Db.BookSkill.ContainsKey(it.Id))
                     {
                         string why = C.CanRead(Db, it.Id);
-                        extra = why == "" ? "" : $"\n({why})";
+                        extra = why == "" ? "" : UiKit.Hint($"({why})");
                         s.Dim = why != "";
                     }
                     else
                     {
                         string why = Formulas.CanEquip(it, C.Level, C.Attrs, C.Class(Db)?.BaseClass ?? 0);
-                        extra = why == "" ? "\n\n(botão direito ou arrastar: equipar)" : $"\n({why})";
-                        if (C.Equip.TryGetValue(it.Slot, out var cur) && Db.Item(cur) is ItemDef ci) extra += "\n\n— Equipado agora —\n" + UiKit.ItemTooltip(ci);
+                        extra = UiKit.Hint(why == "" ? "(botão direito ou arrastar: equipar)" : $"({why})");
+                        if (C.Equip.TryGetValue(it.Slot, out var cur) && Db.Item(cur) is ItemDef ci) extra += UiKit.ItemTooltip(ci, cur, "Equipado agora");
                     }
                 }
-                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + RefineLine(bid) + DurLine(bid) + extra : "";
+                s.TooltipText = it != null ? UiKit.ItemTooltip(it, bid) + extra : "";
                 s.QueueRedraw();
             }
             ui.SetText("INTER_INVEN_MONEY_TEXT", Money(C.Gold));
@@ -1251,7 +1268,7 @@ namespace LaxeLore
                 s.Icon = UiKit.ItemIcon(it);
                 s.Dim = it != null && it.Price > C.Gold;
                 string why = it != null && it.IsEquip ? Formulas.CanEquip(it, C.Level, C.Attrs, C.Class(Db)?.BaseClass ?? 0) : "";
-                s.TooltipText = it == null ? "" : UiKit.ItemTooltip(it) + $"\n\nPreço: {it.Price} ouro" + (why != "" ? $"\n({why})" : "") + "\n(botão direito ou arrastar: comprar)";
+                s.TooltipText = it == null ? "" : UiKit.ItemTooltip(it) + UiKit.Hint($"Preço na loja: {it.Price} ouro" + (why != "" ? $"\n({why})" : "") + "\n(botão direito ou arrastar: comprar)");
                 s.QueueRedraw();
             }
             ui.SetText("INTER_STORE_MONEY_TEXT", Money(C.Gold));
@@ -1305,7 +1322,7 @@ namespace LaxeLore
                 var it = i < w.Items.Count ? Db.Item(w.Items[i]) : null;
                 var s = whSlots[k];
                 s.Icon = UiKit.ItemIcon(it);
-                s.TooltipText = it != null ? UiKit.ItemTooltip(it) + "\n\n(botão direito ou arrastar: retirar)" : "";
+                s.TooltipText = it != null ? UiKit.ItemTooltip(it, w.Items[i]) + UiKit.Hint("(botão direito ou arrastar: retirar)") : "";
                 s.QueueRedraw();
             }
             ui.SetText("INTER_WARE_MONEY_TEXT", Money(w.Gold));

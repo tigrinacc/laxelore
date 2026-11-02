@@ -276,7 +276,7 @@ namespace LaxeLore
                             var it = Db.Item(q.RewardChoice[i][0].ToString());
                             var b = NpcOption(it?.Name ?? "?", () => Complete(n, q, k));
                             b.CustomMinimumSize = new Vector2(170, 26);
-                            b.TooltipText = it != null ? UiKit.ItemTooltip(it) : "";
+                            b.TooltipText = it != null ? RichTip.Plain(UiKit.ItemTooltip(it)) : "";
                             npcButtons.AddChild(b);
                         }
                     else npcButtons.AddChild(NpcOption("Concluir", () => Complete(n, q, 0)));
