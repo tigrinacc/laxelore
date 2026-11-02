@@ -89,7 +89,8 @@ namespace LaxeLore
             foreach (var gnode in gear) if (IsInstanceValid(gnode)) gnode.QueueFree();
             gear.Clear();
             if (c.Equip.TryGetValue("body", out var bodyId) && db.Item(bodyId) is ItemDef bodyIt && ClassPalette(c.Class(db)?.BaseClass ?? 0) is Color[] gpal)
-                gear.AddRange(ClassGear.Build(Model, c.Class(db)?.BaseClass ?? 0, gpal, bodyIt.ReqLevel, bodyIt.Id));
+                gear.AddRange(ClassGear.Build(Model, c.Class(db)?.BaseClass ?? 0, gpal, bodyIt.ReqLevel, bodyIt.Id,
+                    new[] { "body", "arms", "feet" }.Where(parts.ContainsKey).SelectMany(k => parts[k]).ToList()));
             foreach (var a in attachments) if (IsInstanceValid(a)) a.QueueFree();
             attachments.Clear();
             WeaponModel = null;
@@ -185,6 +186,7 @@ namespace LaxeLore
                     m.SetShaderParameter("gem_glow", F("gem"));
                     m.SetShaderParameter("dark_metal", F("dark_metal"));
                     m.SetShaderParameter("pastel", F("pastel"));
+                    m.SetShaderParameter("skin_mail", F("mail"));
                 }
                 // armaduras acima do nível 40: o tom do nível entra de leve por cima da cor da classe
                 if (tint != null && tint.Length >= 3) m.SetShaderParameter("level_tint", new Color(1, 1, 1).Lerp(new Color(tint[0], tint[1], tint[2]), 0.12f));

@@ -1,7 +1,7 @@
 {
- "_doc": "PROJETO: cores da armadura por classe base (1 Fighter, 2 Mechanician, 3 Blade Runner, 4 Ranger, 5 Knight, 6 Atalanta, 7 Magician, 8 Priest). main = cor principal, dark = partes escuras, trim = acabamento (onde a textura é dourada), accent = detalhes muito vivos. Usado por shaders/armor_class.gdshader; classe sem entrada fica com a cor original. style (opcional): rim + rim_strength = contorno de luz, metal = metal de verdade, sheen = puxa para o destaque de lado, gem = pontos vivos acesos, dark_metal = metal escuro, pastel = clareia a principal.",
+ "_doc": "PROJETO: cores da armadura por classe base (1 Fighter, 2 Mechanician, 3 Blade Runner, 4 Ranger, 5 Knight, 6 Atalanta, 7 Magician, 8 Priest). main = cor principal, dark = partes escuras, trim = acabamento (onde a textura é dourada), accent = detalhes muito vivos. Usado por shaders/armor_class.gdshader; classe sem entrada fica com a cor original. style (opcional): rim + rim_strength = contorno de luz, metal = metal de verdade, sheen = puxa para o destaque de lado, gem = pontos vivos acesos, dark_metal = metal escuro, pastel = clareia a principal, mail = a pele pintada na armadura vira cota de malha.",
  "1": {"main": "#b81c1c", "dark": "#1c1416", "trim": "#e8b02c", "accent": "#ff3a12", "dark_metal": 0.55},
- "3": {"main": "#3b2068", "dark": "#0c0914", "trim": "#a8a0bc", "accent": "#d8246a", "dark_metal": 0.65, "sheen": 0.3},
+ "3": {"main": "#3b2068", "dark": "#0c0914", "trim": "#a8a0bc", "accent": "#d8246a", "dark_metal": 0.65, "mail": 1.0},
  "5": {"main": "#e4e9f3", "dark": "#2f4a86", "trim": "#d6b866", "accent": "#a6d6ff"},
  "8": {"main": "#c9a6ec", "dark": "#7a1fa8", "trim": "#f0b62a", "accent": "#e23cd8", "pastel": 0.25}
 }

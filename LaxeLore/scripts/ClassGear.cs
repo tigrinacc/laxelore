@@ -12,7 +12,7 @@ namespace LaxeLore
     ///  · Fighter: armadura pesada — ombreiras compactas e pontiagudas (casco + 2 lâminas + crista de lâminas),
     ///    braçadeiras gravadas e joelheiras pontudas.
     ///  · Blade Runner: gótica — placas quase pretas com arcos ogivais gravados e acesos, acabamento prateado e
-    ///    pináculos pequenos (discretos) nos ombros, cotovelos e joelhos (meio-termo com o modelo do Fighter).
+    ///    pináculos pequenos (discretos); ombreira alongada com bico atrás e guarda alta no pescoço.
     ///  · Knight (celestial): capa firme e longa, um estilo por armadura (clássica, asas, cauda dupla, real), forro de
     ///    outra cor, bordado e emblema; broches nos ombros.
     ///  · Priest: dois véus transparentes em camadas nas costas, encostados no corpo, com degradê e barra bordada.
@@ -20,6 +20,20 @@ namespace LaxeLore
     public static class ClassGear
     {
         [Flags] enum Pat { None = 0, Trim = 1, Rivets = 2, Filigree = 4, Gothic = 8, Facets = 16 }
+
+        static readonly FastNoiseLite mottleN = new FastNoiseLite { Frequency = 0.035f, FractalOctaves = 4, Seed = 3 };
+        static readonly FastNoiseLite scratchN = new FastNoiseLite { Frequency = 0.25f, FractalOctaves = 2, Seed = 9, NoiseType = FastNoiseLite.NoiseTypeEnum.Cellular };
+        /// <summary>Desgaste pintado (manchas grandes, arranhões finos e pontinhos): tira o aspecto liso das texturas
+        /// novas, no estilo das pinturas originais.</summary>
+        static Color Wear(Color c, int x, int y, float amount = 1f)
+        {
+            float m = mottleN.GetNoise2D(x, y);                       // -1..1
+            c = m > 0 ? c.Darkened(m * 0.22f * amount) : c.Lightened(-m * 0.1f * amount);
+            float sc = scratchN.GetNoise2D(x * 1.3f, y * 0.4f);
+            if (sc > 0.85f) c = c.Lightened(0.18f * amount);              // arranhão claro
+            else if (sc < -0.92f) c = c.Darkened(0.25f * amount);
+            return c;
+        }
 
         static readonly Dictionary<string, StandardMaterial3D> mats = new Dictionary<string, StandardMaterial3D>();
 
@@ -93,7 +107,7 @@ namespace LaxeLore
                         float d = Mathf.Sqrt(dx * dx + dy * dy);
                         if (d < 2.6f) { float k = 1 - d / 2.6f; c = trim.Lightened(0.4f * k).Darkened(dy > 0 ? 0.3f * (1 - k) : 0); h = 0.5f + 0.45f * k; lit = false; }
                     }
-                    c = c.Darkened(rng.Randf() * 0.05f);
+                    c = Wear(c, x, y).Darkened(rng.Randf() * 0.07f);
                     alb.SetPixel(x, y, new Color(c, 1));
                     em?.SetPixel(x, y, lit ? glow.Value : Colors.Black);
                 }
@@ -153,14 +167,25 @@ namespace LaxeLore
         /// <summary>Base com Y para cima e o lado de fora no X (para o lado <paramref name="sd"/>).</summary>
         static Basis Outward(Rig r, int sd, float tilt) => new Basis(r.Side * sd, r.Up, r.Fwd * sd).Rotated(r.Fwd, -sd * tilt);
 
+        /// <summary>Liga a colisão do corpo no pano: marcas no pescoço e abaixo da bacia (coxas).</summary>
+        static void BodyCollider(Rig r, Cloth cl, List<Node> made, float rx = 0.2f, float rz = 0.16f)
+        {
+            var top = new Node3D(); var bot = new Node3D();
+            r.Attach("Bip01 Neck", top, r.Pos("Bip01 Neck") - r.Up * 0.04f * r.M, r.Body, made);
+            r.Attach("Bip01 Pelvis", bot, r.Pos("Bip01 Pelvis") - r.Up * 0.45f * r.M, r.Body, made);
+            cl.ColTop = top; cl.ColBot = bot; cl.ColRx = rx; cl.ColRz = rz;
+            cl.Body = r.Sk; cl.FwdLocal = r.Fwd;
+        }
+
         /// <summary>Monta as peças da classe. Devolve os nós criados (para tirar quando trocar a armadura).</summary>
-        public static List<Node> Build(Node3D model, int baseClass, Color[] pal, int armorLevel, string armorId = "")
+        public static List<Node> Build(Node3D model, int baseClass, Color[] pal, int armorLevel, string armorId = "", List<MeshInstance3D> armor = null)
         {
             var made = new List<Node>();
             var sk = ModelKit.Skeleton(model);
             if (sk == null || pal == null) return made;
             var rig = Rig.From(sk);
             if (rig == null) return made;
+            armorMeshes = armor ?? new List<MeshInstance3D>();
             float grow = Mathf.Clamp(0.85f + armorLevel / 100f * 0.5f, 0.85f, 1.35f);   // nível 1 → 0,85; 100 → 1,35
             switch (baseClass)
             {
@@ -238,60 +263,207 @@ namespace LaxeLore
             }
         }
 
+        // ------------------------------------------------------------------ encaixe na armadura original
+        /// <summary>Pedaço da armadura original medido pelos vértices (pose de descanso): caixa nos eixos do corpo
+        /// (em metros, relativa à <see cref="C"/>) e o material da própria armadura (cor da classe) recortado no
+        /// trecho da textura dessa parte. As peças novas cobrem esse pedaço e usam a mesma pintura.</summary>
+        sealed class Patch
+        {
+            public Vector3 C;                 // centro (espaço do esqueleto)
+            public float X0, X1, Y0, Y1, Z0, Z1;   // limites em metros nos eixos Side/Up/Fwd, relativos a C
+            public ShaderMaterial Mat;
+            public float Hx => (X1 - X0) / 2; public float Hy => (Y1 - Y0) / 2; public float Hz => (Z1 - Z0) / 2;
+            /// <summary>Mesmo material com outro tom (lâminas mais escuras, por exemplo).</summary>
+            public Material Tone(float k)
+            {
+                if (Mat == null) return null;
+                var m = (ShaderMaterial)Mat.Duplicate();
+                var lt = Mat.GetShaderParameter("level_tint");
+                var c = lt.VariantType == Godot.Variant.Type.Color ? (Color)lt : Colors.White;
+                m.SetShaderParameter("level_tint", new Color(c.R * k, c.G * k, c.B * k));
+                return m;
+            }
+        }
+
+        static List<MeshInstance3D> armorMeshes = new List<MeshInstance3D>();
+
+        /// <summary>Junta os vértices das peças de armadura (posição de descanso) que passam no filtro.</summary>
+        static Patch Measure(Rig r, Func<Vector3, bool> keep, Vector3 center)
+        {
+            var sk = r.Sk;
+            var pts = new List<Vector3>();
+            var votes = new Dictionary<(MeshInstance3D, int), List<Vector2>>();
+            foreach (var mi in armorMeshes)
+            {
+                if (!GodotObject.IsInstanceValid(mi) || mi.Mesh == null || mi.Skin == null) continue;
+                var skin = mi.Skin;
+                var bindBone = new int[skin.GetBindCount()];
+                var bindMat = new Transform3D[skin.GetBindCount()];
+                for (int i = 0; i < bindBone.Length; i++)
+                {
+                    string n = skin.GetBindName(i);
+                    bindBone[i] = string.IsNullOrEmpty(n) ? skin.GetBindBone(i) : sk.FindBone(n);
+                    bindMat[i] = bindBone[i] >= 0 ? sk.GetBoneGlobalRest(bindBone[i]) * skin.GetBindPose(i) : Transform3D.Identity;
+                }
+                for (int surf = 0; surf < mi.Mesh.GetSurfaceCount(); surf++)
+                {
+                    var arr = mi.Mesh.SurfaceGetArrays(surf);
+                    var vtx = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var uv = arr[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                    var bones = arr[(int)Mesh.ArrayType.Bones].AsInt32Array();
+                    var wts = arr[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+                    if (vtx.Length == 0 || bones.Length < vtx.Length || uv.Length != vtx.Length) continue;
+                    int per = bones.Length / vtx.Length;
+                    for (int v = 0; v < vtx.Length; v++)
+                    {
+                        int best = 0; float bw = -1;
+                        for (int k = 0; k < per; k++) if (wts[v * per + k] > bw) { bw = wts[v * per + k]; best = bones[v * per + k]; }
+                        if (best < 0 || best >= bindBone.Length || bindBone[best] < 0) continue;
+                        var pnt = bindMat[best] * vtx[v];
+                        if (!keep(pnt)) continue;
+                        pts.Add(pnt);
+                        if (!votes.TryGetValue((mi, surf), out var l)) votes[(mi, surf)] = l = new List<Vector2>();
+                        l.Add(uv[v]);
+                    }
+                }
+            }
+            if (pts.Count < 8) return null;
+            var pt = new Patch();
+            // limites sem as pontas soltas (5% de cada lado)
+            float Q(List<float> xs, float q) { xs.Sort(); return xs[Mathf.Clamp((int)(q * (xs.Count - 1)), 0, xs.Count - 1)]; }
+            var xsL = new List<float>(); var ysL = new List<float>(); var zsL = new List<float>();
+            foreach (var q in pts) { var d = (q - center) / r.M; xsL.Add(d.Dot(r.Side)); ysL.Add(d.Dot(r.Up)); zsL.Add(d.Dot(r.Fwd)); }
+            pt.X0 = Q(xsL, 0.03f); pt.X1 = Q(xsL, 0.97f); pt.Y0 = Q(ysL, 0.03f); pt.Y1 = Q(ysL, 0.97f); pt.Z0 = Q(zsL, 0.03f); pt.Z1 = Q(zsL, 0.97f);
+            pt.C = center;
+            // material: a superfície com mais vértices no pedaço, recortada no trecho da textura dele
+            (MeshInstance3D mi, int surf) top = default; int most = 0;
+            foreach (var kv in votes) if (kv.Value.Count > most) { most = kv.Value.Count; top = kv.Key; }
+            if (top.mi != null && top.mi.GetSurfaceOverrideMaterial(top.surf) is ShaderMaterial sm)
+            {
+                var us = votes[top].ConvertAll(u => u.X); var vs = votes[top].ConvertAll(u => u.Y);
+                float u0 = Q(us, 0.1f), u1 = Q(us, 0.9f), v0 = Q(vs, 0.1f), v1 = Q(vs, 0.9f);
+                if (u1 - u0 < 0.02f) { u0 -= 0.02f; u1 += 0.02f; }
+                if (v1 - v0 < 0.02f) { v0 -= 0.02f; v1 += 0.02f; }
+                pt.Mat = (ShaderMaterial)sm.Duplicate();
+                pt.Mat.SetShaderParameter("uv_rect", new Vector4(u0, v0, u1 - u0, v1 - v0));
+            }
+            return pt;
+        }
+
+        /// <summary>Ombreira original do lado <paramref name="sd"/>: em cima e por fora da junta do ombro.</summary>
+        static Patch ShoulderPatch(Rig r, int sd)
+        {
+            string L = sd > 0 ? "L" : "R";
+            var sh = r.Pos($"Bip01 {L} UpperArm");
+            return Measure(r, q =>
+            {
+                var d = (q - sh) / r.M;
+                return d.Length() < 0.16f && d.Dot(r.Up) > -0.07f && d.Dot(r.Side * sd) > -0.03f;
+            }, sh);
+        }
+
+        /// <summary>Joelheira original: em volta e na frente da junta do joelho.</summary>
+        static Patch KneePatch(Rig r, int sd)
+        {
+            var kn = r.Pos(sd > 0 ? "Bip01 L Calf" : "Bip01 R Calf");
+            return Measure(r, q => { var d = (q - kn) / r.M; return d.Length() < 0.11f && d.Dot(r.Fwd) > 0.0f; }, kn);
+        }
+
+        /// <summary>Raio do antebraço da armadura (para a braçadeira cobrir a de baixo) e o material dele.</summary>
+        static (float rad, Material mat) ForearmFit(Rig r, int sd)
+        {
+            string L = sd > 0 ? "L" : "R";
+            var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
+            var ax = (hd - fa); float len2 = ax.LengthSquared();
+            var radii = new List<float>();
+            var pt = Measure(r, q =>
+            {
+                float t = (q - fa).Dot(ax) / len2;
+                if (t < 0.3f || t > 0.85f) return false;
+                float rr = (q - (fa + ax * t)).Length() / r.M;
+                if (rr > 0.1f) return false;
+                radii.Add(rr);
+                return true;
+            }, fa);
+            if (pt == null || radii.Count < 8) return (0, null);
+            radii.Sort();
+            return (radii[(int)(radii.Count * 0.95f)], pt.Mat);
+        }
+
+        /// <summary>Malha em meia-esfera ajustada para cobrir a caixa (largura x, altura y, profundidade z em metros).</summary>
+        static MeshInstance3D DomeFit(Material mat, float w, float h, float dpt, Vector3 pos = default, Vector3 rot = default, int seg = 24)
+        {
+            var mesh = Dome(0.5f, 0.5f, seg);
+            var sz = mesh.GetAabb().Size;
+            return Mi(mesh, mat, pos, new Vector3(w / sz.X, h / Mathf.Max(sz.Y, 1e-3f), dpt / sz.Z), rot);
+        }
+
         // ------------------------------------------------------------------ Fighter: armadura pesada
         static void Fighter(Rig r, Color[] pal, float g, List<Node> made)
         {
             var steelC = pal[1].Lerp(pal[0], 0.25f).Lerp(new Color(0.3f, 0.29f, 0.3f), 0.45f);
-            var shell = Painted(pal[0].Lightened(0.2f), pal[0].Darkened(0.55f), pal[2], pal[0].Darkened(0.7f), Pat.Trim | Pat.Rivets | Pat.Filigree, 0.55f, 0.36f);
-            var steel = Painted(steelC.Lightened(0.2f), steelC.Darkened(0.5f), pal[2], steelC.Darkened(0.6f), Pat.Trim | Pat.Rivets, 0.85f, 0.3f);
-            var etched = Painted(pal[0].Darkened(0.1f), pal[0].Darkened(0.6f), pal[2], pal[1], Pat.Trim | Pat.Filigree, 0.85f, 0.3f);
-            var gold = Painted(pal[2].Lightened(0.35f), pal[2].Darkened(0.45f), pal[2], pal[2], Pat.None, 0.9f, 0.25f);
-            var edge = Painted(pal[2].Lightened(0.15f), pal[2].Darkened(0.5f), pal[2], pal[2], Pat.Facets, 0.95f, 0.2f);
+            var shellP = Painted(pal[0].Lightened(0.2f), pal[0].Darkened(0.55f), pal[2], pal[0].Darkened(0.7f), Pat.Trim | Pat.Rivets | Pat.Filigree, 0, 1);
+            var gold = Painted(pal[2].Lightened(0.35f), pal[2].Darkened(0.45f), pal[2], pal[2], Pat.None, 0, 1);
+            var edge = Painted(pal[2].Lightened(0.15f), pal[2].Darkened(0.5f), pal[2], pal[2], Pat.Facets, 0, 1);
             foreach (var sd in new[] { 1, -1 })
             {
                 string L = sd > 0 ? "L" : "R";
-                // ombreira compacta: casco vermelho gravado, 2 lâminas de aço por baixo, crista de 3 lâminas pontudas e uma ponta para fora
+                // ombreira: casco que cobre a ombreira original (mesma pintura, na cor da classe), 2 lâminas por baixo,
+                // filete dourado e crista de lâminas pontudas
                 var sh = r.Pos($"Bip01 {L} UpperArm");
+                var pt = ShoulderPatch(r, sd);
+                float w = pt != null ? Mathf.Clamp((pt.X1 - pt.X0) * 1.12f, 0.12f, 0.24f) : 0.2f;
+                float dp = pt != null ? Mathf.Clamp((pt.Z1 - pt.Z0) * 1.12f, 0.12f, 0.26f) : 0.2f;
+                float top = pt != null ? Mathf.Clamp(pt.Y1 + 0.012f, 0.02f, 0.12f) : 0.06f;
+                float cx = pt != null ? (pt.X0 + pt.X1) / 2 * sd : 0.01f, cz = pt != null ? (pt.Z0 + pt.Z1) / 2 : 0;
+                float h = Mathf.Clamp(w * 0.45f, 0.05f, 0.09f);
+                var shell = (Material)pt?.Mat ?? shellP;
+                var lameM = pt?.Tone(0.72f) ?? shellP;
                 var pa = new Node3D();
-                float R = 0.095f * g;
                 for (int i = 2; i >= 1; i--)
                 {
-                    float rad = R * (1 - 0.1f * i);
-                    var pos = new Vector3(0.02f * i * g, -0.03f * i * g, 0); var rot = new Vector3(0, 0, -16 * i);
-                    pa.AddChild(Mi(Dome(rad, rad * 0.95f), steel, pos, new Vector3(1.1f, 0.72f, 1.0f), rot));
-                    pa.AddChild(Mi(Ring(rad * 0.96f, rad * 1.03f), gold, pos, new Vector3(1.1f, 0.35f, 1.0f), rot));
+                    float k = 1 - 0.1f * i;
+                    var pos = new Vector3(0.022f * i, -h * 0.55f * i, 0); var rot = new Vector3(0, 0, -16 * i);
+                    pa.AddChild(DomeFit(lameM, w * k, h * 0.8f, dp * k, pos, rot));
+                    pa.AddChild(Mi(Ring(0.5f * 0.97f, 0.5f * 1.04f), gold, pos, new Vector3(w * k, h * 0.25f, dp * k), rot));
                 }
-                pa.AddChild(Mi(Dome(R, R * 1.0f), shell, default, new Vector3(1.12f, 0.72f, 1.02f)));
-                pa.AddChild(Mi(Ring(R * 0.97f, R * 1.045f), gold, default, new Vector3(1.12f, 0.3f, 1.02f)));
+                pa.AddChild(DomeFit(shell, w, h, dp));
+                pa.AddChild(Mi(Ring(0.5f * 0.97f, 0.5f * 1.045f), gold, default, new Vector3(w, h * 0.3f, dp)));
                 for (int k = -1; k <= 1; k++)
                 {
-                    var fin = Blade(k == 0 ? 0.095f * g : 0.065f * g, 0.024f * g, edge);
-                    fin.Position = new Vector3(0.008f * g, R * 0.3f, k * 0.032f * g);
+                    var fin = Blade(k == 0 ? 0.075f * g : 0.052f * g, 0.02f * g, edge);
+                    fin.Position = new Vector3(0.005f, h * 0.75f, k * dp * 0.18f);
                     fin.RotationDegrees = new Vector3(k * 24, 0, -18);
                     pa.AddChild(fin);
                 }
-                var tipOut = Blade(0.045f * g, 0.018f * g, edge);
-                tipOut.Position = new Vector3(R * 1.02f, -0.004f, 0); tipOut.RotationDegrees = new Vector3(0, 0, -100);
+                var tipOut = Blade(0.04f * g, 0.016f * g, edge);
+                tipOut.Position = new Vector3(w * 0.5f, -0.004f, 0); tipOut.RotationDegrees = new Vector3(0, 0, -100);
                 pa.AddChild(tipOut);
-                r.Attach($"Bip01 {L} UpperArm", pa, sh + (r.Up * 0.03f + r.Side * sd * 0.015f) * r.M, Outward(r, sd, 0.3f), made);
+                var at = sh + (r.Side * cx + r.Up * (top - h) + r.Fwd * cz) * r.M;
+                r.Attach($"Bip01 {L} UpperArm", pa, at, Outward(r, sd, 0.12f), made);
 
-                // braçadeira gravada com dois anéis dourados e uma lâmina para o cotovelo
+                // lâmina no cotovelo, na borda da braçadeira original (raio medido)
                 var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
                 var arm = hd - fa;
-                r.Attach($"Bip01 {L} Forearm", Mi(new CylinderMesh { TopRadius = 0.05f * g, BottomRadius = 0.062f * g, Height = 0.17f, RadialSegments = 16 }, etched), fa.Lerp(hd, 0.55f), r.Toward(arm), made);
-                foreach (var f in new[] { 0.3f, 0.82f })
-                    r.Attach($"Bip01 {L} Forearm", Mi(Ring(0.053f * g, 0.066f * g), gold), fa.Lerp(hd, f), r.Toward(arm), made);
+                var (frad, fmat) = ForearmFit(r, sd);
+                float br = frad > 0 ? Mathf.Clamp(frad * 1.08f, 0.035f, 0.08f) : 0.055f;
                 var o = r.OutOf(arm, sd);
-                r.Attach($"Bip01 {L} Forearm", Blade(0.06f * g, 0.016f * g, edge), fa.Lerp(hd, 0.3f) + o * 0.05f * r.M, r.Toward(o * 0.7f - arm.Normalized() * 0.7f), made);
+                r.Attach($"Bip01 {L} Forearm", Blade(0.055f * g, 0.015f * g, edge), fa.Lerp(hd, 0.32f) + o * br * r.M, r.Toward(o * 0.7f - arm.Normalized() * 0.7f), made);
 
-                // joelheira pontuda: casco alongado, filete dourado e uma lâmina para cima
+                // joelheira: cobre a original, pontuda, com filete dourado e uma lâmina para cima
                 var kn = r.Pos($"Bip01 {L} Calf");
+                var kpt = KneePatch(r, sd);
+                float kw = kpt != null ? Mathf.Clamp((kpt.X1 - kpt.X0) * 1.1f, 0.07f, 0.14f) : 0.1f;
+                float kh = kpt != null ? Mathf.Clamp((kpt.Y1 - kpt.Y0) * 1.0f, 0.08f, 0.16f) : 0.12f;
+                float kz = kpt != null ? Mathf.Clamp(kpt.Z1, 0.03f, 0.1f) : 0.06f;
+                var kmat = (Material)kpt?.Mat ?? shellP;
                 var kp = new Node3D();
-                kp.AddChild(Mi(Dome(0.05f * g, 0.05f * g, 18), shell, default, new Vector3(1, 0.5f, 1.4f)));
-                kp.AddChild(Mi(Ring(0.048f * g, 0.055f * g), gold, default, new Vector3(1, 0.3f, 1.4f)));
-                var kb = Blade(0.045f * g, 0.014f * g, edge, 0.4f); kb.Position = new Vector3(0, 0.012f * g, 0.06f * g); kb.RotationDegrees = new Vector3(70, 0, 0);
+                kp.AddChild(DomeFit(kmat, kw, 0.035f, kh, default, default, 18));
+                kp.AddChild(Mi(Ring(0.5f * 0.96f, 0.5f * 1.08f), gold, default, new Vector3(kw, 0.01f, kh)));
+                var kb = Blade(0.04f * g, 0.013f * g, edge, 0.4f); kb.Position = new Vector3(0, 0.012f, kh * 0.42f); kb.RotationDegrees = new Vector3(70, 0, 0);
                 kp.AddChild(kb);
-                r.Attach($"Bip01 {L} Calf", kp, kn + r.Fwd * 0.06f * r.M, r.Toward(r.Fwd, 0) * Basis.Identity, made);
+                var kc = kpt != null ? kn + (r.Side * (kpt.X0 + kpt.X1) / 2 + r.Up * (kpt.Y0 + kpt.Y1) / 2) * r.M : kn;
+                r.Attach($"Bip01 {L} Calf", kp, kc + r.Fwd * (kz - 0.025f) * r.M, r.Toward(r.Fwd), made);
             }
         }
 
@@ -299,52 +471,73 @@ namespace LaxeLore
         static void BladeRunner(Rig r, Color[] pal, float g, int lvl, List<Node> made)
         {
             var darkC = pal[1].Lerp(new Color(0.05f, 0.04f, 0.07f), 0.3f);
-            // placa: roxo profundo → quase preto, janelas góticas gravadas e acesas no magenta, filete prateado
-            var plateM = Painted(pal[0].Darkened(0.3f), darkC, pal[2], pal[3], Pat.Gothic | Pat.Trim, 0.8f, 0.32f, pal[3], 0.35f);
-            var silver = Painted(pal[2].Lightened(0.35f), pal[2].Darkened(0.5f), pal[2], pal[2], Pat.None, 0.92f, 0.22f);
-            var spireM = Painted(darkC.Lightened(0.3f), darkC, pal[2], pal[2], Pat.Facets, 0.9f, 0.22f);
+            var plateP = Painted(pal[0].Darkened(0.3f), darkC, pal[2], pal[3], Pat.Gothic | Pat.Trim, 0, 1, pal[3], 0.35f);
+            var silver = Painted(pal[2].Lightened(0.35f), pal[2].Darkened(0.5f), pal[2], pal[2], Pat.None, 0, 1);
+            var spireM = Painted(darkC.Lightened(0.3f), darkC, pal[2], pal[2], Pat.Facets, 0, 1);
             bool high = lvl >= 40;
             foreach (var sd in new[] { 1, -1 })
             {
                 string L = sd > 0 ? "L" : "R";
-                // ombreira gótica: casco com janelas, uma lâmina embaixo e uma fileira de pináculos pequenos
+                // ombreira gótica: placas alongadas para trás (mais estreitas e compridas que as do Fighter) cobrindo a
+                // original, com bico atrás, guarda alta em arco do lado do pescoço e pináculos pequenos
                 var sh = r.Pos($"Bip01 {L} UpperArm");
+                var pt = ShoulderPatch(r, sd);
+                float w = pt != null ? Mathf.Clamp((pt.X1 - pt.X0) * 1.06f, 0.11f, 0.22f) : 0.17f;
+                float dp = pt != null ? Mathf.Clamp((pt.Z1 - pt.Z0) * 1.25f, 0.14f, 0.28f) : 0.22f;
+                float top = pt != null ? Mathf.Clamp(pt.Y1 + 0.012f, 0.02f, 0.12f) : 0.06f;
+                float cx = pt != null ? (pt.X0 + pt.X1) / 2 * sd : 0.01f, cz = pt != null ? (pt.Z0 + pt.Z1) / 2 - 0.01f : 0;
+                float h = Mathf.Clamp(w * 0.4f, 0.045f, 0.08f);
+                var plateM = (Material)pt?.Mat ?? plateP;
+                var lameM = pt?.Tone(0.7f) ?? plateP;
                 var pa = new Node3D();
-                float R = 0.088f * g;
-                pa.AddChild(Mi(Dome(R * 0.76f, R * 0.75f), plateM, new Vector3(0.036f * g, -0.056f * g, 0), new Vector3(1.1f, 0.72f, 1), new Vector3(0, 0, -30)));
-                pa.AddChild(Mi(Ring(R * 0.73f, R * 0.8f), silver, new Vector3(0.036f * g, -0.056f * g, 0), new Vector3(1.1f, 0.35f, 1), new Vector3(0, 0, -30)));
-                pa.AddChild(Mi(Dome(R * 0.88f, R * 0.85f), plateM, new Vector3(0.02f * g, -0.03f * g, 0), new Vector3(1.1f, 0.72f, 1), new Vector3(0, 0, -16)));
-                pa.AddChild(Mi(Ring(R * 0.85f, R * 0.92f), silver, new Vector3(0.02f * g, -0.03f * g, 0), new Vector3(1.1f, 0.35f, 1), new Vector3(0, 0, -16)));
-                pa.AddChild(Mi(Dome(R, R * 1.05f), plateM, default, new Vector3(1.1f, 0.75f, 1.05f)));
-                pa.AddChild(Mi(Ring(R * 0.97f, R * 1.04f), silver, default, new Vector3(1.1f, 0.35f, 1.05f)));
-                int n = high ? 3 : 2;
+                for (int i = 2; i >= 1; i--)
+                {
+                    float k = 1 - 0.1f * i;
+                    var pos = new Vector3(0.017f * i, -h * 0.5f * i, -0.01f * i); var rot = new Vector3(0, 0, -15 * i);
+                    pa.AddChild(DomeFit(lameM, w * k, h * 0.75f, dp * k, pos, rot));
+                    pa.AddChild(Mi(Ring(0.5f * 0.97f, 0.5f * 1.04f), silver, pos, new Vector3(w * k, h * 0.22f, dp * k), rot));
+                }
+                pa.AddChild(DomeFit(plateM, w, h, dp));
+                pa.AddChild(Mi(Ring(0.5f * 0.97f, 0.5f * 1.04f), silver, default, new Vector3(w, h * 0.28f, dp)));
+                var tail = Blade(0.045f * g, 0.026f * g, spireM, 0.25f); tail.Position = new Vector3(0, 0, -dp * 0.55f); tail.RotationDegrees = new Vector3(-100, 0, 0);
+                pa.AddChild(tail);
+                var guard = Blade(0.085f * g, 0.048f * g, lameM, 0.16f); guard.Position = new Vector3(-w * 0.3f, h * 0.35f, 0); guard.RotationDegrees = new Vector3(0, 0, 8);
+                pa.AddChild(guard);
+                var gEdge = Blade(0.091f * g, 0.052f * g, silver, 0.1f); gEdge.Position = guard.Position + new Vector3(-0.002f, -0.002f, 0); gEdge.RotationDegrees = guard.RotationDegrees;
+                pa.AddChild(gEdge);
+                int n = high ? 2 : 1;
                 for (int i = 0; i < n; i++)
                 {
-                    float f = n == 1 ? 0 : (i - (n - 1) / 2f) / (n - 1);
-                    var s = Spire((Mathf.Abs(f) < 0.01f ? 0.06f : 0.045f) * g, 0.011f * g, spireM, silver);
-                    s.Position = new Vector3(0.01f * g, R * 0.45f, f * 0.06f * g);
-                    s.RotationDegrees = new Vector3(f * 20, 0, -14);
+                    var s = Spire(0.04f * g, 0.01f * g, spireM, silver);
+                    s.Position = new Vector3(w * 0.18f, h * 0.7f, (n == 1 ? 0 : (i == 0 ? 0.03f : -0.03f)));
+                    s.RotationDegrees = new Vector3(0, 0, -25);
                     pa.AddChild(s);
                 }
-                r.Attach($"Bip01 {L} UpperArm", pa, sh + (r.Up * 0.03f + r.Side * sd * 0.012f) * r.M, Outward(r, sd, 0.3f), made);
+                var at = sh + (r.Side * cx + r.Up * (top - h) + r.Fwd * cz) * r.M;
+                r.Attach($"Bip01 {L} UpperArm", pa, at, Outward(r, sd, 0.12f), made);
 
-                // avambraço gótico com aros prateados e um pináculo pequeno no cotovelo
+                // pináculo pequeno no cotovelo, na borda do avambraço original
                 var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
                 var arm = hd - fa;
-                r.Attach($"Bip01 {L} Forearm", Mi(new CylinderMesh { TopRadius = 0.048f * g, BottomRadius = 0.058f * g, Height = 0.17f, RadialSegments = 16 }, plateM), fa.Lerp(hd, 0.55f), r.Toward(arm), made);
-                foreach (var f in new[] { 0.3f, 0.82f })
-                    r.Attach($"Bip01 {L} Forearm", Mi(Ring(0.05f * g, 0.06f * g), silver), fa.Lerp(hd, f), r.Toward(arm), made);
+                var (frad, fmat) = ForearmFit(r, sd);
+                float br = frad > 0 ? Mathf.Clamp(frad * 1.08f, 0.035f, 0.075f) : 0.05f;
                 var o = r.OutOf(arm, sd);
-                r.Attach($"Bip01 {L} Forearm", Spire(0.04f * g, 0.01f * g, spireM, silver), fa.Lerp(hd, 0.12f) + o * 0.04f * r.M, r.Toward(o * 0.6f - arm.Normalized() * 0.8f), made);
+                r.Attach($"Bip01 {L} Forearm", Spire(0.038f * g, 0.01f * g, spireM, silver), fa.Lerp(hd, 0.14f) + o * br * 0.8f * r.M, r.Toward(o * 0.6f - arm.Normalized() * 0.8f), made);
 
-                // joelheira gótica com pináculo
+                // joelheira gótica (como a do Fighter, com lâmina) cobrindo a original
                 var kn = r.Pos($"Bip01 {L} Calf");
+                var kpt = KneePatch(r, sd);
+                float kw = kpt != null ? Mathf.Clamp((kpt.X1 - kpt.X0) * 1.1f, 0.07f, 0.13f) : 0.095f;
+                float kh = kpt != null ? Mathf.Clamp(kpt.Y1 - kpt.Y0, 0.08f, 0.15f) : 0.12f;
+                float kz = kpt != null ? Mathf.Clamp(kpt.Z1, 0.03f, 0.1f) : 0.055f;
+                var kmat = (Material)kpt?.Mat ?? plateP;
                 var kp = new Node3D();
-                kp.AddChild(Mi(Dome(0.048f * g, 0.048f * g, 18), plateM, default, new Vector3(1, 0.5f, 1.4f)));
-                kp.AddChild(Mi(Ring(0.046f * g, 0.053f * g), silver, default, new Vector3(1, 0.3f, 1.4f)));
-                var ks = Spire(0.035f * g, 0.009f * g, spireM, silver); ks.Position = new Vector3(0, 0.012f * g, 0.06f * g); ks.RotationDegrees = new Vector3(70, 0, 0);
+                kp.AddChild(DomeFit(kmat, kw, 0.034f, kh, default, default, 18));
+                kp.AddChild(Mi(Ring(0.5f * 0.96f, 0.5f * 1.08f), silver, default, new Vector3(kw, 0.01f, kh)));
+                var ks = Blade(0.04f * g, 0.013f * g, spireM, 0.4f); ks.Position = new Vector3(0, 0.012f, kh * 0.42f); ks.RotationDegrees = new Vector3(70, 0, 0);
                 kp.AddChild(ks);
-                r.Attach($"Bip01 {L} Calf", kp, kn + r.Fwd * 0.055f * r.M, r.Toward(r.Fwd), made);
+                var kc = kpt != null ? kn + (r.Side * (kpt.X0 + kpt.X1) / 2 + r.Up * (kpt.Y0 + kpt.Y1) / 2) * r.M : kn;
+                r.Attach($"Bip01 {L} Calf", kp, kc + r.Fwd * (kz - 0.025f) * r.M, r.Toward(r.Fwd), made);
             }
         }
 
@@ -362,10 +555,10 @@ namespace LaxeLore
             float len = variant switch { 1 => 1.05f, 2 => 1.1f, 3 => 0.98f, _ => 1.02f };
             float wid = variant switch { 1 => 0.66f, 3 => 0.64f, _ => 0.6f };
             // capa pesada: pano firme (dobra pouco, balança devagar)
-            var cape = new Cloth { Cols = 8, Rows = 13, Width = wid * g, Length = len * g, Behind = true, Stiff = 1f, Bend = 0.7f, Mat = mat };
+            var cape = new Cloth { Cols = 8, Rows = 13, Width = wid * g, Length = len * g, Behind = true, Stiff = 1f, Bend = 0.7f, Inertia = 0.1f, Mat = mat };
             var gold = Painted(pal[2].Lightened(0.3f), pal[2].Darkened(0.4f), pal[2], pal[2], Pat.None, 0.5f, 0.45f);
             // pontos de apoio: ombros (um pouco atrás), presos no osso do pescoço/clavícula; broche dourado com pedra em cada ombro
-            foreach (var (bone, pos) in new[] { ("Bip01 L Clavicle", r.Pos("Bip01 L UpperArm")), ("Bip01 R Clavicle", r.Pos("Bip01 R UpperArm")), ("Bip01 Spine1", r.Pos("Bip01 Spine1")) })
+            foreach (var (bone, pos) in new[] { ("Bip01 L Clavicle", r.Pos("Bip01 L UpperArm")), ("Bip01 R Clavicle", r.Pos("Bip01 R UpperArm")) })
             {
                 var mk = new Node3D { Name = "CapeAnchor" };
                 var p = bone == "Bip01 Spine1" ? pos - r.Fwd * 0.12f * r.M : pos.Lerp(nk, 0.15f) - r.Fwd * 0.08f * r.M + r.Up * 0.03f * r.M;
@@ -374,7 +567,7 @@ namespace LaxeLore
                 if (bone != "Bip01 Spine1")
                     r.Attach(bone, Gem(0.024f * g, pal[3], gold), pos.Lerp(nk, 0.3f) + (r.Up * 0.05f - r.Fwd * 0.01f) * r.M, r.Toward(r.Up + r.Fwd * 0.6f), made);
             }
-            cape.Body = r.Sk; cape.FwdLocal = r.Fwd; r.Sk.AddChild(cape);
+            BodyCollider(r, cape, made, 0.21f, 0.17f); r.Sk.AddChild(cape);
             made.Add(cape);
         }
 
@@ -430,7 +623,7 @@ namespace LaxeLore
                     c = fold > 0 ? c.Lightened(0.1f * fold * depth) : c.Darkened(-0.2f * fold * depth);
                     if (v < 0.07f) c = c.Darkened((0.07f - v) / 0.07f * 0.3f);
                     if (((x + y) & 1) == 0) c = c.Darkened(0.03f);
-                    c = c.Darkened(rng.Randf() * 0.035f);
+                    c = Wear(c, x, y, 0.8f).Darkened(rng.Randf() * 0.05f);
                     float a = 1f;
                     // gola de arminho (real): faixa branca com pintinhas douradas
                     if (variant == 3 && v < 0.1f)
@@ -534,7 +727,7 @@ namespace LaxeLore
             var gold = Painted(pal[2].Lightened(0.35f), pal[2].Darkened(0.45f), pal[2], pal[2], Pat.None, 0.9f, 0.25f);
             // véu longo nas costas (dos ombros até abaixo do joelho) e dois véus curtos dos lados da cintura
             var back = new Cloth { Cols = 6, Rows = 10, Width = 0.34f * g, Length = 0.8f * g, Behind = true, Stiff = 0.75f, Light = true, Cling = 0.25f, BackGap = 0.025f, Mat = mat };
-            foreach (var (bone, pos) in new[] { ("Bip01 L Clavicle", r.Pos("Bip01 L UpperArm")), ("Bip01 R Clavicle", r.Pos("Bip01 R UpperArm")), ("Bip01 Spine1", r.Pos("Bip01 Spine1")) })
+            foreach (var (bone, pos) in new[] { ("Bip01 L Clavicle", r.Pos("Bip01 L UpperArm")), ("Bip01 R Clavicle", r.Pos("Bip01 R UpperArm")) })
             {
                 var mk = new Node3D();
                 var at = bone == "Bip01 Spine1" ? pos - r.Fwd * 0.1f * r.M : pos - r.Fwd * 0.055f * r.M + r.Up * 0.03f * r.M;
@@ -543,17 +736,17 @@ namespace LaxeLore
                 if (bone != "Bip01 Spine1")
                     r.Attach(bone, Gem(0.018f * g, pal[3], gold), pos + (r.Up * 0.05f - r.Fwd * 0.02f) * r.M, r.Toward(r.Up + r.Fwd * 0.4f), made);
             }
-            back.Body = r.Sk; back.FwdLocal = r.Fwd; r.Sk.AddChild(back); made.Add(back);
+            BodyCollider(r, back, made, 0.18f, 0.14f); r.Sk.AddChild(back); made.Add(back);
             // segundo véu por cima, mais curto e estreito, de outro tom (camadas)
             var over = new Cloth { Cols = 5, Rows = 8, Width = 0.26f * g, Length = 0.5f * g, Behind = true, Stiff = 0.75f, Light = true, Cling = 0.25f, BackGap = 0.035f, Mat = hipMat };
-            foreach (var (bone, pos) in new[] { ("Bip01 L Clavicle", r.Pos("Bip01 L Clavicle")), ("Bip01 R Clavicle", r.Pos("Bip01 R Clavicle")), ("Bip01 Spine1", r.Pos("Bip01 Spine1")) })
+            foreach (var (bone, pos) in new[] { ("Bip01 L Clavicle", r.Pos("Bip01 L Clavicle")), ("Bip01 R Clavicle", r.Pos("Bip01 R Clavicle")) })
             {
                 var mk = new Node3D();
                 var at = bone == "Bip01 Spine1" ? pos - r.Fwd * 0.11f * r.M : pos - r.Fwd * 0.07f * r.M + r.Up * 0.02f * r.M;
                 r.Attach(bone, mk, at, r.Body, made);
                 over.Anchors.Add(mk);
             }
-            over.Body = r.Sk; over.FwdLocal = r.Fwd; r.Sk.AddChild(over); made.Add(over);
+            BodyCollider(r, over, made, 0.19f, 0.15f); r.Sk.AddChild(over); made.Add(over);
         }
 
         /// <summary>Véu: cor em degradê (lilás → destaque claro), transparência que diminui para baixo com dobras,
@@ -573,7 +766,7 @@ namespace LaxeLore
                     float hemY = 0.91f + 0.07f * Mathf.Sin(Mathf.Pi * Mathf.PosMod(u * 4, 1));
                     if (v > hemY) { img.SetPixel(x, y, new Color(0, 0, 0, 0)); continue; }
                     float fold = Mathf.Sin(u * Mathf.Pi * 6 + v * 2);
-                    var c = top.Lerp(bot, v).Lightened(0.08f * Mathf.Max(0, fold));
+                    var c = Wear(top.Lerp(bot, v).Lightened(0.08f * Mathf.Max(0, fold)), x * 2, y * 2, 0.5f);
                     float a = Mathf.Lerp(0.62f, 0.22f, v) + 0.08f * fold;
                     float fromHem = (hemY - v) * H;
                     if (fromHem < 3.5f || x < 2 || x > W - 3) { c = pal[2].Lightened(0.25f * fromHem / 3.5f); a = 1f; }
@@ -612,8 +805,14 @@ namespace LaxeLore
         public readonly List<Node3D> Anchors = new List<Node3D>();
         Vector3[] p, prev;
         public Vector3[] Points => p;
+        /// <summary>Quanto do movimento do personagem o pano "atrasa" (balanço): 0 = colado, 1 = solto no mundo.</summary>
+        public float Inertia = 0.15f;
+        Transform3D lastFrame; bool hasFrame; Vector3 moveVel;
         /// <summary>Esqueleto e a frente do corpo no espaço dele (Rig.Fwd).</summary>
         public Node3D Body; public Vector3 FwdLocal = Vector3.Back;
+        /// <summary>Corpo (colisão): cilindro de seção elíptica entre <see cref="ColBot"/> e <see cref="ColTop"/> (marcas presas
+        /// na bacia e no pescoço). O pano não entra nele; com <see cref="Cling"/>, é puxado até encostar.</summary>
+        public Node3D ColTop, ColBot; public float ColRx = 0.2f, ColRz = 0.16f;
         public Vector3 DebugFwd;
         bool init;
         ImmediateMesh im;
@@ -659,6 +858,28 @@ namespace LaxeLore
             DebugFwd = fwd;
             float seg = Length / (Rows - 1);
             int n = Cols * Rows;
+            // o pano acompanha o personagem (andar, virar, teleporte) como se fosse preso nele; só uma parte do
+            // movimento (Inertia) fica "para trás" e vira balanço. Sem isso, virar rápido enrolava a capa no corpo.
+            Transform3D frame = Body != null && IsInstanceValid(Body) ? Body.GlobalTransform.Orthonormalized() : Transform3D.Identity;
+            if (init && hasFrame)
+            {
+                var D = frame * lastFrame.AffineInverse();
+                bool jump = D.Origin.Length() > 3f;
+                // atraso só de posição (p e prev juntos): não vira velocidade acumulada (a capa virava bandeira)
+                for (int i = 0; i < n; i++)
+                {
+                    var np = D * p[i]; var nq = D * prev[i];
+                    p[i] = jump ? np : np.Lerp(p[i], Inertia);
+                    prev[i] = jump ? nq : nq.Lerp(prev[i], Inertia);
+                }
+                // velocidade do personagem: correndo, o pano levanta um pouco para trás
+                if (!jump) moveVel = moveVel.Lerp(D.Origin / dt, 0.2f);
+            }
+            lastFrame = frame; hasFrame = true;
+            // segurança: ponto muito longe do apoio (travou, quadro muito longo) → recomeça pendurado
+            if (init)
+                for (int i = Cols; i < n; i++)
+                    if ((p[i] - AnchorAt((i % Cols) / (float)(Cols - 1))).Length() > Length * 1.6f) { init = false; break; }
             if (!init)
             {
                 p = new Vector3[n]; prev = new Vector3[n];
@@ -675,11 +896,12 @@ namespace LaxeLore
             try { var w = RenderingServer.GlobalShaderParameterGet("lx_wind"); if (w.VariantType == Variant.Type.Vector4) wind = (Vector4)w; } catch { }
             float t = (float)(Time.GetTicksMsec() / 1000.0);
             var windF = new Vector3(wind.X, 0, wind.Y) * wind.Z * (Light ? 22f : 9f * (1 - Bend * 0.65f)) * (0.6f + 0.4f * Mathf.Sin(t * 1.7f));
-            var g = new Vector3(0, Light ? -4.5f : -9.8f, 0);
+            var g = new Vector3(0, Light ? -4.5f : -9.8f, 0) - new Vector3(moveVel.X, 0, moveVel.Z) * (Light ? 1.0f : 1.3f);
             float damp = Light ? 0.94f : Bend > 0 ? 0.92f : 0.97f;
             for (int i = Cols; i < n; i++)
             {
                 var v = (p[i] - prev[i]) * damp;
+                if (v.LengthSquared() > 0.0025f) v = v.Normalized() * 0.05f;   // no máximo 5 cm por quadro
                 prev[i] = p[i];
                 float flutter = Light ? Mathf.Sin(t * 3.1f + i * 0.7f) * 0.6f : 0;
                 p[i] += v + (g + windF + new Vector3(flutter, 0, flutter * 0.5f)) * dt * dt;
@@ -707,10 +929,32 @@ namespace LaxeLore
                         float d = (p[i] - topMid).Dot(fwd);
                         float lim = -BackGap;
                         if (d > lim) p[i] -= fwd * (d - lim);
-                        else if (Cling > 0) p[i] += fwd * (lim - d) * Cling;   // encosta no corpo (véus)
                     }
+                Collide(left, fwd);
             }
             Rebuild();
+        }
+
+        /// <summary>Empurra o pano para fora do corpo (elipse em volta da coluna) e, com Cling, encosta nele.</summary>
+        void Collide(Vector3 left, Vector3 fwd)
+        {
+            if (ColTop == null || ColBot == null || !IsInstanceValid(ColTop) || !IsInstanceValid(ColBot)) return;
+            var a = ColBot.GlobalPosition; var ax = ColTop.GlobalPosition - a;
+            float l2 = ax.LengthSquared();
+            if (l2 < 1e-6f) return;
+            var an = ax / Mathf.Sqrt(l2);
+            for (int i = Cols; i < p.Length; i++)
+            {
+                float t = Mathf.Clamp((p[i] - a).Dot(ax) / l2, 0, 1);
+                var c = a + ax * t;
+                var d = p[i] - c; d -= an * d.Dot(an);
+                float dx = d.Dot(left), dz = d.Dot(fwd);
+                float e = dx * dx / (ColRx * ColRx) + dz * dz / (ColRz * ColRz);
+                if (e < 1e-6f) { p[i] = c - fwd * ColRz; continue; }
+                float k = 1 / Mathf.Sqrt(e);
+                if (e < 1) p[i] += d * (k - 1);                       // dentro: sai até a borda
+                else if (Cling > 0) p[i] += d * (k - 1) * Cling;     // fora: encosta (véus)
+            }
         }
 
         void Keep(int a, int b, float rest, bool aPinned, float k = 1f)
