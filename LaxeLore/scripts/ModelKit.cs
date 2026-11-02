@@ -49,18 +49,48 @@ namespace LaxeLore
         /// </summary>
         public static void FixTerrainLayers(Node mapNode)
         {
+            // 1) terreno: blocos com várias camadas de mistura em cima da mesma base. Cada camada sobe um pouco mais que a
+            //    anterior (3, 5, 7 cm…) e é desenhada depois dela, então nenhuma empata com outra
             var terrain = mapNode.FindChild("Terrain", true, false);
-            if (terrain == null) return;
-            foreach (var n in terrain.FindChildren("*", "MeshInstance3D", true, false))
+            var seen = new HashSet<StandardMaterial3D>();
+            if (terrain != null)
+            {
+                var groups = new Dictionary<(int, int, int), int>();
+                foreach (var n in terrain.FindChildren("*", "MeshInstance3D", true, false))
+                {
+                    var mi = (MeshInstance3D)n;
+                    if (mi.Mesh == null) continue;
+                    var bb = mi.GlobalTransform * mi.GetAabb();
+                    var key = ((int)Mathf.Round(bb.Position.X), (int)Mathf.Round(bb.Position.Z), (int)Mathf.Round(bb.Size.X + bb.Size.Z));
+                    for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                    {
+                        if (mi.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D mat || mat.Transparency != BaseMaterial3D.TransparencyEnum.Alpha) continue;
+                        groups.TryGetValue(key, out int layer);
+                        groups[key] = layer + 1;
+                        // material compartilhado entre blocos: cópia própria para a camada
+                        if (!seen.Add(mat)) { mat = (StandardMaterial3D)mat.Duplicate(); mi.SetSurfaceOverrideMaterial(i, mat); seen.Add(mat); }
+                        mat.Grow = true;
+                        mat.GrowAmount = 0.03f + 0.02f * layer;
+                        mat.RenderPriority = -4 + Mathf.Min(layer, 3);
+                    }
+                }
+            }
+            // 2) objetos chatos colados no chão (caminhos, tapetes, manchas, sombras pintadas): a mesma coisa, acima do terreno.
+            //    Eram eles a "junção" que piscava em Mioden e nas florestas
+            foreach (var n in mapNode.FindChildren("*", "MeshInstance3D", true, false))
             {
                 var mi = (MeshInstance3D)n;
-                if (mi.Mesh == null) continue;
+                if (mi.Mesh == null || (terrain != null && terrain.IsAncestorOf(mi))) continue;
+                var bb = mi.GlobalTransform * mi.GetAabb();
+                if (bb.Size.Y > 0.35f || bb.Size.X + bb.Size.Z < 0.5f) continue;
                 for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
                 {
-                    if (mi.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D mat || mat.Transparency != BaseMaterial3D.TransparencyEnum.Alpha) continue;
+                    if ((mi.GetSurfaceOverrideMaterial(i) ?? mi.Mesh.SurfaceGetMaterial(i)) is not StandardMaterial3D mat) continue;
+                    if (mat.Transparency == BaseMaterial3D.TransparencyEnum.Disabled && !mat.Grow) { mat.Grow = true; mat.GrowAmount = 0.015f; continue; }
+                    if (mat.Transparency == BaseMaterial3D.TransparencyEnum.Disabled) continue;
                     mat.Grow = true;
-                    mat.GrowAmount = 0.03f;
-                    mat.RenderPriority = -1;
+                    mat.GrowAmount = Mathf.Max(mat.GrowAmount, 0.1f);
+                    mat.RenderPriority = 0;
                 }
             }
         }
