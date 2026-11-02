@@ -53,16 +53,23 @@ void fragment() {
 	float h = hsv.x * 360.0, s = hsv.y, v = hsv.z;
 	// pesos suaves (nada de cortes secos: a textura tem ruído e os cortes deixavam manchas soltas)
 	// pele (inclusive os brilhos claros e as sombras dela) fica sempre como no original
-	float skin = band(h, 0.0, 5.0, 40.0, 48.0) * band(s, 0.05, 0.11, 0.58, 0.68) * smoothstep(0.4, 0.55, v);
+	// pele: tom pêssego (o creme das roupas claras tem matiz mais amarelo e fica de fora)
+	float skin = band(h, 1.0, 7.0, 31.0, 37.0) * band(s, 0.09, 0.15, 0.6, 0.7) * smoothstep(0.35, 0.5, v);
 	float goldw = band(h, 33.0, 39.0, 56.0, 63.0) * smoothstep(0.38, 0.55, s);
-	float satw = smoothstep(0.1, 0.3, s);
+	// cor só no que é colorido de verdade: tecido creme/branco (pouca cor e claro) fica neutro, sem manchas
+	float satw = smoothstep(0.2, 0.4, s) * (1.0 - smoothstep(0.6, 0.85, v) * (1.0 - smoothstep(0.3, 0.5, s)));
 	// cor: escura nas partes escuras, principal no resto, com a claridade do pixel original
 	vec3 t = mix(pd, pm, smoothstep(0.22, 0.42, v));
-	vec3 colored = clamp(t * (v / max(max(t.r, max(t.g, t.b)), 0.05)), 0.0, 1.0);
+	// claridade um pouco comprimida: as partes claras não viram cor neon chapada
+	float cv = pow(v, 1.1) * 0.88;
+	vec3 colored = clamp(t * (cv / max(max(t.r, max(t.g, t.b)), 0.05)), 0.0, 1.0);
 	colored = mix(colored, t, (1.0 - smoothstep(0.22, 0.42, v)) * 0.35);
 	// dourado: acabamento (ou a cor principal, quando a peça é quase toda amarela, como as iniciais)
 	vec3 gt = gold_is_main ? pm : pt;
-	vec3 goldc = clamp(gt * (v / max(max(gt.r, max(gt.g, gt.b)), 0.05)), 0.0, 1.0);
+	// acabamento metálico: contraste maior (fundo escuro, brilho claro quase branco) em vez do amarelo chapado
+	float mv = pow(v, 1.3) * 1.05;
+	vec3 goldc = clamp(gt * (mv / max(max(gt.r, max(gt.g, gt.b)), 0.05)), 0.0, 1.0);
+	goldc = mix(goldc, vec3(1.0), smoothstep(0.85, 1.0, v) * 0.18 * (gold_is_main ? 0.0 : 1.0));
 	// metal e tecido claro: quase como era, puxado de leve para a cor principal
 	vec3 neutral = mix(src, src * normalize(pm + 0.25) * 1.73, metal_tint);
 	neutral = mix(neutral, mix(pd, vec3(0.32), 0.5) * (0.35 + 0.9 * v), dark_metal * (1.0 - skin));

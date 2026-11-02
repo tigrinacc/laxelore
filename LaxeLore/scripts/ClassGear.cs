@@ -186,14 +186,18 @@ namespace LaxeLore
             var rig = Rig.From(sk);
             if (rig == null) return made;
             armorMeshes = armor ?? new List<MeshInstance3D>();
-            covered.Clear();
+            covered.Clear(); deforms.Clear();
             float grow = Mathf.Clamp(0.85f + armorLevel / 100f * 0.5f, 0.85f, 1.35f);   // nível 1 → 0,85; 100 → 1,35
+            // cada faixa de nível tem sua característica: iniciais (até o 13) ficam como no original; 14–34 detalhes leves;
+            // 35–59 médios; 60+ completos. Dentro da faixa, cada armadura (de 5 em 5 níveis) muda o desenho (look 0..3).
+            int tier = armorLevel < 14 ? 0 : armorLevel < 35 ? 1 : armorLevel < 60 ? 2 : 3;
+            int look = (armorLevel / 5) % 4;
             switch (baseClass)
             {
-                case 1: Fighter(rig, pal, grow, made); break;
-                case 3: BladeRunner(rig, pal, grow, armorLevel, made); break;
-                case 5: Knight(rig, pal, grow, Variant(armorId), made); break;
-                case 8: Priest(rig, pal, grow, made); break;
+                case 1: Fighter(rig, pal, grow, tier, look, made); break;
+                case 3: BladeRunner(rig, pal, grow, tier, look, made); break;
+                case 5: Knight(rig, pal, grow, Variant(armorId), tier, made); break;
+                case 8: Priest(rig, pal, grow, tier, made); break;
             }
             CarveCovered();
             return made;
@@ -298,8 +302,11 @@ namespace LaxeLore
 
         /// <summary>Posição de descanso (espaço do esqueleto) de cada vértice da superfície, pelo osso de maior peso.
         /// Vértice sem osso válido = NaN.</summary>
-        static Vector3[] RestPositions(MeshInstance3D mi, Mesh mesh, int surf, out Godot.Collections.Array arr)
+        static Vector3[] RestPositions(MeshInstance3D mi, Mesh mesh, int surf, out Godot.Collections.Array arr) => RestPositions(mi, mesh, surf, out arr, out _);
+
+        static Vector3[] RestPositions(MeshInstance3D mi, Mesh mesh, int surf, out Godot.Collections.Array arr, out Transform3D[] vbind)
         {
+            vbind = null;
             arr = mesh.SurfaceGetArrays(surf);
             var sk = mi.GetParent() as Skeleton3D;
             var skin = mi.Skin;
@@ -319,17 +326,23 @@ namespace LaxeLore
             }
             int per = bones.Length / vtx.Length;
             var outp = new Vector3[vtx.Length];
+            vbind = new Transform3D[vtx.Length];
             for (int v = 0; v < vtx.Length; v++)
             {
                 int best = -1; float bw = -1;
                 for (int k = 0; k < per; k++) if (wts[v * per + k] > bw) { bw = wts[v * per + k]; best = bones[v * per + k]; }
-                outp[v] = best >= 0 && best < nb && bindOk[best] ? bindMat[best] * vtx[v] : new Vector3(float.NaN, 0, 0);
+                bool ok = best >= 0 && best < nb && bindOk[best];
+                outp[v] = ok ? bindMat[best] * vtx[v] : new Vector3(float.NaN, 0, 0);
+                vbind[v] = ok ? bindMat[best] : Transform3D.Identity;
             }
             return outp;
         }
 
         /// <summary>Partes da armadura original que as peças novas cobrem (testes na pose de descanso).</summary>
         static readonly List<Func<Vector3, bool>> covered = new List<Func<Vector3, bool>>();
+        /// <summary>Remodelagem das peças originais: deslocamento (espaço do esqueleto, pose de descanso) por vértice.
+        /// A ombreira/joelheira da própria armadura cresce e muda de forma — mesma textura, nada sobrepondo.</summary>
+        static readonly List<Func<Vector3, Vector3>> deforms = new List<Func<Vector3, Vector3>>();
 
         /// <summary>Tira das peças originais os triângulos que ficam por baixo das peças novas (a ombreira original
         /// atravessava a nova). Guarda a malha original para refazer quando trocar de armadura/classe.</summary>
@@ -344,9 +357,25 @@ namespace LaxeLore
                 bool any = false;
                 for (int surf = 0; surf < orig.GetSurfaceCount(); surf++)
                 {
-                    Godot.Collections.Array arr = null;
-                    var rest = covered.Count > 0 ? RestPositions(mi, orig, surf, out arr) : null;
+                    Godot.Collections.Array arr = null; Transform3D[] vb = null;
+                    var rest = covered.Count > 0 || deforms.Count > 0 ? RestPositions(mi, orig, surf, out arr, out vb) : null;
                     if (rest == null) arr = orig.SurfaceGetArrays(surf);
+                    if (rest != null && deforms.Count > 0)
+                    {
+                        var vtx = arr[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                        bool moved = false;
+                        for (int v = 0; v < vtx.Length; v++)
+                        {
+                            var q = rest[v];
+                            if (float.IsNaN(q.X)) continue;
+                            var dq = Vector3.Zero;
+                            foreach (var f in deforms) dq += f(q);
+                            if (dq.LengthSquared() < 1e-12f) continue;
+                            vtx[v] = vb[v].AffineInverse() * (q + dq);
+                            moved = true;
+                        }
+                        if (moved) { arr[(int)Mesh.ArrayType.Vertex] = vtx; any = true; }
+                    }
                     var idx = arr[(int)Mesh.ArrayType.Index].AsInt32Array();
                     if (idx.Length == 0) { idx = new int[arr[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length]; for (int i = 0; i < idx.Length; i++) idx[i] = i; }
                     if (rest != null)
@@ -501,150 +530,153 @@ namespace LaxeLore
             return Mi(mesh, mat, pos, new Vector3(w / sz.X, h / Mathf.Max(sz.Y, 1e-3f), dpt / sz.Z), rot);
         }
 
-        // ------------------------------------------------------------------ Fighter: armadura pesada
-        static void Fighter(Rig r, Color[] pal, float g, List<Node> made)
+        // ------------------------------------------------------------------ remodelagem das peças originais
+        /// <summary>Peso suave (1 no meio da peça, 0 na borda da esfera de raio <paramref name="rad"/> m).</summary>
+        static float Falloff(float dist, float rad) { float t = Mathf.Clamp((dist - rad * 0.45f) / (rad * 0.55f), 0, 1); return 1 - t * t * (3 - 2 * t); }
+
+        /// <summary>
+        /// Remodela a ombreira original do lado <paramref name="sd"/>: <paramref name="grow"/> = quanto cresce a partir do
+        /// meio, <paramref name="lift"/>/<paramref name="outw"/> = quanto sobe/sai para fora, <paramref name="back"/> = quanto
+        /// a parte de trás estica para trás (bico gótico), <paramref name="peak"/> = quanto o topo vira uma crista em ponta.
+        /// Devolve o topo da peça já remodelada (espaço do esqueleto) e o raio, para os enfeites.
+        /// </summary>
+        static (Vector3 top, Vector3 tail, float rad) ReshapeShoulder(Rig r, int sd, Patch pt, float grow, float lift, float outw, float back, float peak)
         {
-            var steelC = pal[1].Lerp(pal[0], 0.25f).Lerp(new Color(0.3f, 0.29f, 0.3f), 0.45f);
-            var shellP = Painted(pal[0].Lightened(0.2f), pal[0].Darkened(0.55f), pal[2], pal[0].Darkened(0.7f), Pat.Trim | Pat.Rivets | Pat.Filigree, 0, 1);
-            var gold = Painted(pal[2].Lightened(0.35f), pal[2].Darkened(0.45f), pal[2], pal[2], Pat.None, 0, 1);
+            var sh = r.Pos(sd > 0 ? "Bip01 L UpperArm" : "Bip01 R UpperArm");
+            var outv = r.Side * sd;
+            float M = r.M;
+            var c = sh + (r.Side * ((pt.X0 + pt.X1) / 2) + r.Up * ((pt.Y0 + pt.Y1) / 2) + r.Fwd * ((pt.Z0 + pt.Z1) / 2)) * M;
+            float rad = Mathf.Clamp(Mathf.Max(pt.Hx, Mathf.Max(pt.Hy, pt.Hz)) * 1.35f, 0.08f, 0.2f);
+            float topY = pt.Y1 - (pt.Y0 + pt.Y1) / 2;
+            float halfZ = Mathf.Max(pt.Hz, 0.03f);
+            deforms.Add(q =>
+            {
+                var d = (q - c) / M;
+                float w = Falloff(d.Length(), rad);
+                // só a peça do ombro: por fora e de cima (o tronco e o pescoço ficam como estão)
+                float dOut = (q - sh).Dot(outv) / M, dUp = (q - sh).Dot(r.Up) / M;
+                w *= Mathf.Clamp((dOut + 0.035f) / 0.03f, 0, 1) * Mathf.Clamp((dUp + 0.09f) / 0.04f, 0, 1);
+                if (w <= 0) return Vector3.Zero;
+                float up = d.Dot(r.Up), fz = d.Dot(r.Fwd);
+                var dq = d * grow + r.Up * lift + outv * outw;
+                if (back > 0 && fz < 0) dq += -r.Fwd * (-fz / halfZ) * back;                       // estica para trás
+                if (peak > 0 && up > 0) dq += r.Up * peak * Mathf.Max(0, 1 - Mathf.Abs(fz) / halfZ) * (up / Mathf.Max(topY, 0.01f));   // crista
+                return dq * w * M;
+            });
+            var top = c + (r.Up * (topY * (1 + grow) + lift + peak) + outv * outw) * M;
+            var tail = c + (-r.Fwd * (halfZ * (1 + grow) + back) + r.Up * lift) * M;
+            return (top, tail, rad);
+        }
+
+        /// <summary>Remodela a joelheira original: sai para a frente e o topo vira ponta.</summary>
+        static Vector3 ReshapeKnee(Rig r, int sd, Patch kp, float push, float point, float grow)
+        {
+            var kn = r.Pos(sd > 0 ? "Bip01 L Calf" : "Bip01 R Calf");
+            float M = r.M;
+            var c = kn + (r.Side * ((kp.X0 + kp.X1) / 2) + r.Up * ((kp.Y0 + kp.Y1) / 2) + r.Fwd * ((kp.Z0 + kp.Z1) / 2)) * M;
+            float rad = Mathf.Clamp(Mathf.Max(kp.Hx, kp.Hy) * 1.3f, 0.06f, 0.14f);
+            float hy = Mathf.Max(kp.Hy, 0.02f);
+            deforms.Add(q =>
+            {
+                var d = (q - c) / M;
+                float w = Falloff(d.Length(), rad) * Mathf.Clamp(((q - kn).Dot(r.Fwd) / M + 0.005f) / 0.025f, 0, 1);
+                if (w <= 0) return Vector3.Zero;
+                float up = d.Dot(r.Up);
+                var dq = r.Fwd * push + d * grow;
+                if (up > 0) dq += r.Up * point * (up / hy) + r.Fwd * point * 0.5f * (up / hy);
+                return dq * w * M;
+            });
+            return c + (r.Fwd * (kp.Hz + push) + r.Up * (hy + point)) * M;
+        }
+
+        // ------------------------------------------------------------------ Fighter: armadura pesada
+        static void Fighter(Rig r, Color[] pal, float g, int tier, int look, List<Node> made)
+        {
+            if (tier == 0) return;
             var edge = Painted(pal[2].Lightened(0.15f), pal[2].Darkened(0.5f), pal[2], pal[2], Pat.Facets, 0, 1);
+            float growS = tier switch { 1 => 0.14f, 2 => 0.22f, _ => 0.3f };
+            float peakS = tier switch { 1 => 0.008f, 2 => 0.015f, _ => 0.02f } * (look == 3 ? 1.6f : 1f);
             foreach (var sd in new[] { 1, -1 })
             {
                 string L = sd > 0 ? "L" : "R";
-                // ombreira: casco que cobre a ombreira original (mesma pintura, na cor da classe), 2 lâminas por baixo,
-                // filete dourado e crista de lâminas pontudas
-                var sh = r.Pos($"Bip01 {L} UpperArm");
+                // ombreira: a da própria armadura cresce, sobe e ganha crista (mais conforme o nível); lâminas no topo
                 var pt = ShoulderPatch(r, sd);
-                float w = pt != null ? Mathf.Clamp((pt.X1 - pt.X0) * 1.12f, 0.12f, 0.24f) : 0.2f;
-                float dp = pt != null ? Mathf.Clamp((pt.Z1 - pt.Z0) * 1.12f, 0.12f, 0.26f) : 0.2f;
-                float top = pt != null ? Mathf.Clamp(pt.Y1 + 0.012f, 0.02f, 0.12f) : 0.06f;
-                float cx = pt != null ? (pt.X0 + pt.X1) / 2 * sd : 0.01f, cz = pt != null ? (pt.Z0 + pt.Z1) / 2 : 0;
-                float h = Mathf.Clamp(w * 0.45f, 0.05f, 0.09f);
-                var shell = (Material)pt?.Mat ?? shellP;
-                var lameM = pt?.Tone(0.72f) ?? shellP;
-                var pa = new Node3D();
-                for (int i = 2; i >= 1; i--)
+                if (pt != null)
                 {
-                    float k = 1 - 0.1f * i;
-                    var pos = new Vector3(0.022f * i, -h * 0.55f * i, 0); var rot = new Vector3(0, 0, -16 * i);
-                    pa.AddChild(DomeFit(lameM, w * k, h * 0.8f, dp * k, pos, rot));
-                    pa.AddChild(Mi(Ring(0.5f * 0.97f, 0.5f * 1.04f), gold, pos, new Vector3(w * k, h * 0.25f, dp * k), rot));
+                    var (top, _, _) = ReshapeShoulder(r, sd, pt, grow: growS, lift: 0.006f * tier, outw: 0.005f * tier, back: look == 1 ? 0.02f : 0, peak: peakS);
+                    // lâminas: nível médio 1 ou 2 (pelo desenho), alto 3; o desenho muda o ângulo (em pé, para trás, para fora, alta)
+                    int[] ks = tier == 1 ? new int[0] : tier == 2 ? (look % 2 == 0 ? new[] { 0 } : new[] { -1, 1 }) : new[] { -1, 0, 1 };
+                    foreach (int k in ks)
+                    {
+                        float hgt = (k == 0 ? 0.06f : 0.042f) * g * (look == 3 && k == 0 ? 1.35f : 1f);
+                        var dir = r.Up + r.Side * sd * (look == 2 ? 0.7f : 0.3f) + r.Fwd * (k * 0.4f - (look == 1 ? 0.6f : 0));
+                        r.Attach($"Bip01 {L} UpperArm", Blade(hgt, 0.017f * g, edge), top + (r.Fwd * k * 0.03f - r.Up * 0.008f) * r.M, r.Toward(dir), made);
+                    }
                 }
-                pa.AddChild(DomeFit(shell, w, h, dp));
-                pa.AddChild(Mi(Ring(0.5f * 0.97f, 0.5f * 1.045f), gold, default, new Vector3(w, h * 0.3f, dp)));
-                for (int k = -1; k <= 1; k++)
+                if (tier >= 2)
                 {
-                    var fin = Blade(k == 0 ? 0.075f * g : 0.052f * g, 0.02f * g, edge);
-                    fin.Position = new Vector3(0.005f, h * 0.75f, k * dp * 0.18f);
-                    fin.RotationDegrees = new Vector3(k * 24, 0, -18);
-                    pa.AddChild(fin);
+                    // lâmina no cotovelo, na borda da braçadeira original (raio medido)
+                    var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
+                    var arm = hd - fa;
+                    var (frad, _) = ForearmFit(r, sd);
+                    float br = frad > 0 ? Mathf.Clamp(frad, 0.03f, 0.08f) : 0.05f;
+                    var o = r.OutOf(arm, sd);
+                    r.Attach($"Bip01 {L} Forearm", Blade(0.05f * g, 0.014f * g, edge), fa.Lerp(hd, 0.3f) + o * br * r.M, r.Toward(o * 0.7f - arm.Normalized() * 0.7f), made);
                 }
-                var tipOut = Blade(0.04f * g, 0.016f * g, edge);
-                tipOut.Position = new Vector3(w * 0.5f, -0.004f, 0); tipOut.RotationDegrees = new Vector3(0, 0, -100);
-                pa.AddChild(tipOut);
-                var at = sh + (r.Side * cx + r.Up * (top - h) + r.Fwd * cz) * r.M;
-                r.Attach($"Bip01 {L} UpperArm", pa, at, Outward(r, sd, 0.12f), made);
-                Cover(r, at, Outward(r, sd, 0.12f), w, dp, h);
-
-                // lâmina no cotovelo, na borda da braçadeira original (raio medido)
-                var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
-                var arm = hd - fa;
-                var (frad, fmat) = ForearmFit(r, sd);
-                float br = frad > 0 ? Mathf.Clamp(frad * 1.08f, 0.035f, 0.08f) : 0.055f;
-                var o = r.OutOf(arm, sd);
-                r.Attach($"Bip01 {L} Forearm", Blade(0.055f * g, 0.015f * g, edge), fa.Lerp(hd, 0.32f) + o * br * r.M, r.Toward(o * 0.7f - arm.Normalized() * 0.7f), made);
-
-                // joelheira: cobre a original, pontuda, com filete dourado e uma lâmina para cima
-                var kn = r.Pos($"Bip01 {L} Calf");
+                // joelheira: a original sai para a frente e termina em ponta; lâmina pequena em cima no nível alto
                 var kpt = KneePatch(r, sd);
-                float kw = kpt != null ? Mathf.Clamp((kpt.X1 - kpt.X0) * 1.1f, 0.07f, 0.14f) : 0.1f;
-                float kh = kpt != null ? Mathf.Clamp((kpt.Y1 - kpt.Y0) * 1.0f, 0.08f, 0.16f) : 0.12f;
-                float kz = kpt != null ? Mathf.Clamp(kpt.Z1, 0.03f, 0.1f) : 0.06f;
-                var kmat = (Material)kpt?.Mat ?? shellP;
-                var kp = new Node3D();
-                kp.AddChild(DomeFit(kmat, kw, 0.035f, kh, default, default, 18));
-                kp.AddChild(Mi(Ring(0.5f * 0.96f, 0.5f * 1.08f), gold, default, new Vector3(kw, 0.01f, kh)));
-                var kb = Blade(0.04f * g, 0.013f * g, edge, 0.4f); kb.Position = new Vector3(0, 0.012f, kh * 0.42f); kb.RotationDegrees = new Vector3(70, 0, 0);
-                kp.AddChild(kb);
-                var kc = kpt != null ? kn + (r.Side * (kpt.X0 + kpt.X1) / 2 + r.Up * (kpt.Y0 + kpt.Y1) / 2) * r.M : kn;
-                r.Attach($"Bip01 {L} Calf", kp, kc + r.Fwd * (kz - 0.025f) * r.M, r.Toward(r.Fwd), made);
-                CoverKnee(r, kc + r.Fwd * (kz - 0.025f) * r.M, r.Toward(r.Fwd), kw, kh);
+                if (kpt != null)
+                {
+                    var ktop = ReshapeKnee(r, sd, kpt, push: 0.008f * tier, point: 0.01f * tier, grow: 0.05f * tier);
+                    if (tier == 3)
+                        r.Attach($"Bip01 {L} Calf", Blade(0.035f * g, 0.012f * g, edge, 0.4f), ktop - r.Fwd * 0.01f * r.M, r.Toward(r.Up + r.Fwd * 0.6f), made);
+                }
             }
         }
 
         // ------------------------------------------------------------------ Blade Runner: gótico
-        static void BladeRunner(Rig r, Color[] pal, float g, int lvl, List<Node> made)
+        static void BladeRunner(Rig r, Color[] pal, float g, int tier, int look, List<Node> made)
         {
+            if (tier == 0) return;
             var darkC = pal[1].Lerp(new Color(0.05f, 0.04f, 0.07f), 0.3f);
-            var plateP = Painted(pal[0].Darkened(0.3f), darkC, pal[2], pal[3], Pat.Gothic | Pat.Trim, 0, 1, pal[3], 0.35f);
             var silver = Painted(pal[2].Lightened(0.35f), pal[2].Darkened(0.5f), pal[2], pal[2], Pat.None, 0, 1);
             var spireM = Painted(darkC.Lightened(0.3f), darkC, pal[2], pal[2], Pat.Facets, 0, 1);
-            bool high = lvl >= 40;
             foreach (var sd in new[] { 1, -1 })
             {
                 string L = sd > 0 ? "L" : "R";
-                // ombreira gótica: placas alongadas para trás (mais estreitas e compridas que as do Fighter) cobrindo a
-                // original, com bico atrás, guarda alta em arco do lado do pescoço e pináculos pequenos
-                var sh = r.Pos($"Bip01 {L} UpperArm");
+                // ombreira gótica: a da própria armadura estica para trás em bico e sobe em crista estreita (mais conforme o
+                // nível; o desenho escolhe bico longo, crista alta ou os dois); pináculos pequenos só do nível médio para cima
                 var pt = ShoulderPatch(r, sd);
-                float w = pt != null ? Mathf.Clamp((pt.X1 - pt.X0) * 1.06f, 0.11f, 0.22f) : 0.17f;
-                float dp = pt != null ? Mathf.Clamp((pt.Z1 - pt.Z0) * 1.25f, 0.14f, 0.28f) : 0.22f;
-                float top = pt != null ? Mathf.Clamp(pt.Y1 + 0.012f, 0.02f, 0.12f) : 0.06f;
-                float cx = pt != null ? (pt.X0 + pt.X1) / 2 * sd : 0.01f, cz = pt != null ? (pt.Z0 + pt.Z1) / 2 - 0.01f : 0;
-                float h = Mathf.Clamp(w * 0.4f, 0.045f, 0.08f);
-                var plateM = (Material)pt?.Mat ?? plateP;
-                var lameM = pt?.Tone(0.7f) ?? plateP;
-                var pa = new Node3D();
-                for (int i = 2; i >= 1; i--)
+                if (pt != null)
                 {
-                    float k = 1 - 0.1f * i;
-                    var pos = new Vector3(0.017f * i, -h * 0.5f * i, -0.01f * i); var rot = new Vector3(0, 0, -15 * i);
-                    pa.AddChild(DomeFit(lameM, w * k, h * 0.75f, dp * k, pos, rot));
-                    pa.AddChild(Mi(Ring(0.5f * 0.97f, 0.5f * 1.04f), silver, pos, new Vector3(w * k, h * 0.22f, dp * k), rot));
+                    float backS = 0.02f * tier * (look == 2 ? 0.4f : 1f);
+                    float peakS = 0.01f * tier * (look == 2 ? 1.6f : look == 1 ? 0.5f : 1f);
+                    var (top, _, _) = ReshapeShoulder(r, sd, pt, grow: 0.04f * tier, lift: 0.004f * tier, outw: 0.003f * tier, back: backS, peak: peakS);
+                    int n = tier == 1 ? 0 : tier == 2 ? 1 : (look == 3 ? 3 : 2);
+                    for (int i = 0; i < n; i++)
+                    {
+                        float fz = n == 1 ? 0 : (i - (n - 1) / 2f) * 0.025f;
+                        r.Attach($"Bip01 {L} UpperArm", Spire(0.04f * g, 0.009f * g, spireM, silver), top + (r.Fwd * fz - r.Up * 0.008f) * r.M, r.Toward(r.Up + r.Side * sd * 0.3f - r.Fwd * (look == 0 ? 0.3f : 0)), made);
+                    }
                 }
-                pa.AddChild(DomeFit(plateM, w, h, dp));
-                pa.AddChild(Mi(Ring(0.5f * 0.97f, 0.5f * 1.04f), silver, default, new Vector3(w, h * 0.28f, dp)));
-                var tail = Blade(0.045f * g, 0.026f * g, spireM, 0.25f); tail.Position = new Vector3(0, 0, -dp * 0.55f); tail.RotationDegrees = new Vector3(-100, 0, 0);
-                pa.AddChild(tail);
-                var guard = Blade(0.085f * g, 0.048f * g, lameM, 0.16f); guard.Position = new Vector3(-w * 0.3f, h * 0.35f, 0); guard.RotationDegrees = new Vector3(0, 0, 8);
-                pa.AddChild(guard);
-                var gEdge = Blade(0.091f * g, 0.052f * g, silver, 0.1f); gEdge.Position = guard.Position + new Vector3(-0.002f, -0.002f, 0); gEdge.RotationDegrees = guard.RotationDegrees;
-                pa.AddChild(gEdge);
-                int n = high ? 2 : 1;
-                for (int i = 0; i < n; i++)
+                if (tier >= 2)
                 {
-                    var s = Spire(0.04f * g, 0.01f * g, spireM, silver);
-                    s.Position = new Vector3(w * 0.18f, h * 0.7f, (n == 1 ? 0 : (i == 0 ? 0.03f : -0.03f)));
-                    s.RotationDegrees = new Vector3(0, 0, -25);
-                    pa.AddChild(s);
+                    // pináculo pequeno no cotovelo, na borda do avambraço original
+                    var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
+                    var arm = hd - fa;
+                    var (frad, _) = ForearmFit(r, sd);
+                    float br = frad > 0 ? Mathf.Clamp(frad, 0.03f, 0.075f) : 0.05f;
+                    var o = r.OutOf(arm, sd);
+                    r.Attach($"Bip01 {L} Forearm", Spire(0.035f * g, 0.009f * g, spireM, silver), fa.Lerp(hd, 0.14f) + o * br * 0.8f * r.M, r.Toward(o * 0.6f - arm.Normalized() * 0.8f), made);
                 }
-                var at = sh + (r.Side * cx + r.Up * (top - h) + r.Fwd * cz) * r.M;
-                r.Attach($"Bip01 {L} UpperArm", pa, at, Outward(r, sd, 0.12f), made);
-                Cover(r, at, Outward(r, sd, 0.12f), w, dp, h);
-
-                // pináculo pequeno no cotovelo, na borda do avambraço original
-                var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
-                var arm = hd - fa;
-                var (frad, fmat) = ForearmFit(r, sd);
-                float br = frad > 0 ? Mathf.Clamp(frad * 1.08f, 0.035f, 0.075f) : 0.05f;
-                var o = r.OutOf(arm, sd);
-                r.Attach($"Bip01 {L} Forearm", Spire(0.038f * g, 0.01f * g, spireM, silver), fa.Lerp(hd, 0.14f) + o * br * 0.8f * r.M, r.Toward(o * 0.6f - arm.Normalized() * 0.8f), made);
-
-                // joelheira gótica (como a do Fighter, com lâmina) cobrindo a original
-                var kn = r.Pos($"Bip01 {L} Calf");
+                // joelheira: a original sai para a frente em ponta (como a do Fighter); lâmina escura no nível alto
                 var kpt = KneePatch(r, sd);
-                float kw = kpt != null ? Mathf.Clamp((kpt.X1 - kpt.X0) * 1.1f, 0.07f, 0.13f) : 0.095f;
-                float kh = kpt != null ? Mathf.Clamp(kpt.Y1 - kpt.Y0, 0.08f, 0.15f) : 0.12f;
-                float kz = kpt != null ? Mathf.Clamp(kpt.Z1, 0.03f, 0.1f) : 0.055f;
-                var kmat = (Material)kpt?.Mat ?? plateP;
-                var kp = new Node3D();
-                kp.AddChild(DomeFit(kmat, kw, 0.034f, kh, default, default, 18));
-                kp.AddChild(Mi(Ring(0.5f * 0.96f, 0.5f * 1.08f), silver, default, new Vector3(kw, 0.01f, kh)));
-                var ks = Blade(0.04f * g, 0.013f * g, spireM, 0.4f); ks.Position = new Vector3(0, 0.012f, kh * 0.42f); ks.RotationDegrees = new Vector3(70, 0, 0);
-                kp.AddChild(ks);
-                var kc = kpt != null ? kn + (r.Side * (kpt.X0 + kpt.X1) / 2 + r.Up * (kpt.Y0 + kpt.Y1) / 2) * r.M : kn;
-                r.Attach($"Bip01 {L} Calf", kp, kc + r.Fwd * (kz - 0.025f) * r.M, r.Toward(r.Fwd), made);
-                CoverKnee(r, kc + r.Fwd * (kz - 0.025f) * r.M, r.Toward(r.Fwd), kw, kh);
+                if (kpt != null)
+                {
+                    var ktop = ReshapeKnee(r, sd, kpt, push: 0.007f * tier, point: 0.011f * tier, grow: 0.03f * tier);
+                    if (tier == 3)
+                        r.Attach($"Bip01 {L} Calf", Blade(0.035f * g, 0.012f * g, spireM, 0.4f), ktop - r.Fwd * 0.01f * r.M, r.Toward(r.Up + r.Fwd * 0.6f), made);
+                }
             }
         }
 
@@ -764,15 +796,16 @@ namespace LaxeLore
         // ------------------------------------------------------------------ Knight: capa (celestial)
         static readonly string[] CapeNames = { "Clássica", "Asas", "Cauda dupla", "Real" };
 
-        static void Knight(Rig r, Color[] pal, float g, int variant, List<Node> made)
+        static void Knight(Rig r, Color[] pal, float g, int variant, int tier, List<Node> made)
         {
+            if (tier == 0) return;
             var nk = r.Pos("Bip01 Neck");
             var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/cloth.gdshader") };
             mat.SetShaderParameter("tex", CapeTexture(pal, variant));
             // forro: branco perolado nas capas escuras, azul nas claras
             mat.SetShaderParameter("lining", variant == 1 ? pal[1].Lightened(0.15f) : pal[3].Lerp(pal[1], 0.55f));
             mat.SetShaderParameter("sheen", 0f);
-            float len = variant switch { 1 => 1.05f, 2 => 1.1f, 3 => 0.98f, _ => 1.02f };
+            float len = variant switch { 1 => 1.05f, 2 => 1.1f, 3 => 0.98f, _ => 1.02f } * (tier == 1 ? 0.62f : tier == 2 ? 0.85f : 1f);   // nível baixo: capa curta
             float wid = variant switch { 1 => 0.66f, 3 => 0.64f, _ => 0.6f };
             var gold = Painted(pal[2].Lightened(0.3f), pal[2].Darkened(0.4f), pal[2], pal[2], Pat.None, 0.5f, 0.45f);
             // capa fixa (sem física): moldada nas costas da armadura, presa no tronco e no quadril
@@ -791,11 +824,13 @@ namespace LaxeLore
         /// Alfa: 1 = tecido, 0,8 = dourado (aparece no avesso), 0 = recorte.</summary>
         static Texture2D CapeTexture(Color[] pal, int variant)
         {
+            // discreta: tecido escuro de uma cor só (tom por estilo), sombreado de dobras em camadas, oclusão nos ombros
+            // e entre as dobras, trama, desgaste; filete fino e apagado na borda; emblema pequeno e meio desbotado
             const int W = 128, H = 256;
             var img = Image.CreateEmpty(W, H, false, Image.Format.Rgba8);
             var rng = new RandomNumberGenerator { Seed = (ulong)(7 + variant) };
-            var cTop = variant switch { 1 => pal[0].Lightened(0.1f), 2 => pal[1].Darkened(0.25f), _ => pal[1].Lightened(0.12f) };
-            var cBot = variant switch { 1 => pal[3].Lerp(pal[1], 0.35f), 2 => pal[1].Darkened(0.6f), _ => pal[1].Darkened(0.45f) };
+            var baseC = variant switch { 1 => pal[1].Lerp(pal[3], 0.12f), 2 => pal[1].Darkened(0.2f), 3 => pal[1].Lerp(new Color(0.35f, 0.1f, 0.12f), 0.35f), _ => pal[1] };
+            var trim = pal[2].Darkened(0.35f).Lerp(baseC, 0.25f);
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
@@ -803,62 +838,38 @@ namespace LaxeLore
                     float hemY; float cut = 999;
                     switch (variant)
                     {
-                        case 1: hemY = 0.9f + 0.075f * Mathf.Sin(Mathf.Pi * Mathf.PosMod(u * 5, 1)); break;
+                        case 1: hemY = 0.93f + 0.045f * Mathf.Sin(Mathf.Pi * Mathf.PosMod(u * 4, 1)); break;
                         case 2:
-                            hemY = 0.88f + 0.1f * (1 - Mathf.Abs(Mathf.PosMod(u * 2, 1) - 0.5f) * 2);
-                            if (v > 0.45f) cut = (Mathf.Abs(u - 0.5f) - (v - 0.45f) * 0.16f) * W;     // abertura do meio
+                            hemY = 0.92f + 0.06f * (1 - Mathf.Abs(Mathf.PosMod(u * 2, 1) - 0.5f) * 2);
+                            if (v > 0.55f) cut = (Mathf.Abs(u - 0.5f) - (v - 0.55f) * 0.12f) * W;
                             break;
                         case 3: hemY = 0.975f; break;
-                        default: hemY = 0.9f + 0.085f * (1 - Mathf.Abs(Mathf.PosMod(u * 6, 1) - 0.5f) * 2); break;
+                        default: hemY = 0.93f + 0.05f * (1 - Mathf.Abs(Mathf.PosMod(u * 5, 1) - 0.5f) * 2); break;
                     }
-                    bool fringe = variant == 3 && v > 0.935f && x % 3 == 0;
-                    if (v > hemY || cut < 0 || fringe) { img.SetPixel(x, y, new Color(0, 0, 0, 0)); continue; }
-                    // tecido: degradê, dobras (mais fundas embaixo), sombra dos ombros e trama
-                    var c = cTop.Lerp(cBot, v * v * (3 - 2 * v));
-                    if (variant == 1)
-                    {
-                        // penas: fileiras de escamas arredondadas com contorno azul e brilho em cima de cada uma
-                        float fy = v * 11, row = Mathf.Floor(fy);
-                        float lx = Mathf.PosMod(u * 7 + row * 0.5f, 1);
-                        float edge = 1 - 0.75f * Mathf.Sin(Mathf.Pi * lx);
-                        float d = Mathf.PosMod(fy, 1) - edge;
-                        if (Mathf.Abs(d) < 0.07f) c = c.Lerp(pal[1], 0.45f);
-                        else if (d < 0) c = c.Lightened(0.1f * (1 + d));
-                        else c = c.Darkened(0.12f * d);
-                    }
-                    if (variant == 2)
-                    {
-                        float rr = rng.Randf();
-                        if (rr < 0.005f) c = Colors.White;
-                        else if (rr < 0.009f) c = pal[3].Lightened(0.3f);
-                    }
-                    float fold = Mathf.Sin(u * Mathf.Pi * 7 + Mathf.Sin(v * 6) * 0.5f);
-                    float depth = 0.3f + v * 0.7f;
-                    c = fold > 0 ? c.Lightened(0.1f * fold * depth) : c.Darkened(-0.2f * fold * depth);
-                    if (v < 0.07f) c = c.Darkened((0.07f - v) / 0.07f * 0.3f);
+                    if (v > hemY || cut < 0) { img.SetPixel(x, y, new Color(0, 0, 0, 0)); continue; }
+                    // dobras: três frequências; o fundo de cada dobra recebe sombra (oclusão), a crista um brilho suave
+                    float f1 = Mathf.Sin(u * Mathf.Pi * 6 + Mathf.Sin(v * 5) * 0.6f);
+                    float f2 = Mathf.Sin(u * Mathf.Pi * 13 + v * 3 + 1.3f) * 0.45f;
+                    float f3 = Mathf.Sin(u * Mathf.Pi * 27 + v * 9) * 0.15f;
+                    float fold = (f1 + f2 + f3) / 1.6f;
+                    float depth = 0.25f + v * 0.75f;                                  // dobras mais fundas embaixo
+                    var c = baseC.Lightened(0.06f).Lerp(baseC.Darkened(0.4f), v * 0.85f);
+                    c = fold > 0 ? c.Lightened(0.13f * fold * depth) : c.Darkened(-0.32f * fold * depth);
+                    float creaseAo = Mathf.Clamp(-fold - 0.55f, 0, 1);
+                    c = c.Darkened(creaseAo * 0.35f * depth);
+                    if (v < 0.1f) c = c.Darkened((0.1f - v) / 0.1f * 0.35f);           // sombra embaixo dos ombros
+                    float edgeAo = Mathf.Min(u, 1 - u);
+                    if (edgeAo < 0.08f) c = c.Darkened((0.08f - edgeAo) / 0.08f * 0.18f);
                     if (((x + y) & 1) == 0) c = c.Darkened(0.03f);
-                    c = Wear(c, x, y, 0.8f).Darkened(rng.Randf() * 0.05f);
+                    if ((y % 3) == 0) c = c.Darkened(0.02f);
+                    c = Wear(c, x, y, 0.7f).Darkened(rng.Randf() * 0.04f);
                     float a = 1f;
-                    // gola de arminho (real): faixa branca com pintinhas douradas
-                    if (variant == 3 && v < 0.1f)
-                    {
-                        c = pal[0].Lightened(0.15f).Darkened(v * 1.5f);
-                        if (Mathf.PosMod(x + (y / 8) * 4, 8) < 1.5f && Mathf.PosMod(y, 8) < 3) c = pal[2];
-                        if (v > 0.09f) c = pal[2].Darkened(0.2f);
-                    }
-                    // faixa dourada (lados, barra e abertura) com bisel e linha escura por dentro
+                    // filete fino na borda (lados, barra e abertura), sem brilho
                     float fromHem = (hemY - v) * H;
                     int side = Mathf.Min(x, W - 1 - x);
                     float band = Mathf.Min(Mathf.Min(side, fromHem), cut);
-                    if (variant == 3 && v > 0.935f) band = 0;   // franja toda dourada
-                    if (band < 5) { float k = band / 5f; c = pal[2].Lightened(0.3f * (1 - k)).Darkened(0.3f * k); a = 0.8f; }
-                    else if (band < 6.5f) c = c.Darkened(0.45f);
-                    else if (band >= 8 && band < 13 && variant != 1)
-                    {
-                        float along = side <= Mathf.Min(fromHem, cut) ? y : x;
-                        float dd = Mathf.Abs(Mathf.PosMod(along, 10) - 5) + Mathf.Abs(band - 10.5f);
-                        if (dd < 2.4f) { c = (dd < 1.1f ? pal[3] : pal[2]).Lightened(0.1f); a = 0.8f; }
-                    }
+                    if (band < 2.5f) { c = trim.Darkened(0.15f * (band / 2.5f)); a = 0.8f; }
+                    else if (band < 3.5f) c = c.Darkened(0.35f);
                     img.SetPixel(x, y, new Color(c, a));
                 }
             Emblem(img, pal, variant);
@@ -876,7 +887,7 @@ namespace LaxeLore
                 {
                     var cur = img.GetPixel(x, y);
                     if (cur.A < 0.5f) continue;
-                    float X = x - cx, Y = y - cy, ax = Mathf.Abs(X), ay = Mathf.Abs(Y);
+                    float X = (x - cx) * 1.5f, Y = (y - cy) * 1.5f, ax = Mathf.Abs(X), ay = Mathf.Abs(Y);   // emblema menor
                     float dist = Mathf.Sqrt(X * X + Y * Y), ang = Mathf.Atan2(Y, X);
                     Color? c = null; bool shadow = false;
                     switch (variant)
@@ -923,14 +934,15 @@ namespace LaxeLore
                             break;
                         }
                     }
-                    if (c.HasValue) img.SetPixel(x, y, new Color(c.Value, 0.8f));
-                    else if (shadow) img.SetPixel(x, y, new Color(cur.Darkened(0.35f), cur.A));
+                    if (c.HasValue) img.SetPixel(x, y, new Color(cur.Lerp(c.Value.Darkened(0.25f), 0.45f), cur.A));   // desbotado, faz parte do tecido
+                    else if (shadow) img.SetPixel(x, y, new Color(cur.Darkened(0.15f), cur.A));
                 }
         }
 
         // ------------------------------------------------------------------ Priest: véus
-        static void Priest(Rig r, Color[] pal, float g, List<Node> made)
+        static void Priest(Rig r, Color[] pal, float g, int tier, List<Node> made)
         {
+            if (tier == 0) return;
             var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/veil.gdshader") };
             mat.SetShaderParameter("tex", VeilTexture(pal, true));
             mat.SetShaderParameter("inner", pal[0].Lightened(0.35f));
@@ -940,8 +952,9 @@ namespace LaxeLore
             hipMat.SetShaderParameter("tex", VeilTexture(pal, false));
             var gold = Painted(pal[2].Lightened(0.35f), pal[2].Darkened(0.45f), pal[2], pal[2], Pat.None, 0.9f, 0.25f);
             // véus fixos (sem física) moldados nas costas: um longo e, por cima, um mais curto de outro tom
-            Drape(r, new DrapeSpec { TopW = 0.24f * g, BotW = 0.34f * g, Len = 0.85f * g, Gap = 0.015f, Flare = 0.05f, Wrap = 0.05f, Folds = 0.012f }, mat, made);
-            Drape(r, new DrapeSpec { TopW = 0.2f * g, BotW = 0.27f * g, Len = 0.5f * g, Gap = 0.03f, Flare = 0.04f, Wrap = 0.04f, Folds = 0.01f, TopUp = 0.02f }, hipMat, made);
+            // nível baixo: só o véu curto; médio: só o longo; alto: os dois em camadas
+            if (tier >= 2) Drape(r, new DrapeSpec { TopW = 0.24f * g, BotW = 0.34f * g, Len = 0.85f * g, Gap = 0.015f, Flare = 0.05f, Wrap = 0.05f, Folds = 0.012f }, mat, made);
+            if (tier != 2) Drape(r, new DrapeSpec { TopW = 0.2f * g, BotW = 0.27f * g, Len = 0.5f * g, Gap = 0.03f, Flare = 0.04f, Wrap = 0.04f, Folds = 0.01f, TopUp = 0.02f }, hipMat, made);
             foreach (var L in new[] { "L", "R" })
             {
                 var pos = r.Pos($"Bip01 {L} UpperArm");

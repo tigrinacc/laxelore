@@ -101,6 +101,7 @@ namespace LaxeLore
                 if (m == null) continue;
                 var holder = ModelKit.Attach(Model, BoneOverride.TryGetValue(it.Bone, out var b) ? b : it.Bone, m);
                 attachments.Add(holder is BoneAttachment3D ? holder : m);
+                ModelKit.OpaqueWeapon(m);
                 if (it.Tint != null) ModelKit.Tint(m, it.Tint, 0.4f);   // itens acima do nível 40 (PROJETO)
                 // brilho do refino (PROJETO): toda a arma brilha na cor do nível, pulsando (ModelKit.ApplyRefineGlow).
                 // Substitui o IntensifyEffect de 2008, que era um efeito solto preso perto do cabo.

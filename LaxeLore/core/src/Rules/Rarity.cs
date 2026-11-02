@@ -6,7 +6,8 @@ namespace LaxeLore.Core.Rules
 {
     /// <summary>
     /// PROJETO: raridade dos equipamentos dropados (comum, raro, épico, lendário). Fica no próprio id da peça,
-    /// depois do refino: "1111003*2" (épico), "1111003+5.1*3.4~12" (lendário com o efeito 4, refinado e gasto).
+    /// depois do refino: "1111003*2" (épico), "1111003+5.1*3.4~12" (lendário com o efeito 4, refinado e gasto),
+    /// "…*2.n.73" (épico, sem efeito, qualidade 73: os bônus variam de 0,75× a 1,25× conforme a qualidade sorteada).
     /// Cada nível soma uma porcentagem dos status base da peça; o lendário de arma ainda pode vir com um efeito.
     /// </summary>
     public static class Rarity
@@ -35,6 +36,20 @@ namespace LaxeLore.Core.Rules
         static readonly HashSet<string> Slots = new HashSet<string> { "weapon", "shield", "body", "arms", "feet", "head", "amulet", "ring", "belt" };
         public static bool CanHave(ItemDef it) => it != null && Slots.Contains(it.Slot);
 
+        /// <summary>Qualidade sorteada (0..99) do trecho "*t.e.q", ou -1 (sem sorteio = bônus normal).</summary>
+        public static int QualityOf(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+            int a = id.IndexOf('*');
+            if (a < 0) return -1;
+            int b = id.IndexOf('~', a);
+            var p = (b < 0 ? id.Substring(a + 1) : id.Substring(a + 1, b - a - 1)).Split('.');
+            return p.Length > 2 && int.TryParse(p[2], out var q) ? Math.Clamp(q, 0, 99) : -1;
+        }
+
+        /// <summary>Multiplicador dos bônus pela qualidade: 0,75× (0) a 1,25× (99); sem qualidade = 1×.</summary>
+        public static float QualityMult(int q) => q < 0 ? 1f : 0.75f + q / 99f * 0.5f;
+
         /// <summary>(nível, efeito lendário ou -1) de um id.</summary>
         public static (int tier, int effect) Of(string id)
         {
@@ -57,14 +72,15 @@ namespace LaxeLore.Core.Rules
             return (rest, t, e);
         }
 
-        public static string Suffix(int tier, int effect) => tier <= 0 ? "" : "*" + tier + (effect >= 0 ? "." + effect : "");
+        public static string Suffix(int tier, int effect, int quality = -1)
+            => tier <= 0 ? "" : "*" + tier + (effect >= 0 || quality >= 0 ? "." + (effect >= 0 ? effect.ToString() : "n") : "") + (quality >= 0 ? "." + quality : "");
 
         /// <summary>Mesmo item com outra raridade (põe o trecho antes da durabilidade).</summary>
-        public static string With(string id, int tier, int effect = -1)
+        public static string With(string id, int tier, int effect = -1, int quality = -1)
         {
             var (rest, _, _) = Split(id);
             int d = rest.IndexOf('~');
-            string suf = Suffix(tier, effect);
+            string suf = Suffix(tier, effect, quality);
             return d < 0 ? rest + suf : rest.Substring(0, d) + suf + rest.Substring(d);
         }
 
@@ -77,7 +93,7 @@ namespace LaxeLore.Core.Rules
             int tier = r < leg ? Legendary : r < leg + epi ? Epic : r < leg + epi + rar ? Rare : Common;
             int fx = -1;
             if (tier == Legendary && db.Item(id)?.Slot == "weapon" && rng.NextDouble() < 0.7) fx = rng.Next(Effects.Length);
-            return With(id, tier, fx);
+            return With(id, tier, fx, tier > 0 ? rng.Next(100) : -1);   // status sorteados (qualidade)
         }
 
         /// <summary>Bônus (StateEffect) da raridade: parte dos status base da peça e, no lendário, o efeito.</summary>
@@ -87,7 +103,7 @@ namespace LaxeLore.Core.Rules
             if (tier <= 0) yield break;
             var it = db.Item(id);
             if (it == null) yield break;
-            float k = StatPct[tier];
+            float k = StatPct[tier] * QualityMult(QualityOf(id));
             if (it.Slot == "weapon")
             {
                 if (it.Kind == "staff" || it.Magic > 0) { int m = (int)Math.Round(Math.Max(it.Magic, (it.AtkMin + it.AtkMax) * 0.5f) * k); if (m > 0) yield return new[] { 10054, 0, m }; }
@@ -122,6 +138,8 @@ namespace LaxeLore.Core.Rules
                 o.Add($"{db.StatNames.GetValueOrDefault(e[0], e[0].ToString())} +{e[2]}{(e[1] == 1 ? "%" : "")}");
             }
             if (tier == Legendary && fx >= 0) o.Add($"★ {Effects[fx].name}: {Effects[fx].desc}");
+            int q = QualityOf(id);
+            if (q >= 0) o.Add($"Qualidade {q}% (bônus ×{QualityMult(q):0.00})");
             return o;
         }
 

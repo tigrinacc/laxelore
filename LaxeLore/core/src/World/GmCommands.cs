@@ -30,6 +30,9 @@ namespace LaxeLore.Core.World
             ("/pontos", "<n>", "ganha pontos de atributo"),
             ("/itens", "<texto>", "procura itens pelo nome (mostra o id)"),
             ("/item", "<id ou nome> [qtd] [raro|epico|lendario]", "ganha o item (com raridade, se for equipamento)"),
+            ("/item", "<categoria> [nível]", "ganha todos os itens da categoria: armas, armaduras, luvas, botas, elmos, escudos, aneis, amuletos, cintos (com nível: só os desse nível)"),
+            ("/raridade", "<comum|raro|epico|lendario> [peça]", "muda a raridade do equipamento (peça: arma, armadura, luvas, botas, elmo, escudo, anel, amuleto, cinto ou tudo; padrão arma)"),
+            ("/randomizar", "[peça]", "sorteia de novo os status (qualidade 0–99%) e o efeito lendário da peça (padrão arma; tudo = todas)"),
             ("/skill", "<id ou nome> [nível]", "aprende a skill (padrão: nível máximo)"),
             ("/skills", "", "aprende todas as skills da sua classe no nível máximo"),
             ("/classe", "[id ou nome]", "muda de classe (sem argumento: lista as classes)"),
@@ -62,6 +65,29 @@ namespace LaxeLore.Core.World
 
         static int ArgInt(string[] a, int i, int def)
             => i < a.Length && int.TryParse(a[i], out var v) ? v : def;
+
+        static readonly Dictionary<string, string> GmSlots = new Dictionary<string, string>
+        {
+            ["arma"] = "weapon", ["armadura"] = "body", ["luvas"] = "arms", ["botas"] = "feet", ["elmo"] = "head", ["escudo"] = "shield",
+            ["anel"] = "ring", ["amuleto"] = "amulet", ["cinto"] = "belt",
+        };
+        static readonly Dictionary<string, string> GmCategories = new Dictionary<string, string>
+        {
+            ["armas"] = "weapon", ["armaduras"] = "body", ["luvas"] = "arms", ["botas"] = "feet", ["elmos"] = "head", ["capacetes"] = "head",
+            ["escudos"] = "shield", ["aneis"] = "ring", ["amuletos"] = "amulet", ["cintos"] = "belt",
+        };
+
+        /// <summary>Peças equipadas que um comando de GM pega ("tudo" = todas as que podem ter raridade).</summary>
+        List<string> GmTargets(Character c, string which)
+        {
+            if (which == "tudo") return c.Equip.Keys.Where(k => LaxeLore.Core.Rules.Rarity.CanHave(Db.Item(c.Equip[k]))).ToList();
+            var key = GmSlots.Keys.FirstOrDefault(k => k == which || k.StartsWith(which));
+            if (key == null) return null;
+            string slot = GmSlots[key];
+            if (c.Equip.ContainsKey(slot)) return new List<string> { slot };
+            var alt = c.Equip.Keys.FirstOrDefault(k => k.StartsWith(slot));   // anel 1/2, por exemplo
+            return alt != null ? new List<string> { alt } : new List<string>();
+        }
 
         /// <summary>Executa um comando de GM. Devolve as linhas para o chat (vazio se não for comando).</summary>
         public List<string> CmdGm(string line)
@@ -187,7 +213,19 @@ namespace LaxeLore.Core.World
 
                 case "/item":
                 {
-                    if (a.Length == 0) { o.Add("Use: /item <id ou nome> [qtd] [raro|epico|lendario]"); break; }
+                    if (a.Length == 0) { o.Add("Use: /item <id ou nome> [qtd] [raro|epico|lendario]  ou  /item <categoria> [nível]"); break; }
+                    // categoria inteira: /item armaduras [nível]
+                    if (GmCategories.TryGetValue(Norm(a[0]), out var catSlot))
+                    {
+                        int lvF = a.Length > 1 && int.TryParse(a[1], out int lf) ? lf : -1;
+                        var list = Db.Items.Values.Where(i => i.Slot == catSlot && (lvF < 0 || i.ReqLevel == lvF)).OrderBy(i => i.ReqLevel).ThenBy(i => i.Id).ToList();
+                        if (list.Count == 0) { o.Add("Nenhum item nessa categoria" + (lvF >= 0 ? $" no nível {lvF}." : ".")); break; }
+                        int gotN = 0;
+                        foreach (var it2 in list) { if (c.Give(Db, it2.Id) != "") break; gotN++; }
+                        Emit(EvType.Inventory, p.Id);
+                        o.Add($"Recebeu {gotN} de {list.Count} itens ({a[0]})." + (gotN < list.Count ? " Inventário cheio: use /limpar e repita com o nível (/item " + a[0] + " <nível>)." : ""));
+                        break;
+                    }
                     // raridade (PROJETO): última palavra raro/épico/lendário (lendário de arma: efeito sorteado)
                     int rtier = 0;
                     if (a.Length > 1)
@@ -387,6 +425,52 @@ namespace LaxeLore.Core.World
                         for (int k = 0; k < q; k++) { if (c.Give(Db, id) != "") break; given++; }
                     Emit(EvType.Inventory, p.Id);
                     o.Add($"Ganhou {given} materiais ({ids.Count} tipos; o inventário pode ter enchido).");
+                    break;
+                }
+
+                case "/raridade":
+                {
+                    string[] names = { "comum", "raro", "epico", "lendario" };
+                    int tierR = a.Length > 0 ? Array.IndexOf(names, Norm(a[0])) : -1;
+                    if (tierR < 0) { o.Add("Use: /raridade <comum|raro|epico|lendario> [peça]"); break; }
+                    var targets = GmTargets(c, a.Length > 1 ? Norm(a[1]) : "arma");
+                    if (targets == null) { o.Add("Peça: arma, armadura, luvas, botas, elmo, escudo, anel, amuleto, cinto ou tudo."); break; }
+                    int done = 0;
+                    foreach (var slot in targets)
+                    {
+                        var it = Db.Item(c.Equip[slot]);
+                        if (!LaxeLore.Core.Rules.Rarity.CanHave(it)) continue;
+                        int fx = tierR == 3 && it.Slot == "weapon" ? Rng.Next(LaxeLore.Core.Rules.Rarity.Effects.Length) : -1;
+                        c.Equip[slot] = LaxeLore.Core.Rules.Rarity.With(c.Equip[slot], tierR, fx, tierR > 0 ? Rng.Next(100) : -1);
+                        o.Add($"{it.Name}: {LaxeLore.Core.Rules.Rarity.Names[tierR]}.");
+                        done++;
+                    }
+                    if (done == 0) { o.Add("Nada equipado nessa peça."); break; }
+                    Recalc(p);
+                    Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);
+                    break;
+                }
+
+                case "/randomizar":
+                {
+                    var targets = GmTargets(c, a.Length > 0 ? Norm(a[0]) : "arma");
+                    if (targets == null) { o.Add("Peça: arma, armadura, luvas, botas, elmo, escudo, anel, amuleto, cinto ou tudo."); break; }
+                    int done = 0;
+                    foreach (var slot in targets)
+                    {
+                        var it = Db.Item(c.Equip[slot]);
+                        var (tierN, fxN) = LaxeLore.Core.Rules.Rarity.Of(c.Equip[slot]);
+                        if (it == null) continue;
+                        if (tierN <= 0) { o.Add($"{it.Name} é comum (sem bônus): mude antes com /raridade."); continue; }
+                        if (tierN == 3 && it.Slot == "weapon") fxN = Rng.Next(LaxeLore.Core.Rules.Rarity.Effects.Length);
+                        int q = Rng.Next(100);
+                        c.Equip[slot] = LaxeLore.Core.Rules.Rarity.With(c.Equip[slot], tierN, fxN, q);
+                        o.Add($"{it.Name}: qualidade {q}%" + (tierN == 3 && fxN >= 0 ? $", ★ {LaxeLore.Core.Rules.Rarity.Effects[fxN].name}" : "") + ".");
+                        done++;
+                    }
+                    if (done == 0 && o.Count == 0) o.Add("Nada equipado nessa peça.");
+                    Recalc(p);
+                    Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);
                     break;
                 }
 

@@ -8,6 +8,15 @@ uniform vec4 lining : source_color = vec4(0.12, 0.1, 0.2, 1.0);
 uniform bool flip = false;
 uniform float sheen = 0.0;
 
+// balanço leve sem física: a barra ondula devagar (mais embaixo, nada em cima), não tem como enroscar
+uniform float sway = 0.018;
+void vertex() {
+	float k = UV.y * UV.y;
+	float wind = 1.0;
+	float wave = sin(TIME * 1.6 + UV.y * 3.0 + UV.x * 1.5) * 0.7 + sin(TIME * 2.7 + UV.x * 4.0) * 0.3;
+	VERTEX += NORMAL * wave * sway * wind * k;
+}
+
 void fragment() {
 	vec4 t = texture(tex, UV);
 	bool outer = FRONT_FACING != flip;

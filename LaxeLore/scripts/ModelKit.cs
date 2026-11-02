@@ -41,6 +41,30 @@ namespace LaxeLore
         }
 
         /// <summary>
+        /// Armas e escudos marcados como semitransparentes (alfa com pré-passada de profundidade) ficavam vazados: o alfa
+        /// dessas texturas é máscara de brilho do original, não transparência, e a arma aparecia furada e translúcida.
+        /// Viram opacas (as de recorte, como penas e franjas, continuam recortadas).
+        /// </summary>
+        public static void OpaqueWeapon(Node root)
+        {
+            var list = root.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().ToList();
+            if (root is MeshInstance3D self) list.Add(self);
+            foreach (var mi in list)
+            {
+                if (mi.Mesh == null) continue;
+                for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                {
+                    if ((mi.GetSurfaceOverrideMaterial(i) ?? mi.Mesh.SurfaceGetMaterial(i)) is not BaseMaterial3D m) continue;
+                    if (m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaDepthPrePass && m.Transparency != BaseMaterial3D.TransparencyEnum.Alpha) continue;
+                    var d = (BaseMaterial3D)m.Duplicate();
+                    d.Transparency = BaseMaterial3D.TransparencyEnum.Disabled;
+                    d.CullMode = BaseMaterial3D.CullModeEnum.Disabled;
+                    mi.SetSurfaceOverrideMaterial(i, d);
+                }
+            }
+        }
+
+        /// <summary>
         /// Terreno: cada bloco do mapa vem em par, a camada de base (opaca) e a de mistura (transparente, alfa pela cor de
         /// vértice) com exatamente os mesmos vértices. No Gamebryo a segunda passada ganhava no empate de profundidade; em
         /// algumas placas de vídeo o empate às vezes perde, e triângulos inteiros da mistura somem e voltam conforme a câmera
