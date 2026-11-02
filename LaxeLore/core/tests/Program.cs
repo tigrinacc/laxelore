@@ -30,6 +30,12 @@ static class Program
         if (args.Contains("--killtime")) { int i = Array.IndexOf(args, "--killtime"); return KillTime.Run(root, db, i + 2 < args.Length ? new[] { args[i + 1], args[i + 2] } : null); }
         if (args.Contains("--buffs")) return BuffAudit.Run(root, db);
         if (args.Contains("--quests")) { int i = Array.IndexOf(args, "--quests"); return QuestAudit.Run(root, db, i + 1 < args.Length ? args[i + 1] : null); }
+        if (args.Contains("--topbody"))
+        {
+            foreach (var it in db.Items.Values.Where(i => i.Slot == "body").OrderByDescending(i => i.Defense).ThenByDescending(i => i.ReqLevel).Take(8))
+                Console.WriteLine($"{it.Id} | {it.Name} | nv {it.ReqLevel} | def {it.Defense} | {it.Kind} | classes {string.Join(",", it.Classes)}");
+            return 0;
+        }
         Console.WriteLine("== dados");
         Check(db.Items.Count > 500, $"itens {db.Items.Count}");
         var unnamed = db.Items.Values.Where(i => i.IsEquip && System.Text.RegularExpressions.Regex.IsMatch(i.Name, @"\d+-\d+$")).ToList();
