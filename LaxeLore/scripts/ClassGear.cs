@@ -874,7 +874,7 @@ namespace LaxeLore
             float yTop = nose.Y + 0.012f, yBot = chin - 0.022f;
             // eixo da cabeça para medir o raio em volta: um pouco atrás do nariz
             var cz = new Vector2(0, zMax - 0.09f);
-            const int C = 25, R = 9;
+            const int C = 41, R = 13;
             float a0 = -Mathf.DegToRad(108), a1 = Mathf.DegToRad(108);
             float Radius(float ang, float y)
             {
@@ -882,10 +882,10 @@ namespace LaxeLore
                 float best = 0;
                 foreach (var p in pts)
                 {
-                    if (Mathf.Abs(p.Y - y) > 0.012f) continue;
+                    if (Mathf.Abs(p.Y - y) > 0.01f) continue;
                     var v = new Vector2(p.X, p.Z) - cz;
                     float len = v.Length();
-                    if (len < 1e-4f || v.Dot(dir) / len < 0.985f) continue;
+                    if (len < 1e-4f || v.Dot(dir) / len < 0.99f) continue;
                     best = Mathf.Max(best, len);
                 }
                 return best;
@@ -906,7 +906,16 @@ namespace LaxeLore
                 last = 0;
                 for (int ci = C - 1; ci >= 0; ci--) { if (grid[ri, ci] <= 0) grid[ri, ci] = last; else last = Mathf.Max(last, 0); if (grid[ri, ci] > 0) last = grid[ri, ci]; }
             }
-            float off = style == 1 || style == 3 ? 0.012f : 0.008f;
+            // suaviza (média com os vizinhos, sem passar de dentro do rosto): tira degraus sem descolar
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var sm = (float[,])grid.Clone();
+                for (int ri = 0; ri < R; ri++)
+                    for (int ci = 1; ci + 1 < C; ci++)
+                        sm[ri, ci] = Mathf.Max(grid[ri, ci] * 0.5f + (grid[ri, ci - 1] + grid[ri, ci + 1]) * 0.25f, grid[ri, ci] - 0.002f);
+                grid = sm;
+            }
+            float off = style == 1 || style == 3 ? 0.0065f : 0.005f;   // colada no rosto
             for (int ri = 0; ri < R; ri++)
                 for (int ci = 0; ci < C; ci++)
                 {
@@ -920,7 +929,7 @@ namespace LaxeLore
                     if (ri == R - 1 && style == 4) y -= 0.06f * (1 - side * 0.5f);
                     float rad = grid[ri, ci] + off;
                     // embaixo do queixo o pano se fecha um pouco em direção ao pescoço
-                    if (y < chin) rad -= (chin - y) * 0.6f;
+                    if (y < chin) rad -= (chin - y) * 1.1f;
                     var p2 = cz + new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * rad;
                     verts.Add(hd + (r.Side * p2.X + r.Up * y + r.Fwd * p2.Y) * M);
                     uvs.Add(new Vector2(u, v));

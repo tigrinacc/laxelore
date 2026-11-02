@@ -25,13 +25,13 @@ namespace LaxeLore.Tests
                 int f = k % n;
                 var c = Character.Create(db, "M", gender, 3, g.Faces[f], g.Hairs[0]);
                 var cv = new CharacterView(); root.AddChild(cv); cv.Build(db, c);
-                cv.Position = new Vector3(f * 0.5f, k < n ? 0 : -0.62f, 0);
+                cv.Position = new Vector3(f * 0.5f, k < n ? 0 : -0.36f, 0);
                 if (k >= n) cv.RotationDegrees = new Vector3(0, 70, 0);
                 cv.Ap?.Play("81100012");
             }
-            var cam = new Camera3D { Current = true, Projection = Camera3D.ProjectionType.Orthogonal, Size = 1.35f };
+            var cam = new Camera3D { Current = true, Projection = Camera3D.ProjectionType.Orthogonal, Size = 1.0f, KeepAspect = Camera3D.KeepAspectEnum.Height };
             root.AddChild(cam);
-            cam.Position = new Vector3((n - 1) * 0.25f, 1.15f, 3);
+            cam.Position = new Vector3((n - 1) * 0.25f, 1.25f, 3);
             for (int i = 0; i < 30; i++) await ToSignal(this, SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Root.GetViewport().GetTexture().GetImage().SavePng($"res://screenshots/mascaras_{gender}.png");
