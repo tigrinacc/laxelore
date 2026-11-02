@@ -54,7 +54,7 @@ void fragment() {
 	// pesos suaves (nada de cortes secos: a textura tem ruído e os cortes deixavam manchas soltas)
 	// pele (inclusive os brilhos claros e as sombras dela) fica sempre como no original
 	// pele: tom pêssego (o creme das roupas claras tem matiz mais amarelo e fica de fora)
-	float skin = band(h, 1.0, 7.0, 31.0, 37.0) * band(s, 0.09, 0.15, 0.48, 0.56) * smoothstep(0.35, 0.5, v);
+	float skin = band(h, 1.0, 7.0, 31.0, 37.0) * band(s, 0.09, 0.15, 0.4, 0.47) * smoothstep(0.5, 0.65, v);
 	float goldw = band(h, 33.0, 39.0, 56.0, 63.0) * smoothstep(0.38, 0.55, s);
 	// cor só no que é colorido de verdade: tecido creme/branco (pouca cor e claro) fica neutro, sem manchas
 	float satw = smoothstep(0.1, 0.26, s) * (1.0 - smoothstep(0.62, 0.85, v) * (1.0 - smoothstep(0.2, 0.34, s)));
