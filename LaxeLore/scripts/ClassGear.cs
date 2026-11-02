@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using Godot;
@@ -651,7 +652,101 @@ namespace LaxeLore
                 }
             }
             PikemanCoat(r, pal, g, tier, made);
-            if (tier >= 2) PikemanCollar(r, pal, g, tier, silver, made);
+            PikemanTabard(r, pal, g, tier, made);
+            PikemanSpikes(r, pal, g, tier, silver, made);
+        }
+
+        /// <summary>Espinhos do Pikeman: chifres curvos de prata nas ombreiras, cravos no avambraço e uma pedra
+        /// magenta na joelheira (as referências do Priston Tale). Mais espinhos nos níveis altos.</summary>
+        static void PikemanSpikes(Rig r, Color[] pal, float g, int tier, Material silver, List<Node> made)
+        {
+            var steel = Painted(pal[2].Lightened(0.4f), pal[2].Darkened(0.35f), pal[2], pal[2], Pat.Facets, 0, 1);
+            foreach (var sd in new[] { 1, -1 })
+            {
+                string L = sd > 0 ? "L" : "R";
+                var pt = ShoulderPatch(r, sd);
+                var sh = r.Pos($"Bip01 {L} UpperArm");
+                var top = pt != null ? sh + (r.Side * ((pt.X0 + pt.X1) / 2) + r.Up * (pt.Y1 + 0.02f) + r.Fwd * ((pt.Z0 + pt.Z1) / 2)) * r.M : sh + r.Up * 0.08f * r.M;
+                // chifres: um grande para cima e para fora, curvado para trás; no nível alto, mais um de cada lado
+                int n = tier >= 3 ? 3 : tier >= 2 ? 2 : 1;
+                for (int i = 0; i < n; i++)
+                {
+                    float f = n == 1 ? 0 : (i - (n - 1) / 2f) / (n - 1);
+                    var dir = r.Up * 1f + r.Side * sd * 0.55f - r.Fwd * (0.25f + f * 0.5f);
+                    float h = (i == (n - 1) / 2 ? 0.085f : 0.06f) * g;
+                    r.Attach($"Bip01 {L} UpperArm", Spire(h, 0.016f * g, steel, silver), top + (r.Fwd * f * 0.05f - r.Up * 0.012f) * r.M, r.Toward(dir), made);
+                }
+                // cravos no avambraço (para fora), 2 ou 3
+                var fa = r.Pos($"Bip01 {L} Forearm"); var hdp = r.Pos($"Bip01 {L} Hand");
+                var arm = hdp - fa;
+                var (frad, _) = ForearmFit(r, sd);
+                float br = frad > 0 ? Mathf.Clamp(frad, 0.03f, 0.075f) : 0.05f;
+                var o = r.OutOf(arm, sd);
+                int ns = tier >= 2 ? 3 : 2;
+                for (int i = 0; i < ns; i++)
+                    r.Attach($"Bip01 {L} Forearm", Spire(0.03f * g, 0.009f * g, steel, silver), fa.Lerp(hdp, 0.35f + 0.18f * i) + o * br * 0.95f * r.M, r.Toward(o - arm.Normalized() * 0.25f), made);
+                // pedra na joelheira
+                var kpt = KneePatch(r, sd);
+                var kn = r.Pos($"Bip01 {L} Calf");
+                var kc = kpt != null ? kn + (r.Side * (kpt.X0 + kpt.X1) / 2 + r.Up * ((kpt.Y0 + kpt.Y1) / 2) + r.Fwd * (kpt.Z1 + 0.012f)) * r.M : kn + r.Fwd * 0.07f * r.M;
+                var gem = Gem(0.02f * g, pal[3], silver, 0.5f);
+                gem.Scale = new Vector3(0.9f, 1.4f, 0.9f);
+                r.Attach($"Bip01 {L} Calf", gem, kc, r.Toward(r.Fwd), made);
+            }
+        }
+
+        /// <summary>Tabardo do Pikeman: duas abas na frente, da cintura até o joelho, azul com filete dourado e um
+        /// símbolo bordado em cada aba (como nas referências).</summary>
+        static void PikemanTabard(Rig r, Color[] pal, float g, int tier, List<Node> made)
+        {
+            var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/cloth.gdshader") };
+            mat.SetShaderParameter("tex", TabardTexture(pal));
+            mat.SetShaderParameter("lining", pal[1].Lightened(0.05f));
+            mat.SetShaderParameter("sway", 0.01f);
+            var mid = (r.Pos("Bip01 L UpperArm") + r.Pos("Bip01 R UpperArm")) / 2;
+            float waist = (r.Pos("Bip01 Pelvis") - mid).Dot(r.Up) / r.M;
+            float len = tier switch { 1 => 0.36f, 2 => 0.45f, _ => 0.52f } * g;
+            var mi = Drape(r, new DrapeSpec { Front = true, TopW = 0.24f * g, BotW = 0.3f * g, Len = len, TopUp = waist + 0.06f, Gap = 0.025f, Flare = 0.06f, Wrap = 0.03f, Folds = 0.006f, ThighFollow = 0.55f, Rows = 10, Cols = 10 }, mat, made);
+            mi.AddChild(new CapeMotion { Mat = mat, Body = r.Sk, Side = r.Side, Up = r.Up, Fwd = -r.Fwd, M = r.M * 0.4f });
+        }
+
+        static Texture2D TabardTexture(Color[] pal)
+        {
+            const int W = 96, H = 160;
+            var img = Image.CreateEmpty(W, H, false, Image.Format.Rgba8);
+            var rng = new RandomNumberGenerator { Seed = 41 };
+            var baseC = pal[0].Lightened(0.08f);
+            var gold = new Color(0.86f, 0.7f, 0.32f);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float u = x / (W - 1f), v = y / (H - 1f);
+                    bool left = u < 0.5f;
+                    float half = left ? u * 2 : (u - 0.5f) * 2;
+                    float gap = Mathf.Abs(u - 0.5f) * W;
+                    float hemY = 0.9f + 0.09f * (left ? 1 - half : half);                     // ponta para o meio
+                    if (v > hemY || (v > 0.08f && gap < 3.5f)) { img.SetPixel(x, y, new Color(0, 0, 0, 0)); continue; }
+                    var c = baseC.Lerp(baseC.Darkened(0.4f), v);
+                    float fold = Mathf.Sin(half * Mathf.Pi * 3 + v * 2);
+                    c = fold > 0 ? c.Lightened(0.1f * fold) : c.Darkened(-0.25f * fold);
+                    if (v < 0.07f) c = c.Darkened((0.07f - v) / 0.07f * 0.4f);
+                    if (((x + y) & 1) == 0) c = c.Darkened(0.03f);
+                    c = Wear(c, x, y, 0.6f).Darkened(rng.Randf() * 0.04f);
+                    float a = 1f;
+                    float fromHem = (hemY - v) * H;
+                    int side = Mathf.Min(x, W - 1 - x);
+                    float band = Mathf.Min(Mathf.Min(side, fromHem), v > 0.08f ? gap - 3.5f : 999);
+                    if (band < 3f) { float k = band / 3f; c = gold.Lightened(0.25f * (1 - k)).Darkened(0.35f * k); a = 0.8f; }
+                    else if (band < 4f) c = c.Darkened(0.5f);
+                    // símbolo bordado em cada aba (losango com cruz), dourado
+                    float cx = (left ? 0.25f : 0.75f) * W, cy = 0.5f * H;
+                    float X = Mathf.Abs(x - cx), Y = Mathf.Abs(y - cy);
+                    float dd = X / 10f + Y / 18f;
+                    if ((dd < 1f && dd > 0.78f) || (dd < 0.78f && (X < 1.3f || Y < 1.3f) && dd < 0.6f)) { c = gold.Darkened(0.1f); a = 0.8f; }
+                    img.SetPixel(x, y, new Color(c, a));
+                }
+            img.GenerateMipmaps();
+            return ImageTexture.CreateFromImage(img);
         }
 
         /// <summary>
@@ -703,8 +798,8 @@ namespace LaxeLore
             const int W = 128, H = 192;
             var img = Image.CreateEmpty(W, H, false, Image.Format.Rgba8);
             var rng = new RandomNumberGenerator { Seed = 33 };
-            var baseC = pal[1].Lerp(pal[0], 0.35f);
-            var trim = pal[2];
+            var baseC = pal[0].Lerp(pal[1], 0.25f);
+            var trim = new Color(0.86f, 0.7f, 0.32f);
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
@@ -739,6 +834,190 @@ namespace LaxeLore
             return ImageTexture.CreateFromImage(img);
         }
 
+        // ------------------------------------------------------------------ máscara do Blade Runner
+        static readonly string[] MaskNames = { "Pano", "Guarda de aço", "Pano com placa", "Mandíbula", "Véu longo" };
+
+        /// <summary>
+        /// Máscara do Blade Runner (como a do Pikeman): moldada no rosto do personagem (mede o contorno da malha do
+        /// rosto em volta da cabeça, faixa por faixa) e cobre do nariz até embaixo do queixo. Um estilo para cada
+        /// opção de rosto da criação (<paramref name="style"/> = índice do rosto): pano escuro com a ponta no nariz,
+        /// guarda de aço com frestas, pano com placa prateada, mandíbula de metal com dentes e pedra, véu longo.
+        /// Não depende da armadura: aparece sempre nessa classe.
+        /// </summary>
+        public static List<Node> Mask(Node3D model, Color[] pal, int style, List<MeshInstance3D> face)
+        {
+            var made = new List<Node>();
+            var sk = ModelKit.Skeleton(model);
+            if (sk == null || pal == null) return made;
+            var r = Rig.From(sk);
+            if (r == null) return made;
+            style = ((style % MaskNames.Length) + MaskNames.Length) % MaskNames.Length;
+            float M = r.M;
+            var hd = r.Pos("Bip01 Head");
+            // contorno do rosto: pontos da malha do rosto (pose de descanso), relativos à cabeça, em metros
+            var pts = new List<Vector3>();
+            foreach (var mi in face)
+            {
+                if (!GodotObject.IsInstanceValid(mi) || mi.Mesh == null) continue;
+                for (int sf = 0; sf < mi.Mesh.GetSurfaceCount(); sf++)
+                {
+                    var rest = RestPositions(mi, mi.Mesh, sf, out _);
+                    if (rest == null) continue;
+                    foreach (var q in rest) if (!float.IsNaN(q.X)) { var d = (q - hd) / M; pts.Add(new Vector3(d.Dot(r.Side), d.Dot(r.Up), d.Dot(r.Fwd))); }
+                }
+            }
+            if (pts.Count < 50) return made;
+            // nariz = ponto mais à frente; queixo = o mais baixo entre os da frente
+            var nose = pts.OrderByDescending(p => p.Z).First();
+            float zMax = nose.Z;
+            float chin = pts.Where(p => p.Z > zMax * 0.45f && Mathf.Abs(p.X) < 0.03f).Select(p => p.Y).DefaultIfEmpty(nose.Y - 0.08f).Min();
+            float yTop = nose.Y + 0.012f, yBot = chin - 0.022f;
+            // eixo da cabeça para medir o raio em volta: um pouco atrás do nariz
+            var cz = new Vector2(0, zMax - 0.09f);
+            const int C = 25, R = 9;
+            float a0 = -Mathf.DegToRad(108), a1 = Mathf.DegToRad(108);
+            float Radius(float ang, float y)
+            {
+                var dir = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang));
+                float best = 0;
+                foreach (var p in pts)
+                {
+                    if (Mathf.Abs(p.Y - y) > 0.012f) continue;
+                    var v = new Vector2(p.X, p.Z) - cz;
+                    float len = v.Length();
+                    if (len < 1e-4f || v.Dot(dir) / len < 0.985f) continue;
+                    best = Mathf.Max(best, len);
+                }
+                return best;
+            }
+            var verts = new List<Vector3>(); var uvs = new List<Vector2>();
+            var grid = new float[R, C];
+            for (int ri = 0; ri < R; ri++)
+                for (int ci = 0; ci < C; ci++)
+                {
+                    float y = Mathf.Lerp(yTop, yBot, ri / (R - 1f));
+                    grid[ri, ci] = Radius(Mathf.Lerp(a0, a1, ci / (C - 1f)), Mathf.Max(y, chin + 0.004f));
+                }
+            // furos no contorno (sem pontos naquele ângulo): vizinho mais próximo; bordas suaves
+            for (int ri = 0; ri < R; ri++)
+            {
+                float last = 0;
+                for (int ci = 0; ci < C; ci++) { if (grid[ri, ci] <= 0) grid[ri, ci] = last; else last = grid[ri, ci]; }
+                last = 0;
+                for (int ci = C - 1; ci >= 0; ci--) { if (grid[ri, ci] <= 0) grid[ri, ci] = last; else last = Mathf.Max(last, 0); if (grid[ri, ci] > 0) last = grid[ri, ci]; }
+            }
+            float off = style == 1 || style == 3 ? 0.012f : 0.008f;
+            for (int ri = 0; ri < R; ri++)
+                for (int ci = 0; ci < C; ci++)
+                {
+                    float u = ci / (C - 1f), v = ri / (R - 1f);
+                    float ang = Mathf.Lerp(a0, a1, u);
+                    float y = Mathf.Lerp(yTop, yBot, v);
+                    float side = Mathf.Abs(u * 2 - 1);
+                    // borda de cima: em ponta no nariz (pano), reta nos de metal; embaixo, o véu longo desce mais
+                    if (ri == 0 && (style == 0 || style == 2 || style == 4)) y += 0.022f * Mathf.Max(0, 1 - side * 3.5f);
+                    if (ri == R - 1 && style == 1) y -= 0.02f * Mathf.Max(0, 1 - side * 2.5f);
+                    if (ri == R - 1 && style == 4) y -= 0.06f * (1 - side * 0.5f);
+                    float rad = grid[ri, ci] + off;
+                    // embaixo do queixo o pano se fecha um pouco em direção ao pescoço
+                    if (y < chin) rad -= (chin - y) * 0.6f;
+                    var p2 = cz + new Vector2(Mathf.Sin(ang), Mathf.Cos(ang)) * rad;
+                    verts.Add(hd + (r.Side * p2.X + r.Up * y + r.Fwd * p2.Y) * M);
+                    uvs.Add(new Vector2(u, v));
+                }
+            var idx = new List<int>();
+            for (int ri = 0; ri + 1 < R; ri++)
+                for (int ci = 0; ci + 1 < C; ci++)
+                {
+                    int a = ri * C + ci, b = a + 1, c = a + C, e = c + 1;
+                    idx.AddRange(new[] { a, b, c, b, e, c });
+                }
+            var st = new SurfaceTool();
+            st.Begin(Mesh.PrimitiveType.Triangles);
+            for (int i = 0; i < verts.Count; i++) { st.SetUV(uvs[i]); st.AddVertex(verts[i]); }
+            foreach (var i in idx) st.AddIndex(i);
+            st.GenerateNormals();
+            var mesh = st.Commit();
+            var mat = new StandardMaterial3D
+            {
+                AlbedoTexture = MaskTexture(pal, style), CullMode = BaseMaterial3D.CullModeEnum.Disabled, Roughness = 1, MetallicSpecular = 0.2f,
+                Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor, AlphaScissorThreshold = 0.5f,
+            };
+            var node = new MeshInstance3D { Name = "Gear_Mask", Mesh = mesh, MaterialOverride = mat };
+            int hb = sk.FindBone("Bip01 Head");
+            var ba = new BoneAttachment3D { Name = "Gear_Mask_Head", BoneIdx = hb };
+            sk.AddChild(ba);
+            ba.AddChild(node);
+            node.Transform = sk.GetBoneGlobalRest(hb).AffineInverse();
+            made.Add(ba);
+            // mandíbula: pedra no meio do queixo
+            if (style == 3)
+            {
+                var silver = Painted(pal[2].Lightened(0.3f), pal[2].Darkened(0.5f), pal[2], pal[2], Pat.None, 0, 1);
+                var gem = Gem(0.009f, pal[3], silver, 0.6f);
+                var gp = verts[(R / 2) * C + C / 2];
+                var gb = new BoneAttachment3D { Name = "Gear_Mask_Gem", BoneIdx = hb };
+                sk.AddChild(gb); gb.AddChild(gem);
+                gem.Transform = sk.GetBoneGlobalRest(hb).AffineInverse() * new Transform3D(r.Toward(r.Fwd).Scaled(Vector3.One * M), gp + r.Fwd * 0.004f * M);
+                made.Add(gb);
+            }
+            return made;
+        }
+
+        /// <summary>Textura da máscara por estilo (u = em volta do rosto, v = do nariz ao queixo).</summary>
+        static Texture2D MaskTexture(Color[] pal, int style)
+        {
+            const int W = 128, H = 64;
+            var img = Image.CreateEmpty(W, H, false, Image.Format.Rgba8);
+            var rng = new RandomNumberGenerator { Seed = (ulong)(70 + style) };
+            var cloth = pal[1].Lerp(pal[0], 0.25f);
+            var metal = pal[2];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float u = x / (W - 1f), v = y / (H - 1f), side = Mathf.Abs(u * 2 - 1);
+                    Color c; float a = 1;
+                    bool isMetal = style == 1 || style == 3;
+                    if (isMetal)
+                    {
+                        // aço escovado com degradê, frestas verticais (guarda) ou dentes (mandíbula)
+                        c = metal.Lightened(0.15f).Lerp(pal[1].Lightened(0.1f), v * 0.8f + side * 0.3f);
+                        c = c.Lightened(0.18f * Mathf.Exp(-Mathf.Pow((u - 0.42f) / 0.08f, 2)));
+                        if (style == 1)
+                        {
+                            float sl = Mathf.Abs(Mathf.PosMod(u * 9, 1) - 0.5f);
+                            if (side < 0.55f && v > 0.25f && v < 0.85f && sl < 0.07f) c = new Color(0.04f, 0.03f, 0.05f);
+                        }
+                        else
+                        {
+                            float tooth = Mathf.Abs(Mathf.PosMod(u * 14, 1) - 0.5f) * 2;
+                            if (side < 0.6f && Mathf.Abs(v - 0.55f) < 0.12f * (1 - tooth)) c = new Color(0.92f, 0.9f, 0.85f);
+                            if (side < 0.6f && Mathf.Abs(v - 0.55f) < 0.02f) c = new Color(0.05f, 0.03f, 0.05f);
+                        }
+                        if (v < 0.08f || v > 0.92f || side > 0.94f) c = pal[3].Darkened(0.3f).Lerp(c, 0.35f);   // filete
+                    }
+                    else
+                    {
+                        // pano: dobras horizontais, trama, sombra embaixo
+                        c = cloth.Lerp(cloth.Darkened(0.4f), v * 0.7f);
+                        float fold = Mathf.Sin(v * Mathf.Pi * 5 + Mathf.Sin(u * 9) * 0.6f);
+                        c = fold > 0 ? c.Lightened(0.1f * fold) : c.Darkened(-0.25f * fold);
+                        if (((x + y) & 1) == 0) c = c.Darkened(0.04f);
+                        if (style == 2 && side < 0.3f && v > 0.15f && v < 0.7f)
+                        {
+                            c = metal.Lightened(0.2f).Lerp(metal.Darkened(0.4f), v);
+                            if (side > 0.25f || v < 0.2f || v > 0.65f) c = c.Darkened(0.45f);
+                        }
+                        if (style == 4 && (v > 0.88f || side > 0.95f)) c = new Color(0.86f, 0.7f, 0.32f);   // filete dourado no véu
+                        if (style == 0 && Mathf.Abs(u - 0.5f) < 0.006f) c = c.Darkened(0.35f);             // costura do meio
+                    }
+                    c = Wear(c, x, y, 0.6f).Darkened(rng.Randf() * 0.05f);
+                    img.SetPixel(x, y, new Color(c, a));
+                }
+            img.GenerateMipmaps();
+            return ImageTexture.CreateFromImage(img);
+        }
+
         // ------------------------------------------------------------------ pano fixo (capa, véus)
         sealed class DrapeSpec
         {
@@ -749,7 +1028,8 @@ namespace LaxeLore
             public float Folds = 0.012f;           // dobras verticais (mais fundas embaixo)
             public float TopUp = 0.03f;            // altura da borda de cima acima dos ombros
             public int Cols = 14, Rows = 20;
-            public float ThighFollow = 0.3f;     // quanto as laterais de baixo acompanham as coxas (0 = só o quadril)
+            public float ThighFollow = 0.3f;
+            public bool Front;                   // na frente do corpo (tabardo) em vez das costas     // quanto as laterais de baixo acompanham as coxas (0 = só o quadril)
         }
 
         /// <summary>
@@ -761,6 +1041,8 @@ namespace LaxeLore
         static MeshInstance3D Drape(Rig r, DrapeSpec d, Material mat, List<Node> made)
         {
             var sk = r.Sk; float M = r.M;
+            // na frente: espelha frente/trás (e o lado, para não inverter os triângulos)
+            var FW = d.Front ? -r.Fwd : r.Fwd; var SD = d.Front ? -r.Side : r.Side;
             var lsh = r.Pos("Bip01 L UpperArm"); var rsh = r.Pos("Bip01 R UpperArm");
             var origin = (lsh + rsh) / 2;
             const float band = 0.02f;
@@ -782,7 +1064,7 @@ namespace LaxeLore
                     {
                         if (float.IsNaN(q.X)) continue;
                         var rel = (q - origin) / M;
-                        float x = rel.Dot(r.Side), y = rel.Dot(r.Up), z = rel.Dot(r.Fwd);
+                        float x = rel.Dot(SD), y = rel.Dot(r.Up), z = rel.Dot(FW);
                         if (Mathf.Abs(x) > halfW) continue;
                         int bi = (int)((y0 - y) / band);
                         if (bi < 0 || bi >= nb) continue;
@@ -818,12 +1100,12 @@ namespace LaxeLore
                     float z = Prof(y) - d.Gap - d.Flare * v * v + d.Wrap * side * side * (1 - 0.4f * v) + d.Folds * Mathf.Sin(u * Mathf.Pi * 7) * v;
                     if (ri == 0) z += 0.01f;   // a borda de cima dobra por cima dos ombros
                     int k = ri * C + ci;
-                    verts[k] = origin + (r.Side * x + r.Up * y + r.Fwd * z) * M;
+                    verts[k] = origin + (SD * x + r.Up * y + FW * z) * M;
                     uvs[k] = new Vector2(u, v);
                     float tLow = Mathf.Clamp((ySpine - y) / Mathf.Max(ySpine - yPel, 0.05f), 0, 1);
                     tLow = tLow * tLow * (3 - 2 * tLow);
                     float thigh = d.ThighFollow * Mathf.Clamp((yPel - y) / 0.4f, 0, 1) * Mathf.Abs(side);
-                    bones[k * 4] = 0; bones[k * 4 + 1] = 1; bones[k * 4 + 2] = x > 0 ? 2 : 3; bones[k * 4 + 3] = 0;
+                    bones[k * 4] = 0; bones[k * 4 + 1] = 1; bones[k * 4 + 2] = (d.Front ? -x : x) > 0 ? 2 : 3; bones[k * 4 + 3] = 0;
                     wts[k * 4] = 1 - tLow; wts[k * 4 + 1] = tLow * (1 - thigh); wts[k * 4 + 2] = tLow * thigh; wts[k * 4 + 3] = 0;
                 }
             var idx = new List<int>();

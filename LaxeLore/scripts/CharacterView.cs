@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using Godot;
@@ -102,6 +103,9 @@ namespace LaxeLore
             if (c.Equip.TryGetValue("body", out var bodyId) && db.Item(bodyId) is ItemDef bodyIt && ClassPalette(c.Class(db)?.BaseClass ?? 0) is Color[] gpal)
                 gear.AddRange(ClassGear.Build(Model, c.Class(db)?.BaseClass ?? 0, gpal, bodyIt.ReqLevel, bodyIt.Id,
                     new[] { "body", "arms", "feet" }.Where(parts.ContainsKey).SelectMany(k => parts[k]).ToList()));
+            // Blade Runner (PROJETO): máscara de Pikeman, o estilo segue a opção de rosto escolhida na criação
+            if ((c.Class(db)?.BaseClass ?? 0) == 3 && ClassPalette(3) is Color[] mpal && parts.TryGetValue("face", out var faceParts))
+                gear.AddRange(ClassGear.Mask(Model, mpal, Math.Max(0, g.Faces.IndexOf(c.Face)), faceParts));
             foreach (var a in attachments) if (IsInstanceValid(a)) a.QueueFree();
             attachments.Clear();
             WeaponModel = null;

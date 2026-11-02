@@ -48,7 +48,7 @@ namespace LaxeLore.Tests
                     pv?.Build(db, pc);
                     for (int k = 0; k < 2; k++)
                     {
-                        w.Rig.Dist = 3.0f; w.Rig.Pitch = Mathf.DegToRad(-10);
+                        w.Rig.Dist = System.Environment.GetEnvironmentVariable("LX_CLOSE") == "1" ? 1.3f : 3.0f; w.Rig.Pitch = Mathf.DegToRad(-10);
                         float yaw = pv != null ? pv.GlobalRotation.Y : 0;
                         w.Rig.Yaw = yaw + (k == 0 ? 0 : Mathf.Pi);
                         await Wait(0.6f);

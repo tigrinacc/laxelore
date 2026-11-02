@@ -132,7 +132,9 @@ namespace LaxeLore
 
         // ---------------------------------------------------------------- grama viva (PROJETO)
         readonly List<ShaderMaterial> grassMats = new List<ShaderMaterial>();
-        static readonly string[] GrassTex = { "grass", "fieldgrass", "_pul", "pul_", "pool", "cao0" };
+        // grama e plantas baixas que balançam (os nomes das texturas do original): capim, juncos d'água (shuicao),
+        // samambaias (valplant), folhas e flores de chão (wsjcao, flower_cro, hehua), trepadeiras (mo-v, t_stem)
+        static readonly string[] GrassTex = { "grass", "fieldgrass", "_pul", "pul_", "pool", "cao0", "shuicao", "valplant", "flower_cro", "hehua", "_mo-v-", "t_stem", "min_treel", "l-p-01", "zan0" };
 
         /// <summary>Troca o material dos tufos de grama pelo shaders/grass.gdshader (vento e o jogador abrindo a grama).</summary>
         void LiveGrass(Node mapNode)
@@ -151,7 +153,7 @@ namespace LaxeLore
                 for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
                 {
                     if (mi.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D m || m.AlbedoTexture == null) continue;
-                    if (m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaScissor && m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaHash && m.Transparency != BaseMaterial3D.TransparencyEnum.Alpha) continue;
+                    if (m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaScissor && m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaHash && m.Transparency != BaseMaterial3D.TransparencyEnum.Alpha && m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaDepthPrePass) continue;
                     string tn = (m.AlbedoTexture.ResourcePath + " " + m.AlbedoTexture.ResourceName).ToLowerInvariant();
                     if (!GrassTex.Any(tn.Contains)) continue;
                     if (IsGroundLayer(mi.Mesh, i)) continue;   // camada de grama pintada no chão: fica como no mapa
