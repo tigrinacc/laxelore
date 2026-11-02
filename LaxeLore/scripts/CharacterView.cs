@@ -93,7 +93,7 @@ namespace LaxeLore
                 {
                     if (!IsInstanceValid(mi) || mi.Mesh == null) continue;
                     for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++) mi.SetSurfaceOverrideMaterial(i, null);
-                    if (pal != null) ApplyClassColor(mi, pal, tint, styles.GetValueOrDefault(c.Class(db)?.BaseClass ?? 0));
+                    if (pal != null) ApplyClassColor(mi, pal, tint, PartStyle(c.Class(db)?.BaseClass ?? 0, c.Equip.TryGetValue(slot, out var pid) ? db.Item(pid)?.PartCode : null));
                     else if (tint != null) ModelKit.Tint(mi, tint, 0.15f);
                 }
             }
@@ -200,6 +200,17 @@ namespace LaxeLore
             return null;
         }
 
+        /// <summary>Estilo da classe, com o ajuste próprio da peça quando existe ("parts": {"código da peça": {...}}).</summary>
+        static Dictionary<string, object> PartStyle(int baseClass, string partCode)
+        {
+            var st = styles.GetValueOrDefault(baseClass);
+            if (st == null || string.IsNullOrEmpty(partCode) || !st.TryGetValue("parts", out var po) || po is not Dictionary<string, object> parts
+                || !parts.TryGetValue(partCode, out var o) || o is not Dictionary<string, object> ov) return st;
+            var m = new Dictionary<string, object>(st);
+            foreach (var kv in ov) m[kv.Key] = kv.Value;
+            return m;
+        }
+
         static readonly Dictionary<Texture2D, ImageTexture> skinMasks = new Dictionary<Texture2D, ImageTexture>();
 
         /// <summary>
@@ -293,6 +304,8 @@ namespace LaxeLore
                     m.SetShaderParameter("skin_mail", F("mail"));
                     if (style.ContainsKey("shade")) m.SetShaderParameter("shade_mult", F("shade"));
                     m.SetShaderParameter("detail", F("detail"));
+                    m.SetShaderParameter("neutral_amt", F("neutral"));
+                    if (style.ContainsKey("neutral_dark")) m.SetShaderParameter("neutral_dark", F("neutral_dark"));
                 }
                 // armaduras acima do nível 40: o tom do nível entra de leve por cima da cor da classe
                 if (tint != null && tint.Length >= 3) m.SetShaderParameter("level_tint", new Color(1, 1, 1).Lerp(new Color(tint[0], tint[1], tint[2]), 0.12f));

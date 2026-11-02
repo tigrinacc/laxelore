@@ -332,6 +332,8 @@ namespace LaxeLore
                         StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = MouseFilterEnum.Ignore,
                     };
                     if (d.W == 0 && d.H == 0 && d.Img != null) tr.Size = d.Img.Src.Size;
+                    // PROJETO: sem a linha de direitos do cliente original (Copyright.bmp)
+                    if ((d.Note ?? "").Contains("Copyright", System.StringComparison.OrdinalIgnoreCase) || (d.Img?.File ?? "").Contains("Copyright", System.StringComparison.OrdinalIgnoreCase)) tr.Visible = false;
                     c = tr;
                     break;
                 case "button":

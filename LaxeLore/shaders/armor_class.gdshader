@@ -24,7 +24,10 @@ uniform float pastel = 0.0;         // clareia a cor principal (Priest)   // pe�
 uniform float shade_mult = 1.0;
 // detalhamento (Blade Runner): mais contraste do desenho original (sombreado), relevos claros viram metal polido
 // (prateado, com reflexo de lado), cavidades mais escuras e os detalhes saturados puxam para a cor de destaque
-uniform float detail = 0.0;     // escurece a armadura toda (Blade Runner: mais fechado, gótico)
+uniform float detail = 0.0;
+// partes claras/neutras (tecido branco, cinza) viram um tom escuro da cor da classe (Fighter: carmesim escuro)
+uniform float neutral_amt = 0.0;
+uniform float neutral_dark = 0.6;     // escurece a armadura toda (Blade Runner: mais fechado, gótico)
 uniform float skin_mail = 0.0;      // a pele pintada na armadura vira cota de malha cinza escura (Blade Runner)
 uniform float alpha_cut = 0.5;
 // máscara de pele calculada da textura (CharacterView.SkinMask): só áreas grandes de pele; listras e filetes finos da
@@ -94,7 +97,20 @@ void fragment() {
 	neutral = mix(neutral, mix(pd, vec3(0.32), 0.5) * (0.35 + 0.9 * v), dark_metal * (1.0 - skin));
 	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	colored = mix(colored, clamp(pa * (v / max(max(pa.r, max(pa.g, pa.b)), 0.05)), 0.0, 1.0), sheen * pow(1.0 - facing, 1.5));
+	if (neutral_amt > 0.0) {
+		vec3 crim = mix(pm, pd, 0.35);
+		vec3 tone = clamp(crim * (0.22 + 0.95 * lum) * neutral_dark * 1.6, 0.0, 1.0);
+		neutral = mix(neutral, tone, neutral_amt * (1.0 - skin));
+		// a cor viva (o que já era vermelho) fica no mesmo tom: fim das manchas no meio do tecido claro
+		colored = mix(colored, mix(colored, tone, 0.45), neutral_amt * (1.0 - smoothstep(0.35, 0.6, s)));
+	}
 	vec3 col = mix(neutral, colored, satw);
+	// com neutral (Fighter): o acabamento claro também puxa para o carmesim escuro, só os brilhos ficam metálicos
+	if (neutral_amt > 0.0) {
+		vec3 crim2 = mix(pm, pd, 0.25);
+		vec3 gtone = clamp(crim2 * (0.25 + 1.0 * mv) * neutral_dark * 1.7, 0.0, 1.0);
+		goldc = mix(goldc, gtone, neutral_amt * 0.7 * (1.0 - smoothstep(0.9, 1.0, v) * 0.5));
+	}
 	col = mix(col, goldc, goldw);
 	// cota de malha: anéis encaixados (fileiras desencontradas), cinza escuro, com a sombra da pele original;
 	// de longe (anéis menores que o pixel) vira um cinza liso para não chuviscar
