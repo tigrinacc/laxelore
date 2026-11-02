@@ -345,7 +345,7 @@ namespace LaxeLore
         {
             t += (float)delta;
             float w = 0.5f - 0.5f * Mathf.Cos(Mathf.Tau * t / Period);
-            float e = Strength * 0.17f * (0.4f + 0.6f * w * w * (3 - 2 * w));
+            float e = Strength * 0.17f * (0.05f + 0.95f * w * w * (3 - 2 * w));   // apaga até ~5% e acende de novo
             foreach (var m in Mats) if (m != null) m.EmissionEnergyMultiplier = e;
         }
     }
