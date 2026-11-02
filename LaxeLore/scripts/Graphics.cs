@@ -15,6 +15,9 @@ namespace LaxeLore
         public static readonly Vector2I[] Resolutions = { new(1024, 768), new(1280, 800), new(1366, 768), new(1600, 900), new(1920, 1080) };
         public int Res = 1;
         public bool Fullscreen, Enhanced = true;
+        /// <summary>Resolução interna do 3D: 1 = a da tela; 1,5 = desenha 50% maior e reduz (supersampling, bem mais nítido).</summary>
+        public static readonly float[] Scales = { 1f, 1.25f, 1.5f, 2f };
+        public int Scale = 1;
         const string Path = "user://settings.json";
         public static GraphicsSettings I { get; private set; } = Load();
 
@@ -45,10 +48,11 @@ namespace LaxeLore
             s.Res = Mathf.Clamp(J.Int(g, "resolution", s.Res), 0, Resolutions.Length - 1);
             s.Fullscreen = J.Bool(g, "fullscreen", s.Fullscreen);
             s.Enhanced = J.Bool(g, "enhanced", s.Enhanced);
+            s.Scale = Mathf.Clamp(J.Int(g, "scale_3d", s.Scale), 0, Scales.Length - 1);
             return s;
         }
 
-        public void Save() => WriteSection("graphics", new Dictionary<string, object> { ["resolution"] = Res, ["fullscreen"] = Fullscreen, ["enhanced"] = Enhanced });
+        public void Save() => WriteSection("graphics", new Dictionary<string, object> { ["resolution"] = Res, ["fullscreen"] = Fullscreen, ["enhanced"] = Enhanced, ["scale_3d"] = Scale });
 
         /// <summary>Janela e antisserrilhado (chame no começo do jogo e quando mudar).</summary>
         public void ApplyWindow(Viewport vp)
@@ -68,7 +72,10 @@ namespace LaxeLore
             {
                 vp.Msaa3D = Enhanced ? Viewport.Msaa.Msaa4X : Viewport.Msaa.Msaa2X;
                 vp.ScreenSpaceAA = Enhanced ? Viewport.ScreenSpaceAAEnum.Fxaa : Viewport.ScreenSpaceAAEnum.Disabled;
-                vp.AnisotropicFilteringLevel = Enhanced ? Viewport.AnisotropicFiltering.Anisotropy8X : Viewport.AnisotropicFiltering.Anisotropy2X;
+                vp.AnisotropicFilteringLevel = Enhanced ? Viewport.AnisotropicFiltering.Anisotropy16X : Viewport.AnisotropicFiltering.Anisotropy2X;
+                vp.Scaling3DMode = Viewport.Scaling3DModeEnum.Bilinear;
+                vp.Scaling3DScale = Scales[Scale];
+                vp.TextureMipmapBias = Enhanced ? -0.5f : 0f;   // texturas mais nítidas de longe
             }
         }
 

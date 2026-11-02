@@ -23,7 +23,7 @@ namespace LaxeLore.Tests
             Root.AddChild(w);
             await Wait(2f);
             int n = (int)a[5];
-            w.Rig.Dist = 4.5f; w.Rig.Pitch = Mathf.DegToRad(-8); w.Rig.Yaw = Mathf.DegToRad(a.Length > 6 ? a[6] : 90);
+            w.Rig.Dist = a.Length > 7 ? a[7] : 4.5f; w.Rig.Pitch = Mathf.DegToRad(a.Length > 8 ? a[8] : -8); w.Rig.Yaw = Mathf.DegToRad(a.Length > 6 ? a[6] : 90);
             for (int i = 0; i < n; i++)
             {
                 float f = n == 1 ? 0 : i / (float)(n - 1);

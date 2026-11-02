@@ -35,6 +35,8 @@ namespace LaxeLore.Tests
             await Wait(2.5f);
             var sim = w.Sim;
             sim.GmInvisible = true;
+            w.SetHour(12);
+            w.Weather.Force = false; w.Weather.ApplyNow();
             w.Rig.Dist = 3.2f; w.Rig.Pitch = Mathf.DegToRad(-12);
             var cases = Enumerable.Range(1, 11).Select(l => ("1111208", l, $"espada{l:00}")).Concat(new[] { ("1122208", 11, "machado2m11"), ("1142208", 11, "arco11"), ("1161208", 11, "cajado11") }).ToList();
             var only = OS.GetCmdlineUserArgs();

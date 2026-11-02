@@ -15,8 +15,8 @@ namespace LaxeLore
     /// </summary>
     public static class RichTip
     {
-        public const char Mark = '\u0002', Sep = '\u001f';
-        public const string Line = "\u0003";   // separador (linha dourada) dentro do corpo
+        public const char Mark = '\uE000', Sep = '\uE001';   // uso privado: o Godot tira controles (≤ 32) das pontas da dica
+        public const string Line = "\uE002";   // separador (linha dourada) dentro do corpo
         static Font title, body;
         static bool themed;
 
@@ -86,14 +86,22 @@ namespace LaxeLore
             return sb.ToString();
         }
 
-        static void Theme()
+        /// <summary>
+        /// O quadro da dica é o painel do próprio Godot (TooltipPanel) com a peça original: vale para as dicas
+        /// simples também. Chame uma vez no começo (Hud).
+        /// </summary>
+        public static void Theme()
         {
             if (themed) return;
             themed = true;
-            // o quadro é nosso: o painel padrão do Godot por trás da dica fica vazio
-            var th = ThemeDB.GetDefaultTheme();
-            th.SetStylebox("panel", "TooltipPanel", new StyleBoxEmpty());
-            ThemeDB.GetProjectTheme()?.SetStylebox("panel", "TooltipPanel", new StyleBoxEmpty());
+            foreach (var th in new[] { ThemeDB.GetDefaultTheme(), ThemeDB.GetProjectTheme() })
+            {
+                if (th == null) continue;
+                th.SetStylebox("panel", "TooltipPanel", Frame());
+                th.SetColor("font_color", "TooltipLabel", new Color(0.93f, 0.89f, 0.8f));
+                th.SetFont("font", "TooltipLabel", BodyFont);
+                th.SetFontSize("font_size", "TooltipLabel", 12);
+            }
         }
 
         static StyleBox Frame()
@@ -112,7 +120,7 @@ namespace LaxeLore
             Theme();
             if (string.IsNullOrEmpty(text)) return null;
             var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-            row.AddThemeConstantOverride("separation", 6);
+            row.AddThemeConstantOverride("separation", 10);
             var parts = new List<string>();
             if (text[0] != Mark) { int k = text.IndexOf(Mark); if (k < 0) parts.Add(text); else { parts.Add(text.Substring(0, k)); text = text.Substring(k); } }
             if (text.Length > 0 && text[0] == Mark) foreach (var p in text.Split(Mark)) if (p != "") parts.Add(Mark + p);
@@ -127,7 +135,10 @@ namespace LaxeLore
         static Control One(string text, bool secondary)
         {
             var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Modulate = secondary ? new Color(1, 1, 1, 0.92f) : Colors.White };
-            panel.AddThemeStyleboxOverride("panel", Frame());
+            // o quadro é o do painel da dica (Theme); a 2ª dica (comparação) ganha uma linha dourada à esquerda
+            panel.AddThemeStyleboxOverride("panel", secondary
+                ? new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0), BorderColor = new Color(0.75f, 0.58f, 0.3f, 0.8f), BorderWidthLeft = 1, ContentMarginLeft = 10 }
+                : new StyleBoxEmpty());
             var col = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
             col.AddThemeConstantOverride("separation", 3);
             panel.AddChild(col);
@@ -234,5 +245,11 @@ namespace LaxeLore
             if (key.StartsWith("skill:") && int.TryParse(key.Substring(6), out int sid) && db.Skills.TryGetValue(sid, out var s)) return UiKit.SkillIcon(s);
             return null;
         }
+    }
+
+    /// <summary>Imagem com dica estilizada (ícones da janela de criação).</summary>
+    public partial class TipRect : TextureRect
+    {
+        public override GodotObject _MakeCustomTooltip(string forText) => RichTip.Build(forText);
     }
 }

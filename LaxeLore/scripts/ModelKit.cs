@@ -30,6 +30,7 @@ namespace LaxeLore
                 {
                     if (m.SurfaceGetMaterial(i) is not StandardMaterial3D mat) continue;
                     mat.VertexColorIsSrgb = true;
+                    mat.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;   // nítido de longe
                     mat.Roughness = 1f;
                     mat.MetallicSpecular = 0.15f;
                     if (mat.EmissionEnabled && mat.EmissionTexture != null) mat.EmissionEnergyMultiplier = emission;
@@ -70,7 +71,7 @@ namespace LaxeLore
             new Color("#7cff4f"), new Color("#00f0ff"), new Color("#2f7bff"), new Color("#ffe83a"), new Color("#ff8a1f"),
             new Color("#ff2a2a"), new Color("#ff3fc8"), new Color("#00ff9c"), new Color("#e8f4ff"), new Color("#c24dff"), new Color("#8a00ff"),
         };
-        static Shader refineShader, refineTint;
+        static Shader refineShader;
         public static float RefineStrength(int lv) => 0.6f + 1.0f * (lv - 1) / 10f + (lv >= 11 ? 0.4f : 0);
         public static float RefinePeriod(int lv) => 3.6f - 1.0f * (lv - 1) / 10f;
 
@@ -82,11 +83,11 @@ namespace LaxeLore
         {
             if (root == null || level <= 0) return;
             refineShader ??= GD.Load<Shader>("res://shaders/refine_glow.gdshader");
-            refineTint ??= GD.Load<Shader>("res://shaders/refine_tint.gdshader");
             int lv = Mathf.Clamp(level, 1, RefineColors.Length);
             float k = (lv - 1) / (float)(RefineColors.Length - 1);
             var meshes = root.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().ToList();
             if (root is MeshInstance3D self) meshes.Add(self);
+            var pulse = new System.Collections.Generic.List<BaseMaterial3D>();
             foreach (var mi in meshes)
             {
                 if (mi.Mesh == null) continue;
@@ -101,16 +102,20 @@ namespace LaxeLore
                     g.SetShaderParameter("period", RefinePeriod(lv));
                     if (d.AlbedoTexture != null) g.SetShaderParameter("albedo_tex", d.AlbedoTexture);
                     if (d.AlbedoTexture != null && d.Transparency != BaseMaterial3D.TransparencyEnum.Disabled) g.SetShaderParameter("use_alpha", true);
-                    // pinta a arma na cor do nível e, por cima, o halo que segue o formato dela
-                    var tint = new ShaderMaterial { Shader = refineTint };
-                    foreach (var pn in new[] { "glow_color", "strength", "period", "albedo_tex", "use_alpha" })
-                        tint.SetShaderParameter(pn, g.GetShaderParameter(pn));
-                    tint.SetShaderParameter("has_tex", d.AlbedoTexture != null);
-                    tint.NextPass = g;
-                    d.NextPass = tint;
+                    // a cor do nível entra no próprio material (emissão guiada pela textura: as partes claras pegam mais
+                    // cor) e respira pelo RefinePulse; por cima, só o halo do contorno. Uma 2ª passada colada na superfície
+                    // brigava pela profundidade com a arma e piscava a peça inteira em algumas placas de vídeo.
+                    d.EmissionEnabled = true;
+                    d.Emission = RefineColors[lv - 1];
+                    d.EmissionOperator = BaseMaterial3D.EmissionOperatorEnum.Add;
+                    if (d.AlbedoTexture != null) d.EmissionTexture = d.AlbedoTexture;
+                    d.EmissionEnergyMultiplier = 0;
+                    pulse.Add(d);
+                    d.NextPass = g;
                     mi.SetSurfaceOverrideMaterial(i, d);
                 }
             }
+            if (pulse.Count > 0) root.AddChild(new RefinePulse { Mats = pulse, Strength = RefineStrength(lv), Period = RefinePeriod(lv) });
         }
 
         /// <summary>
@@ -287,6 +292,21 @@ namespace LaxeLore
             if (follow != null) e.Set("follow_offset", pos - follow.GlobalPosition);
             if (follow != null && turn) e.Set("follow_turn", true);
             return e;
+        }
+    }
+
+    /// <summary>Faz a cor do refino respirar: sobe e desce em seno, devagar, sem apagar de vez (PROJETO).</summary>
+    public partial class RefinePulse : Node
+    {
+        public System.Collections.Generic.List<BaseMaterial3D> Mats;
+        public float Strength = 1, Period = 3;
+        float t;
+        public override void _Process(double delta)
+        {
+            t += (float)delta;
+            float w = 0.5f - 0.5f * Mathf.Cos(Mathf.Tau * t / Period);
+            float e = Strength * 0.13f * (0.35f + 0.65f * w * w * (3 - 2 * w));
+            foreach (var m in Mats) if (m != null) m.EmissionEnergyMultiplier = e;
         }
     }
 }

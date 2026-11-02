@@ -82,6 +82,8 @@ namespace LaxeLore.Core.World
         public float GmSpeed = 1f;
         public bool Running = true;
         public List<(float x, float z)> Path = new List<(float, float)>();
+        /// <summary>Quantas vezes o caminho atual já foi refeito por ter empacado (FollowPath).</summary>
+        public int Replans;
         /// <summary>Direção do teclado (WASD), já no espaço do mundo. (0,0) = solto.</summary>
         public float DirX, DirZ;
         public bool DirectMoving;
@@ -254,7 +256,8 @@ namespace LaxeLore.Core.World
             if (p.Action == "collect") UpdateCollect(p, 0, true);
             p.Target = null; p.PendingSkill = 0;
             if (p.Action == "attack") p.Action = "idle";
-            p.Path = Grid.FindPath(p.X, p.Z, x, z, far ? 150000 : 8000);
+            p.Path = Grid.FindPath(p.X, p.Z, x, z, far ? 150000 : 30000);
+            p.Replans = 0;
         }
 
         /// <summary>
@@ -718,7 +721,19 @@ namespace LaxeLore.Core.World
             float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f) * p.GmSpeed;
             float step = Math.Min(d, spd * dt);
             float nx = p.X + dx / d * step, nz = p.Z + dz / d * step;
-            if (!Grid.Walkable(nx, nz)) { p.Path.Clear(); return; }
+            if (!Grid.Walkable(nx, nz))
+            {
+                // raspou num canto: desliza num eixo; se nem assim, refaz o caminho até o mesmo destino (até 3 vezes)
+                if (Grid.Walkable(nx, p.Z)) nz = p.Z;
+                else if (Grid.Walkable(p.X, nz)) nx = p.X;
+                else
+                {
+                    var end = p.Path[p.Path.Count - 1];
+                    if (p.Replans++ < 3) { p.Path = Grid.FindPath(p.X, p.Z, end.x, end.z, 30000); return; }
+                    p.Path.Clear(); return;
+                }
+            }
+            else if (d > 0.5f) p.Replans = 0;
             p.Facing = TurnTo(p.Facing, (float)Math.Atan2(dx, dz), 12f * dt);
             p.X = nx; p.Z = nz; p.Y = Grid.HeightAt(nx, nz);
             p.Action = "move";

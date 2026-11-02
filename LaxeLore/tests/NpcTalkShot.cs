@@ -27,7 +27,9 @@ namespace LaxeLore.Tests
             await Wait(2f);
             var sim = w.Sim; var p = sim.Player;
             string only = a.Length > 2 ? a[2] : "";
-            var npcs = sim.Entities.Values.OfType<NpcEntity>().Where(n => (n.Def.Role != "" || n.Def.Shop.Count > 0) && (only == "" || only.Split(',').Contains(n.Def.Role))).Take(count).ToList();
+            var npcs = sim.Entities.Values.OfType<NpcEntity>().Where(n => only == "quest" ? sim.QuestsAt(n.Def.Id).Count > 0
+                       : only.StartsWith("nome:") ? only.Substring(5).Split(',').Any(x => n.Def.Name.Contains(x))
+                       : (n.Def.Role != "" || n.Def.Shop.Count > 0) && (only == "" || only.Split(',').Contains(n.Def.Role))).Take(count).ToList();
             int k = 0;
             foreach (var n in npcs)
             {

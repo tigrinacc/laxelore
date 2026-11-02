@@ -179,7 +179,7 @@ namespace LaxeLore
             if (rainSfx.Stream != null && !cursed)
             {
                 if (amount > 0.02f && !rainSfx.Playing) rainSfx.Play();
-                rainSfx.VolumeDb = Mathf.LinearToDb(Mathf.Max(0.0001f, amount * 0.55f));
+                rainSfx.VolumeDb = Mathf.LinearToDb(Mathf.Max(0.0001f, amount * 0.3f));
                 if (amount <= 0.02f && rainSfx.Playing) rainSfx.Stop();
             }
             // luz: chuva escurece e acinzenta; o clima amaldiçoado puxa para o vermelho

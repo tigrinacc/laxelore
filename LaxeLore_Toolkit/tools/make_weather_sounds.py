@@ -23,19 +23,20 @@ def save(path, x):
     wavfile.write(path, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
 
 def rain(sec=8.0):
+    """Chuva macia: chiado grave e abafado (passa-baixa 2,2 kHz) com poucos pingos suaves."""
     n = int(SR * sec)
-    hiss = hp(lp(rng.normal(0, 1, n), 6000), 900) * 0.35
+    hiss = hp(lp(rng.normal(0, 1, n), 2200, 3), 250) * 0.45
     drops = np.zeros(n)
-    for _ in range(int(sec * 140)):                      # pingos: estalinhos curtos
-        i = rng.integers(0, n - 400); L = rng.integers(60, 260)
-        env = np.exp(-np.linspace(0, 7, L))
-        drops[i:i + L] += rng.normal(0, 1, L) * env * rng.uniform(0.2, 1.0)
-    drops = hp(lp(drops, 7000), 1500) * 0.5
+    for _ in range(int(sec * 45)):                       # pingos: poucos e abafados
+        i = rng.integers(0, n - 600); L = rng.integers(200, 520)
+        env = np.exp(-np.linspace(0, 6, L))
+        drops[i:i + L] += rng.normal(0, 1, L) * env * rng.uniform(0.1, 0.45)
+    drops = hp(lp(drops, 3000), 600) * 0.35
     x = hiss + drops
     # laço sem emenda: os últimos 0,5 s se misturam com o começo
     f = int(SR * 0.5); w = np.linspace(0, 1, f)
     x[:f] = x[:f] * w + x[-f:] * (1 - w)
-    return norm(x[:-f], 0.55)
+    return norm(x[:-f], 0.35)
 
 def thunder(sec, crack):
     n = int(SR * sec); t = np.linspace(0, sec, n)

@@ -106,6 +106,7 @@ namespace LaxeLore
         // O modo dinâmico (opções, tecla O) liga luz e sombras em tempo real em tudo.
         readonly List<StandardMaterial3D> mapMats = new List<StandardMaterial3D>();
         readonly List<GeometryInstance3D> mapGeoms = new List<GeometryInstance3D>();
+        public IReadOnlyList<GeometryInstance3D> MapGeoms => mapGeoms;
         readonly Dictionary<int, Decal> blobs = new Dictionary<int, Decal>();
 
         void CollectMapMaterials(Node mapNode)
@@ -213,6 +214,7 @@ namespace LaxeLore
             // que deixava tudo laranja): fica um lilás acinzentado com só um toque da cor original, na densidade do dia
             if (p == 1) { st.Fog = new Color(0.44f, 0.38f, 0.44f).Lerp(st.Fog, 0.22f); st.FogD = Mathf.Min(st.FogD, 0.03f * 0.28f); }
             if (p == 0) st.FogD *= 0.8f;
+            st.FogD *= 0.72f;   // PROJETO: névoa um pouco mais leve em todos os períodos
             return st;
         }
 
@@ -589,6 +591,7 @@ namespace LaxeLore
 
         // ================================================================ efeitos e textos
         Node3D ViewOf(int id) => views.TryGetValue(id, out var v) ? v : null;
+        public Node3D ViewOfPublic(int id) => ViewOf(id);
 
         void FxAt(int entity, string fx, float up, bool follow, bool turn = false)
         {
@@ -946,6 +949,9 @@ namespace LaxeLore
             }
             else if (ev is InputEventKey k && k.Pressed && !k.Echo)
             {
+                // barra de atalhos: teclas configuráveis (opções → Atalhos); vêm antes das outras teclas
+                int hk = KeyBinds.SlotOf(k);
+                if (hk >= 0) { UseHotbar(hk); GetViewport().SetInputAsHandled(); return; }
                 switch (k.Keycode)
                 {
                     case Key.R: Sim.Player.Running = !Sim.Player.Running; Hud.Log("Correr: " + (Sim.Player.Running ? "sim" : "não")); break;
@@ -966,14 +972,7 @@ namespace LaxeLore
                     case Key.Space: { var why = Sim.CmdJump(); if (why != "") Hud.Log(why); } break;
                     case Key.F: ActOnNearest(); break;
                     case Key.Y: Sim.CmdSwapWeapons(); break;
-                    case Key.F1: Hud.ToggleHotbar(); break;
-                    default:
-                    {
-                        int row = k.ShiftPressed ? 10 : 0;   // Shift+1..0: 2ª fileira de atalhos
-                        if (k.Keycode >= Key.Key1 && k.Keycode <= Key.Key9) UseHotbar(row + (int)(k.Keycode - Key.Key1));
-                        else if (k.Keycode == Key.Key0) UseHotbar(row + 9);
-                        break;
-                    }
+                    default: break;
                 }
             }
         }

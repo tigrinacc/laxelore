@@ -44,7 +44,7 @@ namespace LaxeLore
         public bool WarehouseOpen => WarehouseWin.Visible;
         float t, areaT;
 
-        public void Setup(WorldView w) { W = w; }
+        public void Setup(WorldView w) { W = w; RichTip.Theme(); }
 
         public override void _Ready()
         {
@@ -376,13 +376,13 @@ namespace LaxeLore
         OrigView extraBar;
         public bool HotbarExpanded { get; private set; }
 
-        /// <summary>PROJETO: 2ª fileira de atalhos em cima da barra (seta ▲ ao lado da barra ou F1; teclas Shift+1..0).</summary>
+        /// <summary>PROJETO: 2ª fileira de atalhos em cima da barra (abre e fecha pela seta ▲ ao lado da barra; teclas F1..F9).</summary>
         public void ToggleHotbar()
         {
             HotbarExpanded = !HotbarExpanded;
             if (extraBar != null) extraBar.Visible = HotbarExpanded;
             if (ui.N<UiButton>("INTER_QUICK_HOR_PREV_BUTTON") is UiButton up)
-                up.TooltipText = HotbarExpanded ? "Recolher a 2ª barra de atalhos (F1)" : "Abrir a 2ª barra de atalhos (F1)\nAs teclas dela são Shift+1..0";
+                up.TooltipText = HotbarExpanded ? "Recolher a 2ª barra de atalhos" : "Abrir a 2ª barra de atalhos\nTeclas: F1..F9 (troque em Opções → Atalhos)";
             RefreshHotbar();
         }
 
@@ -392,7 +392,7 @@ namespace LaxeLore
                 ui.Show(n, false);
             ui.Show("INTER_QUICK_HOR_PREV_BUTTON", true);
             ui.OnPress("INTER_QUICK_HOR_PREV_BUTTON", ToggleHotbar);
-            if (ui.N<UiButton>("INTER_QUICK_HOR_PREV_BUTTON") is UiButton up0) up0.TooltipText = "Abrir a 2ª barra de atalhos (F1)\nAs teclas dela são Shift+1..0";
+            if (ui.N<UiButton>("INTER_QUICK_HOR_PREV_BUTTON") is UiButton up0) up0.TooltipText = "Abrir a 2ª barra de atalhos\nTeclas: F1..F9 (troque em Opções → Atalhos)";
             // a 2ª fileira é uma cópia da barra original, logo acima dela
             var bar = ui.N("INTER_QUICK_WINDOW");
             if (bar != null)
@@ -416,7 +416,7 @@ namespace LaxeLore
                 s.DragPayload = () => string.IsNullOrEmpty(C.Hotbar[k]) ? null : "hot:" + k;
                 s.Accepts = d => d.StartsWith("skill:") || d.StartsWith("hot:") || (d.StartsWith("inv:") && InvItem(d)?.IsPotion == true);
                 s.Dropped = d => DropOnHotbar(k, d);
-                var key = new Label { Text = (k >= 10 ? "⇧" : "") + (k % 10 == 9 ? "0" : (k % 10 + 1).ToString()), Position = new Vector2(1, -2), MouseFilter = Control.MouseFilterEnum.Ignore };
+                var key = new Label { Name = "Key", Text = KeyBinds.Short(KeyBinds.Hotbar[k]), Position = new Vector2(1, -2), MouseFilter = Control.MouseFilterEnum.Ignore };
                 key.AddThemeFontSizeOverride("font_size", 10);
                 key.AddThemeColorOverride("font_color", UiKit.Gold);
                 key.AddThemeColorOverride("font_outline_color", Colors.Black);
@@ -460,7 +460,8 @@ namespace LaxeLore
                 var s = hot[i];
                 string h = C.Hotbar[i] ?? "";
                 s.Icon = null; s.Badge = ""; s.Dim = false;
-                s.TooltipText = $"Atalho {(i >= 10 ? "Shift+" : "")}{(i % 10 == 9 ? 0 : i % 10 + 1)} (vazio)\nArraste uma skill (K) ou uma poção (I) para cá.";
+                s.TooltipText = $"Atalho {KeyBinds.Long(KeyBinds.Hotbar[i])} (vazio)\nArraste uma skill (K) ou uma poção (I) para cá.";
+                if (s.GetNodeOrNull<Label>("Key") is Label kl) kl.Text = KeyBinds.Short(KeyBinds.Hotbar[i]);
                 if (h.StartsWith("skill:") && Db.Skills.TryGetValue(int.Parse(h.Substring(6)), out var sk))
                 {
                     C.Skills.TryGetValue(sk.Id, out int lv);
@@ -1054,6 +1055,7 @@ namespace LaxeLore
         };
         readonly Dictionary<string, UiSlot> equipSlots = new Dictionary<string, UiSlot>();
         readonly List<UiSlot> bag = new List<UiSlot>();
+        public IReadOnlyList<UiSlot> BagSlots => bag;
         int invTab;
 
         /// <summary>
@@ -1632,8 +1634,17 @@ namespace LaxeLore
         // ================================================================ opções (O) — câmera e controles
         void BuildSettings()
         {
-            SettingsWin = UiKit.Window(root, "Opções de gráficos, câmera, som e controle", new Vector2(300, 60), 440);
-            var v = UiKit.Body((PanelContainer)SettingsWin);
+            SettingsWin = UiKit.Window(root, "Opções", new Vector2(300, 60), 460);
+            var body = UiKit.Body((PanelContainer)SettingsWin);
+            // abas: Geral (gráficos, câmera, som) e Atalhos (teclas da barra)
+            var tabs = new TabContainer { CustomMinimumSize = new Vector2(440, 0) };
+            tabs.AddThemeFontSizeOverride("font_size", 13);
+            body.AddChild(tabs);
+            var v = new VBoxContainer { Name = "Geral" };
+            tabs.AddChild(v);
+            var keysTab = new VBoxContainer { Name = "Atalhos" };
+            tabs.AddChild(keysTab);
+            BuildKeyTab(keysTab);
             var cam = W.Rig;
             var S = cam.S;
             void Slider(string label, double min, double max, double step, double val, System.Action<double> set, string fmt)
@@ -1674,6 +1685,14 @@ namespace LaxeLore
             res.ItemSelected += i => { G.Res = (int)i; G.Fullscreen = false; G.Save(); G.ApplyWindow(GetViewport()); };
             grow.AddChild(res);
             v.AddChild(grow);
+            var srow = new HBoxContainer();
+            var sl3 = UiKit.Text("Nitidez do 3D", 14); sl3.CustomMinimumSize = new Vector2(190, 0); srow.AddChild(sl3);
+            var sc = new OptionButton { FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(220, 0) };
+            foreach (var x in new[] { "100% (normal)", "125%", "150% (HD de verdade)", "200% (placa forte)" }) sc.AddItem(x);
+            sc.Selected = G.Scale;
+            sc.ItemSelected += i => { G.Scale = (int)i; G.Save(); G.ApplyWindow(GetViewport()); };
+            srow.AddChild(sc);
+            v.AddChild(srow);
             var fs = new CheckBox { Text = "Tela cheia", ButtonPressed = G.Fullscreen, FocusMode = Control.FocusModeEnum.None };
             fs.Toggled += on => { G.Fullscreen = on; G.Save(); G.ApplyWindow(GetViewport()); };
             v.AddChild(fs);
@@ -1690,8 +1709,62 @@ namespace LaxeLore
             var adv = new CheckBox { Text = "Mostrar as dicas do conselheiro", ButtonPressed = !(W?.Sim?.Player?.C?.AdviseOff ?? false), FocusMode = Control.FocusModeEnum.None };
             adv.Toggled += on => { if (W?.Sim?.Player?.C is Character ac) ac.AdviseOff = !on; if (!on && AdviserWin != null) AdviserWin.Visible = false; };
             v.AddChild(adv);
-            v.AddChild(UiKit.Text("Mover: WASD/setas ou clique · Câmera: botão direito, roda, Q/E, PageUp/PageDown\nTab: alvo · F: atacar/falar/pegar · Espaço: pular · Y: trocar armas · 1..0: atalhos · C/K: personagem/skills\nI: inventário · M: mapa · N: minimapa · T: +3 horas · Enter: chat · Esc: sistema", 12, new Color(0.8f, 0.85f, 0.9f)));
+            v.AddChild(UiKit.Text("Mover: WASD/setas ou clique · Câmera: botão direito, roda, Q/E, PageUp/PageDown\nTab: alvo · F: atacar/falar/pegar · Espaço: pular · Y: trocar armas\n1..0 e F1..F9: atalhos · C/K: personagem/skills\nI: inventário · M: mapa · N: minimapa · T: +3 horas · Enter: chat · Esc: sistema", 12, new Color(0.8f, 0.85f, 0.9f)));
             SettingsWin.Visible = false;
+        }
+
+        // ---------------------------------------------------------------- opções → Atalhos (PROJETO)
+        int capturing = -1;
+        readonly List<Button> keyButtons = new List<Button>();
+
+        void BuildKeyTab(VBoxContainer v)
+        {
+            v.AddChild(UiKit.Text("Clique num espaço e aperte a nova tecla (pode usar Shift, Ctrl ou Alt).\nEsc cancela · Backspace deixa sem tecla.", 12, new Color(0.8f, 0.85f, 0.9f)));
+            var grid = new GridContainer { Columns = 4 };
+            grid.AddThemeConstantOverride("h_separation", 8);
+            grid.AddThemeConstantOverride("v_separation", 3);
+            v.AddChild(grid);
+            keyButtons.Clear();
+            for (int i = 0; i < KeyBinds.Slots; i++)
+            {
+                int k = i;
+                var l = UiKit.Text($"{(i < 10 ? "Barra 1" : "Barra 2")} · {i % 10 + 1}", 12);
+                l.CustomMinimumSize = new Vector2(92, 0);
+                var b = UiKit.Btn(KeyBinds.Long(KeyBinds.Hotbar[i]), () => StartCapture(k), 12);
+                b.CustomMinimumSize = new Vector2(110, 22);
+                keyButtons.Add(b);
+                grid.AddChild(l); grid.AddChild(b);
+            }
+            v.AddChild(UiKit.Btn("Voltar ao padrão (1..0 e F1..F9)", () => { KeyBinds.Reset(); RefreshKeyButtons(); RefreshHotbar(); }));
+        }
+
+        void StartCapture(int k)
+        {
+            capturing = k;
+            RefreshKeyButtons();
+            keyButtons[k].Text = "aperte uma tecla…";
+        }
+
+        void RefreshKeyButtons()
+        {
+            for (int i = 0; i < keyButtons.Count; i++) keyButtons[i].Text = KeyBinds.Long(KeyBinds.Hotbar[i]);
+        }
+
+        public override void _Input(InputEvent e)
+        {
+            if (capturing < 0 || e is not InputEventKey k || !k.Pressed || k.Echo) return;
+            if (k.Keycode is Key.Shift or Key.Ctrl or Key.Alt or Key.Meta) return;   // espera a tecla de verdade
+            GetViewport().SetInputAsHandled();
+            int slot = capturing;
+            capturing = -1;
+            if (k.Keycode == Key.Escape) { RefreshKeyButtons(); return; }
+            long code = k.Keycode == Key.Backspace ? 0 : (long)k.GetKeycodeWithModifiers();
+            // a mesma tecla em outro espaço sai de lá
+            if (code != 0) for (int i = 0; i < KeyBinds.Slots; i++) if (KeyBinds.Hotbar[i] == code) KeyBinds.Hotbar[i] = 0;
+            KeyBinds.Hotbar[slot] = code;
+            KeyBinds.Save();
+            RefreshKeyButtons();
+            RefreshHotbar();
         }
 
         // ================================================================ loop

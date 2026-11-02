@@ -220,7 +220,9 @@ namespace LaxeLore
             var list = Sim.QuestsAt(n.Def.Id);
             NpcQuestWin.Visible = list.Count > 0;
             if (list.Count == 0) return false;
-            NpcQuestWin.MoveToFront();
+            // o quadro fica por cima das faixas pretas da conversa (que são de outra árvore da interface)
+            for (Node c = NpcQuestWin; c != null && c != this; c = c.GetParent()) if (c is CanvasItem ci) ci.MoveToFront();
+            foreach (var img in NpcWin.GetChildren().OfType<Control>().Where(x => x.Name.ToString().StartsWith("INTER_NEW_IMAGE"))) img.MouseFilter = Control.MouseFilterEnum.Ignore;
             foreach (var (q, st) in list.Take(6))
             {
                 string mark = st == Simulation.QuestState.Available ? "!" : st == Simulation.QuestState.Ready ? "?" : "…";

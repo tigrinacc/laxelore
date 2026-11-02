@@ -86,6 +86,25 @@ namespace LaxeLore.Core.World
             return true;
         }
 
+        /// <summary>
+        /// Linha "gorda" livre: a linha e duas paralelas a <paramref name="r"/> m de cada lado, amostradas a cada 20 cm.
+        /// O atalho do caminho usa esta: a linha fina passava raspando nos cantos e o personagem empacava neles.
+        /// </summary>
+        public bool LineClear(float ax, float az, float bx, float bz, float r = 0.3f)
+        {
+            float dx = bx - ax, dz = bz - az;
+            float len = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (len < 1e-4f) return Walkable(bx, bz);
+            float px = -dz / len * r, pz = dx / len * r;
+            int n = (int)(len / (Cell * 0.2f)) + 1;
+            for (int k = 1; k <= n; k++)
+            {
+                float t = (float)k / n, x = ax + dx * t, z = az + dz * t;
+                if (!Walkable(x, z) || !Walkable(x + px, z + pz) || !Walkable(x - px, z - pz)) return false;
+            }
+            return true;
+        }
+
         /// <summary>Célula andável mais perto de (cx, cy) varrendo a grade inteira (para teletransporte).</summary>
         public (int x, int y) NearestWalkableAnywhere(int cx, int cy)
         {
@@ -123,7 +142,7 @@ namespace LaxeLore.Core.World
                 var c = CellCenter(g.x, g.y);
                 tx = c.x; tz = c.z;
             }
-            if (s == g || LineWalkable(fx, fz, tx, tz)) { outp.Add((tx, tz)); return outp; }
+            if (s == g || LineClear(fx, fz, tx, tz)) { outp.Add((tx, tz)); return outp; }
             var open = new SortedSet<(float f, int id)>();
             var cost = new Dictionary<int, float>();
             var came = new Dictionary<int, int>();
@@ -185,7 +204,7 @@ namespace LaxeLore.Core.World
             while (i < pts.Count)
             {
                 int j = pts.Count - 1;
-                while (j > i && !LineWalkable(px, pz, pts[j].x, pts[j].z)) j--;
+                while (j > i && !LineClear(px, pz, pts[j].x, pts[j].z)) j--;
                 outp.Add(pts[j]);
                 px = pts[j].x; pz = pts[j].z;
                 i = j + 1;

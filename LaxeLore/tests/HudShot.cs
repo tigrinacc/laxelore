@@ -105,6 +105,13 @@ namespace LaxeLore.Tests
             hud.Escape();
             await Wait(0.4f);
             await Shot("h10_sistema");
+            hud.CloseAll();
+            hud.SettingsWin.Visible = true;
+            await Wait(0.4f);
+            await Shot("h11_opcoes");
+            if (hud.SettingsWin.FindChildren("*", "TabContainer", true, false).FirstOrDefault() is TabContainer tc) tc.CurrentTab = 1;
+            await Wait(0.4f);
+            await Shot("h12_atalhos");
             Quit(0);
         }
     }

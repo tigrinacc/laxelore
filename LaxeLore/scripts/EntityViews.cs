@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using LaxeLore.Core.Data;
 using LaxeLore.Core.World;
@@ -63,7 +64,15 @@ namespace LaxeLore
             }
             if (low == float.MaxValue) return;
             float lift = low - GlobalPosition.Y - 0.06f;   // o osso do pé fica uns 6 cm acima da sola
-            if (lift > 0.15f) Model.Position -= new Vector3(0, lift, 0);
+            if (lift <= 0.15f) return;
+            // o corpo desce até os pés tocarem o chão; os objetos soltos no chão do modelo (bigorna, caixa: malhas sem
+            // pele com a base no chão) ficam onde estavam, na frente do NPC, e não afundam junto
+            static bool OnBone(Node n) { for (var q = n.GetParent(); q != null; q = q.GetParent()) if (q is BoneAttachment3D) return true; return false; }
+            var floorProps = Model.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>()
+                .Where(mi => mi.Skin == null && mi.Mesh != null && !OnBone(mi) && (mi.GlobalTransform * mi.GetAabb()).Position.Y - GlobalPosition.Y < 1.2f)
+                .Select(mi => (mi, mi.GlobalPosition)).ToList();
+            Model.Position -= new Vector3(0, lift, 0);
+            foreach (var (mi, gp) in floorProps) mi.GlobalPosition = gp;
         }
 
         /// <summary>Morte sem animação: o corpo tomba para trás (meio segundo), assenta no chão e para de animar.</summary>
