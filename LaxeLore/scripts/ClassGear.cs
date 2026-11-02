@@ -830,7 +830,8 @@ namespace LaxeLore
             var img = Image.CreateEmpty(W, H, false, Image.Format.Rgba8);
             var rng = new RandomNumberGenerator { Seed = (ulong)(7 + variant) };
             var baseC = variant switch { 1 => pal[1].Lerp(pal[3], 0.12f), 2 => pal[1].Darkened(0.2f), 3 => pal[1].Lerp(new Color(0.35f, 0.1f, 0.12f), 0.35f), _ => pal[1] };
-            var trim = pal[2].Darkened(0.35f).Lerp(baseC, 0.25f);
+            // faixa dourada como nas primeiras capas (dourado envelhecido, não o metal da armadura)
+            var trim = new Color(0.86f, 0.68f, 0.32f).Lerp(pal[2], 0.25f);
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
@@ -868,11 +869,17 @@ namespace LaxeLore
                     float fromHem = (hemY - v) * H;
                     int side = Mathf.Min(x, W - 1 - x);
                     float band = Mathf.Min(Mathf.Min(side, fromHem), cut);
-                    if (band < 2.5f) { c = trim.Darkened(0.15f * (band / 2.5f)); a = 0.8f; }
-                    else if (band < 3.5f) c = c.Darkened(0.35f);
+                    // faixa dourada com bisel, linha escura por dentro e bordado de losangos ao longo da borda
+                    if (band < 5) { float k = band / 5f; c = Wear(trim.Lightened(0.25f * (1 - k)).Darkened(0.3f * k), x, y, 0.6f); a = 0.8f; }
+                    else if (band < 6.5f) c = c.Darkened(0.45f);
+                    else if (band >= 8 && band < 13)
+                    {
+                        float along = side <= Mathf.Min(fromHem, cut) ? y : x;
+                        float dd = Mathf.Abs(Mathf.PosMod(along, 10) - 5) + Mathf.Abs(band - 10.5f);
+                        if (dd < 2.4f) { c = (dd < 1.1f ? pal[3].Darkened(0.2f) : trim).Darkened(0.1f); a = 0.8f; }
+                    }
                     img.SetPixel(x, y, new Color(c, a));
                 }
-            Emblem(img, pal, variant);
             img.GenerateMipmaps();
             return ImageTexture.CreateFromImage(img);
         }
