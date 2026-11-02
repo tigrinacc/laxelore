@@ -31,7 +31,7 @@ namespace LaxeLore.Tests
             await Wait(2.5f);
             w.SetHour(12);
             var pc = w.Sim.Player.C;
-            var pv = w.FindChildren("*", "CharacterView", true, false).OfType<CharacterView>().FirstOrDefault();
+            var pv = w.ViewOfPublic(w.Sim.Player.Id) as CharacterView;
             foreach (int cls in classes)
                 foreach (int lvl in levels)
                 {
