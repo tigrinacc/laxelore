@@ -74,8 +74,11 @@ namespace LaxeLore
                             if (IsGlass(img.GetPixel(x, y))) pts.Add(xf * ((vtx[idx[i]] + vtx[idx[i + 1]] + vtx[idx[i + 2]]) / 3f));
                         }
                     }
-                    if (OS.IsDebugBuild() && System.Environment.GetEnvironmentVariable("LX_LAMPDBG") == "1") GD.Print("  lamp surf ", mi.Name, " pts ", pts.Count, " img ", imgs.GetValueOrDefault(mat.AlbedoTexture)?.GetSize());
-                    foreach (var c in Cluster(pts, sp.Merge)) ml.Add(c, sp);
+                    if (OS.IsDebugBuild() && System.Environment.GetEnvironmentVariable("LX_LAMPDBG") == "1") GD.Print("  lamp surf ", mi.Name, " pts ", pts.Count, " clusters ", string.Join(" ", Cluster(pts, sp.Merge).Select(c => c.ToString("F1"))));
+                    var cl = Cluster(pts, sp.Merge);
+                    // vidro de cima da mesma lanterna (topo/coroa): fica só a lanterna de baixo, sem luz solta no alto
+                    cl = cl.Where(c => !cl.Any(d => d != c && new Vector2(d.X - c.X, d.Z - c.Z).Length() < 0.9f && d.Y < c.Y - 0.6f)).ToList();
+                    foreach (var c in cl) ml.Add(c, sp);
                 }
             }
             ml.Update(true);
@@ -94,7 +97,7 @@ namespace LaxeLore
                 int k = outp.FindIndex(c => (c.sum / c.n).DistanceTo(p) < r);
                 if (k < 0) outp.Add((p, 1)); else outp[k] = (outp[k].sum + p, outp[k].n + 1);
             }
-            return outp.Where(c => c.n >= 2 || pts.Count < 3).Select(c => c.sum / c.n).ToList();
+            return outp.Where(c => c.n >= 3 || pts.Count < 3).Select(c => c.sum / c.n).ToList();
         }
 
         static List<Spec> LoadSpecs()
@@ -124,7 +127,7 @@ namespace LaxeLore
         {
             if (lamps.Any(l => l.Pos.DistanceTo(at) < sp.Merge)) return;
             haloTex ??= Radial(64, 2.2f);
-            poolTex ??= Radial(64, 1.6f);
+            poolTex ??= Radial(64, 1.25f);
             var lamp = new Lamp { Pos = at, Phase = (float)GD.RandRange(0, 10), Energy = sp.Range / 6f };
             lamp.Halo = new Sprite3D
             {
@@ -141,7 +144,7 @@ namespace LaxeLore
             lamp.Halo.GlobalPosition = at;
             // mancha de luz no chão (o mapa não reage a luz de verdade)
             float gy = w.Grid != null ? w.Grid.HeightAt(at.X, at.Z) : at.Y - 2;
-            if (at.Y - gy < 8 && at.Y - gy > -0.5f)
+            if (sp.Pool > 0 && at.Y - gy < 8 && at.Y - gy > -0.5f)
             {
                 var pm = new StandardMaterial3D
                 {
@@ -200,18 +203,18 @@ namespace LaxeLore
             {
                 float fl = 0.92f + 0.08f * Mathf.Sin(t * 7.3f + l.Phase) * Mathf.Sin(t * 3.1f + l.Phase * 2);
                 float k = night * fl;
-                var hc = l.Halo.Modulate; hc.A = 0.55f * k; l.Halo.Modulate = hc;
+                var hc = l.Halo.Modulate; hc.A = 0.7f * k; l.Halo.Modulate = hc;
                 l.Halo.Visible = k > 0.01f;
                 if (l.Pool != null)
                 {
                     var pm = (StandardMaterial3D)l.Pool.MaterialOverride;
-                    var pc = pm.AlbedoColor; pc.A = 0.28f * k; pm.AlbedoColor = pc;
+                    var pc = pm.AlbedoColor; pc.A = 0.45f * k; pm.AlbedoColor = pc;
                     l.Pool.Visible = k > 0.01f;
                 }
-                bool near = lit < 12 && l.Pos.DistanceTo(cp) < 45;
+                bool near = lit < 16 && l.Pos.DistanceTo(cp) < 60;
                 if (near && k > 0.01f) lit++;
                 l.Light.Visible = near && k > 0.01f;
-                l.Light.LightEnergy = 1.6f * l.Energy * k;
+                l.Light.LightEnergy = 2.6f * l.Energy * k;
             }
         }
     }

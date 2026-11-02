@@ -650,6 +650,93 @@ namespace LaxeLore
                         r.Attach($"Bip01 {L} Calf", Blade(0.035f * g, 0.012f * g, spireM, 0.4f), ktop - r.Fwd * 0.01f * r.M, r.Toward(r.Up + r.Fwd * 0.6f), made);
                 }
             }
+            PikemanCoat(r, pal, g, tier, made);
+            if (tier >= 2) PikemanCollar(r, pal, g, tier, silver, made);
+        }
+
+        /// <summary>
+        /// Pikeman (Priston Tale) no Blade Runner: casaco longo aberto da cintura para baixo, em duas abas pontudas
+        /// (escuro com filete prateado e bordado gótico), um pouco afastado das pernas e com balanço leve.
+        /// Mais comprido conforme o nível.
+        /// </summary>
+        static void PikemanCoat(Rig r, Color[] pal, float g, int tier, List<Node> made)
+        {
+            var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/cloth.gdshader") };
+            mat.SetShaderParameter("tex", CoatTexture(pal));
+            mat.SetShaderParameter("lining", pal[0].Darkened(0.45f));
+            mat.SetShaderParameter("sheen", 0f);
+            mat.SetShaderParameter("sway", 0.012f);
+            var mid = (r.Pos("Bip01 L UpperArm") + r.Pos("Bip01 R UpperArm")) / 2;
+            float waist = (r.Pos("Bip01 Pelvis") - mid).Dot(r.Up) / r.M;           // negativo: abaixo dos ombros
+            float len = tier switch { 1 => 0.42f, 2 => 0.55f, _ => 0.66f } * g;
+            var mi = Drape(r, new DrapeSpec { TopW = 0.34f * g, BotW = 0.46f * g, Len = len, TopUp = waist + 0.08f, Gap = 0.03f, Flare = 0.1f, Wrap = 0.12f, Folds = 0.01f, ThighFollow = 0.45f, Rows = 12, Cols = 12 }, mat, made);
+            mi.AddChild(new CapeMotion { Mat = mat, Body = r.Sk, Side = r.Side, Up = r.Up, Fwd = r.Fwd, M = r.M * 0.6f });
+        }
+
+        /// <summary>Gola alta do Pikeman: protetor de pescoço em placas pontudas que sobem dos lados (escuro e prata).</summary>
+        static void PikemanCollar(Rig r, Color[] pal, float g, int tier, Material silver, List<Node> made)
+        {
+            var nk = r.Pos("Bip01 Neck");
+            var darkC = pal[1].Lerp(new Color(0.05f, 0.04f, 0.07f), 0.2f);
+            var plate = Painted(pal[0].Darkened(0.25f), darkC, pal[2], pal[3].Darkened(0.2f), Pat.Gothic | Pat.Trim, 0, 1);
+            var col = new Node3D();
+            // anel do pescoço (aberto na frente)
+            col.AddChild(Mi(new CylinderMesh { TopRadius = 0.075f * g, BottomRadius = 0.095f * g, Height = 0.06f * g, RadialSegments = 18 }, plate, new Vector3(0, 0.0f, -0.01f * g), new Vector3(1.15f, 1, 0.95f)));
+            col.AddChild(Mi(Ring(0.074f * g, 0.084f * g), silver, new Vector3(0, 0.03f * g, -0.01f * g), new Vector3(1.15f, 0.5f, 0.95f)));
+            // placas pontudas dos lados e de trás, inclinadas para fora
+            foreach (var (ang, h) in new[] { (60f, 0.09f), (-60f, 0.09f), (120f, 0.11f), (-120f, 0.11f), (180f, 0.12f) })
+            {
+                var piv = new Node3D { RotationDegrees = new Vector3(0, ang, 0) };
+                var bl = Blade(h * g * (tier >= 3 ? 1.15f : 1f), 0.035f * g, plate, 0.18f);
+                bl.Position = new Vector3(0, 0.0f, 0.085f * g);
+                bl.RotationDegrees = new Vector3(14, 0, 0);
+                piv.AddChild(bl);
+                col.AddChild(piv);
+            }
+            r.Attach("Bip01 Neck", col, nk - r.Up * 0.06f * r.M, r.Body, made);
+        }
+
+        /// <summary>Casaco do Pikeman: tecido escuro com dobras e trama, filete prateado nas bordas, bordado de arcos
+        /// góticos na barra, aberto no meio (duas abas) e com as pontas recortadas. Alfa 0,8 = prata (aparece no avesso).</summary>
+        static Texture2D CoatTexture(Color[] pal)
+        {
+            const int W = 128, H = 192;
+            var img = Image.CreateEmpty(W, H, false, Image.Format.Rgba8);
+            var rng = new RandomNumberGenerator { Seed = 33 };
+            var baseC = pal[1].Lerp(pal[0], 0.35f);
+            var trim = pal[2];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float u = x / (W - 1f), v = y / (H - 1f);
+                    float half = u < 0.5f ? u * 2 : (u - 0.5f) * 2;                     // 0..1 dentro de cada aba
+                    float hemY = 0.86f + 0.13f * (u < 0.5f ? half : 1 - half);              // ponta de cada aba para fora
+                    float cut = (Mathf.Abs(u - 0.5f) - 0.015f - Mathf.Max(0, v - 0.12f) * 0.05f) * W;   // abertura do meio
+                    if (v > hemY || (v > 0.1f && cut < 0)) { img.SetPixel(x, y, new Color(0, 0, 0, 0)); continue; }
+                    float fold = Mathf.Sin(half * Mathf.Pi * 4 + v * 2) * 0.6f + Mathf.Sin(half * Mathf.Pi * 9 + 1) * 0.25f;
+                    var c = baseC.Lightened(0.05f).Lerp(baseC.Darkened(0.45f), v);
+                    c = fold > 0 ? c.Lightened(0.12f * fold) : c.Darkened(-0.28f * fold);
+                    if (v < 0.06f) c = c.Darkened((0.06f - v) / 0.06f * 0.4f);              // cinto faz sombra
+                    if (((x + y) & 1) == 0) c = c.Darkened(0.03f);
+                    c = Wear(c, x, y, 0.7f).Darkened(rng.Randf() * 0.05f);
+                    float a = 1f;
+                    float fromHem = (hemY - v) * H;
+                    int side = Mathf.Min(x, W - 1 - x);
+                    float band = Mathf.Min(Mathf.Min(side, fromHem), v > 0.1f ? Mathf.Abs(cut) : 999);
+                    if (band < 3.5f) { float k = band / 3.5f; c = trim.Lightened(0.25f * (1 - k)).Darkened(0.35f * k); a = 0.8f; }
+                    else if (band < 4.5f) c = c.Darkened(0.5f);
+                    else if (fromHem > 7 && fromHem < 22)
+                    {
+                        // bordado na barra: arcos ogivais pequenos, em prata apagada
+                        float X = (Mathf.PosMod(x, 16) - 8f), Y = fromHem - 8;
+                        float d1 = new Vector2(X + 4, Y).Length(), d2 = new Vector2(X - 4, Y).Length();
+                        bool arc = (Mathf.Abs(d1 - 8) < 0.8f && X <= 0.3f) || (Mathf.Abs(d2 - 8) < 0.8f && X >= -0.3f);
+                        if (arc && Y >= 0) { c = trim.Darkened(0.35f); a = 0.8f; }
+                    }
+                    img.SetPixel(x, y, new Color(c, a));
+                }
+            img.GenerateMipmaps();
+            return ImageTexture.CreateFromImage(img);
         }
 
         // ------------------------------------------------------------------ pano fixo (capa, véus)

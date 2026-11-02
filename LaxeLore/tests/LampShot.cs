@@ -35,13 +35,18 @@ namespace LaxeLore.Tests
             GD.Print($"LAMPS {key}: {hits.Count} acesas {w.Lamps?.Count}  luzes {w.FindChildren("*", "OmniLight3D", true, false).Count}");
             var p = w.Sim.Player;
             int n = 0;
-            foreach (var h in hits.Where((_, i) => i % System.Math.Max(1, hits.Count / 3) == 0).Take(3))
+            var targets = hits.Where((_, i) => i % System.Math.Max(1, hits.Count / 3) == 0).Take(3).ToList();
+            var pts = System.Environment.GetEnvironmentVariable("LX_AT");
+            if (!string.IsNullOrEmpty(pts))
+                targets = pts.Split(';').Select(t => t.Split(',').Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).Select(f => new Vector3(f[0], f[1], f[2])).ToList();
+            foreach (var h in targets)
             {
                 p.X = h.X + 3.5f; p.Z = h.Z + 1.5f; p.Y = w.Grid.HeightAt(p.X, p.Z);
                 await Wait(0.8f);
                 var cam = new Camera3D { Fov = 55 };
                 w.AddChild(cam);
-                cam.GlobalPosition = h + new Vector3(2.6f, 1.2f, 2.6f);
+                var off = System.Environment.GetEnvironmentVariable("LX_OFF") is string os && os != "" ? os.Split(",").Select(x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)).ToArray() : new[] { 4.5f, 0.5f, 4.5f };
+                cam.GlobalPosition = h + new Vector3(off[0], off[1], off[2]);
                 cam.LookAt(h, Vector3.Up);
                 cam.MakeCurrent();
                 await Wait(0.6f);
