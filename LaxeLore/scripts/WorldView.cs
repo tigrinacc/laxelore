@@ -881,7 +881,8 @@ namespace LaxeLore
             var l = new Label3D
             {
                 Text = txt, Modulate = c, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
-                FontSize = (int)(48 * size), PixelSize = 0.006f, OutlineSize = 10,
+                FontSize = (int)(54 * size), PixelSize = 0.006f, OutlineSize = 12, Font = RichTip.TitleFont,   // Morris Roman (PROJETO)
+                OutlineModulate = new Color(0.08f, 0.04f, 0f),
             };
             AddChild(l);
             l.GlobalPosition = at;
