@@ -340,11 +340,12 @@ namespace LaxeLore
     {
         public System.Collections.Generic.List<BaseMaterial3D> Mats;
         public float Strength = 1, Period = 3;
-        float t;
+        /// <summary>Todas as peças refinadas pulsam juntas (relógio do jogo e o mesmo ciclo para todos os níveis).</summary>
+        public const float SharedPeriod = 3.0f;
         public override void _Process(double delta)
         {
-            t += (float)delta;
-            float w = 0.5f - 0.5f * Mathf.Cos(Mathf.Tau * t / Period);
+            float t = (float)(Time.GetTicksMsec() / 1000.0);
+            float w = 0.5f - 0.5f * Mathf.Cos(Mathf.Tau * t / SharedPeriod);
             float e = Strength * 0.17f * (0.05f + 0.95f * w * w * (3 - 2 * w));   // apaga até ~5% e acende de novo
             foreach (var m in Mats) if (m != null) m.EmissionEnergyMultiplier = e;
         }

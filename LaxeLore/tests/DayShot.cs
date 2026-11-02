@@ -39,7 +39,7 @@ namespace LaxeLore.Tests
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 string n = $"dia_{map}_{(int)h:00}{(chuva ? "_chuva" : "")}";
                 Root.GetViewport().GetTexture().GetImage().SavePng($"res://screenshots/{n}.png");
-                GD.Print("shot ", n, " ", Hud.ClockText(w.Hour), " período ", w.PeriodNow, " clima ", w.Weather.Now, " dim ", w.WeatherDim);
+                GD.Print(w.Weather.Debug(), " cam ", w.Rig.Cam.GlobalPosition); GD.Print("shot ", n, " ", Hud.ClockText(w.Hour), " período ", w.PeriodNow, " clima ", w.Weather.Now, " dim ", w.WeatherDim);
             }
             Quit();
         }

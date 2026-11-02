@@ -15,7 +15,7 @@ namespace LaxeLore
     {
         public enum Kind { Clear, Rain, Cursed }
         WorldView W;
-        GpuParticles3D rain, ash;
+        CpuParticles3D rain; GpuParticles3D ash; StandardMaterial3D rainMat;
         AudioStreamPlayer rainSfx;
         float amount, want, thunderT = 8, flash, checkT;
         public Kind Now { get; private set; } = Kind.Clear;
@@ -81,25 +81,24 @@ namespace LaxeLore
 
         void BuildRain()
         {
-            rain = new GpuParticles3D
+            // partículas na CPU: as da placa de vídeo usam uma caixa de visibilidade fixa e, ao girar ou afastar a
+            // câmera, as gotas que já tinham caído saíam dela e o Godot parava de desenhar a chuva inteira
+            rain = new CpuParticles3D
             {
-                Amount = 2600, Lifetime = 1.1f, Preprocess = 1.1f, Emitting = false, LocalCoords = false, FixedFps = 0,
-                VisibilityAabb = new Aabb(new Vector3(-24, -30, -24), new Vector3(48, 40, 48)),
-                ProcessMaterial = new ParticleProcessMaterial
+                Amount = 1800, Lifetime = 1.1f, Preprocess = 1.1f, Emitting = false, LocalCoords = false,
+                EmissionShape = CpuParticles3D.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(20, 1, 20),
+                Direction = new Vector3(0.12f, -1, 0.05f), Spread = 3, InitialVelocityMin = 17, InitialVelocityMax = 21, Gravity = new Vector3(0, -6, 0),
+                Mesh = new QuadMesh
                 {
-                    EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(20, 1, 20),
-                    Direction = new Vector3(0.12f, -1, 0.05f), Spread = 3, InitialVelocityMin = 17, InitialVelocityMax = 21, Gravity = new Vector3(0, -6, 0),
-                },
-                DrawPass1 = new QuadMesh
-                {
-                    Size = new Vector2(0.018f, 0.55f),
-                    Material = new StandardMaterial3D
+                    Size = new Vector2(0.022f, 0.6f),
+                    Material = rainMat = new StandardMaterial3D
                     {
                         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
                         BlendMode = BaseMaterial3D.BlendModeEnum.Add, BillboardMode = BaseMaterial3D.BillboardModeEnum.FixedY,
                         AlbedoTexture = Streak(), AlbedoColor = new Color(0.75f, 0.82f, 0.95f, 0.38f), DisableFog = true,
                     },
                 },
+                ExtraCullMargin = 500,
             };
             AddChild(rain);
         }
@@ -109,7 +108,7 @@ namespace LaxeLore
             ash = new GpuParticles3D
             {
                 Amount = 600, Lifetime = 7f, Preprocess = 7f, Emitting = true, LocalCoords = false,
-                VisibilityAabb = new Aabb(new Vector3(-24, -30, -24), new Vector3(48, 40, 48)),
+                VisibilityAabb = new Aabb(new Vector3(-40, -60, -40), new Vector3(80, 80, 80)), ExtraCullMargin = 200,
                 ProcessMaterial = new ParticleProcessMaterial
                 {
                     EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(20, 4, 20),
@@ -152,6 +151,8 @@ namespace LaxeLore
         }
 
         /// <summary>Testes: aplica o tempo já (sem a transição de 12 s).</summary>
+        public string Debug() => rain == null ? "sem chuva" : $"emit={rain.Emitting} vis={rain.IsVisibleInTree()} pos={rain.GlobalPosition} amount={amount}";
+
         public void ApplyNow() { Decide(); amount = want; checkT = 5; }
 
         void Decide()
@@ -172,7 +173,7 @@ namespace LaxeLore
             if (cam != null)
             {
                 var c = cam.GlobalPosition;
-                if (rain != null) { rain.GlobalPosition = new Vector3(c.X, c.Y + 9, c.Z); rain.Emitting = amount > 0.02f; rain.AmountRatio = amount; }
+                if (rain != null) { rain.GlobalPosition = new Vector3(c.X, c.Y + 9, c.Z); rain.Emitting = amount > 0.02f; rainMat.AlbedoColor = new Color(0.75f, 0.82f, 0.95f, 0.38f * amount); }
                 if (ash != null) ash.GlobalPosition = new Vector3(c.X, c.Y + 6, c.Z);
             }
             // som da chuva acompanha a intensidade
