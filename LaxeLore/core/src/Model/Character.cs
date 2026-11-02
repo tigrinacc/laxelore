@@ -13,7 +13,7 @@ namespace LaxeLore.Core.Model
     public sealed class Character
     {
         public const int InventorySize = 60;          // 3 abas de 20 (interface original)
-        public const int HotbarSize = 10;              // barra de atalhos original (teclas 1..0)
+        public const int HotbarSize = 20;              // barra de atalhos: 1..0 e, PROJETO, a 2ª fileira (F1 abre; Shift+1..0)
         /// <summary>Pontos livres para distribuir na criação (tela original "Pontos restantes").</summary>
         public const int CreationPoints = 5;
         public static readonly string[] Slots = { "weapon", "shield", "body", "arms", "feet", "head", "belt", "ring", "ring2", "amulet" };

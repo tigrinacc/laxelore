@@ -373,13 +373,41 @@ namespace LaxeLore
 
         // ================================================================ barra de atalhos (1..0)
         readonly List<UiSlot> hot = new List<UiSlot>();
+        OrigView extraBar;
+        public bool HotbarExpanded { get; private set; }
+
+        /// <summary>PROJETO: 2ª fileira de atalhos em cima da barra (seta ▲ ao lado da barra ou F1; teclas Shift+1..0).</summary>
+        public void ToggleHotbar()
+        {
+            HotbarExpanded = !HotbarExpanded;
+            if (extraBar != null) extraBar.Visible = HotbarExpanded;
+            if (ui.N<UiButton>("INTER_QUICK_HOR_PREV_BUTTON") is UiButton up)
+                up.TooltipText = HotbarExpanded ? "Recolher a 2ª barra de atalhos (F1)" : "Abrir a 2ª barra de atalhos (F1)\nAs teclas dela são Shift+1..0";
+            RefreshHotbar();
+        }
+
         void BuildQuick()
         {
-            foreach (var n in new[] { "INTER_QUICK_VER_GROUP", "INTER_QUICK_HOR_EXIT_BUTTON", "INTER_QUICK_HOR_TOGGLE_BUTTON", "INTER_QUICK_HOR_PREV_BUTTON", "INTER_QUICK_HOR_NEXT_BUTTON" })
+            foreach (var n in new[] { "INTER_QUICK_VER_GROUP", "INTER_QUICK_HOR_EXIT_BUTTON", "INTER_QUICK_HOR_TOGGLE_BUTTON", "INTER_QUICK_HOR_NEXT_BUTTON" })
                 ui.Show(n, false);
+            ui.Show("INTER_QUICK_HOR_PREV_BUTTON", true);
+            ui.OnPress("INTER_QUICK_HOR_PREV_BUTTON", ToggleHotbar);
+            if (ui.N<UiButton>("INTER_QUICK_HOR_PREV_BUTTON") is UiButton up0) up0.TooltipText = "Abrir a 2ª barra de atalhos (F1)\nAs teclas dela são Shift+1..0";
+            // a 2ª fileira é uma cópia da barra original, logo acima dela
+            var bar = ui.N("INTER_QUICK_WINDOW");
+            if (bar != null)
+            {
+                extraBar = OrigView.Build("INTER_QUICK_WINDOW");
+                extraBar.Visible = false;
+                bar.AddChild(extraBar);
+                foreach (var c in extraBar.GetChildren().OfType<Control>()) c.Position = Vector2.Zero;
+                extraBar.Position = new Vector2(0, -43);
+                foreach (var n in new[] { "INTER_QUICK_VER_GROUP", "INTER_QUICK_HOR_EXIT_BUTTON", "INTER_QUICK_HOR_TOGGLE_BUTTON", "INTER_QUICK_HOR_PREV_BUTTON", "INTER_QUICK_HOR_NEXT_BUTTON" })
+                    extraBar.Show(n, false);
+            }
             for (int i = 0; i < Character.HotbarSize; i++)
             {
-                var s = ui.N<UiSlot>($"INTER_QUICK_HOR_SLOT_00{i}");
+                var s = i < 10 ? ui.N<UiSlot>($"INTER_QUICK_HOR_SLOT_00{i}") : extraBar?.N<UiSlot>($"INTER_QUICK_HOR_SLOT_00{i - 10}");
                 if (s == null) continue;
                 int k = i;
                 s.Badge = "";
@@ -388,7 +416,7 @@ namespace LaxeLore
                 s.DragPayload = () => string.IsNullOrEmpty(C.Hotbar[k]) ? null : "hot:" + k;
                 s.Accepts = d => d.StartsWith("skill:") || d.StartsWith("hot:") || (d.StartsWith("inv:") && InvItem(d)?.IsPotion == true);
                 s.Dropped = d => DropOnHotbar(k, d);
-                var key = new Label { Text = k == 9 ? "0" : (k + 1).ToString(), Position = new Vector2(1, -2), MouseFilter = Control.MouseFilterEnum.Ignore };
+                var key = new Label { Text = (k >= 10 ? "⇧" : "") + (k % 10 == 9 ? "0" : (k % 10 + 1).ToString()), Position = new Vector2(1, -2), MouseFilter = Control.MouseFilterEnum.Ignore };
                 key.AddThemeFontSizeOverride("font_size", 10);
                 key.AddThemeColorOverride("font_color", UiKit.Gold);
                 key.AddThemeColorOverride("font_outline_color", Colors.Black);
@@ -432,7 +460,7 @@ namespace LaxeLore
                 var s = hot[i];
                 string h = C.Hotbar[i] ?? "";
                 s.Icon = null; s.Badge = ""; s.Dim = false;
-                s.TooltipText = $"Atalho {(i == 9 ? 0 : i + 1)} (vazio)\nArraste uma skill (K) ou uma poção (I) para cá.";
+                s.TooltipText = $"Atalho {(i >= 10 ? "Shift+" : "")}{(i % 10 == 9 ? 0 : i % 10 + 1)} (vazio)\nArraste uma skill (K) ou uma poção (I) para cá.";
                 if (h.StartsWith("skill:") && Db.Skills.TryGetValue(int.Parse(h.Substring(6)), out var sk))
                 {
                     C.Skills.TryGetValue(sk.Id, out int lv);
@@ -1704,7 +1732,8 @@ namespace LaxeLore
             ui.Show("INTER_AREA_TEXT", true);
             if (ui.N<Label>("INTER_AREA_TEXT") is Label l)
             {
-                l.AddThemeFontSizeOverride("font_size", 28);
+                l.AddThemeFontOverride("font", RichTip.TitleFont);
+                l.AddThemeFontSizeOverride("font_size", 34);
                 l.AddThemeColorOverride("font_color", UiKit.Gold);
                 l.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.05f, 0));
                 l.AddThemeConstantOverride("outline_size", 6);

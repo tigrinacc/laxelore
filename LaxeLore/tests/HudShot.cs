@@ -51,6 +51,12 @@ namespace LaxeLore.Tests
             world.Select(mon);
             await Wait(1.0f);
             await Shot("h1_hud");
+            hud.ToggleHotbar();
+            c.Hotbar[12] = "item:" + c.Inventory.FirstOrDefault(i => db.Item(i)?.IsPotion == true);
+            hud.RefreshHotbar();
+            await Wait(0.5f);
+            await Shot("h1b_barra_dupla");
+            hud.ToggleHotbar();
             hud.Toggle(hud.InvWin);
             hud.Toggle(hud.CharWin);
             await Wait(0.8f);

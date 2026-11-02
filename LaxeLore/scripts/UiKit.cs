@@ -48,6 +48,7 @@ namespace LaxeLore
             var head = new HBoxContainer();
             v.AddChild(head);
             var t = Text(title, 17, Gold);
+            t.AddThemeFontOverride("font", RichTip.TitleFont);
             t.Name = "Title";
             t.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             head.AddChild(t);

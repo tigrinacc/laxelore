@@ -434,6 +434,12 @@ namespace LaxeLore
                 default: l.HorizontalAlignment = HorizontalAlignment.Center; l.VerticalAlignment = VerticalAlignment.Center; break;
             }
             l.Text = OrigUiDb.Text(d.Sid);
+            // PROJETO: títulos das janelas (texto em negrito na faixa de cima de um *_WINDOW) na fonte Morris Roman
+            if (d.FontWeight >= 700 && d.Y <= 16 && d.Name.EndsWith("_TEXT") && OrigUiDb.Get(d.Parent) is UiDef pd && pd.Name.EndsWith("_WINDOW"))
+            {
+                l.AddThemeFontOverride("font", RichTip.TitleFont);
+                l.AddThemeFontSizeOverride("font_size", OrigUiDb.FontPx(d.FontHeight) + 3);
+            }
             return l;
         }
 

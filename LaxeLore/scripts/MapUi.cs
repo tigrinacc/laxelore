@@ -12,6 +12,19 @@ namespace LaxeLore
     /// </summary>
     public static class MapTex
     {
+        /// <summary>Marca de quest no mapa: "!" ou "?" com contorno preto (PROJETO).</summary>
+        public static void DrawQuestMark(CanvasItem c, Vector2 at, string mark, Color col, int size)
+        {
+            // bolinha da cor da marca com borda escura e o sinal em preto por dentro: aparece em qualquer fundo
+            float r = size * 0.45f;
+            c.DrawCircle(at, r + 1.5f, new Color(0, 0, 0, 0.85f));
+            c.DrawCircle(at, r, col);
+            var f = OrigView.UiFont;
+            int fs = Mathf.RoundToInt(size * 0.8f);
+            var sz = f.GetStringSize(mark, HorizontalAlignment.Left, -1, fs);
+            c.DrawString(f, at + new Vector2(-sz.X / 2, fs * 0.36f), mark, HorizontalAlignment.Left, -1, fs, new Color(0.1f, 0.07f, 0f));
+        }
+
         /// <summary>Marca de chefe (PROJETO): círculo vermelho com borda dourada e um halo que pulsa.</summary>
         public static void DrawBoss(CanvasItem c, Vector2 at, float r, float pulse)
         {
@@ -116,6 +129,7 @@ void fragment() {
                 var d = new Vector2((u - center.X) / spanUv.X, (v - center.Y) / spanUv.Y);
                 if (d.Length() > 0.46f) continue;
                 DrawTextureRect(ico, new Rect2(half + d * Size - new Vector2(4, 4), new Vector2(8, 8)), false);
+                if (e is NpcEntity qn && W.QuestMark(qn) is var (qm, qc) && qm != "") MapTex.DrawQuestMark(this, half + d * Size - new Vector2(0, 6), qm, qc, 10);
             }
             // chefes vivos: marca vermelha pulsando; fora do alcance do minimapa fica presa na borda, apontando
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.GetTicksMsec() / 180f);
@@ -195,12 +209,43 @@ void fragment() {
             var font = OrigView.UiFont;
             NpcEntity hover = null;
             float best = 10;
-            foreach (var n in sim.Entities.Values.OfType<NpcEntity>())
+            // NPCs: ícone, nome pequeno embaixo (sem encavalar) e a marca de quest por cima
+            var placed = new System.Collections.Generic.List<Rect2>();
+            var npcs = sim.Entities.Values.OfType<NpcEntity>().Where(n => n.Visible).ToList();
+            foreach (var n in npcs)
             {
                 var s = ToScreen(n.X, n.Z);
                 if (icoNpc != null) DrawTextureRect(icoNpc, new Rect2(s - new Vector2(4, 4), new Vector2(8, 8)), false);
+                placed.Add(new Rect2(s - new Vector2(4, 4), new Vector2(8, 8)));
                 float d = s.DistanceTo(mouse);
                 if (d < best) { best = d; hover = n; }
+            }
+            foreach (var n in npcs.OrderByDescending(n => W.QuestMark(n).mark != ""))
+            {
+                var s = ToScreen(n.X, n.Z);
+                var (qm, qc) = W.QuestMark(n);
+                string name = n.Def.Name;
+                if (qm == "" && (name.StartsWith("Guarda") || (n.Def.Title ?? "").Contains("Guarda"))) continue;   // guardas: só o ponto
+                var sz = font.GetStringSize(name, HorizontalAlignment.Left, -1, 10);
+                var r = new Rect2(s.X - sz.X / 2, s.Y + 5, sz.X, sz.Y - 2);
+                if (r.Position.X < 0) r.Position = new Vector2(0, r.Position.Y);
+                if (r.End.X > Size.X) r.Position = new Vector2(Size.X - r.Size.X, r.Position.Y);
+                if (!placed.Any(q => q.Intersects(r)))
+                {
+                    placed.Add(r);
+                    var col = qm != "" ? new Color(1f, 0.9f, 0.55f) : new Color(0.92f, 0.88f, 0.75f, 0.85f);
+                    DrawString(font, r.Position + new Vector2(1, sz.Y - 3), name, HorizontalAlignment.Left, -1, 10, new Color(0, 0, 0, 0.8f));
+                    DrawString(font, r.Position + new Vector2(0, sz.Y - 4), name, HorizontalAlignment.Left, -1, 10, col);
+                }
+                if (qm != "") MapTex.DrawQuestMark(this, s + new Vector2(0, -11), qm, qc, 15);
+            }
+            // legenda
+            {
+                string lg = "! quest nova    ? entregar quest    ? (cinza) em andamento";
+                var lsz = font.GetStringSize(lg, HorizontalAlignment.Left, -1, 11);
+                var at = new Vector2(6, Size.Y - 8);
+                DrawRect(new Rect2(at - new Vector2(4, lsz.Y - 2), lsz + new Vector2(8, 4)), new Color(0, 0, 0, 0.55f));
+                DrawString(font, at, lg, HorizontalAlignment.Left, -1, 11, new Color(1f, 0.88f, 0.5f));
             }
             if (sim.Map.Port != null)
             {

@@ -562,6 +562,16 @@ namespace LaxeLore
         readonly Dictionary<int, Label3D> questMarks = new Dictionary<int, Label3D>();
 
         /// <summary>! amarelo: tem quest nova · ? amarelo: quest pronta para entregar · ? cinza: quest em andamento que termina nele.</summary>
+        /// <summary>Marca de quest de um NPC: "!" quest nova, "?" amarelo pronta para entregar, "?" cinza em andamento; "" nenhuma.</summary>
+        public (string mark, Color col) QuestMark(NpcEntity n)
+        {
+            var list = Sim.QuestsAt(n.Def.Id);
+            if (list.Any(x => x.st == Simulation.QuestState.Ready && x.q.End == n.Def.Id)) return ("?", new Color(1f, 0.85f, 0.2f));
+            if (list.Any(x => x.st == Simulation.QuestState.Available)) return ("!", new Color(1f, 0.85f, 0.2f));
+            if (list.Any(x => x.st == Simulation.QuestState.Active && x.q.End == n.Def.Id)) return ("?", new Color(0.75f, 0.75f, 0.75f));
+            return ("", Colors.White);
+        }
+
         public void RefreshQuestMarks()
         {
             foreach (var kv in questMarks.ToList())
@@ -956,10 +966,14 @@ namespace LaxeLore
                     case Key.Space: { var why = Sim.CmdJump(); if (why != "") Hud.Log(why); } break;
                     case Key.F: ActOnNearest(); break;
                     case Key.Y: Sim.CmdSwapWeapons(); break;
+                    case Key.F1: Hud.ToggleHotbar(); break;
                     default:
-                        if (k.Keycode >= Key.Key1 && k.Keycode <= Key.Key9) UseHotbar((int)(k.Keycode - Key.Key1));
-                        else if (k.Keycode == Key.Key0) UseHotbar(9);
+                    {
+                        int row = k.ShiftPressed ? 10 : 0;   // Shift+1..0: 2ª fileira de atalhos
+                        if (k.Keycode >= Key.Key1 && k.Keycode <= Key.Key9) UseHotbar(row + (int)(k.Keycode - Key.Key1));
+                        else if (k.Keycode == Key.Key0) UseHotbar(row + 9);
                         break;
+                    }
                 }
             }
         }
