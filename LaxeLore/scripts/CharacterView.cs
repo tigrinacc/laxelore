@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using Godot;
 using LaxeLore.Core.Data;
@@ -48,7 +49,7 @@ namespace LaxeLore
                 if (skel != null) { Jump = new JumpPose { Name = "JumpPose" }; skel.AddChild(Jump); }
                 sig = "";
             }
-            string s = $"{c.Face}|{c.Hair}|{c.HairColor}|{string.Join(",", c.Equip.Values)}";
+            string s = $"{c.Face}|{c.Hair}|{c.HairColor}|{c.ClassId}|{string.Join(",", c.Equip.Values)}";
             if (s == sig) return;
             sig = s;
             var g = db.Genders[c.Gender];
@@ -73,11 +74,14 @@ namespace LaxeLore
                 SetPart(slot, id);
                 // armaduras acima do nível 40 (PROJETO): a mesma peça tingida com a cor do nível
                 float[] tint = c.Equip.TryGetValue(slot, out var tid) ? db.Item(tid)?.Tint : null;
+                // cor da classe (PROJETO, data/class_colors.json): só nas peças de armadura equipadas
+                var pal = c.Equip.ContainsKey(slot) ? ClassPalette(c.Class(db)?.BaseClass ?? 0) : null;
                 foreach (var mi in parts[slot])
                 {
                     if (!IsInstanceValid(mi) || mi.Mesh == null) continue;
                     for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++) mi.SetSurfaceOverrideMaterial(i, null);
-                    if (tint != null) ModelKit.Tint(mi, tint, 0.15f);
+                    if (pal != null) ApplyClassColor(mi, pal, tint);
+                    else if (tint != null) ModelKit.Tint(mi, tint, 0.15f);
                 }
             }
             foreach (var a in attachments) if (IsInstanceValid(a)) a.QueueFree();
@@ -97,6 +101,40 @@ namespace LaxeLore
                 ModelKit.ApplyRefineGlow(m, LaxeLore.Core.Rules.ItemRef.Parse(iid).level);   // arma e escudo
             }
             Ground();
+        }
+
+        static Dictionary<int, Color[]> palettes;
+        static Shader armorShader;
+
+        /// <summary>Paleta da classe (main, dark, trim, accent) ou null se a classe não tiver.</summary>
+        public static Color[] ClassPalette(int baseClass)
+        {
+            if (palettes == null)
+            {
+                palettes = new Dictionary<int, Color[]>();
+                if (FileAccess.FileExists("res://data/class_colors.json") && LaxeLore.Core.Data.Json.Parse(FileAccess.GetFileAsString("res://data/class_colors.json")) is Dictionary<string, object> d)
+                    foreach (var kv in d)
+                        if (int.TryParse(kv.Key, out int cls) && kv.Value is Dictionary<string, object> o)
+                            palettes[cls] = new[] { "main", "dark", "trim", "accent" }.Select(k => new Color(o.TryGetValue(k, out var v) ? (string)v : "#ffffff")).ToArray();
+            }
+            return palettes.TryGetValue(baseClass, out var p) ? p : null;
+        }
+
+        static void ApplyClassColor(MeshInstance3D mi, Color[] pal, float[] tint)
+        {
+            armorShader ??= GD.Load<Shader>("res://shaders/armor_class.gdshader");
+            for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+            {
+                if (mi.Mesh.SurfaceGetMaterial(i) is not BaseMaterial3D bm || bm.AlbedoTexture == null) continue;
+                var m = new ShaderMaterial { Shader = armorShader };
+                m.SetShaderParameter("albedo_tex", bm.AlbedoTexture);
+                m.SetShaderParameter("c_main", pal[0]); m.SetShaderParameter("c_dark", pal[1]);
+                m.SetShaderParameter("c_trim", pal[2]); m.SetShaderParameter("c_accent", pal[3]);
+                m.SetShaderParameter("alpha_cut", bm.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? bm.AlphaScissorThreshold : 0.5f);
+                // armaduras acima do nível 40: o tom do nível entra de leve por cima da cor da classe
+                if (tint != null && tint.Length >= 3) m.SetShaderParameter("level_tint", new Color(1, 1, 1).Lerp(new Color(tint[0], tint[1], tint[2]), 0.35f));
+                mi.SetSurfaceOverrideMaterial(i, m);
+            }
         }
 
         /// <summary>Cor do cabelo: troca a textura pela variação 121{g}1{t}0{cor} do original.</summary>
