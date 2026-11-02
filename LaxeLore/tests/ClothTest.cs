@@ -40,12 +40,12 @@ namespace LaxeLore.Tests
                     if (it != null) c.Equip[slot] = it.Id;
                 }
                 var cv = new CharacterView(); root.AddChild(cv); cv.Build(db, c);
-                var center = new Vector3(k * 4f, 0, 0);
+                var center = new Vector3(0, 0, -k * 3f);
                 cv.Position = center;
                 chars.Add((cv, center));
                 k++;
             }
-            cam.Position = new Vector3(2f, 3.2f, 7.5f); cam.LookAt(new Vector3(2f, 0.6f, 0));
+            cam.Position = new Vector3(2f, 1.6f, 9f); cam.LookAt(new Vector3(2f, 0.8f, 0));
             foreach (var (cv, _) in chars) cv.Ap?.Play("81100028");
             int bad = 0, total = 0, shot = 0;
             ulong t0 = Time.GetTicksMsec();
@@ -58,9 +58,11 @@ namespace LaxeLore.Tests
                     if (moving)
                     {
                         // correndo em círculo de 1,2 m (curva fechada), virado para onde vai
-                        ang = t * 2.4f;
-                        cv.Position = c + new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * 1.2f;
-                        cv.Rotation = new Vector3(0, -ang, 0);
+                        // correndo em linha reta para +X (de lado para a câmera), voltando ao início a cada 3 s
+                        ang = -Mathf.Pi / 2;
+                        float run = Mathf.PosMod(t, 3f) * 5.5f - 8f;
+                        cv.Position = c + new Vector3(run, 0, 0);
+                        cv.Rotation = new Vector3(0, Mathf.Pi / 2, 0);
                     }
                     else cv.Rotation = new Vector3(0, -ang - (t - 5.5f) * 3f, 0);   // parado, girando no lugar
                 }

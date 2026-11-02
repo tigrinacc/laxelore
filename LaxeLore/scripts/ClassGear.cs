@@ -592,45 +592,17 @@ namespace LaxeLore
         // ------------------------------------------------------------------ Fighter: armadura pesada
         static void Fighter(Rig r, Color[] pal, float g, int tier, int look, List<Node> made)
         {
+            // sem lâminas/espinhos: só a ombreira e a joelheira da própria armadura ficam mais pesadas (maiores, mais
+            // altas, com uma crista suave), mais conforme o nível; o desenho muda de 5 em 5 níveis
             if (tier == 0) return;
-            var edge = Painted(pal[2].Lightened(0.15f), pal[2].Darkened(0.5f), pal[2], pal[2], Pat.Facets, 0, 1);
             float growS = tier switch { 1 => 0.14f, 2 => 0.22f, _ => 0.3f };
-            float peakS = tier switch { 1 => 0.008f, 2 => 0.015f, _ => 0.02f } * (look == 3 ? 1.6f : 1f);
+            float peakS = tier switch { 1 => 0.006f, 2 => 0.01f, _ => 0.014f } * (look == 3 ? 1.5f : 1f);
             foreach (var sd in new[] { 1, -1 })
             {
-                string L = sd > 0 ? "L" : "R";
-                // ombreira: a da própria armadura cresce, sobe e ganha crista (mais conforme o nível); lâminas no topo
                 var pt = ShoulderPatch(r, sd);
-                if (pt != null)
-                {
-                    var (top, _, _) = ReshapeShoulder(r, sd, pt, grow: growS, lift: 0.006f * tier, outw: 0.005f * tier, back: look == 1 ? 0.02f : 0, peak: peakS);
-                    // lâminas: nível médio 1 ou 2 (pelo desenho), alto 3; o desenho muda o ângulo (em pé, para trás, para fora, alta)
-                    int[] ks = tier == 1 ? new int[0] : tier == 2 ? (look % 2 == 0 ? new[] { 0 } : new[] { -1, 1 }) : new[] { -1, 0, 1 };
-                    foreach (int k in ks)
-                    {
-                        float hgt = (k == 0 ? 0.06f : 0.042f) * g * (look == 3 && k == 0 ? 1.35f : 1f);
-                        var dir = r.Up + r.Side * sd * (look == 2 ? 0.7f : 0.3f) + r.Fwd * (k * 0.4f - (look == 1 ? 0.6f : 0));
-                        r.Attach($"Bip01 {L} UpperArm", Blade(hgt, 0.017f * g, edge), top + (r.Fwd * k * 0.03f - r.Up * 0.008f) * r.M, r.Toward(dir), made);
-                    }
-                }
-                if (tier >= 2)
-                {
-                    // lâmina no cotovelo, na borda da braçadeira original (raio medido)
-                    var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
-                    var arm = hd - fa;
-                    var (frad, _) = ForearmFit(r, sd);
-                    float br = frad > 0 ? Mathf.Clamp(frad, 0.03f, 0.08f) : 0.05f;
-                    var o = r.OutOf(arm, sd);
-                    r.Attach($"Bip01 {L} Forearm", Blade(0.05f * g, 0.014f * g, edge), fa.Lerp(hd, 0.3f) + o * br * r.M, r.Toward(o * 0.7f - arm.Normalized() * 0.7f), made);
-                }
-                // joelheira: a original sai para a frente e termina em ponta; lâmina pequena em cima no nível alto
+                if (pt != null) ReshapeShoulder(r, sd, pt, grow: growS, lift: 0.006f * tier, outw: 0.005f * tier, back: look == 1 ? 0.02f : 0, peak: peakS);
                 var kpt = KneePatch(r, sd);
-                if (kpt != null)
-                {
-                    var ktop = ReshapeKnee(r, sd, kpt, push: 0.008f * tier, point: 0.01f * tier, grow: 0.05f * tier);
-                    if (tier == 3)
-                        r.Attach($"Bip01 {L} Calf", Blade(0.035f * g, 0.012f * g, edge, 0.4f), ktop - r.Fwd * 0.01f * r.M, r.Toward(r.Up + r.Fwd * 0.6f), made);
-                }
+                if (kpt != null) ReshapeKnee(r, sd, kpt, push: 0.008f * tier, point: 0.006f * tier, grow: 0.05f * tier);
             }
         }
 
@@ -690,6 +662,7 @@ namespace LaxeLore
             public float Folds = 0.012f;           // dobras verticais (mais fundas embaixo)
             public float TopUp = 0.03f;            // altura da borda de cima acima dos ombros
             public int Cols = 14, Rows = 20;
+            public float ThighFollow = 0.3f;     // quanto as laterais de baixo acompanham as coxas (0 = só o quadril)
         }
 
         /// <summary>
@@ -762,7 +735,7 @@ namespace LaxeLore
                     uvs[k] = new Vector2(u, v);
                     float tLow = Mathf.Clamp((ySpine - y) / Mathf.Max(ySpine - yPel, 0.05f), 0, 1);
                     tLow = tLow * tLow * (3 - 2 * tLow);
-                    float thigh = 0.3f * Mathf.Clamp((yPel - y) / 0.4f, 0, 1) * Mathf.Abs(side);
+                    float thigh = d.ThighFollow * Mathf.Clamp((yPel - y) / 0.4f, 0, 1) * Mathf.Abs(side);
                     bones[k * 4] = 0; bones[k * 4 + 1] = 1; bones[k * 4 + 2] = x > 0 ? 2 : 3; bones[k * 4 + 3] = 0;
                     wts[k * 4] = 1 - tLow; wts[k * 4 + 1] = tLow * (1 - thigh); wts[k * 4 + 2] = tLow * thigh; wts[k * 4 + 3] = 0;
                 }
@@ -809,7 +782,10 @@ namespace LaxeLore
             float wid = variant switch { 1 => 0.66f, 3 => 0.64f, _ => 0.6f };
             var gold = Painted(pal[2].Lightened(0.3f), pal[2].Darkened(0.4f), pal[2], pal[2], Pat.None, 0.5f, 0.45f);
             // capa fixa (sem física): moldada nas costas da armadura, presa no tronco e no quadril
-            Drape(r, new DrapeSpec { TopW = 0.36f * g, BotW = wid * g, Len = len * g, Gap = 0.02f, Flare = 0.07f, Wrap = 0.07f, Folds = 0.016f }, mat, made);
+            var capeMi = Drape(r, new DrapeSpec { TopW = 0.36f * g, BotW = wid * g, Len = len * g, Gap = 0.025f, Flare = 0.13f, Wrap = 0.05f, Folds = 0.016f, ThighFollow = 0f }, mat, made);
+            // um pouco de física: a capa fica para trás ao andar/correr, balança ao parar e ao virar (mola no shader)
+            var motion = new CapeMotion { Mat = mat, Body = r.Sk, Side = r.Side, Up = r.Up, Fwd = r.Fwd, M = r.M };
+            capeMi.AddChild(motion);
             // broche dourado com pedra em cada ombro, onde a capa prende
             foreach (var L in new[] { "L", "R" })
             {
@@ -1009,6 +985,51 @@ namespace LaxeLore
                 }
             img.GenerateMipmaps();
             return ImageTexture.CreateFromImage(img);
+        }
+    }
+
+    /// <summary>
+    /// "Física" leve da capa sem simulação de pano: uma mola guarda um deslocamento da barra (espaço do esqueleto) que
+    /// fica para trás quando o personagem anda, sobe um pouco correndo e balança (passa e volta) quando para ou vira.
+    /// O shader (cloth.gdshader) aplica o deslocamento só na parte de baixo — não tem como enroscar no corpo.
+    /// </summary>
+    public partial class CapeMotion : Node
+    {
+        public ShaderMaterial Mat;
+        public Node3D Body;
+        public Vector3 Side, Up, Fwd;
+        public float M = 1;
+        Vector3 lastPos, off, vel; float lastYaw; bool init;
+
+        public override void _Process(double delta)
+        {
+            if (Mat == null || Body == null || !IsInstanceValid(Body)) return;
+            float dt = Mathf.Clamp((float)delta, 0.001f, 0.05f);
+            var gt = Body.GlobalTransform;
+            var pos = gt.Origin;
+            float yaw = gt.Basis.GetEuler().Y;
+            if (!init) { lastPos = pos; lastYaw = yaw; init = true; }
+            var wv = (pos - lastPos) / dt;
+            if (wv.Length() > 30) wv = Vector3.Zero;                  // teleporte
+            float wyaw = Mathf.Wrap(yaw - lastYaw, -Mathf.Pi, Mathf.Pi) / dt;
+            lastPos = pos; lastYaw = yaw;
+            // velocidade no espaço do esqueleto (já na escala dele)
+            var lv = gt.Basis.Inverse() * new Vector3(wv.X, 0, wv.Z);
+            float sideV = lv.Dot(Side), fwdV = lv.Dot(Fwd);
+            // alvo: a barra fica para trás (oposto ao movimento) e de lado ao virar; limitado
+            var target = (-Fwd * Mathf.Clamp(fwdV * 0.12f, -0.1f * M, 0.5f * M) - Side * Mathf.Clamp(sideV * 0.08f, -0.2f * M, 0.2f * M)
+                          + Side * Mathf.Clamp(wyaw * 0.06f * M, -0.18f * M, 0.18f * M));
+            // mola pouco amortecida: passa um pouco do ponto e volta (balanço)
+            var acc = (target - off) * 38f - vel * 6.5f;
+            vel += acc * dt;
+            off += vel * dt;
+            if (off.Length() > 0.6f * M) off = off.Normalized() * 0.6f * M;
+            // nunca vem para a frente além de um pouco (os pés não passam a capa)
+            float fw = off.Dot(Fwd); if (fw > 0.04f * M) off -= Fwd * (fw - 0.04f * M);
+            float speed = Mathf.Clamp(new Vector2(wv.X, wv.Z).Length() / 6f, 0, 1);
+            Mat.SetShaderParameter("swing", off);
+            Mat.SetShaderParameter("lift", Up * Mathf.Max(0, -off.Dot(Fwd)) * 0.55f);
+            Mat.SetShaderParameter("move", speed);
         }
     }
 

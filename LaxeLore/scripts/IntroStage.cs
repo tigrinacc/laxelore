@@ -39,9 +39,10 @@ namespace LaxeLore
                 Environment = new Godot.Environment
                 {
                     BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.3f, 0.63f, 0.85f),
-                    AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.62f, 0.62f, 0.66f),
+                    AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.52f, 0.52f, 0.56f),
                     TonemapMode = Godot.Environment.ToneMapper.Linear,
-                    FogEnabled = true, FogLightColor = new Color(0.3f, 0.63f, 0.85f), FogDensity = 0.004f, FogSkyAffect = 0,
+                    // névoa bem mais fraca e mais escura que a do Intro.cfg: a tela de escolha ficava esbranquiçada (PROJETO)
+                    FogEnabled = true, FogLightColor = new Color(0.2f, 0.42f, 0.6f), FogDensity = 0.0015f, FogSkyAffect = 0,
                 },
             });
             Cam = new Camera3D { Fov = 42, Near = 0.1f, Far = 2000, Current = true };

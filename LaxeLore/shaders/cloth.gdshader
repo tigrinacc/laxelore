@@ -8,13 +8,18 @@ uniform vec4 lining : source_color = vec4(0.12, 0.1, 0.2, 1.0);
 uniform bool flip = false;
 uniform float sheen = 0.0;
 
-// balanço leve sem física: a barra ondula devagar (mais embaixo, nada em cima), não tem como enroscar
-uniform float sway = 0.018;
+// "física" leve sem simulação: a barra ondula (mais correndo) e recebe o deslocamento da mola do CapeMotion
+// (para trás ao andar, balança ao parar/virar) — só embaixo; em cima fica presa, não tem como enroscar
+uniform float sway = 0.022;
+uniform vec3 swing = vec3(0.0);
+uniform vec3 lift = vec3(0.0);
+uniform float move = 0.0;
 void vertex() {
 	float k = UV.y * UV.y;
-	float wind = 1.0;
-	float wave = sin(TIME * 1.6 + UV.y * 3.0 + UV.x * 1.5) * 0.7 + sin(TIME * 2.7 + UV.x * 4.0) * 0.3;
-	VERTEX += NORMAL * wave * sway * wind * k;
+	float k2 = pow(UV.y, 1.4);
+	float wave = sin(TIME * (1.6 + move * 3.0) + UV.y * 3.5 + UV.x * 1.5) * 0.7 + sin(TIME * (2.7 + move * 4.0) + UV.x * 4.0) * 0.3;
+	VERTEX += NORMAL * wave * sway * (1.0 + move * 1.8) * k;
+	VERTEX += (swing + lift) * k2;
 }
 
 void fragment() {

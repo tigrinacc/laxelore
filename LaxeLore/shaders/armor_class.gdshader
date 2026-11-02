@@ -21,6 +21,7 @@ uniform float sheen = 0.0;          // a cor principal puxa para o destaque de l
 uniform float gem_glow = 0.0;       // pontos muito vivos acendem e respiram (pedras)
 uniform float dark_metal = 0.0;     // metal claro vira aço escuro (Fighter)
 uniform float pastel = 0.0;         // clareia a cor principal (Priest)   // peça quase toda amarela (as iniciais): o amarelo vira a cor principal
+uniform float shade_mult = 1.0;     // escurece a armadura toda (Blade Runner: mais fechado, gótico)
 uniform float skin_mail = 0.0;      // a pele pintada na armadura vira cota de malha cinza escura (Blade Runner)
 uniform float alpha_cut = 0.5;
 uniform vec4 uv_rect = vec4(0.0, 0.0, 1.0, 1.0);   // peças extras de classe: pedaço da textura da armadura que elas usam
@@ -58,8 +59,10 @@ void fragment() {
 	// couro/laranja têm pouco azul, creme tem verde quase igual ao vermelho, rosa/vermelho passam do limite
 	vec3 chs = src / (src.r + src.g + src.b + 1e-4);
 	float rgd = chs.r - chs.g;
-	float skin = band(rgd, 0.022, 0.04, 0.12, 0.15) * band(chs.b, 0.17, 0.2, 0.31, 0.34) * smoothstep(0.22, 0.36, v) * (1.0 - smoothstep(0.55, 0.7, s));
-	float goldw = band(h, 33.0, 39.0, 56.0, 63.0) * smoothstep(0.38, 0.55, s);
+	// pele: matiz 10–30 (o amarelo das saias/botas fica em 33–40 e vira acabamento), cor média, claro
+	float skin = band(h, 8.0, 13.0, 29.0, 32.0) * band(s, 0.14, 0.22, 0.56, 0.62) * smoothstep(0.3, 0.45, v) * band(rgd, 0.0, 0.03, 0.17, 0.2);
+	// dourado/amarelo (inclusive o amarelo apagado das saias) vira acabamento; laranja acima do tom de pele também
+	float goldw = band(h, 30.0, 33.0, 60.0, 68.0) * smoothstep(0.2, 0.36, s) * (1.0 - skin);
 	// cor só no que é colorido de verdade: tecido creme/branco (pouca cor e claro) fica neutro, sem manchas
 	float satw = smoothstep(0.1, 0.26, s) * (1.0 - smoothstep(0.62, 0.85, v) * (1.0 - smoothstep(0.2, 0.34, s)));
 	// cor: escura nas partes escuras, principal no resto, com a claridade do pixel original
@@ -77,7 +80,7 @@ void fragment() {
 	// metal e tecido claro: quase como era, puxado de leve para a cor principal
 	// sem a cor original (era ela que sobrava em manchas): cinza com a claridade do pixel, puxado para a cor principal
 	float lum = dot(src, vec3(0.3, 0.59, 0.11));
-	vec3 nsrc = mix(src, vec3(lum), 0.85);
+	vec3 nsrc = vec3(lum);
 	vec3 neutral = mix(nsrc, nsrc * normalize(pm + 0.25) * 1.73, metal_tint);
 	neutral = mix(neutral, mix(pd, vec3(0.32), 0.5) * (0.35 + 0.9 * v), dark_metal * (1.0 - skin));
 	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
@@ -97,6 +100,7 @@ void fragment() {
 	vec3 mail = mix(vec3(0.27, 0.265, 0.29), vec3(0.62, 0.61, 0.66) * lit, ringm) * (0.65 + 0.5 * v);
 	vec3 skinc = mix(src, mail, skin_mail);
 	col = mix(col, skinc, skin);
+	col = mix(col, col * shade_mult, 1.0 - skin);
 	ALBEDO = to_lin(col) * level_tint;
 	ALPHA = tx.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
