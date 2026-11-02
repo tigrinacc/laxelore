@@ -359,6 +359,7 @@ namespace LaxeLore.Core.World
                 return "";
             }
             if (UseFood(p, index, it)) return "";
+            if (it.Effects.FirstOrDefault(e => e.Length > 2 && e[0] == 11100) is int[] tp) return UseTeleportStone(p, index, it, tp[2]);
             if (it.IsPotion)
             {
                 p.Hp = Math.Min(p.Sheet.MaxHp, p.Hp + it.Hp);
@@ -564,6 +565,29 @@ namespace LaxeLore.Core.World
             Recalc(Player);
             Emit(EvType.Inventory, Player.Id);
             return why;
+        }
+
+        /// <summary>
+        /// Pedras de viagem (StateEffect 11100): vão para o porto/entrada do mapa da pedra. A Pedra de Retorno (mapa 0)
+        /// volta para a cidade do mapa atual (o porto); em mapa sem porto (zonas de nível alto, masmorras), para Mioden.
+        /// </summary>
+        string UseTeleportStone(PlayerEntity p, int index, ItemDef it, int mapId)
+        {
+            if (p.Action == "attack" || p.Action == "skill") return "";
+            if (mapId == 0) mapId = Map.Port != null && !Map.HighZone ? Map.Id : 40006;
+            if (!Db.Maps.TryGetValue(mapId, out var dest)) { Emit(EvType.Message, p.Id, text: $"{it.Name}: destino indisponível."); return "destino"; }
+            float x = -1, z = 1;
+            if (dest.Port != null) { var cc = Grid.CellCenter(dest.Port.ArrivalX, dest.Port.ArrivalY); x = cc.x; z = cc.z; }
+            else if (dest.Entry != null && dest.Entry.Length == 2) { var cc = Grid.CellCenter(dest.Entry[0], dest.Entry[1]); x = cc.x; z = cc.z; }
+            p.C.Inventory.RemoveAt(index);
+            Emit(EvType.Effect, p.Id, fx: "42108210");
+            Emit(EvType.Message, p.Id, text: $"{it.Name}: indo para {dest.Name}.");
+            Emit(EvType.Inventory, p.Id);
+            if (dest.Id == Map.Id && x >= 0) { Teleport(p, x, z); return ""; }
+            var c = p.C;
+            c.MapId = dest.Id; c.X = x; c.Z = z; c.Hp = p.Hp; c.Mp = p.Mp;
+            Emit(EvType.Travel, p.Id, value: dest.Id);
+            return "";
         }
 
         public string CmdTravel(int portId)

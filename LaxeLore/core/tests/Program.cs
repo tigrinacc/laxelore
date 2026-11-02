@@ -469,6 +469,22 @@ static class Program
             Check(ok1 && ok2 && back.OtherSet.TryGetValue("weapon", out var bw) && bw == scythe.Id && back.ActiveSet == 1, $"garra+escudo ⇄ foice ({w1}{w2}), salva o outro conjunto");
         }
 
+        Console.WriteLine("== pedra de retorno");
+        {
+            var ch = Character.Create(db, "Pedra", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            ch.MapId = 40002;
+            var m2 = db.Maps[40002];
+            var sim2 = new Simulation(db, m2, TerrainGrid.Load(System.IO.File.ReadAllBytes(System.IO.Path.Combine(root, "assets/maps/" + m2.Folder + ".grid"))), 3);
+            var p2 = sim2.AddPlayer(ch);
+            ch.Inventory.Add("5141999"); ch.Inventory.Add("5141005");
+            string r1 = sim2.CmdUseItem(ch.Inventory.IndexOf("5141999"));
+            bool same = !sim2.Events.Any(e => e.Type == EvType.Travel) && !ch.Inventory.Contains("5141999");
+            sim2.Events.Clear();
+            string r2 = sim2.CmdUseItem(ch.Inventory.IndexOf("5141005"));
+            bool went = sim2.Events.Any(e => e.Type == EvType.Travel && e.Value == 40006) && ch.MapId == 40006;
+            Check(r1 == "" && same && r2 == "" && went, $"pedra de retorno volta ao porto do mapa; pedra de viagem leva a Mioden ({r1}{r2})");
+        }
+
         Console.WriteLine("== joias dos chefes");
         {
             var jew = db.Items.Values.Where(i => i.Id.StartsWith("3129") || i.Id.StartsWith("3139")).ToList();

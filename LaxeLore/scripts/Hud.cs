@@ -1231,6 +1231,7 @@ namespace LaxeLore
                     else if (ShopOpen) extra = UiKit.Hint($"(botão direito: vender por {C.SellPrice(Db, bid)})");
                     else if (WarehouseOpen) extra = UiKit.Hint(Warehouse.CanStore(it) ? "(botão direito: guardar no armazém)" : "(não pode ir para o armazém)");
                     else if (it.IsPotion) extra = UiKit.Hint("(botão direito: usar   Shift+botão direito: pôr na barra)");
+                    else if (it.Effects.Any(e => e.Length > 2 && e[0] == 11100)) extra = UiKit.Hint("(botão direito: usar)");
                     else if (Db.BookSkill.ContainsKey(it.Id))
                     {
                         string why = C.CanRead(Db, it.Id);
