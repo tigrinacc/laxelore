@@ -228,10 +228,14 @@ namespace LaxeLore
                         {
                             var c = img.GetPixel(x, y);
                             float hh = c.H * 360, ss = c.S, vv = c.V, sum = c.R + c.G + c.B + 1e-4f, rgd = (c.R - c.G) / sum;
-                            m[y * W + x] = c.A > 0.3f && hh > 10 && hh < 30.5f && ss > 0.18f && ss < 0.59f && vv > 0.38f && rgd > 0.015f && rgd < 0.185f;
+                            // classificação larga (pele clara, sombras e brilhos dela)
+                            m[y * W + x] = c.A > 0.3f && hh > 2 && hh < 38f && ss > 0.08f && ss < 0.66f && vv > 0.24f && rgd > 0.005f && rgd < 0.22f;
                         }
-                    int er = Mathf.Max(1, W / 96);          // ~2-3 px: tira o que é mais fino que isso
+                    int er = Mathf.Max(1, W / 96);          // ~2-3 px: tira o que é mais fino que isso (listras de tecido)
                     m = Morph(Morph(m, W, H, er, false), W, H, er + 1, true);
+                    // fecha os buracos dentro da pele (pintas de sombra que viravam manchas da cor da classe)
+                    int cr = Mathf.Max(2, W / 64);
+                    m = Morph(Morph(m, W, H, cr, true), W, H, cr, false);
                     var mi = Image.CreateEmpty(W, H, false, Image.Format.L8);
                     for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) mi.SetPixel(x, y, m[y * W + x] ? Colors.White : Colors.Black);
                     outp = ImageTexture.CreateFromImage(mi);

@@ -346,17 +346,18 @@ namespace LaxeLore.Core.Data
 
         /// <summary>
         /// PROJETO: o cliente de 2008 traz 228 itens de "variante" sem nome, nível nem preço (nome técnico do ITEM_N, como
-        /// Sword1_5_04 → "Espada 5-4", Armor_03_02, Robe_02_01, Ring_4_02, Amulet_10_03). Cada um é outro visual (ícone e
-        /// modelo próprios) de uma peça da linha normal: armas e escudos na 5ª qualidade (dígito 4 do id), armaduras,
-        /// robes, luvas e botas numa 2ª/3ª aparência, anéis e colares em 3 aparências. Aqui cada variante herda da peça
-        /// base (o mesmo id com o dígito da variante menor) nome + título, nível, força, preço, classes e durabilidade;
-        /// armas sobem uma qualidade (dano e bônus na mesma proporção da qualidade anterior), armaduras ganham um pouco
-        /// de defesa. Os "Amuleto 9..12" da linha normal (sem nível) viram colares antigos entre os níveis 48 e 63.
+        /// Sword1_5_04 → "Espada 5-4", Armor_03_02, Robe_02_01, Ring_4_02, Amulet_10_03), cada um com ícone e modelo
+        /// próprios. Eles viram a progressão dos níveis altos (40–100), que antes só tinha cópias tingidas das peças do
+        /// nível ~38: a variante k de uma linha (k = 1..N, pelos 2 últimos dígitos do id) ocupa, em ordem, os degraus de
+        /// nível alto da mesma linha (o id da peça normal com outros 2 dígitos finais, nível ≥ 40) e copia dele nível,
+        /// força, preço e status, com um pequeno bônus pela aparência (de Elite / Real / Imperial). Sem degraus altos na
+        /// linha, a variante fica no nível da peça base com uma qualidade a mais. Os "Amuleto 9..12" da linha normal
+        /// (sem nível) viram colares antigos entre os níveis 48 e 63.
         /// </summary>
         void FixUnnamedVariants()
         {
             var tech = new System.Text.RegularExpressions.Regex(@"^[A-Za-z]+\d*_\d+_\d+$");
-            // colares "Amuleto 9..12" da linha normal, sem nível nem preço
+            string[] titles = { "", "de Elite", "Real", "Imperial", "Imperial" };
             int n = 0;
             foreach (var id in new[] { "3130009", "3130010", "3130011", "3130012" })
             {
@@ -364,10 +365,12 @@ namespace LaxeLore.Core.Data
                 if (!Items.TryGetValue(id, out var a) || a.ReqLevel > 0) continue;
                 a.Name = "Colar Antigo " + new[] { "I", "II", "III", "IV" }[n - 1];
                 a.ReqLevel = 43 + 5 * n; a.Price = 40000 + 2600 * n;
-                string[] titles = { "", "de Elite", "Real", "Imperial", "Imperial" };
-            foreach (var it in Items.Values.ToList())
+            }
+            var variants = Items.Values.Where(it => it.ReqLevel <= 0 && it.Price <= 0 && tech.IsMatch(it.NameKo ?? "") && it.Id.Length >= 7).ToList();
+            // tamanho de cada família de variantes (mesmo id sem os 2 dígitos finais)
+            var famMax = variants.GroupBy(v => v.Id.Substring(0, v.Id.Length - 2)).ToDictionary(g => g.Key, g => g.Max(v => int.TryParse(v.Id.Substring(v.Id.Length - 2), out var k) ? k : 1));
+            foreach (var it in variants)
             {
-                if (it.ReqLevel > 0 || it.Price > 0 || !tech.IsMatch(it.NameKo ?? "") || it.Id.Length < 7) continue;
                 ItemDef baseIt = null, prev = null; int step = 0;
                 foreach (int pos in new[] { 4, 3 })
                 {
@@ -377,7 +380,7 @@ namespace LaxeLore.Core.Data
                         var cand = it.Id.Substring(0, pos) + k + it.Id.Substring(pos + 1);
                         if (Items.TryGetValue(cand, out var b) && !tech.IsMatch(b.NameKo ?? "") && b.ReqLevel > 0)
                         {
-                            baseIt = b; step = d - k;
+                            baseIt = b;
                             if (k > 0) Items.TryGetValue(it.Id.Substring(0, pos) + (k - 1) + it.Id.Substring(pos + 1), out prev);
                         }
                     }
@@ -385,51 +388,58 @@ namespace LaxeLore.Core.Data
                 }
                 if (baseIt == null) continue;
                 string title = titles[Math.Clamp(step, 0, titles.Length - 1)];
-                it.Name = baseIt.Name + " " + title;
-                it.ReqLevel = baseIt.ReqLevel; it.ReqStr = baseIt.ReqStr;
-                it.Price = (int)(baseIt.Price * (1.25f + 0.25f * step));
-                it.Durability = Math.Max(it.Durability, baseIt.Durability);
-                it.Classes = new List<int>(baseIt.Classes);
-                it.LimitType = baseIt.LimitType; it.LimitValue = baseIt.LimitValue;
-                if (string.IsNullOrEmpty(it.Desc)) it.Desc = baseIt.Desc;
-                if (it.Slot == "weapon" || it.Slot == "shield")
+                // degraus de nível alto da mesma linha
+                string pre = baseIt.Id.Substring(0, baseIt.Id.Length - 2);
+                var highs = Items.Values.Where(h => h.Id.Length == baseIt.Id.Length && h.Id.StartsWith(pre) && h.ReqLevel >= 40 && !tech.IsMatch(h.NameKo ?? ""))
+                                        .OrderBy(h => h.ReqLevel).ThenBy(h => h.Id).ToList();
+                int kv = int.TryParse(it.Id.Substring(it.Id.Length - 2), out var kk) ? Math.Max(1, kk) : 1;
+                int kMax = Math.Max(1, famMax.GetValueOrDefault(it.Id.Substring(0, it.Id.Length - 2), kv));
+                var src = baseIt;
+                float bonus;
+                if (highs.Count > 0)
                 {
-                    // uma qualidade acima da base: mesma proporção de prev → base
-                    float k = 1.18f;
-                    if (prev != null && prev.AtkMax > 0 && baseIt.AtkMax > 0) k = Math.Clamp((float)baseIt.AtkMax / prev.AtkMax, 1.05f, 1.4f);
-                    if (baseIt.AtkMax > 0) { it.AtkMin = (int)Math.Round(baseIt.AtkMin * k); it.AtkMax = (int)Math.Round(baseIt.AtkMax * k); }
-                    if (baseIt.Defense > 0) it.Defense = (int)Math.Round(baseIt.Defense * k);
-                    if (baseIt.Block > 0) it.Block = baseIt.Block + 1;
-                    if (baseIt.Magic > 0) it.Magic = (int)Math.Round(baseIt.Magic * k);
-                    it.AttackRating = (int)Math.Round(baseIt.AttackRating * k);
-                    it.Speed = baseIt.Speed; it.Range = baseIt.Range;
-                    it.Effects = baseIt.Effects.Select(e =>
-                    {
-                        var c = (int[])e.Clone();
-                        if (c[0] == 13120 && c.Length >= 4) { c[2] = it.AtkMin; c[3] = it.AtkMax; }
-                        else if (c.Length >= 3 && c[2] > 0) c[2] = Math.Max(c[2] + 1, (int)Math.Round(c[2] * k));
-                        return c;
-                    }).ToList();
-                }
-                else if (it.Slot == "ring" || it.Slot == "amulet")
-                {
-                    it.Effects = baseIt.Effects.Select(e => (int[])e.Clone()).ToList();
-                    it.Resist = (int[])baseIt.Resist.Clone();
+                    int hi = kMax <= 1 ? highs.Count - 1 : (int)Math.Round((kv - 1) * (highs.Count - 1) / (float)(kMax - 1));
+                    src = highs[Math.Clamp(hi, 0, highs.Count - 1)];
+                    bonus = 1.04f + 0.02f * step;     // a variante é a versão especial do degrau
+                    it.Name = src.Name + " " + title;
                 }
                 else
                 {
-                    float k = 1f + 0.06f * step;
-                    it.Defense = (int)Math.Round(Math.Max(baseIt.Defense, 1) * k);
-                    it.Absorb = baseIt.Absorb; it.Avoid = baseIt.Avoid; it.Block = baseIt.Block;
-                    it.Effects = baseIt.Effects.Select(e =>
-                    {
-                        var c = (int[])e.Clone();
-                        if (c.Length >= 3 && c[2] > 0) c[2] = (int)Math.Round(c[2] * k);
-                        return c;
-                    }).ToList();
+                    bonus = 1.18f;
+                    if (prev != null && prev.AtkMax > 0 && baseIt.AtkMax > 0) bonus = Math.Clamp((float)baseIt.AtkMax / prev.AtkMax, 1.05f, 1.4f);
+                    if (it.Slot != "weapon" && it.Slot != "shield") bonus = 1f + 0.06f * step;
+                    it.Name = baseIt.Name + " " + title;
                 }
+                it.ReqLevel = src.ReqLevel; it.ReqStr = src.ReqStr;
+                it.Price = (int)(src.Price * (1.25f + 0.25f * step));
+                it.Durability = Math.Max(it.Durability, src.Durability);
+                it.Classes = new List<int>(src.Classes);
+                it.LimitType = src.LimitType; it.LimitValue = src.LimitValue;
+                it.Tint = null;   // tem modelo próprio
+                if (string.IsNullOrEmpty(it.Desc)) it.Desc = src.Desc;
+                int Up(int x) => x > 0 ? Math.Max(x + 1, (int)Math.Round(x * bonus)) : x;
+                if (it.Slot == "ring" || it.Slot == "amulet")
+                {
+                    it.Effects = src.Effects.Select(e => { var c = (int[])e.Clone(); if (highs.Count > 0 && c.Length >= 3 && step >= 2) c[2] = Up(c[2]); return c; }).ToList();
+                    it.Resist = (int[])src.Resist.Clone();
+                    it.AddHp = src.AddHp; it.AddMp = src.AddMp;
+                    continue;
+                }
+                it.AtkMin = Up(src.AtkMin); it.AtkMax = Up(src.AtkMax);
+                it.Defense = it.Slot == "weapon" ? src.Defense : Up(Math.Max(src.Defense, 1));
+                it.Magic = Up(src.Magic); it.AttackRating = Up(src.AttackRating);
+                it.Block = src.Block > 0 ? src.Block + 1 : 0;
+                it.Absorb = src.Absorb; it.Avoid = src.Avoid;
+                if (it.Slot == "weapon") { it.Speed = src.Speed; it.Range = src.Range; }
+                it.Effects = src.Effects.Select(e =>
+                {
+                    var c = (int[])e.Clone();
+                    if ((c[0] == 13120 || c[0] == 13130) && c.Length >= 4) { c[2] = it.AtkMin; c[3] = it.AtkMax; }
+                    else if (c[0] == 10060 && c.Length >= 3 && c[1] == 0) c[2] = it.Defense;
+                    else if (c.Length >= 3 && c[2] > 0) c[2] = Up(c[2]);
+                    return c;
+                }).ToList();
             }
-        }
         }
 
         /// <summary>

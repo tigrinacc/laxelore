@@ -68,7 +68,8 @@ void fragment() {
 	float rgd = chs.r - chs.g;
 	// pele: matiz 10–30 (o amarelo das saias/botas fica em 33–40 e vira acabamento), cor média, claro
 	float skin = band(h, 8.0, 13.0, 29.0, 32.0) * band(s, 0.14, 0.22, 0.56, 0.62) * smoothstep(0.3, 0.45, v) * band(rgd, 0.0, 0.03, 0.17, 0.2);
-	if (has_skin_mask) skin *= smoothstep(0.25, 0.6, texture(skin_mask, uv_rect.xy + UV * uv_rect.zw).r);
+	// com a máscara da textura, ela decide (áreas grandes de pele, sem buracos); só a cor bem fora do tom de pele escapa
+	if (has_skin_mask) skin = smoothstep(0.25, 0.6, texture(skin_mask, uv_rect.xy + UV * uv_rect.zw).r) * (1.0 - smoothstep(0.7, 0.8, s)) * step(h, 50.0);
 	// dourado/amarelo (inclusive o amarelo apagado das saias) vira acabamento; laranja acima do tom de pele também
 	float goldw = band(h, 30.0, 33.0, 60.0, 68.0) * smoothstep(0.2, 0.36, s) * (1.0 - skin);
 	// cor só no que é colorido de verdade: tecido creme/branco (pouca cor e claro) fica neutro, sem manchas

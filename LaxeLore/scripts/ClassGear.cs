@@ -1149,6 +1149,7 @@ namespace LaxeLore
 
         static void Knight(Rig r, Color[] pal, float g, int variant, int tier, List<Node> made)
         {
+            KnightWings(r, pal, g, made);
             if (tier == 0) return;
             var nk = r.Pos("Bip01 Neck");
             var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/cloth.gdshader") };
@@ -1170,6 +1171,62 @@ namespace LaxeLore
                 var pos = r.Pos($"Bip01 {L} UpperArm");
                 r.Attach($"Bip01 {L} Clavicle", Gem(0.024f * g, pal[3], gold), pos.Lerp(nk, 0.35f) + (r.Up * 0.05f - r.Fwd * 0.02f) * r.M, r.Toward(r.Up + r.Fwd * 0.6f), made);
             }
+        }
+
+        /// <summary>
+        /// Marca do Knight em todas as armaduras: a borda de fora das ombreiras se abre para cima, como a ponta de uma asa
+        /// fechada (a própria peça da armadura é remodelada, sutil), e uma pena dourada pequena sai de trás de cada ombro.
+        /// </summary>
+        static void KnightWings(Rig r, Color[] pal, float g, List<Node> made)
+        {
+            var gold = Painted(new Color(0.95f, 0.85f, 0.55f), new Color(0.55f, 0.42f, 0.18f), pal[2], pal[2], Pat.Facets, 0, 1);
+            foreach (var sd in new[] { 1, -1 })
+            {
+                var pt = ShoulderPatch(r, sd);
+                string L = sd > 0 ? "L" : "R";
+                var sh = r.Pos($"Bip01 {L} UpperArm");
+                var outv = r.Side * sd;
+                float M = r.M;
+                if (pt == null)
+                {
+                    // sem ombreira (armaduras iniciais): só as penas, em cima do ombro
+                    KnightFeathers(r, $"Bip01 {L} Clavicle", sh + (r.Up * 0.05f - r.Fwd * 0.06f - outv * 0.03f) * M, outv, g, gold, made);
+                    continue;
+                }
+                var c = sh + (r.Side * ((pt.X0 + pt.X1) / 2) + r.Up * ((pt.Y0 + pt.Y1) / 2) + r.Fwd * ((pt.Z0 + pt.Z1) / 2)) * M;
+                float rad = Mathf.Clamp(Mathf.Max(pt.Hx, Mathf.Max(pt.Hy, pt.Hz)) * 1.35f, 0.08f, 0.2f);
+                float reach = Mathf.Max(pt.Hx, 0.04f);
+                deforms.Add(q =>
+                {
+                    var d = (q - c) / M;
+                    float w = Falloff(d.Length(), rad);
+                    float dOut = (q - sh).Dot(outv) / M, dUp = (q - sh).Dot(r.Up) / M;
+                    w *= Mathf.Clamp((dOut + 0.02f) / 0.03f, 0, 1) * Mathf.Clamp((dUp + 0.08f) / 0.04f, 0, 1);
+                    if (w <= 0) return Vector3.Zero;
+                    // quanto mais para fora (e para trás), mais a borda sobe e abre: curva de asa
+                    float o = Mathf.Clamp(d.Dot(outv) / reach, 0, 1.4f);
+                    float back = Mathf.Clamp(-d.Dot(r.Fwd) / Mathf.Max(pt.Hz, 0.03f), 0, 1);
+                    var dq = r.Up * (0.04f * o * o * (0.6f + 0.4f * back)) + outv * (0.012f * o) - r.Fwd * (0.014f * o * back);
+                    return dq * w * M;
+                });
+                // pena dourada atrás do ombro, deitada para trás e um pouco para cima
+                var tip = c + (outv * (reach * 0.6f) + r.Up * (pt.Hy + 0.01f) - r.Fwd * (pt.Hz * 0.8f)) * M;
+                KnightFeathers(r, $"Bip01 {L} Clavicle", sh + (r.Up * 0.06f - r.Fwd * 0.07f - outv * 0.03f) * M, outv, g, gold, made);   // presas na clavícula: não soltam com o braço
+            }
+        }
+
+        /// <summary>Três penas douradas em leque, saindo de trás do ombro para trás e para cima (asa fechada).</summary>
+        static void KnightFeathers(Rig r, string bone, Vector3 at, Vector3 outv, float g, Material gold, List<Node> made)
+        {
+            var f = new Node3D();
+            for (int i = 0; i < 3; i++)
+            {
+                float len = (0.17f - 0.035f * i) * g;
+                var piv = new Node3D { RotationDegrees = new Vector3(0, 0, -16 * i) };
+                piv.AddChild(Mi(new SphereMesh { Radius = 0.5f, Height = 1f, RadialSegments = 8, Rings = 6 }, gold, new Vector3(0, len * 0.5f, 0), new Vector3(0.038f * g, len, 0.022f * g)));
+                f.AddChild(piv);
+            }
+            r.Attach(bone, f, at, r.Toward(-r.Fwd * 0.9f + r.Up * 0.75f + outv * 0.35f), made);
         }
 
         /// <summary>Capa do Knight (4 estilos, um por armadura): 0 clássica (barra em pontas, escudo), 1 asas (penas
