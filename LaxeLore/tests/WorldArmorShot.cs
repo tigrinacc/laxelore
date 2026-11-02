@@ -40,7 +40,8 @@ namespace LaxeLore.Tests
                     pc.Equip.Remove("body"); pc.Equip.Remove("arms"); pc.Equip.Remove("feet"); pc.Equip.Remove("head");
                     foreach (var slot in new[] { "body", "arms", "feet", "head" })
                     {
-                        var it = db.Items.Values.Where(i => i.Slot == slot && i.PartCode != "" && i.ReqLevel <= lvl && ResourceLoader.Exists($"res://assets/parts/{g.PartFor(i.PartCode)}.glb"))
+                        int bc = tmp.Class(db)?.BaseClass ?? cls;
+                        var it = db.Items.Values.Where(i => i.Slot == slot && i.ReqLevel <= lvl && i.ReqLevel > 0 && (i.Classes.Count == 0 || i.Classes.Contains(bc)))
                                     .OrderByDescending(i => i.ReqLevel).ThenBy(i => i.Id).FirstOrDefault();
                         if (it != null) pc.Equip[slot] = it.Id;
                     }

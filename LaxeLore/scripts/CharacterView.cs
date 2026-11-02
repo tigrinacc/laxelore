@@ -66,10 +66,21 @@ namespace LaxeLore
             foreach (var slot in new[] { "body", "arms", "feet", "head" })
             {
                 string id = "";
-                if (c.Equip.TryGetValue(slot, out var iid) && db.Item(iid) is ItemDef it && it.PartCode != "")
+                if (c.Equip.TryGetValue(slot, out var iid) && db.Item(iid) is ItemDef it)
                 {
-                    id = g.PartFor(it.PartCode);
-                    if (!ResourceLoader.Exists($"res://assets/parts/{id}.glb")) id = "";
+                    // Blade Runner (PROJETO): a armadura leve continua leve (status), mas usa o modelo da armadura pesada
+                    // do mesmo nível, como as das outras classes
+                    string code = HeavyLook(db, c.Class(db)?.BaseClass ?? 0, it) ?? it.PartCode;
+                    if (code != "")
+                    {
+                        id = g.PartFor(code);
+                        if (!ResourceLoader.Exists($"res://assets/parts/{id}.glb")) id = "";
+                    }
+                    if (id == "" && it.PartCode != "" && code != it.PartCode)
+                    {
+                        id = g.PartFor(it.PartCode);
+                        if (!ResourceLoader.Exists($"res://assets/parts/{id}.glb")) id = "";
+                    }
                 }
                 if (id == "" && g.Body.TryGetValue(slot, out var def)) id = def;
                 SetPart(slot, id);
@@ -163,6 +174,26 @@ namespace LaxeLore
             catch { }
             goldTex[tex] = r;
             return r;
+        }
+
+        /// <summary>Classes cuja armadura leve aparece com o modelo da pesada do mesmo nível (data/class_colors.json "heavy_look").</summary>
+        static string HeavyLook(GameDb db, int baseClass, ItemDef it)
+        {
+            if (it == null || !(it.Kind ?? "").StartsWith("light")) return null;
+            ClassPalette(baseClass);
+            if (!styles.TryGetValue(baseClass, out var st) || !st.TryGetValue("heavy_look", out var hl) || !(hl is bool b && b)) return null;
+            // posição da peça na linha leve (por nível) → mesma posição na linha pesada (x031, x033, x035...)
+            var line = db.Items.Values.Where(i => i.Slot == it.Slot && (i.Kind ?? "") == it.Kind).OrderBy(i => i.ReqLevel).ThenBy(i => i.Id).ToList();
+            int n = line.FindIndex(i => i.Id == it.Id);
+            if (n < 0) return null;
+            int baseCode = it.Slot switch { "body" => 2031, "arms" => 4031, "feet" => 6031, _ => 0 };
+            if (baseCode == 0) return null;
+            for (int k = n; k >= 0; k--)   // sem modelo nesse nível: o anterior que existir
+            {
+                string code = (baseCode + 2 * k).ToString();
+                if (db.Items.Values.Any(i => i.PartCode == code)) return code;
+            }
+            return null;
         }
 
         static readonly Dictionary<Texture2D, ImageTexture> skinMasks = new Dictionary<Texture2D, ImageTexture>();
