@@ -51,6 +51,7 @@ namespace LaxeLore
             ModelKit.FixMaterials(mapNode);
             ModelKit.FixTerrainLayers(mapNode);
             CollectMapMaterials(mapNode);
+            LiveGrass(mapNode);
             sky = new SkyDome();
             AddChild(sky);
             sky.LoadSkies(J.Strs(map.Env, "skies"));
@@ -125,6 +126,55 @@ namespace LaxeLore
                 for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
                     if (mi.Mesh.SurfaceGetMaterial(i) is StandardMaterial3D m && seen.Add(m)) mapMats.Add(m);
             }
+        }
+
+        // ---------------------------------------------------------------- grama viva (PROJETO)
+        readonly List<ShaderMaterial> grassMats = new List<ShaderMaterial>();
+        static readonly string[] GrassTex = { "grass", "fieldgrass", "_pul", "pool" };
+
+        /// <summary>Troca o material dos tufos de grama pelo shaders/grass.gdshader (vento e o jogador abrindo a grama).</summary>
+        void LiveGrass(Node mapNode)
+        {
+            if (!RenderingServer.GlobalShaderParameterGetList().Contains("lx_player"))
+            {
+                RenderingServer.GlobalShaderParameterAdd("lx_player", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
+                RenderingServer.GlobalShaderParameterAdd("lx_wind", RenderingServer.GlobalShaderParameterType.Vec4, new Vector4(1, 0.3f, 0.06f, 0));
+            }
+            var shader = GD.Load<Shader>("res://shaders/grass.gdshader");
+            var made = new Dictionary<StandardMaterial3D, ShaderMaterial>();
+            foreach (var n in mapNode.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                var mi = (MeshInstance3D)n;
+                if (mi.Mesh == null) continue;
+                for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                {
+                    if (mi.Mesh.SurfaceGetMaterial(i) is not StandardMaterial3D m || m.AlbedoTexture == null) continue;
+                    if (m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaScissor && m.Transparency != BaseMaterial3D.TransparencyEnum.AlphaHash && m.Transparency != BaseMaterial3D.TransparencyEnum.Alpha) continue;
+                    string tn = (m.AlbedoTexture.ResourcePath + " " + m.AlbedoTexture.ResourceName).ToLowerInvariant();
+                    if (!GrassTex.Any(tn.Contains)) continue;
+                    if (!made.TryGetValue(m, out var g))
+                    {
+                        g = new ShaderMaterial { Shader = shader };
+                        g.SetShaderParameter("albedo_tex", m.AlbedoTexture);
+                        g.SetShaderParameter("use_vcolor", m.VertexColorUseAsAlbedo);
+                        g.SetShaderParameter("alpha_cut", m.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? m.AlphaScissorThreshold : 0.5f);
+                        made[m] = g;
+                        grassMats.Add(g);
+                    }
+                    mi.SetSurfaceOverrideMaterial(i, g);
+                }
+            }
+        }
+
+        /// <summary>Vento e posição do jogador para a grama (todo quadro).</summary>
+        void UpdateGrass()
+        {
+            if (grassMats.Count == 0 || Sim?.Player == null) return;
+            var p = Sim.Player;
+            RenderingServer.GlobalShaderParameterSet("lx_player", new Vector3(p.X, p.Y, p.Z));
+            float baseWind = Weather != null && Weather.Now == Weather.Kind.Rain ? 0.16f : Weather != null && Weather.Now == Weather.Kind.Cursed ? 0.11f : 0.07f;
+            float ang = 0.6f + 0.5f * Mathf.Sin((float)(Time.GetTicksMsec() / 1000.0) * 0.013f);
+            RenderingServer.GlobalShaderParameterSet("lx_wind", new Vector4(Mathf.Cos(ang), Mathf.Sin(ang), baseWind, 0));
         }
 
         public bool Dynamic => false;   // modo dinâmico desligado: o mapa original já tem luz e sombra gravadas (lightmap)
@@ -268,6 +318,7 @@ namespace LaxeLore
         {
             var w = WeatherDim;
             foreach (var m in mapMats) m.AlbedoColor = Dynamic ? Colors.White : new Color(st.Tint.R * w, st.Tint.G * w, st.Tint.B * w, m.AlbedoColor.A);
+            foreach (var g in grassMats) g.SetShaderParameter("tint", new Color(st.Tint.R * w, st.Tint.G * w, st.Tint.B * w, 1));
             sun.LightColor = st.Sun;
             sun.LightEnergy = st.SunE * w;
             var e = env.Environment;
@@ -344,6 +395,7 @@ namespace LaxeLore
             DrainEvents();
             CullMonsters(dt);
             ItemView.ShowAll = ShowGroundNames || (tabDown > 0 && Time.GetTicksMsec() - tabDown >= 150 && Input.IsKeyPressed(Key.Tab));
+            UpdateGrass();
             lightT += dt;
             if (lightT > 0.5f) { lightT = 0; UpdateDayLight(); }
             SoundSteps(dt);
