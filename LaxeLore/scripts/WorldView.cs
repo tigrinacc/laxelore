@@ -876,13 +876,16 @@ namespace LaxeLore
             if (onPlayer && selected == null && Sim.Player.Target == null && Sim.Entities.TryGetValue(ev.Entity, out var att)) Select(att);
         }
 
+        /// <summary>PROJETO: números e avisos de golpe meio transparentes, para não tampar os personagens.</summary>
+        const float FloatAlpha = 0.55f;
+
         public void FloatText(Vector3 at, string txt, Color c, float size = 1f)
         {
             var l = new Label3D
             {
-                Text = txt, Modulate = c, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
+                Text = txt, Modulate = new Color(c, FloatAlpha), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
                 FontSize = (int)(54 * size), PixelSize = 0.006f, OutlineSize = 12, Font = RichTip.TitleFont,   // Morris Roman (PROJETO)
-                OutlineModulate = new Color(0.08f, 0.04f, 0f),
+                OutlineModulate = new Color(0.08f, 0.04f, 0f, 0.6f),
             };
             AddChild(l);
             l.GlobalPosition = at;
