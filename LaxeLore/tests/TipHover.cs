@@ -47,6 +47,13 @@ namespace LaxeLore.Tests
             GD.Print("slot ", slot?.GetType().Name, " tip ", slot?.TooltipText?.Length);
             if (slot != null) await Hover(slot, "inventario");
             w.Hud.Toggle(w.Hud.InvWin);
+            // árvore de skills (K): a 1ª skill
+            w.Hud.ToggleSkillTree();
+            await Wait(0.8f);
+            var ss = w.Hud.TreeWin.FindChildren("*", "", true, false).OfType<UiSlot>().FirstOrDefault(u => u.IsVisibleInTree() && u.Icon != null && u.TooltipText != "");
+            GD.Print("skill: ", ss != null);
+            if (ss != null) await Hover(ss, "skill");
+            w.Hud.ToggleSkillTree();
             // janela de criação: ícone do item da receita
             w.Hud.OpenCraft();
             await Wait(0.8f);

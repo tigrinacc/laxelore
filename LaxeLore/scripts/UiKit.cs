@@ -421,7 +421,7 @@ namespace LaxeLore
                 else if (level <= 0)
                     b.Append(RichTip.Line).Append(RichTip.C(who == null || who.Level >= L.ReqLevel ? CReqOk : CReqBad, $"Requer nível {L.ReqLevel}")).Append(RichTip.C(CDim, $"\nAprende-se com o livro ({L.Price} de ouro no mestre)."));
             }
-            return RichTip.Make(new Color(1f, 0.86f, 0.55f), "skill:" + s.Id, s.Name, $"{type} · {grp} · nível {level}/{s.MaxLevel}", b.ToString());
+            return RichTip.Make(new Color(1f, 0.86f, 0.55f), "skill:" + s.Id, s.Name, $"{type} · {grp} · " + (level <= 0 ? $"não aprendida (máx. {s.MaxLevel})" : $"nível {level}/{s.MaxLevel}"), b.ToString());
         }
 
         public static string SkillTooltip(SkillDef s, int level)
@@ -452,7 +452,7 @@ namespace LaxeLore
                     b.Append('\n').Append(RichTip.C(CDim, $"MP {s.At(level + 1).Mp}"));
                 }
             }
-            return RichTip.Make(new Color(1f, 0.86f, 0.55f), "skill:" + s.Id, s.Name, $"{type} · camada {Math.Max(1, s.Tier)} · nível {level}/{s.MaxLevel}", b.ToString());
+            return RichTip.Make(new Color(1f, 0.86f, 0.55f), "skill:" + s.Id, s.Name, $"{type} · camada {Math.Max(1, s.Tier)} · " + (level <= 0 ? $"não aprendida (máx. {s.MaxLevel})" : $"nível {level}/{s.MaxLevel}"), b.ToString());
         }
     }
 }

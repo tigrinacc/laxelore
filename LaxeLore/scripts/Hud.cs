@@ -1014,7 +1014,7 @@ namespace LaxeLore
                     }
                     us.Icon = UiKit.SkillIcon(s);
                     us.Dim = lv <= 0;
-                    us.TooltipText = UiKit.SkillTooltip(s, Mathf.Max(1, lv)) + (lv > 0 && !s.IsPassive ? UiKit.Hint("Arraste para a barra de atalhos.") : "");
+                    us.TooltipText = UiKit.SkillTooltip(s, lv) + (lv > 0 && !s.IsPassive ? UiKit.Hint("Arraste para a barra de atalhos.") : "");
                     var sid = s.Id;
                     us.DragPayload = () => hud.C.Skills.TryGetValue(sid, out int l2) && l2 > 0 && !hud.Db.Skills[sid].IsPassive ? "skill:" + sid : null;
                     us.QueueRedraw();

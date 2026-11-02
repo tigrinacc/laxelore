@@ -174,12 +174,14 @@ namespace LaxeLore
             {
                 var sb = new StyleBoxTexture { Texture = barTex, RegionRect = new Rect2(0, 0, 256, 24), ModulateColor = new Color(0.85f, 0.8f, 0.9f) };
                 sb.TextureMarginLeft = sb.TextureMarginRight = 10; sb.TextureMarginTop = sb.TextureMarginBottom = 4;
-                sb.ContentMarginLeft = sb.ContentMarginRight = 8; sb.ContentMarginTop = 1; sb.ContentMarginBottom = 2;
+                sb.ContentMarginLeft = 10; sb.ContentMarginRight = 12; sb.ContentMarginTop = 4; sb.ContentMarginBottom = 2;
                 bar.AddThemeStyleboxOverride("panel", sb);
             }
-            var tl = new Label { Text = f[2], MouseFilter = Control.MouseFilterEnum.Ignore };
+            // título no meio da faixa roxa: a Morris Roman tem a altura da linha maior que a das letras, então a
+            // caixa do texto é fixa (20 px) e a letra fica centrada nela
+            var tl = new Label { Text = f[2], MouseFilter = Control.MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center, CustomMinimumSize = new Vector2(0, 20) };
             tl.AddThemeFontOverride("font", TitleFont);
-            tl.AddThemeFontSizeOverride("font_size", 17);
+            tl.AddThemeFontSizeOverride("font_size", 16);
             tl.AddThemeColorOverride("font_color", color);
             tl.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
             tl.AddThemeConstantOverride("outline_size", 4);
