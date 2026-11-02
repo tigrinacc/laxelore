@@ -269,6 +269,11 @@ namespace LaxeLore
     public static class Fx
     {
         static GDScript script;
+        /// <summary>
+        /// PROJETO: tempo máximo de um efeito que toca uma vez. Os de skill do original duram de 4 a 12 s (as auras dos
+        /// fortalecimentos chegam a 12) e ficavam muito tempo na tela; passam a sumir em até 2 s.
+        /// </summary>
+        public const float DefaultMaxTime = 2.5f;
 
         public static bool Available(string id)
             => !string.IsNullOrEmpty(id) && ResourceLoader.Exists($"res://assets/effects/{id}.glb") && FileAccess.FileExists($"res://assets/effects/{id}.json");
@@ -277,7 +282,7 @@ namespace LaxeLore
         /// então giram junto com ele; NaN = sem giro. Com <paramref name="follow"/>, <paramref name="turn"/> faz o efeito
         /// continuar girando com quem ele segue.</param>
         public static Node3D Spawn(Node parent, string id, Vector3 pos, Node3D follow = null, float scale = 1f, bool loop = false,
-                                   float yaw = float.NaN, bool turn = false, float speed = 1f)
+                                   float yaw = float.NaN, bool turn = false, float speed = 1f, float maxTime = DefaultMaxTime)
         {
             if (!Available(id) || parent == null) return null;
             script ??= GD.Load<GDScript>("res://scripts/effect_player.gd");
@@ -287,6 +292,7 @@ namespace LaxeLore
             e.Set("effect_scale", scale);
             e.Set("loop", loop);
             if (speed != 1f) e.Set("time_scale", speed);
+            if (maxTime > 0 && !loop) e.Set("max_time", maxTime);
             parent.AddChild(e);
             e.GlobalPosition = pos;
             if (!float.IsNaN(yaw)) e.Rotation = new Vector3(0, yaw, 0);

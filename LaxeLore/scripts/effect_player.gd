@@ -29,6 +29,8 @@ var follow_turn := false      # gira junto com quem segue (efeitos de skill no e
 var effect_scale := 1.0
 var loop := false
 var time_scale := 1.0     # PROJETO: velocidade do efeito (golpes tocam 2x mais rápido)
+var max_time := 0.0       # PROJETO: corta o efeito neste tempo (s), sumindo nos últimos 0,35 s; 0 = inteiro
+var _fade_from := 1.0
 var hold := false          # toca uma vez e fica parado (item no chão)
 var hold_at := 0.999       # fração da animação onde para
 var time := 0.0
@@ -83,6 +85,8 @@ func _ready() -> void:
 	for p in data.get("particles", []):
 		_systems.append(_make_system(p))
 	end_time = _compute_end()
+	if max_time > 0.0 and not loop and not hold:
+		end_time = minf(end_time, max_time)
 	_apply(0.0)
 
 
@@ -249,6 +253,24 @@ func _process(delta: float) -> void:
 			queue_free()
 			return
 	_apply(time)
+	# PROJETO: some encolhendo no fim quando foi cortado (sem sumir de estalo)
+	if max_time > 0.0 and not loop and not hold and _root:
+		var left := end_time - time
+		if left < 0.35:
+			var k := clampf(left / 0.35, 0.0, 1.0)
+			_root.scale = Vector3.ONE * (0.25 + 0.75 * k)
+			_set_alpha(k)
+
+
+var _alpha_mats := []
+
+func _set_alpha(k: float) -> void:
+	if _alpha_mats.is_empty():
+		for g in _root.find_children("*", "GeometryInstance3D", true, false):
+			_alpha_mats.append(g)
+	for g in _alpha_mats:
+		if is_instance_valid(g):
+			(g as GeometryInstance3D).transparency = 1.0 - k
 
 
 func _apply(t: float) -> void:
