@@ -57,13 +57,15 @@ namespace LaxeLore
             Turn(sk, rThigh, side, -24 * tuck * Sign * k);
             Turn(sk, lCalf, side, 50 * tuck * Sign * k);
             Turn(sk, rCalf, side, 40 * tuck * Sign * k);
-            Turn(sk, lArm, fwd, -28 * lean);
-            Turn(sk, rArm, fwd, 28 * lean);
+            Turn(sk, lArm, fwd, 28 * lean * ArmSign);
+            Turn(sk, rArm, fwd, -28 * lean * ArmSign);
             Turn(sk, lFore, side, -18 * lean * Sign);
             Turn(sk, rFore, side, -18 * lean * Sign);
         }
 
         /// <summary>Sentido da rotação no eixo lateral (ajustado pelo teste de captura).</summary>
         public static float Sign = 1;
+        /// <summary>Sentido de abrir os braços para fora do corpo (eixo da frente).</summary>
+        public static float ArmSign = 1;
     }
 }

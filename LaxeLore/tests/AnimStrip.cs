@@ -20,8 +20,8 @@ namespace LaxeLore.Tests
             var root = new Node3D(); Root.AddChild(root);
             root.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-40, 30, 0) });
             root.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color(0.25f, 0.3f, 0.35f), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(0.6f, 0.6f, 0.6f) } });
-            var cam = new Camera3D { Position = new Vector3(2.6f, 1.1f, 1.2f), Current = true, Fov = 40 };
-            root.AddChild(cam); cam.LookAt(new Vector3(0, 0.9f, 0));
+            var cam = new Camera3D { Position = System.Environment.GetEnvironmentVariable("ANIM_FRONT") == "1" ? new Vector3(0, 1.5f, 4.6f) : new Vector3(2.6f, 1.1f, 1.2f), Current = true, Fov = 40 };
+            root.AddChild(cam); cam.LookAt(new Vector3(0, 1.15f, 0));
             var cv = new CharacterView(); root.AddChild(cv); cv.Build(db, c);
             for (int i = 0; i < 5; i++) await ToSignal(this, SceneTree.SignalName.ProcessFrame);
             foreach (var clip in OS.GetCmdlineUserArgs())
