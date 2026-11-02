@@ -31,6 +31,13 @@ namespace LaxeLore
         public Control InvWin, CharWin, SkillWin, NpcWin, ShopWin, MasterWin, TravelWin, SettingsWin, WarehouseWin, MapWin, SystemWin, HelpWin;
         Control mainChar, targetWin, quickWin, menuWin, expWin, miniWin, chatWin;
         readonly List<(Control c, Vector2 pos, bool stretch)> placed = new List<(Control, Vector2, bool)>();
+        /// <summary>Relógio do jogo (PROJETO): ☀ de dia, ☾ de noite.</summary>
+        public static string ClockText(float h)
+        {
+            int hh = (int)h, mm = (int)((h - hh) * 60);
+            return $"{(h >= 6 && h < 19 ? "☀" : "☾")} {hh:00}:{mm:00}";
+        }
+
         public MiniMapDraw Minimap;
         public NpcEntity OpenNpc;
         public bool ShopOpen => ShopWin.Visible;
@@ -1597,7 +1604,7 @@ namespace LaxeLore
         // ================================================================ opções (O) — câmera e controles
         void BuildSettings()
         {
-            SettingsWin = UiKit.Window(root, "Opções de câmera, som e controle", new Vector2(300, 60), 440);
+            SettingsWin = UiKit.Window(root, "Opções de gráficos, câmera, som e controle", new Vector2(300, 60), 440);
             var v = UiKit.Body((PanelContainer)SettingsWin);
             var cam = W.Rig;
             var S = cam.S;
@@ -1629,6 +1636,22 @@ namespace LaxeLore
                 Vol("Efeitos", A.Effects, x => A.Effects = x);
                 Vol("Vozes", A.Voice, x => A.Voice = x);
             }
+            // gráficos (PROJETO)
+            var G = GraphicsSettings.I;
+            var grow = new HBoxContainer();
+            var gl = UiKit.Text("Resolução", 14); gl.CustomMinimumSize = new Vector2(190, 0); grow.AddChild(gl);
+            var res = new OptionButton { FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(220, 0) };
+            foreach (var r in GraphicsSettings.Resolutions) res.AddItem($"{r.X} × {r.Y}{(r.X == 1920 ? " (Full HD)" : "")}");
+            res.Selected = G.Res;
+            res.ItemSelected += i => { G.Res = (int)i; G.Fullscreen = false; G.Save(); G.ApplyWindow(GetViewport()); };
+            grow.AddChild(res);
+            v.AddChild(grow);
+            var fs = new CheckBox { Text = "Tela cheia", ButtonPressed = G.Fullscreen, FocusMode = Control.FocusModeEnum.None };
+            fs.Toggled += on => { G.Fullscreen = on; G.Save(); G.ApplyWindow(GetViewport()); };
+            v.AddChild(fs);
+            var enh = new CheckBox { Text = "Gráficos melhorados (antisserrilhado, brilho suave, cores)", ButtonPressed = G.Enhanced, FocusMode = Control.FocusModeEnum.None };
+            enh.Toggled += on => { G.Enhanced = on; G.Save(); G.ApplyWindow(GetViewport()); };
+            v.AddChild(enh);
             var follow = new CheckBox { Text = "Câmera segue atrás ao andar com W (tecla V)", ButtonPressed = S.FollowBehind, FocusMode = Control.FocusModeEnum.None };
             follow.Toggled += on => { S.FollowBehind = on; cam.ApplySettings(); };
             v.AddChild(follow);
@@ -1639,7 +1662,7 @@ namespace LaxeLore
             var adv = new CheckBox { Text = "Mostrar as dicas do conselheiro", ButtonPressed = !(W?.Sim?.Player?.C?.AdviseOff ?? false), FocusMode = Control.FocusModeEnum.None };
             adv.Toggled += on => { if (W?.Sim?.Player?.C is Character ac) ac.AdviseOff = !on; if (!on && AdviserWin != null) AdviserWin.Visible = false; };
             v.AddChild(adv);
-            v.AddChild(UiKit.Text("Mover: WASD/setas ou clique · Câmera: botão direito, roda, Q/E, PageUp/PageDown\nTab: alvo · F: atacar/falar/pegar · Espaço: pular · 1..0: atalhos · C/K: personagem/skills\nI: inventário · M: mapa · N: minimapa · Enter: chat · Esc: sistema", 12, new Color(0.8f, 0.85f, 0.9f)));
+            v.AddChild(UiKit.Text("Mover: WASD/setas ou clique · Câmera: botão direito, roda, Q/E, PageUp/PageDown\nTab: alvo · F: atacar/falar/pegar · Espaço: pular · Y: trocar armas · 1..0: atalhos · C/K: personagem/skills\nI: inventário · M: mapa · N: minimapa · T: +3 horas · Enter: chat · Esc: sistema", 12, new Color(0.8f, 0.85f, 0.9f)));
             SettingsWin.Visible = false;
         }
 
@@ -1662,7 +1685,7 @@ namespace LaxeLore
             if (hpG != null) hpG.Value = p.Hp / Mathf.Max(1, s.MaxHp);
             if (mpG != null) mpG.Value = p.Mp / Mathf.Max(1, s.MaxMp);
             SetExp(C.Exp, Db.ExpNeeded(C.Level), C.Level >= Db.MaxLevel);
-            ui.SetText("INTER_MINIMAP_TIME_TEXT", $"{(int)p.X}, {(int)-p.Z}");
+            ui.SetText("INTER_MINIMAP_TIME_TEXT", $"{ClockText(W.Hour)}   {(int)p.X}, {(int)-p.Z}");
             if (MapWin.Visible && bigMap != null) ui.SetText("INTER_MAP_WINDOW_POS_TEXT", bigMap.PositionText());
             if (CharWin.Visible && ((int)(t * 4)) % 2 == 0) RefreshInfo();
             UpdateCooldowns();

@@ -42,6 +42,10 @@ namespace LaxeLore
             DirAccess.MakeDirRecursiveAbsolute(SaveDir);
             LoadWarehouse();
             AddChild(new Sfx { Name = "Sfx" });
+            // opções gráficas (resolução, tela cheia, qualidade); os testes (-s) mantêm a janela que pediram
+            var args = OS.GetCmdlineArgs();
+            if (System.Array.IndexOf(args, "-s") < 0 && System.Array.IndexOf(args, "--script") < 0)
+                Callable.From(() => GraphicsSettings.I.ApplyWindow(GetViewport())).CallDeferred();
         }
 
         void LoadWarehouse()

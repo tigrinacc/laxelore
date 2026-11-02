@@ -39,16 +39,11 @@ namespace LaxeLore
 
         public void Save()
         {
-            var o = new Dictionary<string, object>
+            GraphicsSettings.WriteSection("camera", new Dictionary<string, object>
             {
-                ["camera"] = new Dictionary<string, object>
-                {
-                    ["distance"] = Distance, ["pitch"] = Pitch, ["fov"] = Fov, ["sensitivity"] = Sensitivity,
-                    ["height"] = Height, ["smooth"] = Smooth, ["invert_y"] = InvertY, ["follow_behind"] = FollowBehind, ["dynamic_light"] = DynamicLight,
-                },
-            };
-            using var f = FileAccess.Open(Path, FileAccess.ModeFlags.Write);
-            f?.StoreString(CoreJson.Write(o, true));
+                ["distance"] = Distance, ["pitch"] = Pitch, ["fov"] = Fov, ["sensitivity"] = Sensitivity,
+                ["height"] = Height, ["smooth"] = Smooth, ["invert_y"] = InvertY, ["follow_behind"] = FollowBehind, ["dynamic_light"] = DynamicLight,
+            });
         }
     }
 
@@ -189,9 +184,44 @@ namespace LaxeLore
             SetPhase(0);
         }
 
-        public void SetPhase(int p)
+        public void SetPhase(int p) => SetBlend(p, p, 0);
+
+        /// <summary>Cor multiplicada no céu (PROJETO: vermelho nos mapas de grind final).</summary>
+        public Color Tint = Colors.White;
+
+        readonly Dictionary<Node3D, List<StandardMaterial3D>> mats = new Dictionary<Node3D, List<StandardMaterial3D>>();
+        readonly Dictionary<StandardMaterial3D, BaseMaterial3D.TransparencyEnum> orig = new Dictionary<StandardMaterial3D, BaseMaterial3D.TransparencyEnum>();
+
+        /// <summary>Céu a por baixo e céu b por cima com opacidade t (passagem suave do dia para a noite).</summary>
+        public void SetBlend(int a, int b, float t)
         {
-            for (int i = 0; i < skies.Count; i++) skies[i].Visible = i == Mathf.Min(p, skies.Count - 1);
+            if (skies.Count == 0) return;
+            a = Mathf.Min(a, skies.Count - 1); b = Mathf.Min(b, skies.Count - 1);
+            for (int i = 0; i < skies.Count; i++)
+            {
+                bool under = i == a, over = i == b && b != a && t > 0.01f;
+                skies[i].Visible = under || over;
+                float alpha = over ? t : 1f;
+                if (!mats.TryGetValue(skies[i], out var ms))
+                {
+                    ms = new List<StandardMaterial3D>();
+                    foreach (var n in skies[i].FindChildren("*", "MeshInstance3D", true, false))
+                    {
+                        var mi = (MeshInstance3D)n;
+                        if (mi.Mesh == null) continue;
+                        for (int k = 0; k < mi.Mesh.GetSurfaceCount(); k++)
+                            if (mi.Mesh.SurfaceGetMaterial(k) is StandardMaterial3D m) ms.Add(m);
+                    }
+                    mats[skies[i]] = ms;
+                }
+                foreach (var m in ms)
+                {
+                    if (!orig.ContainsKey(m)) orig[m] = m.Transparency;
+                    m.Transparency = alpha < 0.999f ? BaseMaterial3D.TransparencyEnum.Alpha : orig[m];
+                    m.RenderPriority = over ? -9 : -10;
+                    m.AlbedoColor = new Color(Tint.R, Tint.G, Tint.B, alpha);
+                }
+            }
         }
 
         public override void _Process(double delta)

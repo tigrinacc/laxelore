@@ -21,8 +21,9 @@ namespace LaxeLore
         public TerrainGrid Grid;
         public Hud Hud;
         public CameraRig Rig;
-        SkyDome sky;
+        public SkyDome sky;
         DirectionalLight3D sun;
+        public Weather Weather;
         WorldEnvironment env;
         readonly Dictionary<int, Node3D> views = new Dictionary<int, Node3D>();
         CharacterView playerView;
@@ -60,6 +61,9 @@ namespace LaxeLore
             Hud.Setup(this);
             AddChild(Hud);
             Sim.AddPlayer(c);
+            Weather = new Weather();
+            AddChild(Weather);
+            Weather.Setup(this);
             if (online) game.Net.Attach(Sim, game.Net.Sim != null);
             DrainEvents();
             Rig.Target = playerView;
@@ -132,66 +136,150 @@ namespace LaxeLore
             }
             sun.ShadowEnabled = dyn;
             foreach (var b in blobs.Values) if (IsInstanceValid(b)) b.Visible = !dyn;
-            ApplyPeriod(phase);
+            UpdateDayLight(true);
         }
 
         static Color Col(object o, string p, double d = 0) => new Color((float)J.Num(o, p + "R", d), (float)J.Num(o, p + "G", d), (float)J.Num(o, p + "B", d));
 
-        public void ApplyPeriod(int p)
+        // ---------------------------------------------------------------- dia e noite (PROJETO)
+        /// <summary>Luz de um momento do dia: tom do mapa, sol, ambiente e névoa.</summary>
+        struct LightState
         {
-            phase = p;
+            public Color Tint, Sun, Amb, Fog;
+            public float SunE, AmbE, FogD;
+            public static LightState Lerp(LightState a, LightState b, float t) => new LightState
+            {
+                Tint = a.Tint.Lerp(b.Tint, t), Sun = a.Sun.Lerp(b.Sun, t), Amb = a.Amb.Lerp(b.Amb, t), Fog = a.Fog.Lerp(b.Fog, t),
+                SunE = Mathf.Lerp(a.SunE, b.SunE, t), AmbE = Mathf.Lerp(a.AmbE, b.AmbE, t), FogD = Mathf.Lerp(a.FogD, b.FogD, t),
+            };
+        }
+
+        /// <summary>Segundos reais de um dia do jogo (48 min). A hora sai do relógio do sistema: igual para todos.</summary>
+        public const double DayLength = 2880;
+        /// <summary>Horas somadas pela tecla T / testes.</summary>
+        public double HourOffset;
+        /// <summary>Hora do jogo (0..24).</summary>
+        public float Hour => (float)((((Time.GetUnixTimeFromSystem() % DayLength) / DayLength * 24 + HourOffset) % 24 + 24) % 24);
+        LightState[] keys;
+        float lightT = 99;
+
+        static Color Gray(Color c) { float l = c.R * 0.3f + c.G * 0.59f + c.B * 0.11f; return new Color(l, l, l); }
+
+        /// <summary>Luz de um dos 3 períodos do .cfg (meio-dia, entardecer, noite), com os ajustes do projeto.</summary>
+        LightState Period(int p)
+        {
             string key = new[] { "NOON", "DUSK", "NIGHT" }[p];
             var L = J.Obj(Sim.Map.Env, "TERRAIN_LIGHT_" + key);
             var noon = J.Obj(Sim.Map.Env, "TERRAIN_LIGHT_NOON");
             float dim = (float)J.Num(L, "DirDimmer", 1);
-            var amb = Col(L, "DirAmbient", 0.3);
             var dif = Col(L, "DirDiffuse", 1);
             // tom do período em relação ao meio-dia (o lightmap já é a luz do meio-dia)
-            Color total = amb + dif * dim, totalNoon = Col(noon, "DirAmbient", 0.3) + Col(noon, "DirDiffuse", 1) * (float)J.Num(noon, "DirDimmer", 1);
+            Color total = Col(L, "DirAmbient", 0.3) + dif * dim, totalNoon = Col(noon, "DirAmbient", 0.3) + Col(noon, "DirDiffuse", 1) * (float)J.Num(noon, "DirDimmer", 1);
             var tint = new Color(Mathf.Clamp(total.R / Mathf.Max(totalNoon.R, 0.01f), 0.2f, 1.1f),
                                  Mathf.Clamp(total.G / Mathf.Max(totalNoon.G, 0.01f), 0.2f, 1.1f),
                                  Mathf.Clamp(total.B / Mathf.Max(totalNoon.B, 0.01f), 0.2f, 1.1f));
-            foreach (var m in mapMats) m.AlbedoColor = Dynamic ? Colors.White : new Color(tint.R, tint.G, tint.B, m.AlbedoColor.A);
-            sun.LightColor = dif;
-            var e = env.Environment;
-            if (Dynamic)
+            var st = new LightState();
+            // PROJETO: o meio-dia do original estourava (o lightmap já vem claro): 88%; o entardecer era laranja
+            // demais: metade da cor vira cinza e fica um pouco mais escuro; a noite fica como era
+            if (p == 0) tint = new Color(0.88f, 0.88f, 0.9f);
+            else if (p == 1) { tint = Gray(tint).Lerp(tint, 0.4f) * 0.92f; tint = new Color(Mathf.Min(tint.R, 1), Mathf.Min(tint.G, 1), Mathf.Min(tint.B, 1)); }
+            st.Tint = tint;
+            var CL = J.Obj(Sim.Map.Env, "CHARACTER_LIGHT_" + key);
+            if (CL != null)
             {
-                // o lightmap já tem a luz: aqui a luz extra é fraca, só para dar sombras e volume
-                sun.LightEnergy = Mathf.Clamp(dim * DynSun, 0.05f, 1.5f);
-                e.AmbientLightColor = new Color(0.62f, 0.62f, 0.66f) * tint;
-                e.AmbientLightEnergy = DynAmbient;
+                // personagens e monstros: a luz própria deles no .cfg (CHARACTER_LIGHT_*), não a do terreno
+                var pd = Col(CL, "PointDiffuse", 0.6);
+                float pm = Mathf.Max(0.01f, Mathf.Max(pd.R, Mathf.Max(pd.G, pd.B)));
+                st.Sun = new Color(pd.R / pm, pd.G / pm, pd.B / pm);
+                st.SunE = Mathf.Clamp(pm * (float)J.Num(CL, "PointDimmer", 0.7) * 1.3f, 0.15f, 1.0f);
+                var ca = Col(CL, "Ambient", 0.3) + Col(CL, "PointAmbient", 0.4);
+                st.Amb = new Color(Mathf.Max(ca.R, 0.25f), Mathf.Max(ca.G, 0.25f), Mathf.Max(ca.B, 0.25f));
+                st.AmbE = 1.25f;
             }
             else
             {
-                // personagens e monstros: a luz própria deles no .cfg (CHARACTER_LIGHT_*), não a do terreno. A do terreno
-                // da Ilha dos Espíritos, por exemplo, tem difusa (1,9; 0,9; 0,5): deixava todo mundo avermelhado.
-                var CL = J.Obj(Sim.Map.Env, "CHARACTER_LIGHT_" + key);
-                if (CL != null)
-                {
-                    var pd = Col(CL, "PointDiffuse", 0.6);
-                    float pm = Mathf.Max(0.01f, Mathf.Max(pd.R, Mathf.Max(pd.G, pd.B)));
-                    sun.LightColor = new Color(pd.R / pm, pd.G / pm, pd.B / pm);
-                    sun.LightEnergy = Mathf.Clamp(pm * (float)J.Num(CL, "PointDimmer", 0.7) * 1.3f, 0.15f, 1.0f);
-                    var ca = Col(CL, "Ambient", 0.3) + Col(CL, "PointAmbient", 0.4);
-                    e.AmbientLightColor = new Color(Mathf.Max(ca.R, 0.25f), Mathf.Max(ca.G, 0.25f), Mathf.Max(ca.B, 0.25f));
-                    e.AmbientLightEnergy = 1.25f;
-                }
-                else
-                {
-                    sun.LightColor = Colors.White;
-                    sun.LightEnergy = Mathf.Clamp(dim * 0.55f, 0.1f, 1.1f);
-                    e.AmbientLightColor = new Color(0.55f, 0.55f, 0.6f) * tint;
-                    e.AmbientLightEnergy = 1.6f;
-                }
+                st.Sun = Colors.White;
+                st.SunE = Mathf.Clamp(dim * 0.55f, 0.1f, 1.1f);
+                st.Amb = new Color(0.55f, 0.55f, 0.6f) * tint;
+                st.AmbE = 1.6f;
             }
+            if (p == 0) st.SunE *= 0.9f;
+            if (p == 1) st.Sun = Gray(st.Sun).Lerp(st.Sun, 0.5f);
             var fog = J.Obj(Sim.Map.Env, "FOG");
             string pre = new[] { "Noon", "Dusk", "Night" }[p];
-            var fc = Col(fog, pre + "Color", 0.6);
-            e.FogLightColor = fc;
-            e.FogDensity = 0.03f * (float)J.Num(fog, pre + "Depth", 0.15);
-            e.BackgroundColor = fc;
-            sky.SetPhase(p);
+            st.Fog = Col(fog, pre + "Color", 0.6);
+            st.FogD = 0.03f * (float)J.Num(fog, pre + "Depth", 0.15);
+            // PROJETO: a névoa do entardecer do original é vermelho-alaranjada e 4–5× mais densa que a do dia (era ela
+            // que deixava tudo laranja): fica um lilás acinzentado com só um toque da cor original, na densidade do dia
+            if (p == 1) { st.Fog = new Color(0.44f, 0.38f, 0.44f).Lerp(st.Fog, 0.22f); st.FogD = Mathf.Min(st.FogD, 0.03f * 0.28f); }
+            if (p == 0) st.FogD *= 0.8f;
+            return st;
         }
+
+        /// <summary>
+        /// Pesos dos 3 céus/luzes por hora: noite até 5h, amanhecer (meio entardecer) às 6h30, dia das 8h às 16h,
+        /// entardecer às 18h, noite a partir das 19h30.
+        /// </summary>
+        static (int a, int b, float t) Blend(float h)
+        {
+            if (h < 5f) return (2, 2, 0);
+            if (h < 6.5f) return (2, 1, Mathf.SmoothStep(0, 1, (h - 5f) / 1.5f) * 0.6f);
+            if (h < 8f) return (1, 0, 0.4f + 0.6f * Mathf.SmoothStep(0, 1, (h - 6.5f) / 1.5f));
+            if (h < 16f) return (0, 0, 0);
+            if (h < 18f) return (0, 1, Mathf.SmoothStep(0, 1, (h - 16f) / 2f));
+            if (h < 19.5f) return (1, 2, Mathf.SmoothStep(0, 1, (h - 18f) / 1.5f));
+            return (2, 2, 0);
+        }
+
+        /// <summary>Período dominante agora (0 dia, 1 entardecer, 2 noite).</summary>
+        public int PeriodNow { get { var (a, b, t) = Blend(Hour); return t < 0.5f ? a : b; } }
+
+        /// <summary>Teclado T / testes: pula para o meio de um período (12h, 17h30, 23h).</summary>
+        public void ApplyPeriod(int p)
+        {
+            float want = new[] { 12f, 17.6f, 23f }[Mathf.Clamp(p, 0, 2)];
+            HourOffset = 0;
+            HourOffset = want - Hour;
+            phase = p;
+            UpdateDayLight(true);
+        }
+
+        /// <summary>Hora fixa (testes).</summary>
+        public void SetHour(float h) { HourOffset = 0; HourOffset = h - Hour; UpdateDayLight(true); }
+
+        void UpdateDayLight(bool now = false)
+        {
+            if (keys == null || now) keys = new[] { Period(0), Period(1), Period(2) };
+            var (a, b, t) = Blend(Hour);
+            var st = LightState.Lerp(keys[a], keys[b], t);
+            ApplyLight(st);
+            sky.SetBlend(a, b, t);
+            phase = t < 0.5f ? a : b;
+        }
+
+        void ApplyLight(LightState st)
+        {
+            var w = WeatherDim;
+            foreach (var m in mapMats) m.AlbedoColor = Dynamic ? Colors.White : new Color(st.Tint.R * w, st.Tint.G * w, st.Tint.B * w, m.AlbedoColor.A);
+            sun.LightColor = st.Sun;
+            sun.LightEnergy = st.SunE * w;
+            var e = env.Environment;
+            e.AmbientLightColor = st.Amb;
+            e.AmbientLightEnergy = st.AmbE * Mathf.Lerp(1, w, 0.6f);
+            // chuva: a névoa do momento fica cinza-azulada (na mesma claridade, para a noite continuar escura);
+            // clima amaldiçoado: puxa para a cor dele
+            var wf = WeatherCursed ? WeatherFog : Gray(st.Fog) * new Color(0.95f, 1f, 1.08f);
+            var fog = st.Fog.Lerp(wf, WeatherFogK);
+            e.FogLightColor = fog;
+            e.FogDensity = st.FogD * (1 + WeatherFogK * (st.FogD > 0.015f ? 0.6f : 1.5f));
+            e.BackgroundColor = fog;
+            GraphicsSettings.I.ApplyEnv(e, Mathf.Lerp(1f, 0.8f, WeatherFogK));
+        }
+
+        /// <summary>Tempo (chuva/clima especial): escurece e puxa a névoa para outra cor (PROJETO, Weather.cs).</summary>
+        public float WeatherDim = 1f, WeatherFogK;
+        public bool WeatherCursed;
+        public Color WeatherFog = new Color(0.5f, 0.55f, 0.6f);
 
         /// <summary>
         /// Sombra redonda sob um ator (como no Priston Tale). É um Decal: projeta no terreno
@@ -248,6 +336,8 @@ namespace LaxeLore
             Sim.Tick(dt);
             DrainEvents();
             CullMonsters(dt);
+            lightT += dt;
+            if (lightT > 0.5f) { lightT = 0; UpdateDayLight(); }
             SoundSteps(dt);
             foreach (var kv in views)
             {
@@ -849,7 +939,7 @@ namespace LaxeLore
                 switch (k.Keycode)
                 {
                     case Key.R: Sim.Player.Running = !Sim.Player.Running; Hud.Log("Correr: " + (Sim.Player.Running ? "sim" : "não")); break;
-                    case Key.T: ApplyPeriod((phase + 1) % 3); break;
+                    case Key.T: HourOffset += 3; UpdateDayLight(); Hud.Log($"Hora: {Hud.ClockText(Hour)}"); break;
                     case Key.I: Hud.Toggle(Hud.InvWin); break;
                     case Key.C: Hud.Toggle(Hud.CharWin); break;
                     case Key.K: Hud.ToggleSkillTree(); break;
