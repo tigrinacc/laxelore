@@ -165,6 +165,69 @@ namespace LaxeLore
             return r;
         }
 
+        static readonly Dictionary<Texture2D, ImageTexture> skinMasks = new Dictionary<Texture2D, ImageTexture>();
+
+        /// <summary>
+        /// Máscara de pele da textura: pixels com cor de pele, só onde formam áreas grandes (abertura morfológica: erode e
+        /// depois dilata). Listras finas da mesma cor — tecido pêssego/laranja que na textura original é igual à pele —
+        /// somem da máscara e recebem a cor da classe; braços, pernas e barriga continuam pele.
+        /// </summary>
+        static ImageTexture SkinMask(Texture2D tex)
+        {
+            if (skinMasks.TryGetValue(tex, out var have)) return have;
+            ImageTexture outp = null;
+            try
+            {
+                var img = tex.GetImage();
+                if (img != null)
+                {
+                    img = (Image)img.Duplicate();
+                    if (img.IsCompressed()) img.Decompress();
+                    int w0 = img.GetWidth(), h0 = img.GetHeight();
+                    float k = Mathf.Min(1f, 256f / Mathf.Max(w0, h0));
+                    if (k < 1f) img.Resize(Mathf.Max(1, (int)(w0 * k)), Mathf.Max(1, (int)(h0 * k)), Image.Interpolation.Bilinear);
+                    int W = img.GetWidth(), H = img.GetHeight();
+                    var m = new bool[W * H];
+                    for (int y = 0; y < H; y++)
+                        for (int x = 0; x < W; x++)
+                        {
+                            var c = img.GetPixel(x, y);
+                            float hh = c.H * 360, ss = c.S, vv = c.V, sum = c.R + c.G + c.B + 1e-4f, rgd = (c.R - c.G) / sum;
+                            m[y * W + x] = c.A > 0.3f && hh > 10 && hh < 30.5f && ss > 0.18f && ss < 0.59f && vv > 0.38f && rgd > 0.015f && rgd < 0.185f;
+                        }
+                    int er = Mathf.Max(1, W / 96);          // ~2-3 px: tira o que é mais fino que isso
+                    m = Morph(Morph(m, W, H, er, false), W, H, er + 1, true);
+                    var mi = Image.CreateEmpty(W, H, false, Image.Format.L8);
+                    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) mi.SetPixel(x, y, m[y * W + x] ? Colors.White : Colors.Black);
+                    outp = ImageTexture.CreateFromImage(mi);
+                }
+            }
+            catch { outp = null; }
+            skinMasks[tex] = outp;
+            return outp;
+        }
+
+        /// <summary>Erosão (dilate=false) ou dilatação com quadrado de raio r (separável: linhas e depois colunas).</summary>
+        static bool[] Morph(bool[] m, int W, int H, int r, bool dilate)
+        {
+            var t = new bool[m.Length]; var o = new bool[m.Length];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    bool v = !dilate;
+                    for (int d = -r; d <= r; d++) { int xx = Mathf.Clamp(x + d, 0, W - 1); bool b = m[y * W + xx]; if (dilate ? b : !b) { v = dilate; break; } }
+                    t[y * W + x] = v;
+                }
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    bool v = !dilate;
+                    for (int d = -r; d <= r; d++) { int yy = Mathf.Clamp(y + d, 0, H - 1); bool b = t[yy * W + x]; if (dilate ? b : !b) { v = dilate; break; } }
+                    o[y * W + x] = v;
+                }
+            return o;
+        }
+
         static void ApplyClassColor(MeshInstance3D mi, Color[] pal, float[] tint, Dictionary<string, object> style = null)
         {
             armorShader ??= GD.Load<Shader>("res://shaders/armor_class.gdshader");
@@ -177,6 +240,7 @@ namespace LaxeLore
                 m.SetShaderParameter("c_trim", pal[2]); m.SetShaderParameter("c_accent", pal[3]);
                 m.SetShaderParameter("alpha_cut", bm.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? bm.AlphaScissorThreshold : 0.5f);
                 m.SetShaderParameter("gold_is_main", MostlyGold(bm.AlbedoTexture));
+                if (SkinMask(bm.AlbedoTexture) is ImageTexture sm) { m.SetShaderParameter("skin_mask", sm); m.SetShaderParameter("has_skin_mask", true); }
                 if (style != null)
                 {
                     float F(string k) => style.TryGetValue(k, out var v) && v is double dv ? (float)dv : 0f;

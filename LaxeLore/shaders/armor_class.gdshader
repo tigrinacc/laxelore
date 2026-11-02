@@ -24,6 +24,10 @@ uniform float pastel = 0.0;         // clareia a cor principal (Priest)   // pe�
 uniform float shade_mult = 1.0;     // escurece a armadura toda (Blade Runner: mais fechado, gótico)
 uniform float skin_mail = 0.0;      // a pele pintada na armadura vira cota de malha cinza escura (Blade Runner)
 uniform float alpha_cut = 0.5;
+// máscara de pele calculada da textura (CharacterView.SkinMask): só áreas grandes de pele; listras e filetes finos da
+// mesma cor (tecido laranja/pêssego) ficam de fora e recebem a cor da classe
+uniform sampler2D skin_mask : filter_linear, repeat_enable;
+uniform bool has_skin_mask = false;
 uniform vec4 uv_rect = vec4(0.0, 0.0, 1.0, 1.0);   // peças extras de classe: pedaço da textura da armadura que elas usam
 
 vec3 rgb2hsv(vec3 c) {
@@ -61,6 +65,7 @@ void fragment() {
 	float rgd = chs.r - chs.g;
 	// pele: matiz 10–30 (o amarelo das saias/botas fica em 33–40 e vira acabamento), cor média, claro
 	float skin = band(h, 8.0, 13.0, 29.0, 32.0) * band(s, 0.14, 0.22, 0.56, 0.62) * smoothstep(0.3, 0.45, v) * band(rgd, 0.0, 0.03, 0.17, 0.2);
+	if (has_skin_mask) skin *= smoothstep(0.25, 0.6, texture(skin_mask, uv_rect.xy + UV * uv_rect.zw).r);
 	// dourado/amarelo (inclusive o amarelo apagado das saias) vira acabamento; laranja acima do tom de pele também
 	float goldw = band(h, 30.0, 33.0, 60.0, 68.0) * smoothstep(0.2, 0.36, s) * (1.0 - skin);
 	// cor só no que é colorido de verdade: tecido creme/branco (pouca cor e claro) fica neutro, sem manchas
