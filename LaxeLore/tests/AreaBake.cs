@@ -56,7 +56,8 @@ namespace LaxeLore.Tests
             var a = OS.GetCmdlineUserArgs();
             int map = int.Parse(a[0]); int x0 = int.Parse(a[1]), y0 = int.Parse(a[2]), x1 = int.Parse(a[3]), y1 = int.Parse(a[4]);
             bool write = a.Contains("gravar");
-            bool onlyRaise = a.Contains("subir");   // só sobe o piso (escadas e patamares que faltavam); não bloqueia nada
+            bool onlyRaise = a.Contains("subir");
+            float maxUp = a.FirstOrDefault(x => x.StartsWith("max=")) is string mx ? float.Parse(mx.Substring(4), System.Globalization.CultureInfo.InvariantCulture) : 4.2f;   // só sobe o piso (escadas e patamares que faltavam); não bloqueia nada
             var db = Game.I.Db;
             var c = Character.Create(db, "B", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
             c.MapId = map; c.X = -1; c.Z = -1;
@@ -104,7 +105,7 @@ namespace LaxeLore.Tests
                     float best = float.NaN;
                     foreach (var (hy, n) in hits.OrderByDescending(t => t.y))
                     {
-                        if (n.Y < 0.55f || hy < h0 - 0.6f || hy > h0 + 4.2f) continue;
+                        if (n.Y < 0.55f || hy < h0 - 0.6f || hy > h0 + maxUp) continue;
                         if (hits.Any(o => o.y > hy + 0.05f && o.y < hy + 1.7f)) continue;     // sem espaço para ficar em pé
                         var mid = new Vector3(x, hy + 1.0f, z);
                         if (Crossings(mid, Vector3.Right, 40) % 2 == 1 && Crossings(mid, Vector3.Left, 40) % 2 == 1) continue;   // dentro de um sólido
