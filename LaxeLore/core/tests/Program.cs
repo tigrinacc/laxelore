@@ -855,6 +855,33 @@ static class Program
               && old.Equip.Count == 0 && old.Inventory.Count == 0, "save antigo consertado (rosto, cabelo, mapa, itens)");
         Check(!Character.Create(db, "Novo", "woman", 2, db.Genders["woman"].Faces[0], db.Genders["woman"].Hairs[0]).Repair(db), "personagem novo não precisa de conserto");
 
+        // PROJETO: Blade Runner com duas garras (a segunda no espaço do escudo)
+        {
+            var claw = db.Items.Values.Where(i => i.Kind == "claw" && i.ReqLevel <= 1).OrderBy(i => i.Id).First();
+            var shield = db.Items.Values.Where(i => i.Slot == "shield" && i.ReqLevel <= 1).OrderBy(i => i.Id).First();
+            var gw = db.Genders["woman"];
+            var br = Character.Create(db, "Garras", "woman", 3, gw.Faces[0], gw.Hairs[0]);
+            br.Equip.Remove("weapon"); br.Equip.Remove("shield");
+            br.Inventory.Add(claw.Id); br.Inventory.Add(claw.Id);
+            float one = 0;
+            br.EquipFromInventory(db, br.Inventory.IndexOf(claw.Id));
+            one = br.MakeSheet(db).Speed;
+            br.EquipFromInventory(db, br.Inventory.IndexOf(claw.Id));
+            var sh2 = br.MakeSheet(db);
+            Check(br.Equip.TryGetValue("shield", out var off) && off == claw.Id && br.DualClaw(db) && sh2.DualWield,
+                  "Blade Runner: 2ª garra vai para a mão esquerda");
+            Check(Math.Abs(sh2.Speed - one * (1 + Formulas.F.DualClawSpeedPct / 100f)) < 1e-4 && sh2.Block == 0 && br.Shield(db) == null,
+                  $"duas garras: ataque {Formulas.F.DualClawSpeedPct}% mais rápido, sem bloqueio de escudo");
+            br.Inventory.Add(shield.Id);
+            br.EquipFromInventory(db, br.Inventory.IndexOf(shield.Id));
+            Check(br.Shield(db)?.Id == shield.Id && !br.DualClaw(db) && br.Inventory.Contains(claw.Id), "escudo no lugar da garra da esquerda");
+            var ft = Character.Create(db, "Garras", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            ft.Equip.Remove("weapon"); ft.Equip.Remove("shield");
+            ft.Inventory.Add(claw.Id); ft.Inventory.Add(claw.Id);
+            ft.EquipFromInventory(db, ft.Inventory.IndexOf(claw.Id)); ft.EquipFromInventory(db, ft.Inventory.IndexOf(claw.Id));
+            Check(!ft.Equip.ContainsKey("shield") && !ft.DualClaw(db), "outras classes não usam duas garras");
+        }
+
         Console.WriteLine($"\nRESULTADO: {(fails == 0 ? "PASSOU" : "FALHOU")} ({fails} falhas)");
         return fails == 0 ? 0 : 1;
     }

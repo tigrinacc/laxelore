@@ -470,7 +470,7 @@ namespace LaxeLore
                     C.Skills.TryGetValue(sk.Id, out int lv);
                     s.Icon = UiKit.SkillIcon(sk);
                     // sem a arma (ou o escudo) que a skill pede: o ícone fica apagado em vermelho
-                    var shItem = Db.Item(C.Equip.TryGetValue("shield", out var shid) ? shid : null);
+                    var shItem = C.Shield(Db);
                     s.Dim = sk.Is2008 ? !Formulas.WeaponOk(sk.WeaponMask, C.Weapon(Db), shItem) : Formulas.Weapon2007(sk, C.Weapon(Db), shItem) != "";
                     s.TooltipText = UiKit.SkillTooltip(sk, Mathf.Max(1, lv)) + UiKit.Hint("(botão direito: tirar)");
                 }
@@ -1106,8 +1106,9 @@ namespace LaxeLore
                 s.RightClick += _ => Sim.CmdUnequip(sl);
                 s.DragPayload = () => C.Equip.ContainsKey(sl) ? "equip:" + sl : null;
                 string want = sl == "ring2" ? "ring" : sl;
-                s.Accepts = d => d.StartsWith("inv:") && InvItem(d) is ItemDef it && (it.Slot == want);
-                s.Dropped = d => { if (want == "ring") Sim.CmdEquipTo(int.Parse(d.Substring(4)), sl); else Sim.CmdUseItem(int.Parse(d.Substring(4))); };
+                // PROJETO: a 2ª garra do Blade Runner vai no espaço do escudo (mão esquerda)
+                s.Accepts = d => d.StartsWith("inv:") && InvItem(d) is ItemDef it && (it.Slot == want || sl == "shield" && C.CanOffhand(Db, it));
+                s.Dropped = d => { if (want == "ring" || sl == "shield" || sl == "weapon") Sim.CmdEquipTo(int.Parse(d.Substring(4)), sl); else Sim.CmdUseItem(int.Parse(d.Substring(4))); };
             }
             for (int i = 0; i < 20; i++)
             {

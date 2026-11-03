@@ -311,6 +311,7 @@ namespace LaxeLore.Core.Data
             ExpRatePoints.Sort((x, y) => x.level.CompareTo(y.level));
             float cdMult = (float)J.Num(root, "cooldown_mult", 1), buffMult = (float)J.Num(root, "buff_duration_mult", 1);
             if (cdMult != 1 || buffMult != 1) ScaleSkills(cdMult, buffMult);
+            LaxeLore.Core.Rules.Formulas.F.DualClawSpeedPct = (float)J.Num(root, "dual_claw_speed_pct", LaxeLore.Core.Rules.Formulas.F.DualClawSpeedPct);
             float bossHp = (float)J.Num(root, "boss_hp_mult", 1), bossDmg = (float)J.Num(root, "boss_dmg_mult", 1);
             foreach (var m in Monsters.Values)
                 if (m.IsBoss) { m.HpMult *= bossHp; m.DmgMult *= bossDmg; }
@@ -778,7 +779,10 @@ namespace LaxeLore.Core.Data
         }
 
         public float AnimLength(string gender, string anim, float def = 1f)
-            => AnimLengths.TryGetValue(gender, out var d) && anim != null && d.TryGetValue(anim, out var v) ? v : def;
+            => AnimLengths.TryGetValue(gender, out var d) && anim != null && d.TryGetValue(anim.EndsWith(MirrorSuffix) ? anim.Substring(0, anim.Length - MirrorSuffix.Length) : anim, out var v) ? v : def;
+
+        /// <summary>PROJETO: animação espelhada (golpe com a mão esquerda): nome da original + este sufixo.</summary>
+        public const string MirrorSuffix = "_L";
 
         /// <summary>Nível máximo (tabela USEREXPERIENCE: 100).</summary>
         public int MaxLevel => ExpToNext.Count > 0 ? ExpToNext.Count : 100;

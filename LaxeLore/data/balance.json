@@ -1,9 +1,10 @@
 {
- "_doc": "PROJETO: balanceamento. class_damage = multiplicador do dano em monstros por classe base (1 Fighter, 2 Mechanician, 3 Blade Runner, 4 Ranger, 5 Knight, 6 Atalanta, 7 Magician, 8 Priest), medido com core/tests --killtime. exp_rate = multiplicador da EXP de monstros pelo nível do personagem (pontos [nível, taxa], interpolados). cooldown_mult = recarga de todas as skills; buff_duration_mult = duração dos buffs (próprios e de grupo). boss_hp_mult/boss_dmg_mult = vida e dano dos chefes (os monstros comuns a 22 m de um chefe vivo não atacam primeiro). O servidor online lê este mesmo arquivo.",
+ "_doc": "PROJETO: balanceamento. class_damage = multiplicador do dano em monstros por classe base (1 Fighter, 2 Mechanician, 3 Blade Runner, 4 Ranger, 5 Knight, 6 Atalanta, 7 Magician, 8 Priest), medido com core/tests --killtime. exp_rate = multiplicador da EXP de monstros pelo nível do personagem (pontos [nível, taxa], interpolados). cooldown_mult = recarga de todas as skills; buff_duration_mult = duração dos buffs (próprios e de grupo). boss_hp_mult/boss_dmg_mult = vida e dano dos chefes (os monstros comuns a 22 m de um chefe vivo não atacam primeiro). O servidor online lê este mesmo arquivo. dual_claw_speed_pct = quanto % mais rápido o Blade Runner ataca com uma garra em cada mão.",
  "class_damage": {"1": 0.93, "2": 1.18, "3": 1.19, "4": 1.05, "5": 1.12, "6": 1.78, "7": 1.2, "8": 1.26},
  "exp_rate": [[1, 1], [15, 1], [35, 10], [100, 10]],
  "cooldown_mult": 0.6,
  "buff_duration_mult": 2.0,
  "boss_hp_mult": 3.0,
- "boss_dmg_mult": 1.6
+ "boss_dmg_mult": 1.6,
+ "dual_claw_speed_pct": 25
 }

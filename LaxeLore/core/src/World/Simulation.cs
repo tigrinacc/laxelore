@@ -298,9 +298,9 @@ namespace LaxeLore.Core.World
             if (s.IsGauge) return CmdGauge(skillId, targetId);
             if (!p.C.Skills.TryGetValue(skillId, out int lv) || lv <= 0) return $"{s.Name}: ainda não aprendida.";
             if (s.IsPassive) return $"{s.Name} é passiva (sempre ativa).";
-            if (s.Is2008 && !Formulas.WeaponOk(s.WeaponMask, p.C.Weapon(Db), Db.Item(p.C.Equip.TryGetValue("shield", out var shid) ? shid : null)))
+            if (s.Is2008 && !Formulas.WeaponOk(s.WeaponMask, p.C.Weapon(Db), p.C.Shield(Db)))
                 return $"{s.Name}: precisa de {Formulas.WeaponNames(s.WeaponMask)}.";
-            if (!s.Is2008 && Formulas.Weapon2007(s, p.C.Weapon(Db), Db.Item(p.C.Equip.TryGetValue("shield", out var sh7) ? sh7 : null)) is string need && need != "")
+            if (!s.Is2008 && Formulas.Weapon2007(s, p.C.Weapon(Db), p.C.Shield(Db)) is string need && need != "")
                 return $"{s.Name}: precisa de {need}.";
             if (p.Cooldowns.TryGetValue(skillId, out float cd) && cd > 0) return $"{s.Name}: recarregando ({cd:0.0} s).";
             var L = s.At(lv);
@@ -895,10 +895,13 @@ namespace LaxeLore.Core.World
             anims = anims.Where(a => Len(p, a, -1) > 0).ToList();
             if (anims.Count == 0) anims.Add("81100510");
             string a = anims[p.AttackIndex % Math.Min(anims.Count, 2)];
+            // PROJETO: garra nas duas mãos: um golpe com cada mão (o da esquerda é a mesma animação espelhada)
+            bool left = p.Sheet.DualWield && p.AttackIndex % 2 == 1;
             p.AttackIndex++;
             p.Pending = Formulas.Roll(p.Sheet, defSheet, Rng);
             p.HiddenT = 0;
             if (p.Pending.Crit && set != null && Len(p, set.Critical, -1) > 0) a = set.Critical;
+            if (left) a += GameDb.MirrorSuffix;
             float rate = AttackAnimRate * p.Sheet.Speed;
             p.Action = "attack";
             p.ActionT = 0;

@@ -109,8 +109,7 @@ namespace LaxeLore.Core.Model
         public List<int[]> PassiveStates(GameDb db)
         {
             var outp = new List<int[]>();
-            Equip.TryGetValue("shield", out var sid);
-            var w = Weapon(db); var sh = db.Item(sid);
+            var w = Weapon(db); var sh = Shield(db);
             foreach (var kv in Skills)
             {
                 if (kv.Value <= 0 || !db.Skills.TryGetValue(kv.Key, out var s) || !s.Is2008 || !s.IsPassive) continue;
@@ -150,6 +149,15 @@ namespace LaxeLore.Core.Model
         }
 
         public ItemDef Weapon(GameDb db) => Equip.TryGetValue("weapon", out var w) ? db.Item(w) : null;
+
+        /// <summary>Escudo de verdade na mão esquerda (a garra da mão esquerda do Blade Runner não conta).</summary>
+        public ItemDef Shield(GameDb db) => Equip.TryGetValue("shield", out var s) && db.Item(s) is ItemDef i && i.Slot == "shield" ? i : null;
+
+        /// <summary>PROJETO: o Blade Runner pode usar uma segunda garra na mão esquerda (no espaço do escudo).</summary>
+        public bool CanOffhand(GameDb db, ItemDef it) => it != null && it.Kind == "claw" && (Class(db)?.BaseClass ?? 0) == 3;
+
+        /// <summary>PROJETO: garra nas duas mãos (ataque mais rápido, golpes alternando as mãos).</summary>
+        public bool DualClaw(GameDb db) => Weapon(db)?.Kind == "claw" && Equip.TryGetValue("shield", out var s) && db.Item(s)?.Kind == "claw";
 
         /// <summary>Postura (PCStateAni): 1 mãos vazias, 2 uma mão, 3 duas mãos, 5 dardo, 6 arco, 7 besta, 8 cajado.</summary>
         public int StanceId(GameDb db) => Weapon(db)?.Stance ?? 1;
@@ -202,6 +210,12 @@ namespace LaxeLore.Core.Model
             { Inventory.Add(Equip["weapon"]); Equip.Remove("weapon"); }
             // dois anéis (PROJETO, o 2º espaço do inventário original): vai para o livre, ou para o pedido ao arrastar
             string slot = it.Slot;
+            // garra na mão esquerda (Blade Runner): arrastada para o espaço do escudo, ou a 2ª garra com a mão esquerda livre
+            if (CanOffhand(db, it) && (toSlot == "shield" || (toSlot == null && w?.Kind == "claw" && !Equip.ContainsKey("shield"))))
+                slot = "shield";
+            // arma que não é garra na mão direita: a garra da esquerda volta para a mochila
+            if (slot == "weapon" && it.Kind != "claw" && Equip.TryGetValue("shield", out var offId) && db.Item(offId)?.Kind == "claw")
+            { Inventory.Add(offId); Equip.Remove("shield"); }
             if (slot == "ring")
                 slot = toSlot == "ring" || toSlot == "ring2" ? toSlot : Equip.ContainsKey("ring") && !Equip.ContainsKey("ring2") ? "ring2" : "ring";
             if (Equip.TryGetValue(slot, out var old)) Inventory.Add(old);

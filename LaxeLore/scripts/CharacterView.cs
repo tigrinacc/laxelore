@@ -114,7 +114,10 @@ namespace LaxeLore
                 if (!c.Equip.TryGetValue(slot, out var iid) || !(db.Item(iid) is ItemDef it) || it.Model == "" || it.Bone == "") continue;
                 var m = ModelKit.LoadUnrooted($"res://assets/items/{it.Model}.glb");
                 if (m == null) continue;
-                var holder = ModelKit.Attach(Model, BoneOverride.TryGetValue(it.Bone, out var b) ? b : it.Bone, m);
+                // garra na mão esquerda (Blade Runner): espelho exato da posição da garra da mão direita
+                var holder = slot == "shield" && it.Slot == "weapon" ? AttachMirrored(m, it.Bone)
+                           : ModelKit.Attach(Model, BoneOverride.TryGetValue(it.Bone, out var b) ? b : it.Bone, m);
+                if (holder == null) { m.QueueFree(); continue; }
                 attachments.Add(holder is BoneAttachment3D ? holder : m);
                 ModelKit.OpaqueWeapon(m);
                 if (it.Tint != null) ModelKit.Tint(m, it.Tint, 0.4f);   // itens acima do nível 40 (PROJETO)
@@ -124,6 +127,29 @@ namespace LaxeLore
                 ModelKit.ApplyRefineGlow(m, LaxeLore.Core.Rules.ItemRef.Parse(iid).level);   // arma e escudo
             }
             Ground();
+        }
+
+        /// <summary>
+        /// PROJETO: prende a arma da mão direita na mão esquerda, espelhada. O osso da arma direita ("Bip01 R armfixed")
+        /// fica numa pose fixa em relação ao antebraço; a mesma pose, refletida pelo eixo lateral do Biped (Z local),
+        /// vai no antebraço esquerdo, e o modelo leva escala Z = -1.
+        /// </summary>
+        Node3D AttachMirrored(Node3D m, string bone)
+        {
+            var sk = ModelKit.Skeleton(Model);
+            if (sk == null) return null;
+            int rb = sk.FindBone(bone), lf = sk.FindBone("Bip01 L Forearm"), rf = sk.FindBone("Bip01 R Forearm");
+            if (rb < 0 || lf < 0 || sk.GetBoneParent(rb) != rf) return null;
+            var rest = sk.GetBoneRest(rb);
+            Vector3 p = sk.GetBonePosePosition(rb); Quaternion q = sk.GetBonePoseRotation(rb);
+            if (p == Vector3.Zero) { p = rest.Origin; q = rest.Basis.GetRotationQuaternion(); }
+            var ba = new BoneAttachment3D { Name = "Att_OffHand", BoneIdx = lf };
+            sk.AddChild(ba);
+            var pivot = new Node3D { Transform = new Transform3D(new Basis(new Quaternion(-q.X, -q.Y, q.Z, q.W)), new Vector3(p.X, p.Y, -p.Z)) };
+            ba.AddChild(pivot);
+            pivot.AddChild(m);
+            m.Scale = new Vector3(m.Scale.X, m.Scale.Y, -m.Scale.Z);
+            return ba;
         }
 
         static Dictionary<int, Color[]> palettes;
@@ -374,6 +400,9 @@ namespace LaxeLore
         /// <summary>Toca a animação que a simulação pediu (nome do .kf, velocidade, contador de recomeço).</summary>
         public void Sync(string anim, float speed, bool loop, int serial)
         {
+            // golpe com a mão esquerda (duas garras): a animação espelhada é criada na primeira vez
+            if (Ap != null && anim != null && anim.EndsWith(LaxeLore.Core.Data.GameDb.MirrorSuffix))
+                ModelKit.EnsureMirrored(Ap, ModelKit.Skeleton(Model), anim, LaxeLore.Core.Data.GameDb.MirrorSuffix);
             if (Ap == null || string.IsNullOrEmpty(anim) || !Ap.HasAnimation(anim)) return;
             if (serial == lastSerial) { Ap.SpeedScale = speed; return; }
             lastSerial = serial;

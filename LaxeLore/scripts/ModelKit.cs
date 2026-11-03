@@ -320,6 +320,70 @@ namespace LaxeLore
             var mode = loop ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
             if (a.LoopMode != mode) a.LoopMode = mode;
         }
+
+        /// <summary>
+        /// PROJETO: cria (uma vez) a versão espelhada de uma animação, com o nome da original + sufixo
+        /// (golpe com a mão esquerda do Blade Runner com duas garras). O esqueleto Biped é simétrico: os ossos
+        /// "Bip01 L ..." e "Bip01 R ..." trocam de trilha e cada pose local é refletida pelo plano do meio do corpo.
+        /// Sendo M a reflexão no espaço do esqueleto e K_b = G_par(b)⁻¹·M·G_b (bases de descanso globais), a pose local
+        /// espelhada do osso b vem do seu par a: L'_b = K_pai⁻¹ · L_a · K_b.
+        /// </summary>
+        public static bool EnsureMirrored(AnimationPlayer ap, Skeleton3D sk, string name, string suffix)
+        {
+            if (ap == null || sk == null || !name.EndsWith(suffix)) return false;
+            if (ap.HasAnimation(name)) return true;
+            string srcName = name.Substring(0, name.Length - suffix.Length);
+            if (!ap.HasAnimation(srcName)) return false;
+            var src = ap.GetAnimation(srcName);
+            int n = sk.GetBoneCount();
+            var g = new Basis[n];
+            for (int i = 0; i < n; i++) g[i] = sk.GetBoneGlobalRest(i).Basis.Orthonormalized();
+            int lc = sk.FindBone("Bip01 L Clavicle"), rc = sk.FindBone("Bip01 R Clavicle");
+            if (lc < 0 || rc < 0) return false;
+            var lat = (sk.GetBoneGlobalRest(lc).Origin - sk.GetBoneGlobalRest(rc).Origin).Normalized();
+            // reflexão pelo plano perpendicular ao eixo lateral: I - 2·n·nᵀ
+            var M = new Basis(
+                new Vector3(1 - 2 * lat.X * lat.X, -2 * lat.X * lat.Y, -2 * lat.X * lat.Z),
+                new Vector3(-2 * lat.Y * lat.X, 1 - 2 * lat.Y * lat.Y, -2 * lat.Y * lat.Z),
+                new Vector3(-2 * lat.Z * lat.X, -2 * lat.Z * lat.Y, 1 - 2 * lat.Z * lat.Z));
+            int Partner(int i)
+            {
+                string bn = sk.GetBoneName(i);
+                string other = bn.Contains(" L ") ? bn.Replace(" L ", " R ") : bn.Contains(" R ") ? bn.Replace(" R ", " L ") : bn;
+                int j = other == bn ? i : sk.FindBone(other);
+                return j >= 0 ? j : i;
+            }
+            var K = new Basis[n];
+            for (int i = 0; i < n; i++) K[i] = g[Partner(i)].Inverse() * M * g[i];
+            Basis KParentInv(int b) { int p = sk.GetBoneParent(b); return p < 0 ? M : K[p].Inverse(); }
+            var dst = (Animation)src.Duplicate(true);
+            for (int t = 0; t < src.GetTrackCount(); t++)
+            {
+                var path = src.TrackGetPath(t);
+                string bone = path.GetConcatenatedSubNames();
+                int a = sk.FindBone(bone);
+                // só o corpo Biped: rosto (olhos e boca sem L/R no nome) e ossos de arma ("fixed") ficam como estão,
+                // seguindo o osso pai já espelhado
+                if (a < 0 || !bone.StartsWith("Bip01") || bone.Contains("fixed")) continue;
+                int b = Partner(a);
+                var type = src.TrackGetType(t);
+                if (type != Animation.TrackType.Position3D && type != Animation.TrackType.Rotation3D) continue;
+                string basePath = path.ToString();
+                dst.TrackSetPath(t, basePath.Substring(0, basePath.Length - bone.Length) + sk.GetBoneName(b));
+                var kp = KParentInv(b);
+                for (int k = 0; k < src.TrackGetKeyCount(t); k++)
+                {
+                    var v = src.TrackGetKeyValue(t, k);
+                    if (type == Animation.TrackType.Position3D)
+                        dst.TrackSetKeyValue(t, k, kp * v.AsVector3());
+                    else
+                        dst.TrackSetKeyValue(t, k, (kp * new Basis(v.AsQuaternion()) * K[b]).Orthonormalized().GetRotationQuaternion());
+                }
+            }
+            var lib = ap.GetAnimationLibrary(ap.FindAnimationLibrary(src));
+            lib.AddAnimation(name, dst);
+            return true;
+        }
     }
 
     /// <summary>Efeitos originais (.nif de efeito) tocados pelo effect_player.gd.</summary>

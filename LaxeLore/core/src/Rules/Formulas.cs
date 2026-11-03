@@ -17,6 +17,8 @@ namespace LaxeLore.Core.Rules
     {
         public float MaxHp, MaxMp, DmgMin, DmgMax, Defense, AttackRating, DefenseRating;
         public float Crit, Block, Speed = 1, Range = 1.6f, HpRegen, MpRegen;
+        /// <summary>PROJETO: garra nas duas mãos.</summary>
+        public bool DualWield;
         /// <summary>Do equipamento: ataque mágico, absorção (tira dano fixo), evasão (%), carga, movimento (%).</summary>
         public float MagicPower, Absorb, Evasion, CarryLimit, MoveBonusPct;
         public float[] Resist = new float[4];
@@ -52,6 +54,8 @@ namespace LaxeLore.Core.Rules
             public static float HitMin = 0.30f, HitMax = 0.97f;
             public static float CritBase = 0.05f, CritPerAgi = 0.001f, CritMult = 1.5f;
             public static float BlockPerValue = 0.01f, BlockPerAgi = 0.0005f;
+            /// <summary>PROJETO: garra nas duas mãos (Blade Runner): ataque esse tanto % mais rápido.</summary>
+            public static float DualClawSpeedPct = 25;
             public static float UnarmedSpeed = 1000, RangeMPerUnit = 0.55f, MeleeMinM = 1.6f;
             public static float RangedMPerUnit = 1.2f;          // arco 10 → 12 m, lança 7,5 → 9 m (PROJETO: o 0,55 deixava o arco com 5,5 m)
             public static float MonAttackInterval = 1.7f;
@@ -102,6 +106,9 @@ namespace LaxeLore.Core.Rules
             // peça quebrada (durabilidade 0) não conta
             var w = ItemRef.Broken(db, wid) ? null : db.Item(wid);
             var sh = ItemRef.Broken(db, sid) ? null : db.Item(sid);
+            // PROJETO: garra na mão esquerda (Blade Runner): soma os status da peça, mas não é escudo (sem bloqueio)
+            bool dualClaw = w?.Kind == "claw" && sh?.Kind == "claw";
+            if (sh != null && sh.Slot != "shield") sh = null;
             float defense = 0, hpBonus = 0, mpBonus = 0, ar = 0, magic = 0, absorb = 0, avoid = 0, carry = 0, crit = 0, move = 0;
             float hpRegen = 0, mpRegen = 0, itemDmgPct = 0, itemDefPct = 0;
             var resist = new float[4];
@@ -195,6 +202,8 @@ namespace LaxeLore.Core.Rules
             s.Block = (sh != null ? sh.Block * F.BlockPerValue + a[Attr.Agi] * F.BlockPerAgi : 0f) + (sh != null || (w?.TwoHanded ?? false) ? blockAdd : 0f);
             // 10160 é atraso de ataque: negativo = mais rápido (Two-Hand Sword Expert -1%, Rage Burn -10%)
             s.Speed = (w != null && w.Speed > 0 ? w.Speed : F.UnarmedSpeed) / 1000f * (1f - speedPct / 100f);
+            if (dualClaw) s.Speed *= 1f + F.DualClawSpeedPct / 100f;
+            s.DualWield = dualClaw;
             bool rangedW = w != null && (w.Kind == "bow" || w.Kind == "crossbow" || w.Kind == "javelin");
             s.Range = Math.Max(F.MeleeMinM, (w != null ? w.Range : 0) * (rangedW ? F.RangedMPerUnit : F.RangeMPerUnit)) + rangeAdd;
             s.HpRegen = (F.HpRegen + a[Attr.Health] * F.HpRegenPerHealth + hpRegen * F.ItemRegenK) * (1f + regenHpPct / 100f);
