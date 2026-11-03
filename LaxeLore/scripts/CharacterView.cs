@@ -93,7 +93,7 @@ namespace LaxeLore
                 {
                     if (!IsInstanceValid(mi) || mi.Mesh == null) continue;
                     for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++) mi.SetSurfaceOverrideMaterial(i, null);
-                    if (pal != null) ApplyClassColor(mi, pal, tint, PartStyle(c.Class(db)?.BaseClass ?? 0, c.Equip.TryGetValue(slot, out var pid) ? db.Item(pid)?.PartCode : null, slot));
+                    if (pal != null) ApplyClassColor(mi, pal, tint, PartStyle(c.Class(db)?.BaseClass ?? 0, c.Equip.TryGetValue(slot, out var pid) ? db.Item(pid)?.PartCode : null, slot, pid), id);
                     else if (tint != null) ApplyLevelTint(mi, tint);
                 }
             }
@@ -228,7 +228,7 @@ namespace LaxeLore
 
         /// <summary>Estilo da classe, com o ajuste próprio da peça quando existe ("parts": {"código da peça": {...}}).</summary>
         /// <summary>Estilo da classe com os ajustes do tipo de peça ("slots": arms, feet...) e da peça ("parts": código).</summary>
-        static Dictionary<string, object> PartStyle(int baseClass, string partCode, string slot = null)
+        static Dictionary<string, object> PartStyle(int baseClass, string partCode, string slot = null, string itemId = null)
         {
             var st = styles.GetValueOrDefault(baseClass);
             if (st == null) return null;
@@ -242,6 +242,8 @@ namespace LaxeLore
             }
             Merge("slots", slot);
             Merge("parts", partCode);
+            // uma armadura específica (ex.: emblema no peito da última armadura do Knight); refino/raridade contam como a base
+            Merge("items", LaxeLore.Core.Rules.ItemRef.BaseId(itemId ?? ""));
             return m ?? st;
         }
 
@@ -329,7 +331,7 @@ namespace LaxeLore
             }
         }
 
-        static void ApplyClassColor(MeshInstance3D mi, Color[] pal, float[] tint, Dictionary<string, object> style = null)
+        static void ApplyClassColor(MeshInstance3D mi, Color[] pal, float[] tint, Dictionary<string, object> style = null, string partId = null)
         {
             armorShader ??= GD.Load<Shader>("res://shaders/armor_class.gdshader");
             for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
@@ -361,9 +363,24 @@ namespace LaxeLore
                     m.SetShaderParameter("tech", F("tech"));
                     if (style.TryGetValue("tech_color", out var tcv) && tcv is string tcs) m.SetShaderParameter("tech_color", new Color(tcs));
                     m.SetShaderParameter("neutral_amt", F("neutral"));
+                    m.SetShaderParameter("second_amt", F("second"));
+                    m.SetShaderParameter("scales", F("scales"));
+                    m.SetShaderParameter("strict_skin", F("strict_skin") > 0);
+                    if (style.TryGetValue("ember", out var ecv) && ecv is string ecs) m.SetShaderParameter("ember_color", new Color(ecs));
+                    if (style.TryGetValue("second_color", out var scv) && scv is string scs) m.SetShaderParameter("c_second", new Color(scs));
                     if (style.ContainsKey("neutral_dark")) m.SetShaderParameter("neutral_dark", F("neutral_dark"));
                 }
                 // armaduras acima do nível 40: o tom do nível entra de leve por cima da cor da classe
+                // emblema pintado por cima (assets/parts/emblems/{nome}_{peça}.png + _glow.png): desenho próprio de uma armadura
+                if (style != null && style.TryGetValue("emblem", out var emv) && emv is string emn && partId != null
+                    && ResourceLoader.Exists($"res://assets/parts/emblems/{emn}_{partId}.png"))
+                {
+                    m.SetShaderParameter("emblem_tex", GD.Load<Texture2D>($"res://assets/parts/emblems/{emn}_{partId}.png"));
+                    if (ResourceLoader.Exists($"res://assets/parts/emblems/{emn}_{partId}_glow.png"))
+                        m.SetShaderParameter("emblem_glow", GD.Load<Texture2D>($"res://assets/parts/emblems/{emn}_{partId}_glow.png"));
+                    m.SetShaderParameter("has_emblem", true);
+                    if (style.TryGetValue("emblem_glow_color", out var egc) && egc is string egs) m.SetShaderParameter("emblem_glow_color", new Color(egs));
+                }
                 if (tint != null && tint.Length >= 3) m.SetShaderParameter("level_tint", new Color(1, 1, 1).Lerp(new Color(tint[0], tint[1], tint[2]), 0.12f));
                 mi.SetSurfaceOverrideMaterial(i, m);
             }

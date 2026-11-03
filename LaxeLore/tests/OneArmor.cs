@@ -25,6 +25,7 @@ namespace LaxeLore.Tests
                 if (System.Environment.GetEnvironmentVariable("LX_NOWEAPON") == "1") c.Equip.Remove("weapon");
                 if (System.Environment.GetEnvironmentVariable("LX_WEAPON") is string wpn && wpn != "") { c.Equip["weapon"] = wpn; c.Equip.Remove("shield"); }
                 if (System.Environment.GetEnvironmentVariable("LX_SHIELD") is string shd && shd != "") c.Equip["shield"] = shd;
+                if (System.Environment.GetEnvironmentVariable("LX_NOSHIELD") == "1") c.Equip.Remove("shield");
                 string set = body.PartCode.Length >= 3 ? body.PartCode.Substring(body.PartCode.Length - 2) : "";
                 foreach (var slot in new[] { "arms", "feet" })
                 {
@@ -34,12 +35,18 @@ namespace LaxeLore.Tests
                 var cv = new CharacterView(); root.AddChild(cv); cv.Build(db, c);
                 cv.Position = new Vector3(k * 0.9f, 0, 0);
                 if (System.Environment.GetEnvironmentVariable("LX_YAW") is string yw && yw != "") cv.RotationDegrees = new Vector3(0, float.Parse(yw), 0);
-                cv.Ap?.Play("81100012");
+                // LX_ANIM: outra animação (id) ou "none" (pose de ligação, braços abertos: mostra o peito inteiro)
+                string anim = System.Environment.GetEnvironmentVariable("LX_ANIM") ?? "";
+                if (anim != "none") cv.Ap?.Play(anim != "" ? anim : "81100012");
+                else { cv.Ap?.Stop(); ModelKit.Skeleton(cv.Model)?.ResetBonePoses(); }
             }
             var cam = new Camera3D { Current = true, Projection = Camera3D.ProjectionType.Orthogonal, Size = 2.0f };
             root.AddChild(cam);
             cam.Position = new Vector3((ids.Length - 1) * 0.45f, 0.95f, 6);
             if (System.Environment.GetEnvironmentVariable("LX_ZOOM") is string zm && zm != "") { cam.Size = 0.6f; cam.Position = new Vector3(0, 1.2f, 6); }
+            // LX_CHEST: enquadra o peito de todas lado a lado
+            if (System.Environment.GetEnvironmentVariable("LX_CHEST") == "1") { cam.Size = 1.0f; cam.Position = new Vector3((ids.Length - 1) * 0.45f, 1.25f, 6); }
+            if (System.Environment.GetEnvironmentVariable("LX_CAMY") is string cy && cy != "") cam.Position = new Vector3(cam.Position.X, float.Parse(cy, System.Globalization.CultureInfo.InvariantCulture), cam.Position.Z);
             for (int i = 0; i < 30; i++) await ToSignal(this, SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Root.GetViewport().GetTexture().GetImage().SavePng("res://screenshots/one_armor.png");

@@ -38,6 +38,19 @@ uniform float alpha_cut = 0.5;
 // classes sem cor própria (Ranger, Atalanta, Magician): só o tom do nível, multiplicado na armadura; a pele fica como
 // no original (antes o tom pintava o corpo todo e a pele ficava amarela, verde, vermelha...)
 uniform bool tint_only = false;
+// partes claras/cinzas (tecido, metal liso) ganham uma segunda cor (Atalanta: painéis roxos entre o oliva e o dourado)
+uniform vec3 c_second : source_color = vec3(0.5, 0.2, 0.5);
+uniform float second_amt = 0.0;
+// escamas de dragão em relevo no tecido (Magician): escamas sobrepostas com sombra na borda e brilho no centro,
+// veios de brasa entre elas nas partes escuras; de longe vira um cinza liso
+uniform float scales = 0.0;
+uniform bool strict_skin = false;
+// emblema pintado à mão por cima da cor da classe (cor final, sRGB, com alfa) e o brilho dele (canal vermelho)
+uniform sampler2D emblem_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D emblem_glow : filter_linear_mipmap, repeat_enable;
+uniform bool has_emblem = false;
+uniform vec3 emblem_glow_color : source_color = vec3(0.55, 0.85, 1.0);   // tecido bege/creme não conta como pele (robes do Magician)
+uniform vec3 ember_color : source_color = vec3(1.0, 0.35, 0.1);
 uniform vec3 tint_col : source_color = vec3(1.0);
 uniform float tint_glow = 0.15;
 // máscara de pele calculada da textura (CharacterView.SkinMask): só áreas grandes de pele; listras e filetes finos da
@@ -83,6 +96,7 @@ void fragment() {
 	float skin = band(h, 8.0, 13.0, 29.0, 32.0) * band(s, 0.14, 0.22, 0.56, 0.62) * smoothstep(0.3, 0.45, v) * band(rgd, 0.0, 0.03, 0.17, 0.2);
 	// com a máscara da textura, ela decide (áreas grandes de pele, sem buracos); só a cor bem fora do tom de pele escapa
 	if (has_skin_mask) skin = smoothstep(0.25, 0.6, texture(skin_mask, uv_rect.xy + UV * uv_rect.zw).r) * (1.0 - smoothstep(0.7, 0.8, s)) * step(h, 50.0);
+	if (strict_skin) skin *= smoothstep(0.07, 0.13, s) * (1.0 - smoothstep(33.0, 37.0, h));
 	// dourado/amarelo (inclusive o amarelo apagado das saias) vira acabamento; laranja acima do tom de pele também
 	float goldw = band(h, 30.0, 33.0, 60.0, 68.0) * smoothstep(0.2, 0.36, s) * (1.0 - skin);
 	// cor só no que é colorido de verdade: tecido creme/branco (pouca cor e claro) fica neutro, sem manchas
@@ -113,6 +127,11 @@ void fragment() {
 		neutral = mix(neutral, tone, neutral_amt * (1.0 - skin));
 		// a cor viva (o que já era vermelho) fica no mesmo tom: fim das manchas no meio do tecido claro
 		colored = mix(colored, mix(colored, tone, 0.45), neutral_amt * (1.0 - smoothstep(0.35, 0.6, s)));
+	}
+	if (second_amt > 0.0) {
+		vec3 ps = to_srgb(c_second);
+		vec3 sc = clamp(ps * (0.1 + 0.62 * pow(lum, 1.3)) / max(max(ps.r, max(ps.g, ps.b)), 0.05), 0.0, 1.0);
+		neutral = mix(neutral, sc, second_amt * (1.0 - skin));
 	}
 	vec3 col = mix(neutral, colored, satw);
 	// com neutral (Fighter): o acabamento claro também puxa para o carmesim escuro, só os brilhos ficam metálicos
@@ -169,6 +188,35 @@ void fragment() {
 		col = mix(col, col * 0.45, edge * 0.6 * wear * nskin);
 	}
 	float techGlow = 0.0;
+	float emberGlow = 0.0;
+	if (scales > 0.0) {
+		float nskin = 1.0 - skin;
+		vec2 sg = UV * vec2(22.0, 26.0);
+		float row = floor(sg.y);
+		sg.x += mod(row, 2.0) * 0.5;
+		vec2 sf = fract(sg) - vec2(0.5, 0.0);
+		// escama de dragão: larga em cima, ponta embaixo (como um escudo), quilha no meio
+		float w = 0.5 * (1.0 - pow(sf.y, 1.6) * 0.85);
+		float e = abs(sf.x) / max(w, 0.02);
+		float saa = max(fwidth(e) * 1.5, 0.03);
+		float body = 1.0 - smoothstep(0.86 - saa, 0.98 + saa, e);
+		float sd = clamp(max(e, sf.y), 0.0, 1.0);
+		float edge = smoothstep(0.55, 0.95, e) * body;
+		float ridge = (1.0 - smoothstep(0.0, 0.12, e)) * smoothstep(0.08, 0.6, sf.y);
+		float lip = smoothstep(0.75, 0.98, sf.y) * body;          // a ponta faz sombra na escama de baixo
+		float sfar = smoothstep(0.1, 0.28, fwidth(sg.y));
+		// fora da escama (fenda entre elas) fica escuro
+		float relief = mix(0.45, 0.62 + 0.5 * (1.0 - sd) + ridge * 0.35 - edge * 0.5 - lip * 0.25, body);
+		relief = mix(relief, 0.85, sfar);
+		float onCloth = nskin * (1.0 - goldw * 0.6);
+		col = mix(col, col * relief, scales * onCloth);
+		// brilho frio na quina de cima de cada escama (luz de lado)
+		col += vec3(0.08, 0.085, 0.095) * (ridge * 0.8 + smoothstep(0.35, 0.0, sd) * 0.5) * (1.0 - sfar) * scales * onCloth;
+		// veios de brasa nas fendas, só nas partes mais escuras
+		float gap = (1.0 - body) * (1.0 - sfar);
+		emberGlow = gap * (1.0 - smoothstep(0.12, 0.3, v)) * scales * onCloth * (0.6 + 0.4 * sin(TIME * 1.7 + UV.y * 30.0));
+		col = mix(col, to_srgb(ember_color) * 0.55, emberGlow * 0.5);
+	}
 	if (tech > 0.0) {
 		float nskin = 1.0 - skin;
 		vec2 g = UV * 14.0;
@@ -191,6 +239,13 @@ void fragment() {
 		float pulse = 0.55 + 0.45 * sin(TIME * 2.0 - (UV.x + UV.y) * 20.0);
 		techGlow = pad * pulse * tech;
 	}
+	float emA = 0.0, emG = 0.0;
+	if (has_emblem) {
+		vec4 em = texture(emblem_tex, UV);
+		emA = em.a;
+		col = mix(col, to_srgb(em.rgb), emA);
+		emG = texture(emblem_glow, UV).r * (0.75 + 0.25 * sin(TIME * 2.3));
+	}
 	if (tint_only) {
 		vec3 tl = to_srgb(tint_col);
 		// pele de verdade tem cor (o creme/bege das roupas tem pouca cor ou puxa para o amarelo e é tingido)
@@ -202,6 +257,7 @@ void fragment() {
 	ALPHA = tx.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
 	float metalw = max(metal_amount, detail * 0.55 * smoothstep(0.35, 0.8, v)) * max(goldw, (1.0 - satw)) * (1.0 - skin);
+	metalw = max(metalw * (1.0 - emA), emA * 0.75);
 	METALLIC = metalw * 0.7;
 	ROUGHNESS = mix(1.0, 0.35, metalw);
 	SPECULAR = mix(0.15, 0.6, metalw);
@@ -209,5 +265,5 @@ void fragment() {
 	float gem = gem_glow * smoothstep(0.7, 0.9, s) * smoothstep(0.75, 0.95, v) * (1.0 - goldw) * (1.0 - skin);
 	float breath = 0.6 + 0.4 * sin(TIME * 2.1);
 	if (tint_only) { EMISSION = to_lin(col) * min(tint_col * 0.7, vec3(1.0)) * tint_glow * (1.0 - skin); }
-	else EMISSION = rim_color * rim * rim_strength + to_lin(col) * gem * breath + to_lin(tech_color) * techGlow * 0.6;
+	else EMISSION = rim_color * rim * rim_strength + to_lin(col) * gem * breath + to_lin(tech_color) * techGlow * 0.6 + to_lin(ember_color) * emberGlow * 0.35 + emblem_glow_color * emG * 1.6;
 }
