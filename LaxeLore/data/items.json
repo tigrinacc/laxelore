@@ -27672,7 +27672,8 @@
    ]
   ],
   "icon": "13212306",
-  "ground": "42108602"
+  "ground": "42108602",
+  "part_code": "2041"
  },
  "2121007": {
   "name": "Armadura Leve do Falcão Feroz",
@@ -27754,7 +27755,9 @@
     0
    ]
   ],
-  "ground": "42108602"
+  "ground": "42108602",
+  "part_code": "2045",
+  "icon": "13212308"
  },
  "2122001": {
   "name": "Luvas do Aprendiz",
@@ -28005,7 +28008,8 @@
    ]
   ],
   "icon": "13214306",
-  "ground": "42108603"
+  "ground": "42108603",
+  "part_code": "4041"
  },
  "2122007": {
   "name": "Luvas do Falcão Feroz",
@@ -28087,7 +28091,9 @@
     0
    ]
   ],
-  "ground": "42108603"
+  "ground": "42108603",
+  "part_code": "4045",
+  "icon": "13214308"
  },
  "2123001": {
   "name": "Botas do Aprendiz",
@@ -28338,7 +28344,8 @@
    ]
   ],
   "icon": "13216306",
-  "ground": "42108604"
+  "ground": "42108604",
+  "part_code": "6041"
  },
  "2123007": {
   "name": "Botas do Falcão Feroz",
@@ -28420,7 +28427,9 @@
     0
    ]
   ],
-  "ground": "42108604"
+  "ground": "42108604",
+  "part_code": "6045",
+  "icon": "13216308"
  },
  "2131001": {
   "name": "Robe do Aprendiz",

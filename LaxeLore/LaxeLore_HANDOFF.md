@@ -136,6 +136,7 @@ Imagens em `docs/img/novidades/` e `docs/img/armaduras/` (todas as armaduras de 
 - **Fighter:** vermelho/preto; ombreiras e joelheiras da própria armadura mais pesadas conforme o nível.
 - **Mechanician:** verde escuro, pele pintada vira cota de malha.
 - **Blade Runner (Pikeman do Priston Tale):** a armadura leve usa o **modelo da pesada do mesmo nível** (status continuam de leve), índigo com metal prateado, sombreado e metal polido, cota de malha, casaco de duas abas atrás, tabardo azul na frente, espinhos nas ombreiras e avambraço, pedra na joelheira e **máscara moldada no rosto**: 5 estilos, um por opção de rosto da criação.
+- **Armadura leve sem modelo no cliente (PROJETO, `fix_light_sets.py`):** o conjunto **Vento Furioso** (nv 37–39) não tem modelo nem ícone no cliente de 2008; usa o modelo da linha pesada do Vento (2045/4045/6045) e ícones novos em tom violeta (13212308, 13214308, 13216308). O **Redemoinho** (nv 28–30) não apontava para modelo; usa a linha pesada do Redemoinho (2041/4041/6041).
 - **Knight (celestial):** branco perolado, azul e dourado claro; capa longa (4 estilos por armadura, fixa e moldada nas costas, com balanço leve e sem atravessar as pernas); ombreira e joelheira um pouco mais cheias.
 - **Priest:** lilás; véus transparentes em camadas nas costas.
 - Ranger, Atalanta e Magician: cor original por enquanto.
