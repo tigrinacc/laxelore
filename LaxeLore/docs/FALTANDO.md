@@ -25,6 +25,15 @@ como fonte principal. Ele é bem mais completo que o instalador de 2007 (382 MB)
 | Desgaste do equipamento | **Feito (3.5).** Durabilidade da tabela `Item`; arma gasta ao acertar, armadura ao apanhar; quebrada não conta; conserto nos NPCs de arma, armadura e acessório. PROJETO: ritmo do desgaste e preço |
 | Monstros falando | **Feito (3.5).** Balões com as falas da tabela `Speech` (parado, apanhando, atacando, morrendo), 572 falas traduzidas |
 
+## Visual e mundo (4.0, PROJETO)
+
+| Parte | Situação |
+|---|---|
+| Cor da armadura por classe | **Feito.** `data/class_colors.json` + `shaders/armor_class.gdshader`: Fighter, Mechanician, Blade Runner, Knight e Priest. Ranger, Atalanta e Magician ainda com a cor original |
+| Peças de classe | **Feito.** `scripts/ClassGear.cs`: capa do Knight (4 estilos), véus da Priest, máscaras e casaco/tabardo do Blade Runner, ombreiras remodeladas. Ranger, Atalanta e Magician ainda sem |
+| Luzes à noite | **Feito.** Postes de Mioden, castiçais das ilhas e farol (`data/lamps.json`). A lanterna azul pendurada numa árvore (print do dono) ainda não foi achada |
+| Grama viva | **Feito.** Tufos, juncos, samambaias, flores e trepadeiras. Pode haver plantas com outro nome de textura ainda paradas |
+
 ## O que não veio nem no cliente de 2008
 
 | Conteúdo | Situação |
@@ -32,7 +41,7 @@ como fonte principal. Ele é bem mais completo que o instalador de 2007 (382 MB)
 | Savana Fértil e Savana Selvagem (mapas 40007/40008) | Estão na tabela `Map`, mas as pastas 10007/10008 não existem |
 | Catacumbas (40004/40005) | Terreno e objetos existem, mas sem `.MON` e sem entrada conhecida. **3.7 (PROJETO):** viraram zonas de nível 70+ e 78+ com elites, entrada pelo Guardião dos Abismos em Mioden |
 | Passagens e cavernas secretas (40009–40011, 50003–50004) | Só terreno. **3.7 (PROJETO):** 40009/40010/50003/50004 viraram zonas de nível 86 a 100 com elites; a 40011 continua só de GM |
-| Conteúdo acima do nível 40 | O cliente de 2008 para no 40 (armas 40, armaduras 39, anéis 46, monstros até 39). **3.7 (PROJETO, `build_highlevel.py`):** 692 itens novos (12 níveis por linha até o 100, números extrapolados, ícone e modelo tingidos), 80 elites (atributos pela estimativa, exp e ouro da tabela `MonsterExp`, dano ×(1 + nível/10) e vida ×0,8), Ilha dos Espíritos Malignos 40+ e Floresta da Tempestade 55+ (o navio pede o nível) |
+| Conteúdo acima do nível 40 | O cliente de 2008 para no 40 (armas 40, armaduras 39, anéis 46, monstros até 39). **4.0:** os 228 itens de variante do próprio cliente (só com nome técnico, como Sword1_5_04) viraram a progressão do 40 ao 100, com modelo e ícone próprios (`GameDb.FixUnnamedVariants`, lista em `docs/ITENS.md`). **3.7 (PROJETO, `build_highlevel.py`):** 692 itens novos (12 níveis por linha até o 100, números extrapolados, ícone e modelo tingidos), 80 elites (atributos pela estimativa, exp e ouro da tabela `MonsterExp`, dano ×(1 + nível/10) e vida ×0,8), Ilha dos Espíritos Malignos 40+ e Floresta da Tempestade 55+ (o navio pede o nível) |
 | Estatísticas de monstro | O cliente de 2008 não traz `MONSTER_S` completo. 38 monstros usam os atributos do cliente inglês de ago/2008; os outros 108 são ESTIMATIVA pelo nível (`build_2008.py: estimate_attrs`) |
 | Servidor | O original não existe. Drops, fórmulas e regras de quest continuam recriados (`docs/FORMULAS.md`). **3.9 (PROJETO):** servidor novo em .NET (`server/`, `docs/ONLINE.md`) com mapas compartilhados, grupo (EXP pela `PartyExpTable` do PT), troca, clã, amigos, duelo e chat. Skills de grupo e Resurrection valem nos colegas. O cliente ainda é confiável (bom para jogar entre amigos) |
 

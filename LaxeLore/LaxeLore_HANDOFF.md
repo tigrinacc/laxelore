@@ -7,13 +7,14 @@ Este documento descreve o projeto inteiro para quem vai continuar o trabalho, nu
 - como os dados foram tirados do jogo original;
 - o que falta.
 
-Versão atual: **Protótipo 3.9** (outubro de 2026). Tem:
+Versão atual: **Protótipo 4.0** (novembro de 2026). Tem:
 - o mundo, os itens, as skills, as quests, a coleta, a criação, o refino, o desgaste e a barra de combate do cliente de dez/2008;
 - regras do Priston Tale;
 - conteúdo do nível 40 ao 100;
 - conselheiro;
 - jogo online com grupo, troca, clã, amigos e duelo;
-- comandos de GM.
+- comandos de GM;
+- **4.0:** visual de cada classe (cor e peças próprias), luzes e grama vivas, dia e noite com clima, raridade dos itens e a progressão 40–100 com os itens de variante do cliente (seção 3.1).
 
 ---
 
@@ -82,6 +83,10 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
 | Comunidade (online: amigos, grupo, clã) | P |
 | Chat (comandos de GM com /) | Enter. Online: `@` grupo, `$` clã, `!` todos, `/c nome` cochicho |
 | Sistema / opções / hora do dia | Esc / O / T |
+| 2ª barra de atalhos | botão da barra; teclas F1–F9 (mudam em Opções → Atalhos) |
+| Trocar arma (conjunto 1/2) | Y |
+| Nomes dos itens no chão | passar o mouse ou segurar Tab |
+| Jogar item no chão | arrastar para fora das janelas |
 
 ---
 
@@ -104,7 +109,7 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
   - Mechanician, Knight e Atalanta usam as de 2007 + passivas de 2008.
   - Barra de combate.
   - Online: skills de grupo e Resurrection.
-- **Itens:** 1.915 de 2008 + **692 de nível alto** (3.7, do 41 ao 100, tingidos com a cor do nível).
+- **Itens:** 1.915 de 2008 + **692 de nível alto** (3.7, do 41 ao 100, tingidos com a cor do nível). Na 4.0, os **228 itens de variante** do cliente viraram a progressão 40–100 com modelo próprio. Catálogo completo, em ordem de nível e com os ícones: **`docs/ITENS.md`**.
 - **Quests, coleta, criação, refino** (até +11, com **brilho original** na arma desde a 3.8), **conjuntos, desgaste, barra de combate.**
 - **Conselheiro (3.8):** 26 dicas da tabela `Advise` por nível e % de EXP, e o aviso de evolução.
 - **Jogo online (3.9, `docs/ONLINE.md`):**
@@ -114,6 +119,38 @@ O LaxeLore é a restauração de um MMORPG coreano de 2007 que nunca foi lançad
   - troca, clã, amigos, duelo e chat por canal;
   - skills de grupo e Resurrection.
 - **Comandos de GM** (`docs/COMANDOS_GM.md`) e **personagem full**.
+
+### 3.1 Novidades da 4.0 (nov/2026, PROJETO)
+
+Imagens em `docs/img/novidades/` e `docs/img/armaduras/` (todas as armaduras de cada classe, homem e mulher, como ficam no jogo).
+
+**Itens**
+- **Raridade** (`core/src/Rules/Rarity.cs`): comum, raro, épico e lendário no próprio id (`*t.e.q`). Cada nível soma uma parte dos status base (12/25/42%) com uma **qualidade sorteada** de 0 a 99% (0,75× a 1,25×); lendário de arma pode vir com um efeito. Drops sorteiam (chefes e elites mais).
+- **Variantes do cliente** (`GameDb.FixUnnamedVariants`): os 228 itens que vinham só com nome técnico (`Sword1_5_04`, `Armor_03_02`, `Ring_4_02`…) ocupam os degraus de nível alto da própria linha (41–99) com status um pouco acima e o título *de Elite / Real / Imperial*. Escudos não têm degraus altos: ficam no nível da base, uma qualidade acima. "Amuleto 9–12" viraram **Colar Antigo I–IV** (48–63).
+- **Dicas estilizadas** (RichTip), nomes no chão, ouro cai em montinho de moedas, troca de armas (Y), jogar item no chão.
+- **Armas furadas/translúcidas:** materiais com alfa viram opacos (`ModelKit.OpaqueWeapon`).
+- **GM:** `/item <categoria> [nível]`, `/raridade`, `/randomizar` (`docs/COMANDOS_GM.md`).
+
+**Visual das classes** (`data/class_colors.json`, `shaders/armor_class.gdshader`, `scripts/ClassGear.cs`)
+- A armadura muda de cor pela classe de quem veste. Pele detectada por uma **máscara por textura** (áreas grandes, sem buracos), tecido claro neutro, detalhes amarelos viram metal. Ajuste por peça em `"parts"` (ex.: Armadura do Aprendiz do Fighter em carmesim escuro).
+- **Fighter:** vermelho/preto; ombreiras e joelheiras da própria armadura mais pesadas conforme o nível.
+- **Mechanician:** verde escuro, pele pintada vira cota de malha.
+- **Blade Runner (Pikeman do Priston Tale):** a armadura leve usa o **modelo da pesada do mesmo nível** (status continuam de leve), índigo com metal prateado, sombreado e metal polido, cota de malha, casaco de duas abas atrás, tabardo azul na frente, espinhos nas ombreiras e avambraço, pedra na joelheira e **máscara moldada no rosto**: 5 estilos, um por opção de rosto da criação.
+- **Knight (celestial):** branco perolado, azul e dourado claro; capa longa (4 estilos por armadura, fixa e moldada nas costas, com balanço leve e sem atravessar as pernas); ombreira e joelheira um pouco mais cheias.
+- **Priest:** lilás; véus transparentes em camadas nas costas.
+- Ranger, Atalanta e Magician: cor original por enquanto.
+
+**Mundo**
+- **Dia e noite** (48 min de jogo), relógio, chuva e trovões, clima amaldiçoado nas zonas altas, opções de gráfico.
+- **Postes, castiçais e farol acendem à noite** (`scripts/MapLamps.cs`, `data/lamps.json`): a luz vai no vidro da lanterna, com halo, mancha no chão e luz nos personagens.
+- **Grama viva** (`shaders/grass.gdshader`): tufos, juncos, samambaias, flores e trepadeiras balançam com o vento e abrem quando o jogador passa; o chão fica parado.
+- Névoa da tela de escolha de personagem mais fraca; sem a linha de direitos do cliente original.
+
+**Combate e interface**
+- Golpe e crítico estouram e somem em ~0,35/0,5 s; números de dano saltam e somem em ~0,55 s (Morris Roman, meio transparentes).
+- Skills de 2007 pedem a arma da tabela (Atalanta: dardo; skills de escudo: escudo). Buffs que vinham com duração 0 ganham 60 s; grupos que não acumulam (`data/buff_groups.json`) aparecem na dica.
+- Pedra de Retorno e Pedras de Viagem, 2ª barra de atalhos com teclas configuráveis, NPCs e quests no mapa.
+
 
 ---
 
@@ -163,6 +200,7 @@ LaxeLore/
 | `build_highlevel.py` | **nível 40–100** (PROJETO): itens novos tingidos, elites, zonas, Guardião dos Abismos. Rode **depois** de `build_items_2008.py` e `build_2008.py` (refaz o que gerou antes) |
 | `build_faces_2008.py`, `build_sounds_2008.py`, `build_sounds.py`, `build_ui.py` | rostos, sons, interface |
 | `object_collision.py`, `fix_grid.py`, `ground_offset.py` | chão e colisão |
+| `build_item_docs.py` | **docs/ITENS.md** e as folhas de ícones (`docs/img/itens/`), a partir de `core/tests --catalog` |
 
 **Ordem para regerar tudo:**
 1. `build_world.py <2007>`
@@ -223,16 +261,15 @@ O detalhe completo está em `FORMATS.md` e `RE_REPORT.md`, nas notas do projeto.
 Lista completa em `docs/FALTANDO.md`.
 
 - **Ainda não feito:**
-  - árvore de skills de 2008 (janela `INTER_SKILLINFO_WINDOW` + `SkillTreeUI`);
+  - cor e peças próprias para Ranger, Atalanta e Magician;
   - janelas de PvP de 2008 (pontos de PK, contador de mortes);
   - memória de teleporte;
   - Basic Combination e Pet Control;
-  - exigência de atributo dos itens;
   - servidor "à prova de trapaça" (hoje o cliente decide dano e itens).
 - **Nem o cliente de 2008 traz:** as Savanas (40007/40008), estatísticas completas de monstro, o servidor original e conteúdo acima do 40.
 
 ### Próximos passos sugeridos
-1. Árvore de skills (`SkillTreeUI`).
+1. Visual de Ranger, Atalanta e Magician (mesmo sistema da 4.0).
 2. Servidor autoritativo: personagem salvo no servidor, dano sorteado no servidor, contas.
 3. Trocar a arte por arte própria antes de publicar.
 
@@ -248,6 +285,9 @@ Lista completa em `docs/FALTANDO.md`.
 | Online com tela | Servidor na porta 7272, depois `LAXELORE_PORT=7272 xvfb-run godot --rendering-driver vulkan -s tests/OnlineShot.cs` |
 | Cliente | `godot --headless -s tests/ClientTest.cs` |
 | Capturas | `CraftShot`, `QuestShot`, `PromoteShot`, `GmShot`, `ZonesShot` (nível alto), `GlowShot` (brilho), `AdviserShot`, `FacesShot`, `UiWinShot -- NOME` |
+| Armaduras (4.0) | `ArmorAudit -- <classe> <gênero> usaveis` (todas as que a classe veste, uma por nível; as de `docs/img/armaduras/`), `WorldArmorShot -- <gênero> <classes> <níveis>` (dentro do jogo), `ArmorShot`, `OneArmor -- <classe> <gênero> <ids>`, `MaskShot` (máscaras), `ClothTest` (capa correndo) |
+| Mundo (4.0) | `LampShot -- <mapa> <textura> <hora>` (luzes), `GrassShot -- <mapa>`, `DayShot`, `FloatShot` (golpes) |
+| Catálogo | `cd core/tests && dotnet run -- ../.. --catalog cat.json` e `python3 LaxeLore_Toolkit/tools/build_item_docs.py cat.json LaxeLore`; `--topbody` lista as armaduras mais fortes; `--variantes` confere as variantes |
 
 - **Antes dos testes**, rode `godot --headless --import`.
 - **No Linux sem placa de vídeo:** use `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` (lavapipe) e o binário **mono**.
@@ -270,3 +310,4 @@ Lista completa em `docs/FALTANDO.md`.
 | 3.7 | **Nível 40 ao 100**: 692 itens, 80 elites, 8 zonas, Guardião dos Abismos |
 | 3.8 | **Brilho do refino** (`IntensifyEffect`), resultado do refino, **conselheiro** (`Advise`) |
 | 3.9 | **Jogo online**: servidor .NET, grupo, troca, clã, amigos, duelo, chat, skills de grupo, Resurrection. Depois: loja de nível alto do Darion |
+| 4.0 | **Visual e itens**: cor e peças por classe (Blade Runner Pikeman com máscaras, capa do Knight, véus da Priest), raridade com qualidade, variantes do cliente como progressão 40–100, dia/noite e clima, luzes à noite, grama viva, combate mais rápido, catálogo de itens |

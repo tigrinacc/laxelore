@@ -18,7 +18,10 @@ Código: `core/src/World/GmCommands.cs`. Não há senha nem conta de GM: é um p
 | `/ouro <n>` | ganha ouro |
 | `/pontos <n>` | ganha pontos de atributo |
 | `/itens <texto>` | procura itens pelo nome (mostra id, nível e tipo) |
-| `/item <id ou nome> [qtd]` | ganha o item (até 60) |
+| `/item <id ou nome> [qtd] [raro\|epico\|lendario]` | ganha o item (até 60), com raridade se for equipamento |
+| `/item <categoria> [nível]` | ganha todos os itens da categoria: `armas`, `armaduras`, `luvas`, `botas`, `elmos`, `escudos`, `aneis`, `amuletos`, `cintos` (com nível: só os desse nível). Ex.: `/item armaduras 60` |
+| `/raridade <comum\|raro\|epico\|lendario> [peça]` | muda a raridade do equipamento (padrão arma; peça: `arma`, `armadura`, `luvas`, `botas`, `elmo`, `escudo`, `anel`, `amuleto`, `cinto` ou `tudo`). Lendário de arma sorteia o efeito |
+| `/randomizar [peça]` | sorteia de novo os status da peça (qualidade 0–99%: bônus da raridade de 0,75× a 1,25×) e o efeito lendário |
 | `/skill <id ou nome> [nível]` | aprende a skill (padrão: nível máximo) |
 | `/skills` | todas as skills da sua classe no máximo |
 | `/classe [id ou nome]` | muda de classe (sem argumento: lista as 40 classes) |
@@ -29,13 +32,14 @@ Código: `core/src/World/GmCommands.cs`. Não há senha nem conta de GM: é um p
 | `/invisivel` | liga/desliga: os monstros não veem você |
 | `/velocidade <x>` | multiplica a velocidade de movimento (0,2 a 10) |
 | `/monstros [texto]` | procura monstros (id e nível) |
-| `/monstro <id ou nome> [qtd]` | cria monstros perto de você (até 30; não renascem) |
+| `/monstro <id ou nome> [qtd] [passivo] [parado] [forte\|x5]` | cria monstros perto de você (até 30; não renascem). `passivo` não ataca nem revida, `parado` não sai do lugar, `forte` = 3× vida e dano (`x5`, `x10`… escolhe o multiplicador, até 50) |
 | `/matar [raio]` | derrota o alvo, ou todos os monstros no raio (padrão 10 m) |
 | `/limpar` | esvazia o inventário |
 | `/barra [0-5]` | acende lâmpadas da barra de combate (padrão 5) |
 | `/tecnicas` | aprende as técnicas do Artesão (decompor até o nível 100, juntar e desfazer pó) |
 | `/materiais [qtd]` | ganha materiais de criação, pedras e acessórios de refino (padrão 20 de cada) |
 | `/consertar` | conserta todo o equipamento de graça |
+| `/refinar [nível] [peça]` | refina o equipamento, sem custo nem falha (0–11; padrão +11 na arma; peça: `arma`, `armadura`, `luvas`, `botas`, `elmo`, `escudo` ou `tudo`) |
 
 ## Mapas
 

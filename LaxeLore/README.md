@@ -1,4 +1,4 @@
-# LaxeLore — Protótipo 3.9 (Godot 4.4 .NET + núcleo C#)
+# LaxeLore — Protótipo 4.0 (Godot 4.4 .NET + núcleo C#)
 
 ## Como abrir
 1. Instale o **.NET SDK 8** (dotnet.microsoft.com) e o **Godot 4.4.1 .NET** (a versão "Godot Engine - .NET", não a padrão).
@@ -35,9 +35,11 @@
 - **Monstros falam** (balões com as falas originais traduzidas) e têm os **sons de 2008** (26 famílias). **10 rostos** por gênero na criação (5 novos de 2008).
 - **Chão e navio**: a altura do chão foi recalculada a partir do terreno 3D (o personagem não afunda mais) e o convés do navio tem saída para o porto em todos os mapas.
 
+- **4.0 (nov/2026, PROJETO):** cada classe com a sua cor e peças próprias (Blade Runner como o Pikeman do Priston Tale, com máscaras que mudam com o rosto; capa do Knight; véus da Priest), raridade com status sorteados, os itens de variante do cliente como progressão do 40 ao 100, dia e noite com chuva, postes e lanternas acesos à noite, grama que balança. Detalhes e imagens em `LaxeLore_HANDOFF.md` (seção 3.1), **catálogo de todos os itens em `docs/ITENS.md`** e as armaduras de cada classe em `docs/img/armaduras/`.
+
 ## Controles
 - Andar: **WASD** ou setas (relativo à câmera) **ou** clique no chão · **R**: correr
-- Clique: atacar / falar com NPC / pegar item · **Tab**: próximo monstro · **F**: atacar alvo, ou falar/pegar o mais perto · **Espaço**: pular (passa por cima de cercas e obstáculos baixos)
+- Clique: atacar / falar com NPC / pegar item · **Tab**: próximo monstro (segurar: nomes dos itens no chão) · **Y**: trocar arma · **F1–F9**: 2ª barra de atalhos · **F**: atacar alvo, ou falar/pegar o mais perto · **Espaço**: pular (passa por cima de cercas e obstáculos baixos)
 - Câmera: botão direito arrastando, roda = zoom, **Q/E** girar, **PageUp/PageDown** inclinar, **Home** padrão, **V** liga/desliga "seguir atrás"
 - **1..0**: barra de atalhos · **I**: inventário · **C**: personagem · **K**: skills · **M**: mapa · **N**: minimapa · **+/−**: zoom do minimapa
 - **Enter**: chat · **Esc**: fecha janelas / menu do sistema · **O**: opções de câmera e som · **T**: hora do dia

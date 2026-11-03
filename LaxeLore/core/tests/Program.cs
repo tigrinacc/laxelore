@@ -30,6 +30,22 @@ static class Program
         if (args.Contains("--killtime")) { int i = Array.IndexOf(args, "--killtime"); return KillTime.Run(root, db, i + 2 < args.Length ? new[] { args[i + 1], args[i + 2] } : null); }
         if (args.Contains("--buffs")) return BuffAudit.Run(root, db);
         if (args.Contains("--quests")) { int i = Array.IndexOf(args, "--quests"); return QuestAudit.Run(root, db, i + 1 < args.Length ? args[i + 1] : null); }
+        if (args.Contains("--catalog"))
+        {
+            // catálogo de equipamentos (para docs/ITENS.md): os valores finais do jogo, já com as correções do GameDb
+            int i0 = Array.IndexOf(args, "--catalog");
+            string outp = i0 + 1 < args.Length ? args[i0 + 1] : "catalog.json";
+            var rows = db.Items.Values.Where(i => i.IsEquip).OrderBy(i => i.Slot).ThenBy(i => i.Kind).ThenBy(i => i.ReqLevel).ThenBy(i => i.Id).Select(i => new System.Collections.Generic.Dictionary<string, object>
+            {
+                ["id"] = i.Id, ["name"] = i.Name, ["ko"] = i.NameKo, ["slot"] = i.Slot, ["kind"] = i.Kind, ["lvl"] = i.ReqLevel, ["str"] = i.ReqStr,
+                ["atk"] = i.AtkMax > 0 ? $"{i.AtkMin}-{i.AtkMax}" : "", ["mag"] = i.Magic, ["def"] = i.Defense, ["block"] = i.Block, ["ar"] = i.AttackRating,
+                ["spd"] = i.Speed, ["price"] = i.Price, ["icon"] = i.Icon ?? "", ["model"] = i.Model ?? "", ["part"] = i.PartCode ?? "",
+                ["classes"] = string.Join(",", i.Classes), ["tint"] = i.Tint != null, ["effects"] = string.Join(";", i.Effects.Select(e => string.Join(",", e))),
+            }).ToList();
+            System.IO.File.WriteAllText(outp, LaxeLore.Core.Data.Json.Write(rows.Cast<object>().ToList()));
+            Console.WriteLine($"{rows.Count} itens em {outp}");
+            return 0;
+        }
         if (args.Contains("--topbody"))
         {
             foreach (var it in db.Items.Values.Where(i => i.Slot == "body").OrderByDescending(i => i.Defense).ThenByDescending(i => i.ReqLevel).Take(8))
