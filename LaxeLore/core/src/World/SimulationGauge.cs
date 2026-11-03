@@ -59,7 +59,7 @@ namespace LaxeLore.Core.World
                 }
                 case 12003:
                 case 12004:
-                    foreach (var m in Entities.Values.OfType<MonsterEntity>().Where(m => !m.Dead && m.Dist(p) < 8f))
+                    foreach (var m in Entities.Values.OfType<MonsterEntity>().Where(m => Foe(m) && m.Dist(p) < 8f))
                     {
                         if (skillId == 12003) { m.SlowT = Math.Max(m.SlowT, 10 * n); m.RoarT = 10 * n; m.RoarPct = 10 * n; }
                         else m.DisarmT = 10 * n;

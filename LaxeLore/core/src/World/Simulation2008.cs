@@ -79,7 +79,7 @@ namespace LaxeLore.Core.World
                 float r = AreaRadius(s);
                 float cx = p.X, cz = p.Z;
                 if (AreaAtTarget(s) && p.Target is MonsterEntity c0) { cx = c0.X; cz = c0.Z; }
-                return Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead && x.Dist(cx, cz) < r + x.Radius).ToList();
+                return Entities.Values.OfType<MonsterEntity>().Where(x => Foe(x) && x.Dist(cx, cz) < r + x.Radius).ToList();
             }
             return p.Target is MonsterEntity m && !m.Dead ? new List<MonsterEntity> { m } : new List<MonsterEntity>();
         }

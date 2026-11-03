@@ -138,7 +138,11 @@ namespace LaxeLore.Core.World
         public SpawnDef Zone;
         /// <summary>PROJETO (comando de GM /monstro): não ataca nem revida / fica parado no lugar.</summary>
         public bool Passive, Fixed;
-        public override string Name => Def.Name;
+        /// <summary>PROJETO: aliado invocado por cristal (dono, segundos que faltam e o monstro que ele está atacando).</summary>
+        public PlayerEntity Owner;
+        public float SummonLeft;
+        public Entity Target;
+        public override string Name => Owner != null ? $"{Def.Name} (aliado)" : Def.Name;
     }
 
     public sealed class NpcEntity : Entity
@@ -309,19 +313,19 @@ namespace LaxeLore.Core.World
             if (p.Action == "skill" || p.Action == "pickup" || p.Action == "attack" || p.Action == "hurt")
             {
                 // ocupado: a skill sai assim que a ação atual terminar
-                if (NeedsEnemy(s) && t is MonsterEntity tm && !tm.Dead) p.Target = tm;
+                if (NeedsEnemy(s) && t is MonsterEntity tm && Foe(tm)) p.Target = tm;
                 p.PendingSkill = skillId;
                 return "";
             }
             if (NeedsEnemy(s))
             {
-                if (!(t is MonsterEntity m) || m.Dead)
+                if (!(t is MonsterEntity m) || !Foe(m))
                 {
-                    if (p.Target is MonsterEntity cur && !cur.Dead) t = cur;
+                    if (p.Target is MonsterEntity cur && Foe(cur)) t = cur;
                     else
                     {
                         // sem alvo: pega o monstro vivo mais perto (até 15 m), como o Tab
-                        t = Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead && x.Dist(p) < 15f).OrderBy(x => x.Dist(p)).FirstOrDefault();
+                        t = Entities.Values.OfType<MonsterEntity>().Where(x => Foe(x) && x.Dist(p) < 15f).OrderBy(x => x.Dist(p)).FirstOrDefault();
                         if (t == null) return $"{s.Name}: nenhum monstro por perto.";
                     }
                 }
@@ -358,6 +362,7 @@ namespace LaxeLore.Core.World
                 Recalc(p);
                 return "";
             }
+            if (it.SummonMonster != "" || it.SummonPool.Count > 0) return UseSummonCrystal(p, index, it);
             if (UseFood(p, index, it)) return "";
             if (it.Effects.FirstOrDefault(e => e.Length > 2 && e[0] == 11100) is int[] tp) return UseTeleportStone(p, index, it, tp[2]);
             if (it.IsPotion)
@@ -621,6 +626,7 @@ namespace LaxeLore.Core.World
             {
                 switch (e)
                 {
+                    case MonsterEntity sm when sm.Owner != null: TickSummon(sm, dt); break;
                     case MonsterEntity m: if (NetRole == SimRole.Client) TickMirror(m, dt); else TickMonster(m, dt); break;
                     case PlayerEntity rp when rp.Remote: TickMirror(rp, dt); break;
                     case GroundItem g:
@@ -729,6 +735,7 @@ namespace LaxeLore.Core.World
                     return;
                 }
             }
+            else if (t is MonsterEntity ally && ally.Owner != null) { p.Target = null; }
             else if (t is MonsterEntity mon)
             {
                 SkillDef ps = null;
@@ -1036,7 +1043,7 @@ namespace LaxeLore.Core.World
                     {
                         float cx = p.X, cz = p.Z;
                         if (p.Target is MonsterEntity c0) { cx = c0.X; cz = c0.Z; }
-                        targets.AddRange(Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead && x.Dist(cx, cz) < 3.5f));
+                        targets.AddRange(Entities.Values.OfType<MonsterEntity>().Where(x => Foe(x) && x.Dist(cx, cz) < 3.5f));
                     }
                     foreach (var t in targets)
                     {
@@ -1162,10 +1169,22 @@ namespace LaxeLore.Core.World
         public (int exp, int gold) Reward(int lvl) => Db.MonsterReward.TryGetValue(lvl, out var x) ? (x.Item1, x.Item2) : (10 + lvl * 4, 5 + lvl * 2);
 
         /// <summary>Dá EXP e ouro ao jogador. own = foi ele que matou (barra de combate e quests contam só para quem matou).</summary>
+        /// <summary>PROJETO: códigos de efeito próprios dos pergaminhos (arte de 2008 sem item): EXP e ouro em %.</summary>
+        public const int StateExpPct = 19001, StateGoldPct = 19002;
+
+        /// <summary>Soma de um efeito nos fortalecimentos ativos do jogador (comidas, elixires, pergaminhos).</summary>
+        public static float BuffSum(PlayerEntity p, int code)
+        {
+            float s = 0;
+            foreach (var b in p.Buffs) foreach (var e in b.States) if (e.Length > 2 && e[0] == code) s += e[2];
+            return s;
+        }
+
         public void GiveReward(PlayerEntity p, MonsterEntity m, int exp, int gold, bool own)
         {
             // PROJETO: taxa de EXP de monstros pelo nível do personagem (data/balance.json)
-            exp = (int)Math.Round(exp * Db.ExpRate(p.C.Level));
+            exp = (int)Math.Round(exp * Db.ExpRate(p.C.Level) * (1f + BuffSum(p, StateExpPct) / 100f));
+            gold = (int)Math.Round(gold * (1f + BuffSum(p, StateGoldPct) / 100f));
             if (own && m != null) GaugeKill(p, m);
             p.C.Gold += gold;
             Emit(EvType.Message, p.Id, text: own ? $"{m?.Def.Name ?? "Monstro"} derrotado: +{exp} EXP{(gold > 0 ? $", +{gold} ouro" : "")}" : $"Grupo: +{exp} EXP");
@@ -1209,8 +1228,9 @@ namespace LaxeLore.Core.World
             }
             if (p.Target is GroundItem gg && Entities.ContainsKey(gg.Id) && gg.ItemId == GameDb.GoldId)
             {
-                p.C.Gold += gg.Count;
-                Emit(EvType.Message, p.Id, text: $"+{gg.Count} de ouro.");
+                int amount = (int)Math.Round(gg.Count * (1f + BuffSum(p, StateGoldPct) / 100f));
+                p.C.Gold += amount;
+                Emit(EvType.Message, p.Id, text: $"+{amount} de ouro.");
                 Emit(EvType.ItemPicked, p.Id, gg.Id, item: gg.ItemId);
                 Remove(gg);
                 Emit(EvType.Inventory, p.Id);

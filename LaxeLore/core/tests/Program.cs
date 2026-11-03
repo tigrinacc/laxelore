@@ -35,12 +35,14 @@ static class Program
             // catálogo de equipamentos (para docs/ITENS.md): os valores finais do jogo, já com as correções do GameDb
             int i0 = Array.IndexOf(args, "--catalog");
             string outp = i0 + 1 < args.Length ? args[i0 + 1] : "catalog.json";
-            var rows = db.Items.Values.Where(i => i.IsEquip).OrderBy(i => i.Slot).ThenBy(i => i.Kind).ThenBy(i => i.ReqLevel).ThenBy(i => i.Id).Select(i => new System.Collections.Generic.Dictionary<string, object>
+            var rows = db.Items.Values.Where(i => i.IsEquip || i.Kind is "elixir" or "scroll" or "summon crystal" or "gem").OrderBy(i => i.Slot).ThenBy(i => i.Kind).ThenBy(i => i.ReqLevel).ThenBy(i => i.Id).Select(i => new System.Collections.Generic.Dictionary<string, object>
             {
                 ["id"] = i.Id, ["name"] = i.Name, ["ko"] = i.NameKo, ["slot"] = i.Slot, ["kind"] = i.Kind, ["lvl"] = i.ReqLevel, ["str"] = i.ReqStr,
                 ["atk"] = i.AtkMax > 0 ? $"{i.AtkMin}-{i.AtkMax}" : "", ["mag"] = i.Magic, ["def"] = i.Defense, ["block"] = i.Block, ["ar"] = i.AttackRating,
                 ["spd"] = i.Speed, ["price"] = i.Price, ["icon"] = i.Icon ?? "", ["model"] = i.Model ?? "", ["part"] = i.PartCode ?? "",
                 ["classes"] = string.Join(",", i.Classes), ["tint"] = i.Tint != null, ["effects"] = string.Join(";", i.Effects.Select(e => string.Join(",", e))),
+                ["desc"] = i.Desc ?? "", ["duration"] = i.DurationS, ["summon"] = i.SummonMonster != "" && db.Monsters.TryGetValue(i.SummonMonster, out var smd) ? smd.Name : i.SummonPool.Count > 0 ? "aleatório" : "",
+                ["drop"] = i.DropChance > 0 ? $"{i.DropMin}-{Math.Min(i.DropMax, 100)} ({i.DropChance * 100:0.##}%)" : "",
             }).ToList();
             System.IO.File.WriteAllText(outp, LaxeLore.Core.Data.Json.Write(rows.Cast<object>().ToList()));
             Console.WriteLine($"{rows.Count} itens em {outp}");
@@ -663,6 +665,59 @@ static class Program
             cc.Inventory.Clear();
             foreach (var (item, count) in r.Materials) for (int i = 0; i < count; i++) cc.Inventory.Add(item);
             Check(cs.CmdCraft(10101) == "" && cc.Inventory.SequenceEqual(new[] { r.Result }), $"criou {r.Name}");
+        }
+
+        Console.WriteLine("== arte de 2008 sem item (elixires, pergaminhos, cristais, gemas, missões)");
+        {
+            var md = db.Maps[40002];
+            var xs = new Simulation(db, md, TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, $"assets/maps/{md.Folder}.grid"))), 11);
+            var xc = Character.Create(db, "Arte", "man", 1, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            xc.MapId = 40002; xc.Level = 30; xc.Gold = 100000;
+            var xp = xs.AddPlayer(xc);
+            // elixir: HP e MP juntos
+            xp.Hp = 10; xp.Mp = 10;
+            xc.Inventory.Clear(); xc.Inventory.Add("5119001");
+            xs.CmdUseItem(0);
+            Check(xp.Hp >= Math.Min(200, xp.Sheet.MaxHp) && xp.Mp >= Math.Min(200, xp.Sheet.MaxMp) && xc.Inventory.Count == 0, $"Elixir Menor: HP {xp.Hp:0} MP {xp.Mp:0}");
+            // elixir de fortalecimento: ataque +10% por 5 min
+            float dmg0 = xp.Sheet.DmgMax;
+            xc.Inventory.Add("5119003"); xs.CmdUseItem(0);
+            Check(xp.Buffs.Any(b => b.Left > 290) && xp.Sheet.DmgMax > dmg0, $"Elixir da Fúria: dano {dmg0:0} → {xp.Sheet.DmgMax:0}");
+            // pergaminho de EXP
+            xc.Inventory.Add("5149001"); xs.CmdUseItem(0);
+            Check(Simulation.BuffSum(xp, Simulation.StateExpPct) == 30, "Pergaminho da Sabedoria: EXP +30%");
+            long e0 = xc.Exp;
+            var mon0 = xs.Entities.Values.OfType<MonsterEntity>().First();
+            xs.GiveReward(xp, mon0, 100, 0, false);
+            Check(xc.Exp - e0 >= (long)Math.Round(100 * db.ExpRate(30) * 1.3) - 1, $"EXP com pergaminho: +{xc.Exp - e0}");
+            // cristal de invocação: aliado ataca um monstro e some no fim
+            var foe = xs.Entities.Values.OfType<MonsterEntity>().Where(Simulation.Foe).OrderBy(m => m.Def.Level).First();
+            xp.X = foe.X + 2; xp.Z = foe.Z; xp.Y = foe.Y;
+            xc.Inventory.Clear(); xc.Inventory.Add("5191002");
+            xs.CmdUseItem(0);
+            var ally = xs.Entities.Values.OfType<MonsterEntity>().FirstOrDefault(m => m.Owner == xp);
+            Check(ally != null && xc.Inventory.Count == 0 && ally.SummonLeft > 100, $"invocou {ally?.Name}");
+            xp.Target = foe;
+            float hpFoe = foe.Hp; bool hit = false;
+            for (int i = 0; i < 60 * 20 && !hit; i++) { xs.Tick(1 / 60f); hit = foe.Hp < hpFoe || foe.Dead; }
+            Check(hit, $"o aliado atacou {foe.Name}");
+            Check(!xs.Entities.Values.OfType<MonsterEntity>().Where(Simulation.Foe).Contains(ally), "aliado não é alvo do jogador");
+            ally.SummonLeft = 0.01f; xs.Tick(0.05f);
+            Check(!xs.Entities.ContainsKey(ally.Id), "o aliado some no fim do tempo");
+            // gema: Safira Perfeita não deixa perder nível na falha; Topázio aumenta a chance
+            var sword = db.Items.Values.First(i => i.Slot == "weapon" && i.Kind == "one-hand sword" && i.ReqLevel >= 15 && i.ReqLevel <= 25);
+            xc.Inventory.Clear(); xc.Inventory.Add(sword.Id + "+6.1");
+            foreach (var (m, n) in db.RefineMats["7:1"]) for (int k = 0; k < n; k++) xc.Inventory.Add(m);
+            int ch0 = xs.RefineNext("inv:0", 1).chance;
+            xc.Inventory.Add("5192003"); xc.Inventory.Add("5192006");
+            Check(xs.RefineNext("inv:0", 1, "5192003").chance == Math.Min(100, ch0 + 15), $"Topázio Perfeito: chance {ch0}% → {Math.Min(100, ch0 + 15)}%");
+            Check(xs.CmdIntensify("inv:0", 1, 0.999, "5192006") == "falhou" && xc.Inventory[0] == sword.Id + "+6.1" && !xc.Inventory.Contains("5192006"),
+                  "Safira Perfeita: falhou sem perder nível (gema gasta)");
+            // missões novas da Rachel e drops próprios
+            Check(new[] { 19010, 19050, 19090 }.All(q => db.Quests.TryGetValue(q, out var qd) && qd.Giver == 41311 && qd.Steps.Any(s => s.Type == "collect")), "9 missões de coleta da Rachel");
+            Check(db.ExtraDrops.Count >= 30 && db.ExtraDrops.All(d => d.Icon != "" && d.DropChance > 0), $"{db.ExtraDrops.Count} itens com drop raro próprio");
+            Check(db.Item("1129901").ReqLevel == 45 && db.Item("1199901").ReqLevel == 45, "armas inéditas no nível 45 (início da repetição)");
+            Check(db.Item("5133018").Icon == "25133018" && db.Item("6100031").Icon != "", "chás e itens de missão com o ícone certo");
         }
 
         Console.WriteLine("== refinamento e conjuntos (2008)");

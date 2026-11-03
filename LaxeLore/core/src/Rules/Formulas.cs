@@ -389,6 +389,10 @@ namespace LaxeLore.Core.Rules
             if (db.RareDrops.TryGetValue(m.Id, out var rare))
                 foreach (var (item, chance) in rare)
                     if (rng.NextDouble() < chance && db.Items.ContainsKey(item)) outp.Add(item);
+            // PROJETO (arte de 2008 sem item): drops raros próprios pela faixa de nível do monstro (no máximo um)
+            foreach (var ex in db.ExtraDrops)
+                if (m.Level >= ex.DropMin && m.Level <= ex.DropMax && rng.NextDouble() < ex.DropChance * (m.IsBoss ? 6 : m.Elite ? 2 : 1))
+                { outp.Add(ex.Id); break; }
             if (rng.NextDouble() > F.DropChance) return outp;
             double roll = rng.NextDouble();
             int lvl = m.Level;

@@ -219,6 +219,7 @@ namespace LaxeLore
             ["light armor"] = "armadura leve", ["light gloves"] = "luvas leves", ["light boots"] = "botas leves", ["mantle"] = "manto",
             ["amulet"] = "amuleto", ["sheltom"] = "sheltom", ["health potion"] = "poção de HP", ["mana potion"] = "poção de MP",
             ["skillbook"] = "livro de skill", ["material"] = "material", ["quest"] = "item de missão", ["misc"] = "outro",
+            ["elixir"] = "elixir", ["scroll"] = "pergaminho", ["summon crystal"] = "cristal de invocação", ["gem"] = "gema de refino",
         };
 
         const string CStat = "efe6d4", CDim = "a39882", CDesc = "c9bb9c", CRefine = "7fe0ff", CSet = "8fe388", CReqOk = "ffd75e", CReqBad = "ff5a4a", CMagic = "b7a6ff";
@@ -272,10 +273,16 @@ namespace LaxeLore
                     bool pct = e.Length > 1 && e[1] == 1;
                     int v1 = e[2], v2 = e.Length > 3 ? e[3] : 0;
                     if (e[0] == 11100) { L(CStat, $"Teleporte: {(db.Maps.TryGetValue(v1, out var md) ? md.Name : v1.ToString())}"); continue; }
+                    // 10160 é atraso de ataque: negativo = mais rápido
+                    if (e[0] == 10160 && v1 < 0) { L(CStat, $"Velocidade de ataque: +{-v1}%"); continue; }
+                    if (e[0] == 19001 || e[0] == 19002) { L(CStat, $"{name}: +{v1}%"); continue; }
                     string val = v2 > v1 ? $"{v1}-{v2}" : (v1 >= 0 && !(e[0] >= 13120 && e[0] <= 13140) && e[0] < 11000 ? "+" : "") + v1;
                     L(CStat, $"{name}: {val}{(pct ? "%" : "")}");
                 }
+                if (it.DurationS > 0) L(CStat, $"Duração: {(it.DurationS >= 60 ? $"{it.DurationS / 60} min" : $"{it.DurationS} s")}");
             }
+            if (db != null && (it.SummonMonster != "" || it.SummonPool.Count > 0))
+                L(CMagic, $"Invoca: {(db.Monsters.TryGetValue(it.SummonMonster, out var smd) ? smd.Name : "um aliado qualquer")} por {it.SummonSeconds / 60f:0.#} min (força pelo seu nível)");
             else
             {
                 if (it.AtkMax > 0) { L(CStat, $"Dano: {it.AtkMin}-{it.AtkMax}"); L(CStat, $"Vel. ataque: {it.Speed / 100f:0.0}   Alcance: {it.Range}"); }

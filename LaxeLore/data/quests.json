@@ -10209,6 +10209,770 @@
    "giver_map": 40006,
    "end_map": 40006,
    "alias_classes": []
+  },
+  "19010": {
+   "id": 19010,
+   "class": 0,
+   "min_level": 4,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "Correspondência extraviada",
+   "objective_ko": "",
+   "objective": "Trazer 6 Carta Extraviada e 6 Semente de Fogo",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> Os Brings e Purings Sombrios andam rasgando cartas dos viajantes, e as Rafflesias guardam umas sementes que brilham como brasa.<BR> Pode me trazer <C0xfffcaae8>6 Carta Extraviada</C> e <C0xfffcaae8>6 Semente de Fogo</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>6 Carta Extraviada</C> e <C0xfffcaae8>6 Semente de Fogo</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>6 Carta Extraviada</C> e <C0xfffcaae8>6 Semente de Fogo</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100101,
+       6
+      ],
+      [
+       6100102,
+       6
+      ]
+     ],
+     "from": {
+      "6100101": [
+       10011,
+       10021
+      ],
+      "6100102": [
+       10060,
+       10061
+      ]
+     },
+     "chance": 35
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100101,
+       6
+      ],
+      [
+       6100102,
+       6
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100101,
+     6
+    ],
+    [
+     6100102,
+     6
+    ]
+   ],
+   "reward": {
+    "exp": 95,
+    "gold": 160,
+    "items": [
+     [
+      5119001,
+      3
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
+  },
+  "19020": {
+   "id": 19020,
+   "class": 0,
+   "min_level": 11,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "Ladrões da floresta",
+   "objective_ko": "",
+   "objective": "Trazer 5 Bolsa de Moedas Roubada e 1 Chave Enferrujada",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> Os Goblins-urso roubaram as bolsas de moedas de uma caravana, e um Gibão Sombrio fugiu com a chave do baú.<BR> Pode me trazer <C0xfffcaae8>5 Bolsa de Moedas Roubada</C> e <C0xfffcaae8>1 Chave Enferrujada</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>5 Bolsa de Moedas Roubada</C> e <C0xfffcaae8>1 Chave Enferrujada</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>5 Bolsa de Moedas Roubada</C> e <C0xfffcaae8>1 Chave Enferrujada</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100103,
+       5
+      ],
+      [
+       6100104,
+       1
+      ]
+     ],
+     "from": {
+      "6100103": [
+       10190,
+       10191,
+       10192
+      ],
+      "6100104": [
+       10111
+      ]
+     },
+     "chance": 30
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100103,
+       5
+      ],
+      [
+       6100104,
+       1
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100103,
+     5
+    ],
+    [
+     6100104,
+     1
+    ]
+   ],
+   "reward": {
+    "exp": 530,
+    "gold": 440,
+    "items": [
+     [
+      5192001,
+      1
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
+  },
+  "19030": {
+   "id": 19030,
+   "class": 0,
+   "min_level": 14,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "Ordens dos Marid",
+   "objective_ko": "",
+   "objective": "Trazer 6 Ordem Selada dos Marid e 1 Grimório Vermelho",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> Os Marids Vis carregam ordens seladas, e dizem que um Marid Bruxo Sombrio guarda um grimório vermelho.<BR> Pode me trazer <C0xfffcaae8>6 Ordem Selada dos Marid</C> e <C0xfffcaae8>1 Grimório Vermelho</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>6 Ordem Selada dos Marid</C> e <C0xfffcaae8>1 Grimório Vermelho</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>6 Ordem Selada dos Marid</C> e <C0xfffcaae8>1 Grimório Vermelho</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100105,
+       6
+      ],
+      [
+       6100106,
+       1
+      ]
+     ],
+     "from": {
+      "6100105": [
+       10380,
+       10381,
+       10382
+      ],
+      "6100106": [
+       10157
+      ]
+     },
+     "chance": 30
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100105,
+       6
+      ],
+      [
+       6100106,
+       1
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100105,
+     6
+    ],
+    [
+     6100106,
+     1
+    ]
+   ],
+   "reward": {
+    "exp": 799,
+    "gold": 560,
+    "items": [
+     [
+      5191005,
+      1
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
+  },
+  "19040": {
+   "id": 19040,
+   "class": 0,
+   "min_level": 20,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "O olhar dos mortos",
+   "objective_ko": "",
+   "objective": "Trazer 10 Olho de Fantasma e 8 Coluna de Esqueleto",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> Quero estudar os olhos dos Fantasmas e as colunas dos Esqueletos. Não me pergunte por quê!<BR> Pode me trazer <C0xfffcaae8>10 Olho de Fantasma</C> e <C0xfffcaae8>8 Coluna de Esqueleto</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>10 Olho de Fantasma</C> e <C0xfffcaae8>8 Coluna de Esqueleto</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>10 Olho de Fantasma</C> e <C0xfffcaae8>8 Coluna de Esqueleto</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100107,
+       10
+      ],
+      [
+       6100108,
+       8
+      ]
+     ],
+     "from": {
+      "6100107": [
+       10200
+      ],
+      "6100108": [
+       10210,
+       10211
+      ]
+     },
+     "chance": 35
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100107,
+       10
+      ],
+      [
+       6100108,
+       8
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100107,
+     10
+    ],
+    [
+     6100108,
+     8
+    ]
+   ],
+   "reward": {
+    "exp": 1465,
+    "gold": 800,
+    "items": [
+     [
+      5119003,
+      2
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
+  },
+  "19050": {
+   "id": 19050,
+   "class": 0,
+   "min_level": 23,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "Essência e saber",
+   "objective_ko": "",
+   "objective": "Trazer 8 Essência de Slime e 10 Página Antiga",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> As Slimes deixam uma essência azul preciosa, e os Esqueletos Cabalistas carregam páginas de livros antigos.<BR> Pode me trazer <C0xfffcaae8>8 Essência de Slime</C> e <C0xfffcaae8>10 Página Antiga</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>8 Essência de Slime</C> e <C0xfffcaae8>10 Página Antiga</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>8 Essência de Slime</C> e <C0xfffcaae8>10 Página Antiga</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100109,
+       8
+      ],
+      [
+       6100110,
+       10
+      ]
+     ],
+     "from": {
+      "6100109": [
+       10140,
+       10141
+      ],
+      "6100110": [
+       10212
+      ]
+     },
+     "chance": 35
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100109,
+       8
+      ],
+      [
+       6100110,
+       10
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100109,
+     8
+    ],
+    [
+     6100110,
+     10
+    ]
+   ],
+   "reward": {
+    "exp": 1858,
+    "gold": 920,
+    "items": [
+     [
+      5149001,
+      1
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
+  },
+  "19060": {
+   "id": 19060,
+   "class": 0,
+   "min_level": 31,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "Travessuras dos Gremlins",
+   "objective_ko": "",
+   "objective": "Trazer 1 Carta de Amor Perdida e 5 Máscara de Gremlin",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> Um Gremlin Ladrão pegou uma carta de amor de uma moça de Mioden. E as máscaras dos Gremlins dariam uma bela coleção.<BR> Pode me trazer <C0xfffcaae8>1 Carta de Amor Perdida</C> e <C0xfffcaae8>5 Máscara de Gremlin</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>1 Carta de Amor Perdida</C> e <C0xfffcaae8>5 Máscara de Gremlin</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>1 Carta de Amor Perdida</C> e <C0xfffcaae8>5 Máscara de Gremlin</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100111,
+       1
+      ],
+      [
+       6100112,
+       5
+      ]
+     ],
+     "from": {
+      "6100111": [
+       10240
+      ],
+      "6100112": [
+       10241,
+       10242
+      ]
+     },
+     "chance": 30
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100111,
+       1
+      ],
+      [
+       6100112,
+       5
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100111,
+     1
+    ],
+    [
+     6100112,
+     5
+    ]
+   ],
+   "reward": {
+    "exp": 3087,
+    "gold": 1240,
+    "items": [
+     [
+      5192005,
+      1
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
+  },
+  "19070": {
+   "id": 19070,
+   "class": 0,
+   "min_level": 33,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "Segredos dos Mimesis",
+   "objective_ko": "",
+   "objective": "Trazer 1 Relatório Roubado e 6 Pergaminho dos Mimesis",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> Os Mimesis roubaram um relatório da guarda e copiam pergaminhos que ninguém consegue ler.<BR> Pode me trazer <C0xfffcaae8>1 Relatório Roubado</C> e <C0xfffcaae8>6 Pergaminho dos Mimesis</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>1 Relatório Roubado</C> e <C0xfffcaae8>6 Pergaminho dos Mimesis</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>1 Relatório Roubado</C> e <C0xfffcaae8>6 Pergaminho dos Mimesis</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100113,
+       1
+      ],
+      [
+       6100114,
+       6
+      ]
+     ],
+     "from": {
+      "6100113": [
+       10252
+      ],
+      "6100114": [
+       10250,
+       10251
+      ]
+     },
+     "chance": 30
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100113,
+       1
+      ],
+      [
+       6100114,
+       6
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100113,
+     1
+    ],
+    [
+     6100114,
+     6
+    ]
+   ],
+   "reward": {
+    "exp": 3433,
+    "gold": 1320,
+    "items": [
+     [
+      5191009,
+      1
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
+  },
+  "19080": {
+   "id": 19080,
+   "class": 0,
+   "min_level": 34,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "Troféus selvagens",
+   "objective_ko": "",
+   "objective": "Trazer 5 Crânio Chifrudo e 1 Mapa dos Selvagens",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> Os Selvagens usam crânios chifrudos como troféu, e um Selvagem Ladino tem o mapa dos acampamentos deles.<BR> Pode me trazer <C0xfffcaae8>5 Crânio Chifrudo</C> e <C0xfffcaae8>1 Mapa dos Selvagens</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>5 Crânio Chifrudo</C> e <C0xfffcaae8>1 Mapa dos Selvagens</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>5 Crânio Chifrudo</C> e <C0xfffcaae8>1 Mapa dos Selvagens</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100115,
+       5
+      ],
+      [
+       6100116,
+       1
+      ]
+     ],
+     "from": {
+      "6100115": [
+       10300,
+       10301,
+       10302,
+       10303
+      ],
+      "6100116": [
+       10303
+      ]
+     },
+     "chance": 30
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100115,
+       5
+      ],
+      [
+       6100116,
+       1
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100115,
+     5
+    ],
+    [
+     6100116,
+     1
+    ]
+   ],
+   "reward": {
+    "exp": 3612,
+    "gold": 1360,
+    "items": [
+     [
+      5119002,
+      3
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
+  },
+  "19090": {
+   "id": 19090,
+   "class": 0,
+   "min_level": 37,
+   "next": 0,
+   "prev": 0,
+   "giver": 41311,
+   "title_ko": "",
+   "title": "O pântano",
+   "objective_ko": "",
+   "objective": "Trazer 1 Mapa do Pântano e 10 Sangue de Crocodilo",
+   "intro_ko": "",
+   "intro": "Eu coleciono coisas raras de toda a ilha.<BR> Um Crocodilo do Pântano engoliu o mapa de um explorador, e o sangue dos Crocodilos Couraçados serve de tinta para mapas.<BR> Pode me trazer <C0xfffcaae8>1 Mapa do Pântano</C> e <C0xfffcaae8>10 Sangue de Crocodilo</C>?",
+   "missing": "Ainda faltam <C0xfffcaae8>1 Mapa do Pântano</C> e <C0xfffcaae8>10 Sangue de Crocodilo</C>. Não desista!",
+   "reminder": "Ainda faltam <C0xfffcaae8>1 Mapa do Pântano</C> e <C0xfffcaae8>10 Sangue de Crocodilo</C>. Não desista!",
+   "done_ko": "",
+   "done": "Que maravilha! Vão ficar lindos na minha coleção. Tome, você mereceu.",
+   "text_ids": [],
+   "steps": [
+    {
+     "type": "collect",
+     "items": [
+      [
+       6100117,
+       1
+      ],
+      [
+       6100118,
+       10
+      ]
+     ],
+     "from": {
+      "6100117": [
+       10270
+      ],
+      "6100118": [
+       10280
+      ]
+     },
+     "chance": 30
+    },
+    {
+     "type": "deliver",
+     "items": [
+      [
+       6100117,
+       1
+      ],
+      [
+       6100118,
+       10
+      ]
+     ],
+     "npc": 41311
+    }
+   ],
+   "give": [],
+   "take": [
+    [
+     6100117,
+     1
+    ],
+    [
+     6100118,
+     10
+    ]
+   ],
+   "reward": {
+    "exp": 4170,
+    "gold": 1480,
+    "items": [
+     [
+      5192008,
+      1
+     ],
+     [
+      5191008,
+      1
+     ]
+    ],
+    "choice": []
+   },
+   "end": 41311,
+   "giver_map": 40001,
+   "end_map": 40001,
+   "alias_classes": []
   }
  }
 }

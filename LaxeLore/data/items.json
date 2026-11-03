@@ -38154,7 +38154,7 @@
     0
    ]
   ],
-  "icon": "25133016",
+  "icon": "25133017",
   "ground": "42108623"
  },
  "5133018": {
@@ -38195,7 +38195,7 @@
     0
    ]
   ],
-  "icon": "25133016",
+  "icon": "25133018",
   "ground": "42108623"
  },
  "5133019": {
@@ -38236,7 +38236,7 @@
     0
    ]
   ],
-  "icon": "25133016",
+  "icon": "25133019",
   "ground": "42108623"
  },
  "5133020": {
@@ -38277,7 +38277,7 @@
     0
    ]
   ],
-  "icon": "25133016",
+  "icon": "25133020",
   "ground": "42108623"
  },
  "5133021": {
@@ -43069,7 +43069,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23390013"
  },
  "6100024": {
   "name": "Roupa de Bunnyrobo",
@@ -43095,7 +43096,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23390015"
  },
  "6100025": {
   "name": "Osso de Esqueleto",
@@ -43229,7 +43231,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23390023"
  },
  "6100030": {
   "name": "Pedra Negra",
@@ -43282,7 +43285,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23390006"
  },
  "6100032": {
   "name": "Pedra Mágica de Gorila",
@@ -44226,7 +44230,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23390010"
  },
  "6100067": {
   "name": "Cauda de Marid",
@@ -44252,7 +44257,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23381026"
  },
  "6100068": {
   "name": "Barba de Gremlin Mago",
@@ -44278,7 +44284,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23381025"
  },
  "6100069": {
   "name": "Cauda de Marid",
@@ -44304,7 +44311,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23381026"
  },
  "6100070": {
   "name": "Barba de Gremlin Mago",
@@ -44330,7 +44338,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23381025"
  },
  "6100071": {
   "name": "Cauda de Marid",
@@ -44356,7 +44365,8 @@
    0
   ],
   "effects": [],
-  "ground": "42108623"
+  "ground": "42108623",
+  "icon": "23381026"
  },
  "6100072": {
   "name": "Buquê",
@@ -109100,10 +109110,10 @@
   "name_ko": "",
   "desc_ko": "0",
   "desc_pt": "Espadão de lâmina escura gravada e guarda de ouro. Raro.",
-  "req_level": 33,
-  "durability": 180,
+  "req_level": 45,
+  "durability": 230,
   "stack": 1,
-  "price": 46000,
+  "price": 84000,
   "weight": 17,
   "category": 11100,
   "group": 1,
@@ -109117,8 +109127,8 @@
   "speed": 850,
   "range": 3,
   "tier": 7,
-  "atk_min": 95,
-  "atk_max": 129,
+  "atk_min": 170,
+  "atk_max": 227,
   "ring": [
    0,
    0,
@@ -109129,8 +109139,8 @@
    [
     13120,
     0,
-    95,
-    129
+    170,
+    227
    ],
    [
     10100,
@@ -109149,10 +109159,10 @@
   "name_ko": "",
   "desc_ko": "0",
   "desc_pt": "Machado de duas mãos de lâmina em meia-lua, com enfeite de ouro. Raro.",
-  "req_level": 38,
-  "durability": 210,
+  "req_level": 45,
+  "durability": 230,
   "stack": 1,
-  "price": 61000,
+  "price": 84000,
   "weight": 23,
   "category": 11200,
   "group": 1,
@@ -109166,8 +109176,8 @@
   "speed": 800,
   "range": 3,
   "tier": 7,
-  "atk_min": 117,
-  "atk_max": 164,
+  "atk_min": 168,
+  "atk_max": 233,
   "ring": [
    0,
    0,
@@ -109178,8 +109188,8 @@
    [
     13120,
     0,
-    117,
-    164
+    168,
+    233
    ],
    [
     10100,
@@ -109198,10 +109208,10 @@
   "name_ko": "",
   "desc_ko": "0",
   "desc_pt": "Escudo dourado com pontas e pedras incrustadas. Raro.",
-  "req_level": 38,
-  "durability": 60,
+  "req_level": 45,
+  "durability": 70,
   "stack": 1,
-  "price": 34000,
+  "price": 48000,
   "weight": 6,
   "category": 11900,
   "group": 1,
@@ -109211,7 +109221,7 @@
   "slot": "shield",
   "two_handed": false,
   "tier": 7,
-  "block": 21,
+  "block": 25,
   "ring": [
    0,
    0,
@@ -109222,7 +109232,7 @@
    [
     10150,
     0,
-    21,
+    25,
     0
    ],
    [
@@ -109237,5 +109247,1756 @@
   "bone": "Bip01 L armfixed",
   "ground": "42108613",
   "defense_pct": 10
+ },
+ "5119001": {
+  "name": "Elixir Menor",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Recupera 250 de HP e 250 de MP.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 300,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "elixir",
+  "slot": "potion",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    11000,
+    0,
+    250,
+    0
+   ]
+  ],
+  "icon": "23350201",
+  "ground": "42108621",
+  "hp": 250.0,
+  "mp": 250.0,
+  "drop": {
+   "min": 10,
+   "max": 45,
+   "chance": 0.004
+  }
+ },
+ "5119002": {
+  "name": "Elixir Maior",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Recupera 700 de HP e 700 de MP.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 900,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "elixir",
+  "slot": "potion",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    11000,
+    0,
+    700,
+    0
+   ]
+  ],
+  "icon": "23350202",
+  "ground": "42108621",
+  "hp": 700.0,
+  "mp": 700.0,
+  "drop": {
+   "min": 30,
+   "max": 200,
+   "chance": 0.004
+  }
+ },
+ "5119003": {
+  "name": "Elixir da Fúria",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Ataque +10% por 5 minutos.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 1500,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "elixir",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    10050,
+    1,
+    10,
+    0
+   ]
+  ],
+  "icon": "23350203",
+  "ground": "42108621",
+  "duration_s": 300,
+  "drop": {
+   "min": 15,
+   "max": 200,
+   "chance": 0.003
+  }
+ },
+ "5119004": {
+  "name": "Elixir da Pele de Pedra",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Defesa +15% por 5 minutos.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 1500,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "elixir",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    10060,
+    1,
+    15,
+    0
+   ]
+  ],
+  "icon": "23350204",
+  "ground": "42108621",
+  "duration_s": 300,
+  "drop": {
+   "min": 15,
+   "max": 200,
+   "chance": 0.003
+  }
+ },
+ "5119005": {
+  "name": "Elixir do Vento",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Ataque 10% mais rápido e movimento +8% por 5 minutos.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 1500,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "elixir",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    10160,
+    1,
+    -10,
+    0
+   ],
+   [
+    10170,
+    0,
+    8,
+    0
+   ]
+  ],
+  "icon": "23350205",
+  "ground": "42108621",
+  "duration_s": 300,
+  "drop": {
+   "min": 15,
+   "max": 200,
+   "chance": 0.003
+  }
+ },
+ "5149001": {
+  "name": "Pergaminho da Sabedoria",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "EXP de monstros +30% por 30 minutos.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 3000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "scroll",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    19001,
+    1,
+    30,
+    0
+   ]
+  ],
+  "icon": "23360201",
+  "ground": "42108621",
+  "duration_s": 1800,
+  "drop": {
+   "min": 8,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "5149002": {
+  "name": "Pergaminho da Fortuna",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Ouro +50% por 30 minutos.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 3000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "scroll",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    19002,
+    1,
+    50,
+    0
+   ]
+  ],
+  "icon": "23360202",
+  "ground": "42108621",
+  "duration_s": 1800,
+  "drop": {
+   "min": 8,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "5149003": {
+  "name": "Pergaminho de Proteção",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Defesa +12% e HP máximo +8% por 15 minutos.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 2000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "scroll",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    10060,
+    1,
+    12,
+    0
+   ],
+   [
+    10190,
+    1,
+    8,
+    0
+   ]
+  ],
+  "icon": "23360203",
+  "ground": "42108621",
+  "duration_s": 900,
+  "drop": {
+   "min": 12,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "5149004": {
+  "name": "Pergaminho da Caça",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Acerto +15% e crítico +3% por 15 minutos.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 2000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "scroll",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    10110,
+    1,
+    15,
+    0
+   ],
+   [
+    10100,
+    0,
+    3,
+    0
+   ]
+  ],
+  "icon": "23360204",
+  "ground": "42108621",
+  "duration_s": 900,
+  "drop": {
+   "min": 12,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "5149005": {
+  "name": "Pergaminho do Vigor",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Regeneração de HP e MP +50% por 15 minutos.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 20,
+  "price": 2000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "scroll",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    10210,
+    1,
+    50,
+    0
+   ],
+   [
+    10220,
+    1,
+    50,
+    0
+   ]
+  ],
+  "icon": "23360205",
+  "ground": "42108621",
+  "duration_s": 900,
+  "drop": {
+   "min": 12,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "5191001": {
+  "name": "Cristal do Dix Sombrio",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 7,
+  "durability": 10000,
+  "stack": 10,
+  "price": 1440,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370101",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10031",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 7,
+   "max": 37,
+   "chance": 0.002
+  }
+ },
+ "5191002": {
+  "name": "Cristal do Goblin-urso",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 11,
+  "durability": 10000,
+  "stack": 10,
+  "price": 1920,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370102",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10190",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 11,
+   "max": 41,
+   "chance": 0.002
+  }
+ },
+ "5191003": {
+  "name": "Cristal do Gibão Sombrio",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 13,
+  "durability": 10000,
+  "stack": 10,
+  "price": 2160,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370103",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10111",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 13,
+   "max": 43,
+   "chance": 0.002
+  }
+ },
+ "5191004": {
+  "name": "Cristal do Cogumelo Venenoso",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 17,
+  "durability": 10000,
+  "stack": 10,
+  "price": 2640,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370104",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10070",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 17,
+   "max": 47,
+   "chance": 0.002
+  }
+ },
+ "5191005": {
+  "name": "Cristal do Marid Guerreiro",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 20,
+  "durability": 10000,
+  "stack": 10,
+  "price": 3000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370105",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10156",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 20,
+   "max": 50,
+   "chance": 0.002
+  }
+ },
+ "5191006": {
+  "name": "Cristal do Espírito de Pedra",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 22,
+  "durability": 10000,
+  "stack": 10,
+  "price": 3240,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370106",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10230",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 22,
+   "max": 52,
+   "chance": 0.002
+  }
+ },
+ "5191007": {
+  "name": "Cristal do Gorila Feroz",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 27,
+  "durability": 10000,
+  "stack": 10,
+  "price": 3840,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370107",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10130",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 27,
+   "max": 57,
+   "chance": 0.002
+  }
+ },
+ "5191008": {
+  "name": "Cristal do Crocodilo",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 37,
+  "durability": 10000,
+  "stack": 10,
+  "price": 5040,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370108",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10270",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 37,
+   "max": 67,
+   "chance": 0.002
+  }
+ },
+ "5191009": {
+  "name": "Cristal do Selvagem Berserker",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 34,
+  "durability": 10000,
+  "stack": 10,
+  "price": 4680,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370110",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10300",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 34,
+   "max": 64,
+   "chance": 0.002
+  }
+ },
+ "5191010": {
+  "name": "Cristal Espiritual",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado que luta ao seu lado por 2 minutos.",
+  "req_level": 21,
+  "durability": 10000,
+  "stack": 10,
+  "price": 3120,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370111",
+  "ground": "42108621",
+  "summon": {
+   "monster": "10200",
+   "seconds": 120
+  },
+  "drop": {
+   "min": 21,
+   "max": 51,
+   "chance": 0.002
+  }
+ },
+ "5191011": {
+  "name": "Cristal Misterioso",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Invoca um aliado qualquer por 2 minutos.",
+  "req_level": 10,
+  "durability": 10000,
+  "stack": 10,
+  "price": 1500,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "summon crystal",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23370112",
+  "ground": "42108621",
+  "summon": {
+   "pool": [
+    "10031",
+    "10190",
+    "10111",
+    "10070",
+    "10156",
+    "10230",
+    "10130",
+    "10270",
+    "10300",
+    "10200"
+   ],
+   "seconds": 120
+  },
+  "drop": {
+   "min": 10,
+   "max": 200,
+   "chance": 0.0015
+  }
+ },
+ "5192001": {
+  "name": "Topázio Lascado",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: chance de sucesso do refino +5%. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 2000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380101",
+  "ground": "42108621",
+  "gem": {
+   "type": "chance",
+   "tier": 1
+  },
+  "drop": {
+   "min": 10,
+   "max": 45,
+   "chance": 0.004
+  }
+ },
+ "5192002": {
+  "name": "Topázio",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: chance de sucesso do refino +10%. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 8000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380102",
+  "ground": "42108621",
+  "gem": {
+   "type": "chance",
+   "tier": 2
+  },
+  "drop": {
+   "min": 25,
+   "max": 75,
+   "chance": 0.003
+  }
+ },
+ "5192003": {
+  "name": "Topázio Perfeito",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: chance de sucesso do refino +15%. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 18000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380103",
+  "ground": "42108621",
+  "gem": {
+   "type": "chance",
+   "tier": 3
+  },
+  "drop": {
+   "min": 45,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "5192004": {
+  "name": "Safira Lascada",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: na falha o item não se desfaz. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 2000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380201",
+  "ground": "42108621",
+  "gem": {
+   "type": "protect",
+   "tier": 1
+  },
+  "drop": {
+   "min": 10,
+   "max": 45,
+   "chance": 0.004
+  }
+ },
+ "5192005": {
+  "name": "Safira",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: na falha perde no máximo 1 nível. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 8000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380202",
+  "ground": "42108621",
+  "gem": {
+   "type": "protect",
+   "tier": 2
+  },
+  "drop": {
+   "min": 25,
+   "max": 75,
+   "chance": 0.003
+  }
+ },
+ "5192006": {
+  "name": "Safira Perfeita",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: na falha não perde nada. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 18000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380203",
+  "ground": "42108621",
+  "gem": {
+   "type": "protect",
+   "tier": 3
+  },
+  "drop": {
+   "min": 45,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "5192007": {
+  "name": "Rubi Lascado",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: 10% de chance de subir 2 níveis no sucesso. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 2000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380301",
+  "ground": "42108621",
+  "gem": {
+   "type": "double",
+   "tier": 1
+  },
+  "drop": {
+   "min": 10,
+   "max": 45,
+   "chance": 0.004
+  }
+ },
+ "5192008": {
+  "name": "Rubi",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: 20% de chance de subir 2 níveis no sucesso. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 8000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380302",
+  "ground": "42108621",
+  "gem": {
+   "type": "double",
+   "tier": 2
+  },
+  "drop": {
+   "min": 25,
+   "max": 75,
+   "chance": 0.003
+  }
+ },
+ "5192009": {
+  "name": "Rubi Perfeito",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: 30% de chance de subir 2 níveis no sucesso. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 18000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380303",
+  "ground": "42108621",
+  "gem": {
+   "type": "double",
+   "tier": 3
+  },
+  "drop": {
+   "min": 45,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "5192010": {
+  "name": "Diamante Lascado",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: ouro do refino 25% mais barato. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 2000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380401",
+  "ground": "42108621",
+  "gem": {
+   "type": "gold",
+   "tier": 1
+  },
+  "drop": {
+   "min": 10,
+   "max": 45,
+   "chance": 0.004
+  }
+ },
+ "5192011": {
+  "name": "Diamante",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: ouro do refino 50% mais barato. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 8000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380402",
+  "ground": "42108621",
+  "gem": {
+   "type": "gold",
+   "tier": 2
+  },
+  "drop": {
+   "min": 25,
+   "max": 75,
+   "chance": 0.003
+  }
+ },
+ "5192012": {
+  "name": "Diamante Perfeito",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Gema de refino: ouro do refino 75% mais barato. No refino, clique nela com o botão direito.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 50,
+  "price": 18000,
+  "weight": 1,
+  "category": 70100,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 18,
+  "kind": "gem",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23380403",
+  "ground": "42108621",
+  "gem": {
+   "type": "gold",
+   "tier": 3
+  },
+  "drop": {
+   "min": 45,
+   "max": 200,
+   "chance": 0.002
+  }
+ },
+ "6100101": {
+  "name": "Carta Extraviada",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390001",
+  "ground": "42108623"
+ },
+ "6100102": {
+  "name": "Semente de Fogo",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390002",
+  "ground": "42108623"
+ },
+ "6100103": {
+  "name": "Bolsa de Moedas Roubada",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390003",
+  "ground": "42108623"
+ },
+ "6100104": {
+  "name": "Chave Enferrujada",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390004",
+  "ground": "42108623"
+ },
+ "6100105": {
+  "name": "Ordem Selada dos Marid",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390005",
+  "ground": "42108623"
+ },
+ "6100106": {
+  "name": "Grimório Vermelho",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390007",
+  "ground": "42108623"
+ },
+ "6100107": {
+  "name": "Olho de Fantasma",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390008",
+  "ground": "42108623"
+ },
+ "6100108": {
+  "name": "Coluna de Esqueleto",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390018",
+  "ground": "42108623"
+ },
+ "6100109": {
+  "name": "Essência de Slime",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390009",
+  "ground": "42108623"
+ },
+ "6100110": {
+  "name": "Página Antiga",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390011",
+  "ground": "42108623"
+ },
+ "6100111": {
+  "name": "Carta de Amor Perdida",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390014",
+  "ground": "42108623"
+ },
+ "6100112": {
+  "name": "Máscara de Gremlin",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390016",
+  "ground": "42108623"
+ },
+ "6100113": {
+  "name": "Relatório Roubado",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390019",
+  "ground": "42108623"
+ },
+ "6100114": {
+  "name": "Pergaminho dos Mimesis",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390021",
+  "ground": "42108623"
+ },
+ "6100115": {
+  "name": "Crânio Chifrudo",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390017",
+  "ground": "42108623"
+ },
+ "6100116": {
+  "name": "Mapa dos Selvagens",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390012",
+  "ground": "42108623"
+ },
+ "6100117": {
+  "name": "Mapa do Pântano",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390020",
+  "ground": "42108623"
+ },
+ "6100118": {
+  "name": "Sangue de Crocodilo",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 99,
+  "price": 10,
+  "weight": 0,
+  "category": 70100,
+  "group": 3,
+  "class_code": 12,
+  "type_code": 99,
+  "kind": "quest",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23390022",
+  "ground": "42108623"
  }
 }

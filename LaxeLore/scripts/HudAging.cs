@@ -17,6 +17,8 @@ namespace LaxeLore
         OrigView agingView;
         string agingRef;        // "inv:3" ou "equip:weapon"
         int agingType;
+        /// <summary>PROJETO: gema de refino escolhida (botão direito na gema com a janela aberta); null = nenhuma.</summary>
+        string agingGem;
         public bool AgingOpen => AgingWin != null && AgingWin.Visible;
         OrigView agingResView;
         public Control AgingResWin;
@@ -153,6 +155,7 @@ namespace LaxeLore
             var id = C.Inventory[i];
             int st = StoneType(id);
             if (st > 0) { agingType = st; RefreshAging(); return true; }
+            if (Db.Item(id) is ItemDef gi && gi.GemType != "") { agingGem = agingGem == id ? null : id; RefreshAging(); return true; }
             if (Intensify.TypesFor(Db.Item(id)).Count > 0) { SetAgingItem("inv:" + i); return true; }
             return false;
         }
@@ -162,7 +165,8 @@ namespace LaxeLore
             if (agingRef == null) { Log("Refino: ponha um item no primeiro espaço."); return; }
             var id = RefId(agingRef);
             var bid = Intensify.Parse(id).baseId;
-            var res = Sim.CmdIntensify(agingRef, agingType);
+            var res = Sim.CmdIntensify(agingRef, agingType, null, agingGem);
+            if (agingGem != null && Sim.CountItem(agingGem) < 1) agingGem = null;
             // o item pode ter mudado de lugar (os materiais saíram do inventário): procura de novo
             if (agingRef.StartsWith("inv:"))
             {
@@ -211,7 +215,8 @@ namespace LaxeLore
                 s1.TooltipText = it != null ? UiKit.ItemTooltip(it, id) + UiKit.Hint("(botão direito: tirar)") : "Arraste aqui o item a refinar";
                 s1.QueueRedraw();
             }
-            var next = it != null ? Sim.RefineNext(agingRef, agingType) : default;
+            if (agingGem != null && Sim.CountItem(agingGem) < 1) agingGem = null;
+            var next = it != null ? Sim.RefineNext(agingRef, agingType, agingGem) : default;
             string stone = next.mats?.FirstOrDefault().item;
             if (s2 != null)
             {
@@ -234,6 +239,10 @@ namespace LaxeLore
                 agingView.SetText($"INTER_GAM_TYPE_TEXT_0{g + 3}", "");
                 agingView.SetText($"INTER_GAM_COUNT_TEXT_0{g + 3}", "");
             }
+            // gema (PROJETO): na linha de baixo dos materiais
+            var gemDef = Db.Item(agingGem);
+            agingView.SetText("INTER_GAM_TYPE_TEXT_03", gemDef != null ? $"Gema: {gemDef.Name}" : "Gema: botão direito numa gema");
+            agingView.SetText("INTER_GAM_COUNT_TEXT_03", gemDef != null ? $"{Sim.CountItem(agingGem)}/1" : "");
             agingView.SetText("INTER_ITEM_AGING_MONEY_TEXT", next.mats != null ? $"{next.gold} (você: {C.Gold})" : "");
             int lv = Intensify.Parse(id).level;
             agingView.SetText("INTER_AGING_INFO_TEXT", it == null

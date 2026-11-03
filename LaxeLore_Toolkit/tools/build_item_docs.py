@@ -33,7 +33,14 @@ GROUPS = [
     ("Sabatons", "feet", "sabaton"), ("Botas leves", "feet", "light boots"), ("Botas (robe)", "feet", "boots"),
     ("Tiaras", "head", "circlet"), ("Cintos", "belt", "belt"), ("Anéis", "ring", "ring"), ("Colares", "amulet", "amulet"),
     ("Sheltoms", "sheltom", "sheltom"),
+    ("Elixires", None, "elixir"), ("Pergaminhos", None, "scroll"), ("Cristais de invocação", None, "summon crystal"),
+    ("Gemas de refino", None, "gem"),
 ]
+CONSUMABLE = {"elixir", "scroll", "summon crystal", "gem"}
+
+
+def match(r, slot, kind):
+    return (slot is None or r["slot"] == slot) and r["kind"] == kind
 
 
 def origin(r):
@@ -119,19 +126,26 @@ md = ["# Itens do LaxeLore — catálogo", "",
       "técnico (Sword1_5_04…) e viraram a progressão dos níveis 40–100, com modelo e ícone próprios (nome em laranja nas",
       "folhas) · `nível alto (tingido)` = itens PROJETO do 41 ao 100, cópia tingida da peça do nível ~38 (nome em azul) ·",
       "`modelo 2008 sem item (raro)` = armas que o cliente tinha prontas (modelo 3D) mas sem item; ícone gerado do modelo.", "",
-      f"Total: **{len(items)} equipamentos**. Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).", "", "## Índice", ""]
+      f"Total: **{sum(1 for r in items if r['kind'] not in CONSUMABLE)} equipamentos** e {sum(1 for r in items if r['kind'] in CONSUMABLE)} consumíveis especiais (elixires, pergaminhos, cristais e gemas). Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).", "", "## Índice", ""]
 for title, slot, kind in GROUPS:
-    n = sum(1 for r in items if r["slot"] == slot and r["kind"] == kind)
+    n = sum(1 for r in items if match(r, slot, kind))
     if n:
         md.append(f"- [{title}](#{anchor(title)}) — {n}")
 md.append("")
 for title, slot, kind in GROUPS:
-    rows = sorted([r for r in items if r["slot"] == slot and r["kind"] == kind], key=lambda r: (r["lvl"], r["id"]))
+    rows = sorted([r for r in items if match(r, slot, kind)], key=lambda r: (r["lvl"], r["id"]))
     if not rows:
         continue
     fn = slug(title) + ".png"
     sheet(rows, os.path.join(OUT_IMG, fn))
     md += [f"## {title}", "", f"![{title}](img/itens/{fn})", ""]
+    if kind in CONSUMABLE:
+        md += ["| Nível | Id | Nome | Efeito | Invoca | Duração | Cai de monstros (nível, chance) | Preço |", "|---|---|---|---|---|---|---|---|"]
+        for r in rows:
+            dur = (f"{r['duration'] // 60} min" if r["duration"] >= 60 else f"{r['duration']} s") if r.get("duration") else "-"
+            md.append(f"| {r['lvl'] or '-'} | `{r['id']}` | {r['name']} | {r.get('desc') or '-'} | {r.get('summon') or '-'} | {dur} | {r.get('drop') or '-'} | {r['price']} |")
+        md.append("")
+        continue
     weap = slot in ("weapon",)
     head = "| Nível | Id | Nome | " + ("Dano | Vel. | Acerto | " if weap else "Defesa | Bloqueio | " if slot in ("shield", "body", "arms", "feet", "head") else "") + "Outros | Classes | Preço | Origem |"
     md += [head, "|" + "---|" * (head.count("|") - 1)]

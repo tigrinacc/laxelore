@@ -289,6 +289,7 @@ namespace LaxeLore.Core.World
         public static float FoodSeconds(ItemDef it)
         {
             if (it == null || it.Effects.Count == 0 || it.IsEquip) return 0;
+            if (it.DurationS > 0) return it.DurationS;   // PROJETO: elixires e pergaminhos
             var m = System.Text.RegularExpressions.Regex.Match(it.DescKo ?? "", @"지속\s*효과\s*:\s*(\d+)\s*분");
             return m.Success ? int.Parse(m.Groups[1].Value) * 60f : 0;
         }
@@ -335,7 +336,21 @@ namespace LaxeLore.Core.World
         }
 
         /// <summary>Materiais, ouro e chance do próximo refino (null = não dá: veja o motivo).</summary>
-        public (List<(string item, int count)> mats, int gold, int chance, string why) RefineNext(string where, int type)
+        /// <summary>
+        /// PROJETO (arte de 2008 sem item): gemas de refino, uma por tentativa (gasta mesmo se falhar).
+        /// Topázio (chance): +5/+10/+15% de sucesso. Safira (protect): grau 1 o item não se desfaz, 2 perde no máximo
+        /// 1 nível, 3 não perde nada. Rubi (double): 10/20/30% de subir 2 níveis no sucesso. Diamante (gold): ouro
+        /// 25/50/75% mais barato.
+        /// </summary>
+        public static (int chance, int gold) GemEffect(ItemDef gem, int chance, int gold)
+        {
+            if (gem == null) return (chance, gold);
+            if (gem.GemType == "chance") chance = Math.Min(100, chance + 5 * gem.GemTier);
+            if (gem.GemType == "gold") gold = (int)Math.Round(gold * (1 - 0.25 * gem.GemTier));
+            return (chance, gold);
+        }
+
+        public (List<(string item, int count)> mats, int gold, int chance, string why) RefineNext(string where, int type, string gem = null)
         {
             var id = RefineRef(where);
             var it = Db.Item(id);
@@ -347,29 +362,39 @@ namespace LaxeLore.Core.World
             int next = lv + 1;
             if (!Db.RefineMats.TryGetValue($"{next}:{type}", out var mats)) return (null, 0, 0, "sem receita de refino");
             int gold = Intensify.Gold(next);
+            var gd = Db.Item(gem);
+            (int ch, int g2) = GemEffect(gd?.GemType != "" ? gd : null, Intensify.Chance[next], gold);
+            gold = g2;
             string why = "";
             foreach (var (m, n) in mats) if (CountItem(m) < n) { why = $"falta {Db.Item(m)?.Name ?? m} ({CountItem(m)}/{n})"; break; }
             if (why == "" && Player.C.Gold < gold) why = $"precisa de {gold} de ouro";
-            return (mats, gold, Intensify.Chance[next], why);
+            if (why == "" && gd != null && CountItem(gem) < 1) why = $"falta {gd.Name}";
+            return (mats, gold, ch, why);
         }
 
         /// <summary>Tenta refinar. Sucesso: +1. Falha (PROJETO): perde os materiais e o item cai 1 nível.</summary>
         /// <summary>Resultado do último refino (para a janela de resultado): item, nível antes e depois (−1 = se desfez), tipo.</summary>
         public (string baseId, int from, int to, int type, bool ok) LastRefine;
 
-        public string CmdIntensify(string where, int type, double? roll = null)
+        public string CmdIntensify(string where, int type, double? roll = null, string gem = null)
         {
             var p = Player;
-            var (mats, gold, chance, why) = RefineNext(where, type);
+            var gd = Db.Item(gem);
+            if (gd != null && gd.GemType == "") { gd = null; gem = null; }
+            var (mats, gold, chance, why) = RefineNext(where, type, gem);
             if (mats == null || why != "") { Emit(EvType.Message, p.Id, text: $"Refino: {why}."); return why == "" ? "não dá" : why; }
             var id = RefineRef(where);
             var (bid, lv, _) = Intensify.Parse(id);
             foreach (var (m, n) in mats) for (int k = 0; k < n; k++) p.C.Inventory.Remove(m);
+            if (gd != null) p.C.Inventory.Remove(gem);
             p.C.Gold -= gold;
             where = RefineRefAfterRemoval(where, id);
             bool ok = (roll ?? Rng.NextDouble()) * 100 < chance;
             int loss = ok ? 0 : Intensify.FailLoss(lv, Rng.Next(100));
-            int nl = ok ? lv + 1 : loss < 0 ? -1 : Math.Max(0, lv - loss);
+            if (gd?.GemType == "protect")
+                loss = gd.GemTier >= 3 ? 0 : gd.GemTier == 2 ? Math.Min(Math.Max(loss, 0), 1) : (loss < 0 ? 2 : loss);
+            int up = ok && gd?.GemType == "double" && lv + 2 <= Intensify.MaxLevel && Rng.NextDouble() < 0.1 * gd.GemTier ? 2 : 1;
+            int nl = ok ? lv + up : loss < 0 ? -1 : Math.Max(0, lv - loss);
             var name = Db.Item(bid)?.Name;
             LastRefine = (bid, lv, nl, type, ok);
             if (nl < 0)

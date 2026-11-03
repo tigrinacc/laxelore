@@ -38,6 +38,18 @@ namespace LaxeLore.Core.Data
         public string NameKo = "", DescKo = "", Desc = "";
         /// <summary>PROJETO (nível alto): cor do modelo e do brilho dos itens novos acima do nível 40.</summary>
         public float[] Tint;
+        /// <summary>PROJETO (arte de 2008 sem item): duração do efeito de consumível (elixires, pergaminhos), em segundos.</summary>
+        public int DurationS;
+        /// <summary>PROJETO: cristal de invocação (monstro aliado por um tempo; "random" = um da lista).</summary>
+        public string SummonMonster = "";
+        public List<string> SummonPool = new List<string>();
+        public int SummonSeconds;
+        /// <summary>PROJETO: gema de refino (chance, protect, double, gold) e grau 1..3.</summary>
+        public string GemType = "";
+        public int GemTier;
+        /// <summary>PROJETO: drop raro próprio (faixa de nível do monstro e chance por monstro morto).</summary>
+        public int DropMin, DropMax;
+        public float DropChance;
         public bool IsPotion => Slot == "potion";
         public bool IsEquip => Slot != "" && Slot != "potion";
     }
@@ -505,6 +517,9 @@ namespace LaxeLore.Core.Data
             pendingSets = J.Arr(root, "sets");
         }
 
+        /// <summary>PROJETO: itens com drop raro próprio (gemas, cristais, elixires, pergaminhos).</summary>
+        public List<ItemDef> ExtraDrops = new List<ItemDef>();
+
         void LoadItems(object root)
         {
             foreach (var kv in (Dictionary<string, object>)root)
@@ -538,6 +553,18 @@ namespace LaxeLore.Core.Data
                 // PROJETO: consumíveis (poções, comidas, livros, materiais) se agrupam no mesmo espaço da mochila
                 if (itd.Stack <= 1 && !itd.IsEquip) itd.Stack = 100;
                 itd.Tint = Floats(o, "tint");
+                itd.DurationS = J.Int(o, "duration_s");
+                if (J.Obj(o, "summon") is Dictionary<string, object> so)
+                {
+                    itd.SummonMonster = J.Str(so, "monster"); itd.SummonSeconds = J.Int(so, "seconds", 90);
+                    itd.SummonPool = J.Strs(so, "pool");
+                }
+                if (J.Obj(o, "gem") is Dictionary<string, object> go) { itd.GemType = J.Str(go, "type"); itd.GemTier = J.Int(go, "tier", 1); }
+                if (J.Obj(o, "drop") is Dictionary<string, object> dr)
+                {
+                    itd.DropMin = J.Int(dr, "min"); itd.DropMax = J.Int(dr, "max", 200); itd.DropChance = (float)J.Num(dr, "chance");
+                    ExtraDrops.Add(itd);
+                }
                 itd.NameKo = J.Str(o, "name_ko"); itd.DescKo = J.Str(o, "desc_ko"); itd.Desc = J.Str(o, "desc_pt");
                 var ef = J.Arr(o, "effects");
                 if (ef != null) foreach (var e in ef) itd.Effects.Add(J.IntsOf(e).ToArray());

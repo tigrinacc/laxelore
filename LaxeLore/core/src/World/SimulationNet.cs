@@ -180,6 +180,7 @@ namespace LaxeLore.Core.World
             if (p == null) return;
             if (itemId == GameDb.GoldId)
             {
+                count = (int)Math.Round(Math.Max(1, count) * (1f + BuffSum(p, StateGoldPct) / 100f));
                 p.C.Gold += Math.Max(1, count);
                 Emit(EvType.ItemPicked, p.Id, NetIdBase + groundNetId, item: itemId);
                 Emit(EvType.Message, p.Id, text: $"+{Math.Max(1, count)} de ouro.");

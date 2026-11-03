@@ -57,7 +57,10 @@ FAMILIES = [
 ]
 changed = 0
 for pre, tinted, icons in FAMILIES:
-    rows = sorted((v["req_level"], k) for k, v in items.items() if k.startswith(pre) and v.get("icon", "").startswith(tinted))
+    # os degraus de nível alto da família (os que vieram tingidos), em ordem de nível: idempotente
+    rows = sorted((v["req_level"], k) for k, v in items.items()
+                  if k.startswith(pre) and len(k) == 7 and v.get("req_level", 0) > (40 if pre != "2180" else 44) and
+                  (v.get("icon", "").startswith(tinted) or v.get("icon", "") in {str(i) for i in icons}))
     for (lvl, k), ic in zip(rows, icons):
         if export(ic):
             items[k]["icon"] = str(ic)

@@ -9,7 +9,7 @@ técnico (Sword1_5_04…) e viraram a progressão dos níveis 40–100, com mode
 folhas) · `nível alto (tingido)` = itens PROJETO do 41 ao 100, cópia tingida da peça do nível ~38 (nome em azul) ·
 `modelo 2008 sem item (raro)` = armas que o cliente tinha prontas (modelo 3D) mas sem item; ícone gerado do modelo.
 
-Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).
+Total: **1471 equipamentos** e 33 consumíveis especiais (elixires, pergaminhos, cristais e gemas). Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).
 
 ## Índice
 
@@ -39,6 +39,10 @@ Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 - [Anéis](#anéis) — 48
 - [Colares](#colares) — 64
 - [Sheltoms](#sheltoms) — 10
+- [Elixires](#elixires) — 5
+- [Pergaminhos](#pergaminhos) — 5
+- [Cristais de invocação](#cristais-de-invocação) — 11
+- [Gemas de refino](#gemas-de-refino) — 12
 
 ## Espadas de uma mão
 
@@ -168,7 +172,6 @@ Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 31 | `1121106` | Espadão das Trevas | 89-120 | 8.5 | - | Crítico +8% | todas | 44200 | 2008 |
 | 31 | `1121206` | Espadão das Trevas | 98-132 | 8.5 | - | Crítico +8% | todas | 46400 | 2008 |
 | 31 | `1121306` | Espadão das Trevas | 107-144 | 8.5 | - | Crítico +10%, Dano extra +14% | todas | 53600 | 2008 |
-| 33 | `1129901` | Lâmina do Crepúsculo | 95-129 | 8.5 | - | Crítico +5% | todas | 46000 | modelo 2008 sem item (raro) |
 | 36 | `1121007` | Espadão do Luar | 99-134 | 8.5 | - | - | todas | 53600 | 2008 |
 | 36 | `1121107` | Espadão do Luar | 108-146 | 8.5 | - | Crítico +9% | todas | 56200 | 2008 |
 | 36 | `1121207` | Espadão do Luar | 118-159 | 8.5 | - | Crítico +9% | todas | 59000 | 2008 |
@@ -182,6 +185,7 @@ Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 45 | `1121109` | Espadão Rúnico | 168-228 | 8.5 | - | Crítico +11% | todas | 242500 | nível alto (tingido) |
 | 45 | `1121209` | Espadão Rúnico | 181-244 | 8.5 | - | Crítico +11% | todas | 250250 | nível alto (tingido) |
 | 45 | `1121309` | Espadão Rúnico | 194-261 | 8.5 | - | Crítico +13%, Dano extra +20% | todas | 186250 | nível alto (tingido) |
+| 45 | `1129901` | Lâmina do Crepúsculo | 170-227 | 8.5 | - | Crítico +5% | todas | 84000 | modelo 2008 sem item (raro) |
 | 50 | `1121010` | Espadão Celeste | 198-264 | 8.5 | - | - | todas | 93150 | nível alto (tingido) |
 | 50 | `1121110` | Espadão Celeste | 207-281 | 8.5 | - | Crítico +12% | todas | 346000 | nível alto (tingido) |
 | 50 | `1121210` | Espadão Celeste | 222-298 | 8.5 | - | Crítico +12% | todas | 356500 | nível alto (tingido) |
@@ -364,7 +368,6 @@ Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 36 | `1122107` | Machado Duplo Asa de Borboleta | 106-149 | 8.0 | - | Bloqueio +5% | todas | 56200 | 2008 |
 | 36 | `1122207` | Machado Duplo Asa de Borboleta | 115-163 | 8.0 | - | Bloqueio +5% | todas | 59000 | 2008 |
 | 36 | `1122307` | Machado Duplo Asa de Borboleta | 126-177 | 8.0 | - | Bloqueio +8%, Evasão +17% | todas | 139000 | 2008 |
-| 38 | `1129902` | Machado Áureo | 117-164 | 8.0 | - | Crítico +6% | todas | 61000 | modelo 2008 sem item (raro) |
 | 40 | `1122008` | Machado Duplo da Terra | 119-167 | 8.0 | - | - | todas | 64900 | 2008 |
 | 40 | `1122108` | Machado Duplo da Terra | 128-180 | 8.0 | - | Bloqueio +5% | todas | 139000 | 2008 |
 | 40 | `1122208` | Machado Duplo da Terra | 138-194 | 8.0 | - | Bloqueio +5% | todas | 144000 | 2008 |
@@ -374,6 +377,7 @@ Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 45 | `1122109` | Machado Duplo Rúnico | 166-234 | 8.0 | - | Bloqueio +5% | todas | 242500 | nível alto (tingido) |
 | 45 | `1122209` | Machado Duplo Rúnico | 178-248 | 8.0 | - | Bloqueio +5% | todas | 250250 | nível alto (tingido) |
 | 45 | `1122309` | Machado Duplo Rúnico | 189-265 | 8.0 | - | Bloqueio +8%, Evasão +22% | todas | 186250 | nível alto (tingido) |
+| 45 | `1129902` | Machado Áureo | 168-233 | 8.0 | - | Crítico +6% | todas | 84000 | modelo 2008 sem item (raro) |
 | 50 | `1122010` | Machado Duplo Celeste | 196-272 | 8.0 | - | - | todas | 93150 | nível alto (tingido) |
 | 50 | `1122110` | Machado Duplo Celeste | 205-288 | 8.0 | - | Bloqueio +5% | todas | 346000 | nível alto (tingido) |
 | 50 | `1122210` | Machado Duplo Celeste | 218-302 | 8.0 | - | Bloqueio +5% | todas | 356500 | nível alto (tingido) |
@@ -1143,8 +1147,8 @@ Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 36 | `1191208` | Asa do Dragão | - | 25 | Bloqueio +25, Defesa +16% | todas | 32500 | 2008 |
 | 36 | `1191308` | Asa do Dragão | - | 28 | Bloqueio +28, Defesa +16%, HP máximo +24% | todas | 76000 | 2008 |
 | 36 | `1191408` | Asa do Dragão Imperial | 2 | 29 | Bloqueio +33, Defesa +19%, HP máximo +28% | todas | 171000 | variante 2008 |
-| 38 | `1199901` | Escudo do Sol Nascente | - | 21 | Bloqueio +21, Defesa +10% | todas | 34000 | modelo 2008 sem item (raro) |
 | 41 | `1191009` | Escudo Rúnico | - | 21 | Bloqueio +21 | todas | 35800 | nível alto (tingido) |
+| 45 | `1199901` | Escudo do Sol Nascente | - | 25 | Bloqueio +25, Defesa +10% | todas | 48000 | modelo 2008 sem item (raro) |
 | 46 | `1191010` | Escudo Celeste | - | 24 | Bloqueio +24 | todas | 42000 | nível alto (tingido) |
 | 51 | `1191011` | Escudo Dracônico | - | 27 | Bloqueio +27 | todas | 48200 | nível alto (tingido) |
 | 56 | `1191012` | Escudo Lendário | - | 30 | Bloqueio +30 | todas | 54400 | nível alto (tingido) |
@@ -1692,3 +1696,64 @@ Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 43 | `3140008` | Devine | HP máximo +97, MP máximo +71 | todas | 7000 | 2008 |
 | 49 | `3140009` | Celesto | HP máximo +109, MP máximo +80 | todas | 10000 | 2008 |
 | 55 | `3140010` | Recipero | HP máximo +121, MP máximo +89 | todas | 12000 | 2008 |
+
+## Elixires
+
+![Elixires](img/itens/elixires.png)
+
+| Nível | Id | Nome | Efeito | Invoca | Duração | Cai de monstros (nível, chance) | Preço |
+|---|---|---|---|---|---|---|---|
+| - | `5119001` | Elixir Menor | Recupera 250 de HP e 250 de MP. | - | - | 10-45 (0.4%) | 300 |
+| - | `5119002` | Elixir Maior | Recupera 700 de HP e 700 de MP. | - | - | 30-100 (0.4%) | 900 |
+| - | `5119003` | Elixir da Fúria | Ataque +10% por 5 minutos. | - | 5 min | 15-100 (0.3%) | 1500 |
+| - | `5119004` | Elixir da Pele de Pedra | Defesa +15% por 5 minutos. | - | 5 min | 15-100 (0.3%) | 1500 |
+| - | `5119005` | Elixir do Vento | Ataque 10% mais rápido e movimento +8% por 5 minutos. | - | 5 min | 15-100 (0.3%) | 1500 |
+
+## Pergaminhos
+
+![Pergaminhos](img/itens/pergaminhos.png)
+
+| Nível | Id | Nome | Efeito | Invoca | Duração | Cai de monstros (nível, chance) | Preço |
+|---|---|---|---|---|---|---|---|
+| - | `5149001` | Pergaminho da Sabedoria | EXP de monstros +30% por 30 minutos. | - | 30 min | 8-100 (0.2%) | 3000 |
+| - | `5149002` | Pergaminho da Fortuna | Ouro +50% por 30 minutos. | - | 30 min | 8-100 (0.2%) | 3000 |
+| - | `5149003` | Pergaminho de Proteção | Defesa +12% e HP máximo +8% por 15 minutos. | - | 15 min | 12-100 (0.2%) | 2000 |
+| - | `5149004` | Pergaminho da Caça | Acerto +15% e crítico +3% por 15 minutos. | - | 15 min | 12-100 (0.2%) | 2000 |
+| - | `5149005` | Pergaminho do Vigor | Regeneração de HP e MP +50% por 15 minutos. | - | 15 min | 12-100 (0.2%) | 2000 |
+
+## Cristais de invocação
+
+![Cristais de invocação](img/itens/cristais_de_invocacao.png)
+
+| Nível | Id | Nome | Efeito | Invoca | Duração | Cai de monstros (nível, chance) | Preço |
+|---|---|---|---|---|---|---|---|
+| 7 | `5191001` | Cristal do Dix Sombrio | Invoca um aliado que luta ao seu lado por 2 minutos. | Dix Sombrio | - | 7-37 (0.2%) | 1440 |
+| 10 | `5191011` | Cristal Misterioso | Invoca um aliado qualquer por 2 minutos. | aleatório | - | 10-100 (0.15%) | 1500 |
+| 11 | `5191002` | Cristal do Goblin-urso | Invoca um aliado que luta ao seu lado por 2 minutos. | Goblin-urso Guerreiro | - | 11-41 (0.2%) | 1920 |
+| 13 | `5191003` | Cristal do Gibão Sombrio | Invoca um aliado que luta ao seu lado por 2 minutos. | Gibão Sombrio | - | 13-43 (0.2%) | 2160 |
+| 17 | `5191004` | Cristal do Cogumelo Venenoso | Invoca um aliado que luta ao seu lado por 2 minutos. | Cogumelo Venenoso | - | 17-47 (0.2%) | 2640 |
+| 20 | `5191005` | Cristal do Marid Guerreiro | Invoca um aliado que luta ao seu lado por 2 minutos. | Marid Guerreiro Sombrio | - | 20-50 (0.2%) | 3000 |
+| 21 | `5191010` | Cristal Espiritual | Invoca um aliado que luta ao seu lado por 2 minutos. | Fantasma | - | 21-51 (0.2%) | 3120 |
+| 22 | `5191006` | Cristal do Espírito de Pedra | Invoca um aliado que luta ao seu lado por 2 minutos. | Espírito do Vento de Pedra | - | 22-52 (0.2%) | 3240 |
+| 27 | `5191007` | Cristal do Gorila Feroz | Invoca um aliado que luta ao seu lado por 2 minutos. | Gorila Feroz | - | 27-57 (0.2%) | 3840 |
+| 34 | `5191009` | Cristal do Selvagem Berserker | Invoca um aliado que luta ao seu lado por 2 minutos. | Selvagem Berserker | - | 34-64 (0.2%) | 4680 |
+| 37 | `5191008` | Cristal do Crocodilo | Invoca um aliado que luta ao seu lado por 2 minutos. | Crocodilo do Pântano | - | 37-67 (0.2%) | 5040 |
+
+## Gemas de refino
+
+![Gemas de refino](img/itens/gemas_de_refino.png)
+
+| Nível | Id | Nome | Efeito | Invoca | Duração | Cai de monstros (nível, chance) | Preço |
+|---|---|---|---|---|---|---|---|
+| - | `5192001` | Topázio Lascado | Gema de refino: chance de sucesso do refino +5%. No refino, clique nela com o botão direito. | - | - | 10-45 (0.4%) | 2000 |
+| - | `5192002` | Topázio | Gema de refino: chance de sucesso do refino +10%. No refino, clique nela com o botão direito. | - | - | 25-75 (0.3%) | 8000 |
+| - | `5192003` | Topázio Perfeito | Gema de refino: chance de sucesso do refino +15%. No refino, clique nela com o botão direito. | - | - | 45-100 (0.2%) | 18000 |
+| - | `5192004` | Safira Lascada | Gema de refino: na falha o item não se desfaz. No refino, clique nela com o botão direito. | - | - | 10-45 (0.4%) | 2000 |
+| - | `5192005` | Safira | Gema de refino: na falha perde no máximo 1 nível. No refino, clique nela com o botão direito. | - | - | 25-75 (0.3%) | 8000 |
+| - | `5192006` | Safira Perfeita | Gema de refino: na falha não perde nada. No refino, clique nela com o botão direito. | - | - | 45-100 (0.2%) | 18000 |
+| - | `5192007` | Rubi Lascado | Gema de refino: 10% de chance de subir 2 níveis no sucesso. No refino, clique nela com o botão direito. | - | - | 10-45 (0.4%) | 2000 |
+| - | `5192008` | Rubi | Gema de refino: 20% de chance de subir 2 níveis no sucesso. No refino, clique nela com o botão direito. | - | - | 25-75 (0.3%) | 8000 |
+| - | `5192009` | Rubi Perfeito | Gema de refino: 30% de chance de subir 2 níveis no sucesso. No refino, clique nela com o botão direito. | - | - | 45-100 (0.2%) | 18000 |
+| - | `5192010` | Diamante Lascado | Gema de refino: ouro do refino 25% mais barato. No refino, clique nela com o botão direito. | - | - | 10-45 (0.4%) | 2000 |
+| - | `5192011` | Diamante | Gema de refino: ouro do refino 50% mais barato. No refino, clique nela com o botão direito. | - | - | 25-75 (0.3%) | 8000 |
+| - | `5192012` | Diamante Perfeito | Gema de refino: ouro do refino 75% mais barato. No refino, clique nela com o botão direito. | - | - | 45-100 (0.2%) | 18000 |
