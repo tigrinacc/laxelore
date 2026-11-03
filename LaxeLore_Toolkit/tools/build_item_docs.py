@@ -41,6 +41,10 @@ def origin(r):
         return "variante 2008"
     if r["tint"]:
         return "nível alto (tingido)"
+    if r["model"] in ("21110004", "21110005", "21110006"):   # add_unused_weapons.py
+        return "modelo 2008 sem item (raro)"
+    if not r["ko"]:
+        return "projeto"
     return "2008"
 
 
@@ -113,7 +117,8 @@ md = ["# Itens do LaxeLore — catálogo", "",
       "ícones (como aparecem no inventário, com nome e nível) e a tabela em ordem de nível.", "",
       "**Origem:** `2008` = tabela original do cliente de dez/2008 · `variante 2008` = itens do cliente que vinham só com nome",
       "técnico (Sword1_5_04…) e viraram a progressão dos níveis 40–100, com modelo e ícone próprios (nome em laranja nas",
-      "folhas) · `nível alto (tingido)` = itens PROJETO do 41 ao 100, cópia tingida da peça do nível ~38 (nome em azul).", "",
+      "folhas) · `nível alto (tingido)` = itens PROJETO do 41 ao 100, cópia tingida da peça do nível ~38 (nome em azul) ·",
+      "`modelo 2008 sem item (raro)` = armas que o cliente tinha prontas (modelo 3D) mas sem item; ícone gerado do modelo.", "",
       f"Total: **{len(items)} equipamentos**. Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).", "", "## Índice", ""]
 for title, slot, kind in GROUPS:
     n = sum(1 for r in items if r["slot"] == slot and r["kind"] == kind)

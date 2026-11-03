@@ -23,6 +23,8 @@ namespace LaxeLore.Tests
                 var body = db.Item(ids[k]);
                 c.Equip["body"] = body.Id;
                 if (System.Environment.GetEnvironmentVariable("LX_NOWEAPON") == "1") c.Equip.Remove("weapon");
+                if (System.Environment.GetEnvironmentVariable("LX_WEAPON") is string wpn && wpn != "") { c.Equip["weapon"] = wpn; c.Equip.Remove("shield"); }
+                if (System.Environment.GetEnvironmentVariable("LX_SHIELD") is string shd && shd != "") c.Equip["shield"] = shd;
                 string set = body.PartCode.Length >= 3 ? body.PartCode.Substring(body.PartCode.Length - 2) : "";
                 foreach (var slot in new[] { "arms", "feet" })
                 {

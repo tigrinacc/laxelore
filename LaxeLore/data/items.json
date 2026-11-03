@@ -109094,5 +109094,148 @@
    0.843,
    0.0
   ]
+ },
+ "1129901": {
+  "name": "Lâmina do Crepúsculo",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Espadão de lâmina escura gravada e guarda de ouro. Raro.",
+  "req_level": 33,
+  "durability": 180,
+  "stack": 1,
+  "price": 46000,
+  "weight": 17,
+  "category": 11100,
+  "group": 1,
+  "class_code": 3,
+  "type_code": 1,
+  "kind": "two-hand sword",
+  "slot": "weapon",
+  "two_handed": true,
+  "attack_type": 6,
+  "stance": 3,
+  "speed": 850,
+  "range": 3,
+  "tier": 7,
+  "atk_min": 95,
+  "atk_max": 129,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    13120,
+    0,
+    95,
+    129
+   ],
+   [
+    10100,
+    1,
+    5,
+    0
+   ]
+  ],
+  "icon": "23110004",
+  "model": "21110004",
+  "bone": "Bip01 R fixed",
+  "ground": "42108605"
+ },
+ "1129902": {
+  "name": "Machado Áureo",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Machado de duas mãos de lâmina em meia-lua, com enfeite de ouro. Raro.",
+  "req_level": 38,
+  "durability": 210,
+  "stack": 1,
+  "price": 61000,
+  "weight": 23,
+  "category": 11200,
+  "group": 1,
+  "class_code": 3,
+  "type_code": 2,
+  "kind": "two-hand axe",
+  "slot": "weapon",
+  "two_handed": true,
+  "attack_type": 7,
+  "stance": 3,
+  "speed": 800,
+  "range": 3,
+  "tier": 7,
+  "atk_min": 117,
+  "atk_max": 164,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    13120,
+    0,
+    117,
+    164
+   ],
+   [
+    10100,
+    1,
+    6,
+    0
+   ]
+  ],
+  "icon": "23110005",
+  "model": "21110005",
+  "bone": "Bip01 R fixed",
+  "ground": "42108606"
+ },
+ "1199901": {
+  "name": "Escudo do Sol Nascente",
+  "name_ko": "",
+  "desc_ko": "0",
+  "desc_pt": "Escudo dourado com pontas e pedras incrustadas. Raro.",
+  "req_level": 38,
+  "durability": 60,
+  "stack": 1,
+  "price": 34000,
+  "weight": 6,
+  "category": 11900,
+  "group": 1,
+  "class_code": 5,
+  "type_code": 9,
+  "kind": "shield",
+  "slot": "shield",
+  "two_handed": false,
+  "tier": 7,
+  "block": 21,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [
+   [
+    10150,
+    0,
+    21,
+    0
+   ],
+   [
+    10060,
+    1,
+    10,
+    0
+   ]
+  ],
+  "icon": "23110006",
+  "model": "21110006",
+  "bone": "Bip01 L armfixed",
+  "ground": "42108613",
+  "defense_pct": 10
  }
 }

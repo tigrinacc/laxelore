@@ -6,16 +6,17 @@ com as correções do `GameDb` (variantes de 2008 com nome e nível, nível alto
 
 **Origem:** `2008` = tabela original do cliente de dez/2008 · `variante 2008` = itens do cliente que vinham só com nome
 técnico (Sword1_5_04…) e viraram a progressão dos níveis 40–100, com modelo e ícone próprios (nome em laranja nas
-folhas) · `nível alto (tingido)` = itens PROJETO do 41 ao 100, cópia tingida da peça do nível ~38 (nome em azul).
+folhas) · `nível alto (tingido)` = itens PROJETO do 41 ao 100, cópia tingida da peça do nível ~38 (nome em azul) ·
+`modelo 2008 sem item (raro)` = armas que o cliente tinha prontas (modelo 3D) mas sem item; ícone gerado do modelo.
 
-Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).
+Total: **1471 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).
 
 ## Índice
 
 - [Espadas de uma mão](#espadas-de-uma-mão) — 91
-- [Espadas de duas mãos](#espadas-de-duas-mãos) — 88
+- [Espadas de duas mãos](#espadas-de-duas-mãos) — 89
 - [Machados de uma mão](#machados-de-uma-mão) — 89
-- [Machados de duas mãos](#machados-de-duas-mãos) — 88
+- [Machados de duas mãos](#machados-de-duas-mãos) — 89
 - [Maças](#maças) — 89
 - [Martelos de duas mãos](#martelos-de-duas-mãos) — 88
 - [Garras](#garras) — 89
@@ -23,7 +24,7 @@ Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 - [Lanças (dardos)](#lanças-dardos) — 89
 - [Arcos](#arcos) — 89
 - [Cajados](#cajados) — 89
-- [Escudos](#escudos) — 53
+- [Escudos](#escudos) — 54
 - [Armaduras (pesadas e normais)](#armaduras-pesadas-e-normais) — 48
 - [Armaduras leves](#armaduras-leves) — 8
 - [Robes](#robes) — 36
@@ -167,6 +168,7 @@ Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 31 | `1121106` | Espadão das Trevas | 89-120 | 8.5 | - | Crítico +8% | todas | 44200 | 2008 |
 | 31 | `1121206` | Espadão das Trevas | 98-132 | 8.5 | - | Crítico +8% | todas | 46400 | 2008 |
 | 31 | `1121306` | Espadão das Trevas | 107-144 | 8.5 | - | Crítico +10%, Dano extra +14% | todas | 53600 | 2008 |
+| 33 | `1129901` | Lâmina do Crepúsculo | 95-129 | 8.5 | - | Crítico +5% | todas | 46000 | modelo 2008 sem item (raro) |
 | 36 | `1121007` | Espadão do Luar | 99-134 | 8.5 | - | - | todas | 53600 | 2008 |
 | 36 | `1121107` | Espadão do Luar | 108-146 | 8.5 | - | Crítico +9% | todas | 56200 | 2008 |
 | 36 | `1121207` | Espadão do Luar | 118-159 | 8.5 | - | Crítico +9% | todas | 59000 | 2008 |
@@ -362,6 +364,7 @@ Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 36 | `1122107` | Machado Duplo Asa de Borboleta | 106-149 | 8.0 | - | Bloqueio +5% | todas | 56200 | 2008 |
 | 36 | `1122207` | Machado Duplo Asa de Borboleta | 115-163 | 8.0 | - | Bloqueio +5% | todas | 59000 | 2008 |
 | 36 | `1122307` | Machado Duplo Asa de Borboleta | 126-177 | 8.0 | - | Bloqueio +8%, Evasão +17% | todas | 139000 | 2008 |
+| 38 | `1129902` | Machado Áureo | 117-164 | 8.0 | - | Crítico +6% | todas | 61000 | modelo 2008 sem item (raro) |
 | 40 | `1122008` | Machado Duplo da Terra | 119-167 | 8.0 | - | - | todas | 64900 | 2008 |
 | 40 | `1122108` | Machado Duplo da Terra | 128-180 | 8.0 | - | Bloqueio +5% | todas | 139000 | 2008 |
 | 40 | `1122208` | Machado Duplo da Terra | 138-194 | 8.0 | - | Bloqueio +5% | todas | 144000 | 2008 |
@@ -1140,6 +1143,7 @@ Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 36 | `1191208` | Asa do Dragão | - | 25 | Bloqueio +25, Defesa +16% | todas | 32500 | 2008 |
 | 36 | `1191308` | Asa do Dragão | - | 28 | Bloqueio +28, Defesa +16%, HP máximo +24% | todas | 76000 | 2008 |
 | 36 | `1191408` | Asa do Dragão Imperial | 2 | 29 | Bloqueio +33, Defesa +19%, HP máximo +28% | todas | 171000 | variante 2008 |
+| 38 | `1199901` | Escudo do Sol Nascente | - | 21 | Bloqueio +21, Defesa +10% | todas | 34000 | modelo 2008 sem item (raro) |
 | 41 | `1191009` | Escudo Rúnico | - | 21 | Bloqueio +21 | todas | 35800 | nível alto (tingido) |
 | 46 | `1191010` | Escudo Celeste | - | 24 | Bloqueio +24 | todas | 42000 | nível alto (tingido) |
 | 51 | `1191011` | Escudo Dracônico | - | 27 | Bloqueio +27 | todas | 48200 | nível alto (tingido) |
@@ -1553,15 +1557,15 @@ Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | Nível | Id | Nome | Outros | Classes | Preço | Origem |
 |---|---|---|---|---|---|---|
 | 11 | `3120001` | Anel do Aprendiz | Regeneração de HP +6 | todas | 260 | 2008 |
-| 14 | `3129001` | Anel da Floresta Viva | HP máximo +40, Regeneração de HP +4 | todas | 11840 | 2008 |
+| 14 | `3129001` | Anel da Floresta Viva | HP máximo +40, Regeneração de HP +4 | todas | 11840 | projeto |
 | 16 | `3120002` | Anel de Gema Grande | Regeneração de HP +7 | todas | 910 | 2008 |
 | 21 | `3120003` | Anel Florido | Regeneração de HP +8 | todas | 3600 | 2008 |
-| 23 | `3129002` | Anel do Crânio Sombrio | Crítico +3, Ataque +3% | todas | 25160 | 2008 |
+| 23 | `3129002` | Anel do Crânio Sombrio | Crítico +3, Ataque +3% | todas | 25160 | projeto |
 | 26 | `3120004` | Anel de Âmbar | Regeneração de HP +9 | todas | 5500 | 2008 |
-| 27 | `3129003` | Anel do Abismo | Evasão +3, HP máximo +60 | todas | 33160 | 2008 |
-| 30 | `3129004` | Anel do Dragão de Prata | Ataque +5%, Acerto +40 | todas | 40000 | 2008 |
+| 27 | `3129003` | Anel do Abismo | Evasão +3, HP máximo +60 | todas | 33160 | projeto |
+| 30 | `3129004` | Anel do Dragão de Prata | Ataque +5%, Acerto +40 | todas | 40000 | projeto |
 | 31 | `3120005` | Anel de Rubi | Regeneração de HP +10 | todas | 11700 | 2008 |
-| 34 | `3129005` | Anel da Fênix | Ataque +6%, Crítico +3 | todas | 50240 | 2008 |
+| 34 | `3129005` | Anel da Fênix | Ataque +6%, Crítico +3 | todas | 50240 | projeto |
 | 36 | `3120006` | Anel da Luz | Regeneração de HP +11 | todas | 14700 | 2008 |
 | 41 | `3120007` | Anel do Espírito | Regeneração de HP +12 | todas | 38000 | 2008 |
 | 41 | `3121001` | Anel do Espírito de Elite | Regeneração de HP +12 | todas | 57000 | variante 2008 |
@@ -1581,7 +1585,7 @@ Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 66 | `3121004` | Anel Abissal de Elite | Regeneração de HP +17 | todas | 95460 | variante 2008 |
 | 66 | `3122004` | Anel Abissal Real | Regeneração de HP +18 | todas | 111370 | variante 2008 |
 | 66 | `3123004` | Anel Abissal Imperial | Regeneração de HP +19 | todas | 127280 | variante 2008 |
-| 66 | `3129006` | Anel da Lua Celeste | Ataque +10%, Crítico +5, Acerto +120 | todas | 178240 | 2008 |
+| 66 | `3129006` | Anel da Lua Celeste | Ataque +10%, Crítico +5, Acerto +120 | todas | 178240 | projeto |
 | 71 | `3120013` | Anel Sagrado | Regeneração de HP +18 | todas | 68800 | nível alto (tingido) |
 | 71 | `3121005` | Anel Sagrado de Elite | Regeneração de HP +18 | todas | 103200 | variante 2008 |
 | 71 | `3122005` | Anel Sagrado Real | Regeneração de HP +19 | todas | 120400 | variante 2008 |
@@ -1608,15 +1612,15 @@ Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | Nível | Id | Nome | Outros | Classes | Preço | Origem |
 |---|---|---|---|---|---|---|
 | 11 | `3130001` | Colar do Aprendiz | Regeneração de MP +1 | todas | 260 | 2008 |
-| 14 | `3139001` | Colar da Floresta Viva | MP máximo +40, Regeneração de MP +3 | todas | 11840 | 2008 |
+| 14 | `3139001` | Colar da Floresta Viva | MP máximo +40, Regeneração de MP +3 | todas | 11840 | projeto |
 | 16 | `3130002` | Colar de Argola | Regeneração de MP +2 | todas | 910 | 2008 |
 | 21 | `3130003` | Colar da Ilusão | Regeneração de MP +3 | todas | 3600 | 2008 |
-| 23 | `3139002` | Colar do Crânio Sombrio | Ataque mágico +12, MP máximo +50 | todas | 25160 | 2008 |
+| 23 | `3139002` | Colar do Crânio Sombrio | Ataque mágico +12, MP máximo +50 | todas | 25160 | projeto |
 | 26 | `3130004` | Colar da Cruz Verde | Regeneração de MP +4 | todas | 5500 | 2008 |
-| 27 | `3139003` | Colar do Abismo | Defesa +5%, Regeneração de MP +4 | todas | 33160 | 2008 |
-| 30 | `3139004` | Colar do Dragão de Prata | HP máximo +80, Defesa +4% | todas | 40000 | 2008 |
+| 27 | `3139003` | Colar do Abismo | Defesa +5%, Regeneração de MP +4 | todas | 33160 | projeto |
+| 30 | `3139004` | Colar do Dragão de Prata | HP máximo +80, Defesa +4% | todas | 40000 | projeto |
 | 31 | `3130005` | Colar de Rubi | Regeneração de MP +5 | todas | 11700 | 2008 |
-| 34 | `3139005` | Colar da Fênix | HP máximo +100, Regeneração de HP +8 | todas | 50240 | 2008 |
+| 34 | `3139005` | Colar da Fênix | HP máximo +100, Regeneração de HP +8 | todas | 50240 | projeto |
 | 36 | `3130006` | Colar da Luz | Regeneração de MP +6 | todas | 14700 | 2008 |
 | 41 | `3130007` | Colar do Espírito | Regeneração de MP +7 | todas | 38000 | 2008 |
 | 41 | `3131001` | Colar do Espírito de Elite | Regeneração de MP +7 | todas | 57000 | variante 2008 |
@@ -1649,7 +1653,7 @@ Total: **1468 equipamentos**. Armaduras vestidas em cada classe (imagens do jogo
 | 63 | `3132007` | Colar Antigo IV Real | Regeneração de MP +13 | todas | 88200 | variante 2008 |
 | 63 | `3133007` | Colar Antigo IV Imperial | Regeneração de MP +13 | todas | 100800 | variante 2008 |
 | 66 | `3130016` | Colar Abissal | Regeneração de MP +12 | todas | 63640 | nível alto (tingido) |
-| 66 | `3139006` | Colar da Lua Celeste | HP máximo +250, MP máximo +200, Regeneração de MP +10 | todas | 178240 | 2008 |
+| 66 | `3139006` | Colar da Lua Celeste | HP máximo +250, MP máximo +200, Regeneração de MP +10 | todas | 178240 | projeto |
 | 71 | `3130017` | Colar Sagrado | Regeneração de MP +13 | todas | 68800 | nível alto (tingido) |
 | 71 | `3131008` | Colar Sagrado de Elite | Regeneração de MP +13 | todas | 103200 | variante 2008 |
 | 71 | `3132008` | Colar Sagrado Real | Regeneração de MP +14 | todas | 120400 | variante 2008 |
