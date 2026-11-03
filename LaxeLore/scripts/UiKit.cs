@@ -151,7 +151,17 @@ namespace LaxeLore
             return t;
         }
 
-        public static Texture2D ItemIcon(ItemDef it) => it != null && it.Icon != "" ? Icon($"res://assets/icons/{it.Icon}.png") : null;
+        /// <summary>
+        /// Ícone do item. Peças de armadura (ícone 1321xxxx) têm a versão feminina 1322xxxx no cliente de 2008: com a
+        /// personagem atual mulher, mostra a feminina quando existe.
+        /// </summary>
+        public static Texture2D ItemIcon(ItemDef it)
+        {
+            if (it == null || it.Icon == "") return null;
+            if (it.Icon.Length == 8 && it.Icon.StartsWith("1321") && Game.I?.Current?.Gender == "woman"
+                && Icon($"res://assets/icons/1322{it.Icon.Substring(4)}.png") is Texture2D fem) return fem;
+            return Icon($"res://assets/icons/{it.Icon}.png");
+        }
         /// <summary>
         /// Ícone da skill. A maioria das skills das camadas 3 a 5 não tem ícone no cliente original;
         /// para elas o ícone é gerado a partir de um ícone da mesma classe, em tons por camada
