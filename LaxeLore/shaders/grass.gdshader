@@ -14,12 +14,14 @@ global uniform vec3 lx_player;     // pés do jogador (mundo)
 global uniform vec4 lx_wind;       // xy direção, z força (m), w livre
 
 varying float shade;
+varying float tip;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float h = clamp(1.0 - UV.y, 0.0, 1.0);
+	tip = h;
 	h = h * h;
 	float t = TIME;
 	// rajadas: manchas grandes de vento que passam devagar pelo mapa
@@ -40,12 +42,24 @@ void vertex() {
 
 void fragment() {
 	vec4 tx = texture(albedo_tex, UV);
+	// PROJETO: perto da câmera o tufo some em pontilhado (não vira uma placa grande na frente do personagem)
+	float camd = length(VERTEX);
+	float near_fade = smoothstep(0.5, 1.6, camd);
+	if (near_fade < 0.999 && hash(FRAGCOORD.xy) > near_fade) discard;
 	vec3 vc = vec3(1.0);
 	if (use_vcolor) {
 		vec3 c = COLOR.rgb;
 		vc = mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
 	}
-	ALBEDO = tx.rgb * tint.rgb * vc * shade;
+	// volume: base mais escura (sombra entre as folhas), ponta um pouco mais clara; o lado de trás da folha mais escuro
+	float vol = mix(0.86, 1.08, smoothstep(0.0, 0.85, tip)) * (FRONT_FACING ? 1.0 : 0.92);
+	// a parte transparente da textura é preta: na borda da folha a cor vem misturada com preto (contorno escuro de
+	// recorte). Desfaz a mistura pela opacidade.
+	tx.rgb = tx.a < 0.98 ? min(tx.rgb / sqrt(max(tx.a, 0.45)), vec3(1.0)) : tx.rgb;
+	ALBEDO = tx.rgb * tint.rgb * vc * shade * vol;
 	ALPHA = tx.a * tint.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
+	// borda da folha suavizada (com MSAA vira alpha-to-coverage)
+	ALPHA_ANTIALIASING_EDGE = 0.25;
+	ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(albedo_tex, 0));
 }

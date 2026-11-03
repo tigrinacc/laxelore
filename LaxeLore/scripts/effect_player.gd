@@ -32,6 +32,8 @@ var time_scale := 1.0     # PROJETO: velocidade do efeito (golpes tocam 2x mais 
 var max_time := 0.0       # PROJETO: corta o efeito neste tempo (s), sumindo nos últimos 0,35 s; 0 = inteiro
 var _fade_from := 1.0
 var punch := false        # PROJETO: golpes — estoura (cresce rápido), abre e gira um pouco enquanto some
+var tint := Color(1, 1, 1) # PROJETO: cor multiplicada no efeito inteiro (golpe recebido fica avermelhado)
+var _tinted := false
 var hold := false          # toca uma vez e fica parado (item no chão)
 var hold_at := 0.999       # fração da animação onde para
 var time := 0.0
@@ -168,6 +170,7 @@ uniform vec2 uv_scale = vec2(1.0);
 uniform float uv_rot = 0.0;
 uniform bool use_vcolor = false;
 uniform float alpha_clip = 0.0;
+uniform vec3 tint = vec3(1.0);
 void fragment() {
 	vec2 uv = UV - vec2(0.5);
 	float c = cos(uv_rot), s = sin(uv_rot);
@@ -175,6 +178,7 @@ void fragment() {
 	vec4 t = has_tex ? texture(tex, uv) : vec4(1.0);
 	vec4 col = t * color;
 	if (use_vcolor) { col *= COLOR; }
+	col.rgb *= tint;
 	if (col.a < alpha_clip) { discard; }
 	ALBEDO = col.rgb;
 	ALPHA = clamp(col.a, 0.0, 1.0);
@@ -230,6 +234,13 @@ func _setup_materials() -> void:
 
 # ------------------------------------------------------------------ loop
 func _process(delta: float) -> void:
+	if not _tinted:
+		_tinted = true
+		if tint != Color(1, 1, 1):
+			for n in find_children("*", "GeometryInstance3D", true, false):
+				var gm := (n as GeometryInstance3D).material_override as ShaderMaterial
+				if gm:
+					gm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 	time += delta * time_scale
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position + follow_offset

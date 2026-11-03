@@ -363,6 +363,7 @@ namespace LaxeLore.Core.World
                 return "";
             }
             if (it.SummonMonster != "" || it.SummonPool.Count > 0) return UseSummonCrystal(p, index, it);
+            if (it.Effects.FirstOrDefault(e => e.Length > 2 && e[0] >= StateRepairAll && e[0] <= StateTreasure) is int[] sp) return UseSpecial(p, index, it, sp[0]);
             if (UseFood(p, index, it)) return "";
             if (it.Effects.FirstOrDefault(e => e.Length > 2 && e[0] == 11100) is int[] tp) return UseTeleportStone(p, index, it, tp[2]);
             if (it.IsPotion)

@@ -718,6 +718,17 @@ static class Program
             Check(db.ExtraDrops.Count >= 30 && db.ExtraDrops.All(d => d.Icon != "" && d.DropChance > 0), $"{db.ExtraDrops.Count} itens com drop raro próprio");
             Check(db.Item("1129901").ReqLevel == 45 && db.Item("1199901").ReqLevel == 45, "armas inéditas no nível 45 (início da repetição)");
             Check(db.Item("5133018").Icon == "25133018" && db.Item("6100031").Icon != "", "chás e itens de missão com o ícone certo");
+            // Poção da Identidade devolve os pontos; Poção da Forja conserta; Saco do Tesouro dá um item
+            var start = db.Classes[1].Attrs; xc.Attrs = start.Select(v => v + 4).ToArray(); xc.Points = 0;
+            xc.Inventory.Clear(); xc.Inventory.Add("5119007"); xs.CmdUseItem(0);
+            Check(xc.Points == 20 && xc.Attrs.SequenceEqual(start), $"Poção da Identidade: {xc.Points} pontos devolvidos");
+            var arm = db.Items.Values.First(i => i.Slot == "body" && i.ReqLevel > 0 && i.Durability > 10);
+            xc.Equip["body"] = LaxeLore.Core.Rules.ItemRef.WithDurability(db, arm.Id, 1);
+            xc.Inventory.Clear(); xc.Inventory.Add("5119006"); xs.CmdUseItem(0);
+            Check(LaxeLore.Core.Rules.ItemRef.Durability(db, xc.Equip["body"]).cur == LaxeLore.Core.Rules.ItemRef.Durability(db, xc.Equip["body"]).max, "Poção da Forja: equipamento consertado");
+            xc.Inventory.Clear(); xc.Inventory.Add("5119008"); xs.CmdUseItem(0);
+            Check(xc.Inventory.Count == 1 && db.ExtraDrops.Any(d => d.Id == xc.Inventory[0]), $"Saco do Tesouro: {db.Item(xc.Inventory.FirstOrDefault())?.Name}");
+            Check(new[] { "2121020", "2122020", "2123020" }.All(k => db.Item(k)?.ReqLevel >= 97 && db.Item(k).Classes.Contains(3)), "armadura leve vai até o nível ~100");
         }
 
         Console.WriteLine("== refinamento e conjuntos (2008)");

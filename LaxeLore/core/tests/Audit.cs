@@ -79,7 +79,7 @@ static class Audit
                 // monstro vivo perto
                 var m = sim.Entities.Values.OfType<MonsterEntity>().Where(x => !x.Dead).OrderBy(x => x.Dist(p)).FirstOrDefault();
                 if (m == null) { Bad("sem monstro para testar"); break; }
-                if (m.Dist(p) > 4) { p.X = m.X + 1.5f; p.Z = m.Z; p.Y = grid.HeightAt(p.X, p.Z); }
+                if (m.Dist(p) > 1.6f) { p.X = m.X + 1.2f; p.Z = m.Z; p.Y = grid.HeightAt(p.X, p.Z); }
                 m.Hp = m.Sheet.MaxHp; m.StunT = 0;
                 p.Mp = p.Sheet.MaxMp; p.Hp = p.Sheet.MaxHp; p.Cooldowns.Clear();
                 p.Action = "idle"; p.Target = null; p.PendingSkill = 0; p.Path.Clear();
@@ -101,7 +101,7 @@ static class Audit
                 }
                 catch (Exception e) { Bad($"{cls.Name}: {s.Name} ({s.Id}) erro durante a skill: {e.GetType().Name} {e.Message}"); continue; }
                 bool did = sim.Events.Any(e => e.Type == EvType.Hit || e.Type == EvType.Effect || e.Type == EvType.BuffStart || e.Type == EvType.Message);
-                if (cast && !did) Console.WriteLine($"    debug {cls.Name} {s.Name}: dist {m.Dist(p):0.0} alvo {(p.Target as MonsterEntity)?.Id} m {m.Id} mDead {m.Dead} eventos {string.Join(",", sim.Events.Select(e => e.Type))} arma {db.Item(c.Equip["weapon"])?.Kind}");
+                if (cast && !did) Console.WriteLine($"    debug {cls.Name} {s.Name}: dist {m.Dist(p):0.0} alvo {(p.Target as MonsterEntity)?.Id} m {m.Id} mDead {m.Dead} eventos {string.Join(",", sim.Events.Select(e => e.Type))} arma {db.Item(c.Equip["weapon"])?.Kind} {c.Equip["weapon"]} alcance {p.Sheet.Range:0.0}");
                 if (!cast) Bad($"{cls.Name}: {s.Name} ({s.Id}, {s.Type}) não saiu (ação {p.Action})");
                 else if (p.Action == "skill") Bad($"{cls.Name}: {s.Name} ({s.Id}) travou o personagem na animação");
                 else if (!did) Bad($"{cls.Name}: {s.Name} ({s.Id}, {s.Type}) saiu sem efeito nenhum");

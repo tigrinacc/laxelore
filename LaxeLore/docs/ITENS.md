@@ -9,7 +9,7 @@ técnico (Sword1_5_04…) e viraram a progressão dos níveis 40–100, com mode
 folhas) · `nível alto (tingido)` = itens PROJETO do 41 ao 100, cópia tingida da peça do nível ~38 (nome em azul) ·
 `modelo 2008 sem item (raro)` = armas que o cliente tinha prontas (modelo 3D) mas sem item; ícone gerado do modelo.
 
-Total: **1471 equipamentos** e 33 consumíveis especiais (elixires, pergaminhos, cristais e gemas). Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).
+Total: **1507 equipamentos** e 36 consumíveis especiais (elixires, pergaminhos, cristais e gemas). Armaduras vestidas em cada classe (imagens do jogo): [ARMADURAS.md](ARMADURAS.md).
 
 ## Índice
 
@@ -26,20 +26,20 @@ Total: **1471 equipamentos** e 33 consumíveis especiais (elixires, pergaminhos,
 - [Cajados](#cajados) — 89
 - [Escudos](#escudos) — 54
 - [Armaduras (pesadas e normais)](#armaduras-pesadas-e-normais) — 48
-- [Armaduras leves](#armaduras-leves) — 8
+- [Armaduras leves](#armaduras-leves) — 20
 - [Robes](#robes) — 36
 - [Manoplas](#manoplas) — 48
-- [Luvas leves](#luvas-leves) — 8
+- [Luvas leves](#luvas-leves) — 20
 - [Luvas (robe)](#luvas-robe) — 36
 - [Sabatons](#sabatons) — 48
-- [Botas leves](#botas-leves) — 8
+- [Botas leves](#botas-leves) — 20
 - [Botas (robe)](#botas-robe) — 36
 - [Tiaras](#tiaras) — 20
 - [Cintos](#cintos) — 20
 - [Anéis](#anéis) — 48
 - [Colares](#colares) — 64
 - [Sheltoms](#sheltoms) — 10
-- [Elixires](#elixires) — 5
+- [Elixires](#elixires) — 8
 - [Pergaminhos](#pergaminhos) — 5
 - [Cristais de invocação](#cristais-de-invocação) — 11
 - [Gemas de refino](#gemas-de-refino) — 12
@@ -1230,6 +1230,18 @@ Total: **1471 equipamentos** e 33 consumíveis especiais (elixires, pergaminhos,
 | 30 | `2121006` | Armadura Leve do Redemoinho | 26 | - | - | Blade Runner, Ranger, Atalanta | 16300 | 2008 |
 | 35 | `2121007` | Armadura Leve do Falcão Feroz | 33 | - | - | Blade Runner, Ranger, Atalanta | 28200 | 2008 |
 | 39 | `2121008` | Armadura Leve do Vento Furioso | 40 | - | - | Blade Runner, Ranger, Atalanta | 34100 | 2008 |
+| 44 | `2121009` | Armadura Leve Rúnica | 50 | - | - | Blade Runner, Ranger, Atalanta | 41475 | nível alto (tingido) |
+| 49 | `2121010` | Armadura Leve Celeste | 60 | - | - | Blade Runner, Ranger, Atalanta | 48850 | nível alto (tingido) |
+| 54 | `2121011` | Armadura Leve Dracônica | 71 | - | - | Blade Runner, Ranger, Atalanta | 56225 | nível alto (tingido) |
+| 59 | `2121012` | Armadura Leve Lendária | 81 | - | - | Blade Runner, Ranger, Atalanta | 63600 | nível alto (tingido) |
+| 64 | `2121013` | Armadura Leve Ancestral | 91 | - | - | Blade Runner, Ranger, Atalanta | 70975 | nível alto (tingido) |
+| 69 | `2121014` | Armadura Leve Abissal | 102 | - | - | Blade Runner, Ranger, Atalanta | 78350 | nível alto (tingido) |
+| 74 | `2121015` | Armadura Leve Sagrada | 112 | - | - | Blade Runner, Ranger, Atalanta | 85725 | nível alto (tingido) |
+| 79 | `2121016` | Armadura Leve Divina | 122 | - | - | Blade Runner, Ranger, Atalanta | 93100 | nível alto (tingido) |
+| 84 | `2121017` | Armadura Leve Eterna | 132 | - | - | Blade Runner, Ranger, Atalanta | 100475 | nível alto (tingido) |
+| 89 | `2121018` | Armadura Leve Primordial | 142 | - | - | Blade Runner, Ranger, Atalanta | 107850 | nível alto (tingido) |
+| 94 | `2121019` | Armadura Leve Imortal | 153 | - | - | Blade Runner, Ranger, Atalanta | 115225 | nível alto (tingido) |
+| 99 | `2121020` | Armadura Leve Suprema | 163 | - | - | Blade Runner, Ranger, Atalanta | 122600 | nível alto (tingido) |
 
 ## Robes
 
@@ -1343,6 +1355,18 @@ Total: **1471 equipamentos** e 33 consumíveis especiais (elixires, pergaminhos,
 | 28 | `2122006` | Luvas do Redemoinho | 7 | - | - | Blade Runner, Ranger, Atalanta | 9400 | 2008 |
 | 33 | `2122007` | Luvas do Falcão Feroz | 9 | - | - | Blade Runner, Ranger, Atalanta | 17900 | 2008 |
 | 37 | `2122008` | Luvas do Vento Furioso | 10 | - | - | Blade Runner, Ranger, Atalanta | 21500 | 2008 |
+| 42 | `2122009` | Luvas Leves Rúnicas | 13 | - | - | Blade Runner, Ranger, Atalanta | 26000 | nível alto (tingido) |
+| 47 | `2122010` | Luvas Leves Celestes | 16 | - | - | Blade Runner, Ranger, Atalanta | 30500 | nível alto (tingido) |
+| 52 | `2122011` | Luvas Leves Dracônicas | 18 | - | - | Blade Runner, Ranger, Atalanta | 35000 | nível alto (tingido) |
+| 57 | `2122012` | Luvas Leves Lendárias | 21 | - | - | Blade Runner, Ranger, Atalanta | 39500 | nível alto (tingido) |
+| 62 | `2122013` | Luvas Leves Ancestrais | 23 | - | - | Blade Runner, Ranger, Atalanta | 44000 | nível alto (tingido) |
+| 67 | `2122014` | Luvas Leves Abissais | 26 | - | - | Blade Runner, Ranger, Atalanta | 48500 | nível alto (tingido) |
+| 72 | `2122015` | Luvas Leves Sagradas | 29 | - | - | Blade Runner, Ranger, Atalanta | 53000 | nível alto (tingido) |
+| 77 | `2122016` | Luvas Leves Divinas | 32 | - | - | Blade Runner, Ranger, Atalanta | 57500 | nível alto (tingido) |
+| 82 | `2122017` | Luvas Leves Eternas | 34 | - | - | Blade Runner, Ranger, Atalanta | 62000 | nível alto (tingido) |
+| 87 | `2122018` | Luvas Leves Primordiais | 37 | - | - | Blade Runner, Ranger, Atalanta | 66500 | nível alto (tingido) |
+| 92 | `2122019` | Luvas Leves Imortais | 40 | - | - | Blade Runner, Ranger, Atalanta | 71000 | nível alto (tingido) |
+| 97 | `2122020` | Luvas Leves Supremas | 43 | - | - | Blade Runner, Ranger, Atalanta | 75500 | nível alto (tingido) |
 
 ## Luvas (robe)
 
@@ -1456,6 +1480,18 @@ Total: **1471 equipamentos** e 33 consumíveis especiais (elixires, pergaminhos,
 | 29 | `2123006` | Botas do Redemoinho | 13 | - | - | Blade Runner, Ranger, Atalanta | 7200 | 2008 |
 | 34 | `2123007` | Botas do Falcão Feroz | 17 | - | - | Blade Runner, Ranger, Atalanta | 13400 | 2008 |
 | 38 | `2123008` | Botas do Vento Furioso | 20 | - | - | Blade Runner, Ranger, Atalanta | 16100 | 2008 |
+| 43 | `2123009` | Botas Leves Rúnicas | 23 | - | - | Blade Runner, Ranger, Atalanta | 19475 | nível alto (tingido) |
+| 48 | `2123010` | Botas Leves Celestes | 25 | - | - | Blade Runner, Ranger, Atalanta | 22850 | nível alto (tingido) |
+| 53 | `2123011` | Botas Leves Dracônicas | 27 | - | - | Blade Runner, Ranger, Atalanta | 26225 | nível alto (tingido) |
+| 58 | `2123012` | Botas Leves Lendárias | 31 | - | - | Blade Runner, Ranger, Atalanta | 29600 | nível alto (tingido) |
+| 63 | `2123013` | Botas Leves Ancestrais | 34 | - | - | Blade Runner, Ranger, Atalanta | 32975 | nível alto (tingido) |
+| 68 | `2123014` | Botas Leves Abissais | 36 | - | - | Blade Runner, Ranger, Atalanta | 36350 | nível alto (tingido) |
+| 73 | `2123015` | Botas Leves Sagradas | 38 | - | - | Blade Runner, Ranger, Atalanta | 39725 | nível alto (tingido) |
+| 78 | `2123016` | Botas Leves Divinas | 41 | - | - | Blade Runner, Ranger, Atalanta | 43100 | nível alto (tingido) |
+| 83 | `2123017` | Botas Leves Eternas | 44 | - | - | Blade Runner, Ranger, Atalanta | 46475 | nível alto (tingido) |
+| 88 | `2123018` | Botas Leves Primordiais | 46 | - | - | Blade Runner, Ranger, Atalanta | 49850 | nível alto (tingido) |
+| 93 | `2123019` | Botas Leves Imortais | 48 | - | - | Blade Runner, Ranger, Atalanta | 53225 | nível alto (tingido) |
+| 98 | `2123020` | Botas Leves Supremas | 52 | - | - | Blade Runner, Ranger, Atalanta | 56600 | nível alto (tingido) |
 
 ## Botas (robe)
 
@@ -1708,6 +1744,9 @@ Total: **1471 equipamentos** e 33 consumíveis especiais (elixires, pergaminhos,
 | - | `5119003` | Elixir da Fúria | Ataque +10% por 5 minutos. | - | 5 min | 15-100 (0.3%) | 1500 |
 | - | `5119004` | Elixir da Pele de Pedra | Defesa +15% por 5 minutos. | - | 5 min | 15-100 (0.3%) | 1500 |
 | - | `5119005` | Elixir do Vento | Ataque 10% mais rápido e movimento +8% por 5 minutos. | - | 5 min | 15-100 (0.3%) | 1500 |
+| - | `5119006` | Poção da Forja | Conserta na hora todo o equipamento vestido. | - | - | 10-100 (0.2%) | 2500 |
+| - | `5119007` | Poção da Identidade | Devolve todos os pontos de atributo para distribuir de novo. | - | - | 20-100 (0.06%) | 20000 |
+| - | `5119008` | Saco do Tesouro | Abra para ganhar um elixir, pergaminho, gema ou cristal da sua faixa de nível. | - | - | 5-100 (0.3%) | 1000 |
 
 ## Pergaminhos
 

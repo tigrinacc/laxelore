@@ -949,7 +949,10 @@ namespace LaxeLore
                 float hitYaw = av != null ? av.GlobalRotation.Y : float.NaN;
                 // golpe comum: faísca rápida (~0,35 s); crítico: estouro maior (~0,5 s); os dois com impacto e somem sozinhos
                 bool plain = string.IsNullOrEmpty(ev.Fx);
-                Fx.Spawn(this, plain ? FxHit : ev.Fx, chest, null, 1f, false, hitYaw, false, plain ? HitFxSpeed : 1.4f, plain ? 0.35f * HitFxSpeed : Fx.DefaultMaxTime, plain);
+                // golpe recebido (PROJETO): mesmo tempo curto do golpe que você dá, mas em vermelho para diferenciar
+                bool quick = plain || onPlayer;
+                Fx.Spawn(this, plain ? FxHit : ev.Fx, chest, null, onPlayer ? 0.85f : 1f, false, hitYaw, false, quick ? HitFxSpeed : 1.4f,
+                         quick ? 0.35f * HitFxSpeed : Fx.DefaultMaxTime, quick, onPlayer ? new Color(1f, 0.38f, 0.32f) : (Color?)null);
                 if (ev.Hit.Crit)
                 {
                     var w = Sim.Player.C.Weapon(Db);

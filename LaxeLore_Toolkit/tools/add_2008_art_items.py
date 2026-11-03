@@ -72,6 +72,13 @@ NEW["5119004"] = consumable("Elixir da Pele de Pedra", 23350204, 1500, "Defesa +
                             effects=[[10060, 1, 15, 0]], duration_s=300, drop={"min": 15, "max": 200, "chance": 0.003})
 NEW["5119005"] = consumable("Elixir do Vento", 23350205, 1500, "Ataque 10% mais rápido e movimento +8% por 5 minutos.", "elixir",
                             effects=[[10160, 1, -10, 0], [10170, 0, 8, 0]], duration_s=300, drop={"min": 15, "max": 200, "chance": 0.003})
+# poções especiais e o saco (os 3 ícones que sobraram; 19003-19005 em SimulationSummon.cs)
+NEW["5119006"] = consumable("Poção da Forja", 23320901, 2500, "Conserta na hora todo o equipamento vestido.", "elixir",
+                            effects=[[19003, 0, 1, 0]], drop={"min": 10, "max": 200, "chance": 0.002})
+NEW["5119007"] = consumable("Poção da Identidade", 23321001, 20000, "Devolve todos os pontos de atributo para distribuir de novo.", "elixir",
+                            stack=5, effects=[[19004, 0, 1, 0]], drop={"min": 20, "max": 200, "chance": 0.0006})
+NEW["5119008"] = consumable("Saco do Tesouro", 23378012, 1000, "Abra para ganhar um elixir, pergaminho, gema ou cristal da sua faixa de nível.", "elixir",
+                            stack=20, effects=[[19005, 0, 1, 0]], drop={"min": 5, "max": 200, "chance": 0.003})
 # ---------------------------------------------------------------- pergaminhos (19001 EXP %, 19002 ouro %)
 NEW["5149001"] = consumable("Pergaminho da Sabedoria", 23360201, 3000, "EXP de monstros +30% por 30 minutos.", "scroll",
                             effects=[[19001, 1, 30, 0]], duration_s=1800, drop={"min": 8, "max": 200, "chance": 0.002})
@@ -193,7 +200,7 @@ for qid, lvl, title, needs, story, extra in QUESTS_NEW:
 
 # ---------------------------------------------------------------- loja do Mercador
 loja = shops["잡화 상인"]
-for i in ("5119001", "5119002", "5149001"):
+for i in ("5119001", "5119002", "5149001", "5119006"):
     if i not in loja:
         loja.append(i)
 

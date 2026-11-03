@@ -17,6 +17,57 @@ namespace LaxeLore.Core.World
     {
         public const float SummonFollow = 2.2f, SummonSeek = 9f;
 
+        /// <summary>PROJETO (arte de 2008 sem item): Poção da Forja (conserta tudo), Poção da Identidade (devolve os
+        /// pontos de atributo) e Saco do Tesouro (um elixir, pergaminho, gema ou cristal pela faixa de nível).</summary>
+        public const int StateRepairAll = 19003, StateResetAttrs = 19004, StateTreasure = 19005;
+
+        string UseSpecial(PlayerEntity p, int index, ItemDef it, int code)
+        {
+            var c = p.C;
+            string msg;
+            if (code == StateRepairAll)
+            {
+                bool any = false;
+                foreach (var slot in c.Equip.Keys.ToList())
+                {
+                    var (cur, max) = ItemRef.Durability(Db, c.Equip[slot]);
+                    if (max > 0 && cur < max) { c.Equip[slot] = ItemRef.WithDurability(Db, c.Equip[slot], max); any = true; Emit(EvType.Durability, p.Id, text: slot, value: 0); }
+                }
+                if (!any) { Emit(EvType.Message, p.Id, text: $"{it.Name}: nada para consertar."); return "nada"; }
+                msg = "todo o equipamento foi consertado.";
+            }
+            else if (code == StateResetAttrs)
+            {
+                int bc = c.Class(Db)?.BaseClass ?? c.ClassId;
+                var start = Db.Classes.TryGetValue(bc, out var cd) && cd.Attrs != null ? cd.Attrs : new[] { 10, 10, 10, 10, 10 };
+                int spent = 0;
+                for (int i = 0; i < c.Attrs.Length && i < start.Length; i++) spent += Math.Max(0, c.Attrs[i] - start[i]);
+                if (spent == 0) { Emit(EvType.Message, p.Id, text: $"{it.Name}: nenhum ponto para devolver."); return "nada"; }
+                for (int i = 0; i < c.Attrs.Length && i < start.Length; i++) c.Attrs[i] = Math.Min(c.Attrs[i], start[i]);
+                c.Points += spent;
+                msg = $"{spent} pontos de atributo devolvidos (tecla C para distribuir).";
+            }
+            else
+            {
+                int lvl = c.Level;
+                var pool = Db.ExtraDrops.Where(x => x.Kind != "summon crystal" || x.ReqLevel <= lvl).Where(x => lvl >= x.DropMin - 5 && lvl <= x.DropMax).ToList();
+                if (pool.Count == 0) pool = Db.ExtraDrops.ToList();
+                var got = pool[Rng.Next(pool.Count)];
+                c.Inventory.RemoveAt(index);
+                c.Inventory.Add(got.Id);
+                Emit(EvType.Effect, p.Id, fx: "42108210");
+                Emit(EvType.Message, p.Id, text: $"{it.Name}: você encontrou {got.Name}!");
+                Emit(EvType.Inventory, p.Id);
+                return "";
+            }
+            c.Inventory.RemoveAt(index);
+            Recalc(p);
+            Emit(EvType.Effect, p.Id, fx: "42108210");
+            Emit(EvType.Message, p.Id, text: $"{it.Name}: {msg}");
+            Emit(EvType.Inventory, p.Id); Emit(EvType.Stats, p.Id);
+            return "";
+        }
+
         /// <summary>Monstro inimigo (vivo e que não é aliado de ninguém).</summary>
         public static bool Foe(MonsterEntity m) => m != null && !m.Dead && m.Owner == null;
 
