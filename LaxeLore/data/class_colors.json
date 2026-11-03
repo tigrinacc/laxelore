@@ -100,18 +100,20 @@
   "shade": 0.8
  },
  "7": {
-  "main": "#45454b",
-  "dark": "#141416",
-  "trim": "#7d7c84",
-  "accent": "#c2401e",
-  "dark_metal": 0.6,
-  "neutral": 0.95,
-  "neutral_dark": 0.42,
-  "detail": 1.1,
-  "shade": 0.9,
-  "scales": 0.6,
-  "ember": "#ff5a1e",
-  "gem": 0.6,
-  "strict_skin": 1.0
+  "main": "#4a4a52",
+  "dark": "#16161a",
+  "trim": "#a3a3ad",
+  "accent": "#d2361a",
+  "metal": 0.55,
+  "dark_metal": 0.35,
+  "neutral": 0.85,
+  "neutral_dark": 0.36,
+  "detail": 1.5,
+  "wear": 0.7,
+  "shade": 0.72,
+  "gem": 0.7,
+  "strict_skin": 1.0,
+  "scales": 0.0,
+  "ember": "#ff5a1e"
  }
 }
