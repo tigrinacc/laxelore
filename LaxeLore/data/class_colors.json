@@ -160,5 +160,19 @@
     "colored_mult": 0.42
    }
   }
+ },
+ "4": {
+  "main": "#a8140c",
+  "dark": "#140c0e",
+  "trim": "#f0b42a",
+  "accent": "#18d488",
+  "metal": 0.6,
+  "gem": 1.0,
+  "detail": 1.2,
+  "strict_skin": 1.0,
+  "second": 0.9,
+  "second_color": "#3a3036",
+  "shade": 0.95,
+  "dark_metal": 0.0
  }
 }

@@ -370,6 +370,8 @@ namespace LaxeLore
                     if (style.ContainsKey("colored_mult")) m.SetShaderParameter("colored_mult", F("colored_mult"));
                     if (style.TryGetValue("sat_range", out var srg) && srg is List<object> sl && sl.Count == 2) m.SetShaderParameter("sat_range", new Vector2(Convert.ToSingle(sl[0]), Convert.ToSingle(sl[1])));
                     m.SetShaderParameter("strict_skin", F("strict_skin") > 0);
+                    if (style.ContainsKey("skin_smin")) m.SetShaderParameter("skin_smin", F("skin_smin"));
+                    if (style.ContainsKey("skin_hmax")) m.SetShaderParameter("skin_hmax", F("skin_hmax"));
                     if (style.TryGetValue("ember", out var ecv) && ecv is string ecs) m.SetShaderParameter("ember_color", new Color(ecs));
                     if (style.TryGetValue("second_color", out var scv) && scv is string scs) m.SetShaderParameter("c_second", new Color(scs));
                     if (style.ContainsKey("neutral_dark")) m.SetShaderParameter("neutral_dark", F("neutral_dark"));

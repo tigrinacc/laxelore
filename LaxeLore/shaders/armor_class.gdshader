@@ -45,6 +45,8 @@ uniform float second_amt = 0.0;
 // veios de brasa entre elas nas partes escuras; de longe vira um cinza liso
 uniform float scales = 0.0;
 uniform bool strict_skin = false;
+uniform float skin_smin = 0.1;    // strict_skin: pele tem pelo menos essa saturação
+uniform float skin_hmax = 35.0;   // strict_skin: e matiz até esse valor
 // emblema pintado à mão por cima da cor da classe (cor final, sRGB, com alfa) e o brilho dele (canal vermelho)
 uniform sampler2D emblem_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D emblem_glow : filter_linear_mipmap, repeat_enable;
@@ -113,7 +115,7 @@ void fragment() {
 		}
 		skin *= inr;
 	}
-	if (strict_skin) skin *= smoothstep(0.07, 0.13, s) * (1.0 - smoothstep(33.0, 37.0, h));
+	if (strict_skin) skin *= smoothstep(skin_smin - 0.03, skin_smin + 0.03, s) * (1.0 - smoothstep(skin_hmax - 2.0, skin_hmax + 2.0, h));
 	// dourado/amarelo (inclusive o amarelo apagado das saias) vira acabamento; laranja acima do tom de pele também
 	float goldw = band(h, 30.0, 33.0, 60.0, 68.0) * smoothstep(0.2, 0.36, s) * (1.0 - skin);
 	if (no_gold) goldw = 0.0;
