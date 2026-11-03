@@ -85,7 +85,8 @@
   "dark": "#7a1fa8",
   "trim": "#d2c9de",
   "accent": "#e23cd8",
-  "pastel": 0.25
+  "pastel": 0.25,
+  "strict_skin": 1.0
  },
  "6": {
   "main": "#5e6216",
@@ -117,9 +118,9 @@
   "ember": "#ff5a1e",
   "items": {
    "2131103": {
-    "main": "#6e0c14",
-    "dark": "#1a0809",
-    "accent": "#ff4a1a",
+    "main": "#3c3a40",
+    "dark": "#160c0e",
+    "accent": "#a01c16",
     "skin_rects": {
      "11213035": [
       [
@@ -150,12 +151,13 @@
       ]
      ]
     },
-    "trim": "#8c2a20",
+    "trim": "#7a2420",
     "metal": 0.3,
     "no_gold": 1.0,
-    "shade": 0.6,
-    "detail": 1.8,
-    "wear": 1.0
+    "shade": 0.85,
+    "detail": 1.0,
+    "wear": 1.0,
+    "colored_mult": 0.42
    }
   }
  }

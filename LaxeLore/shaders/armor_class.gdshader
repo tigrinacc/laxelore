@@ -54,7 +54,8 @@ uniform vec4 skin_rects[3];
 uniform int skin_rect_n = 0;
 // a decisão "tecido colorido x neutro" olha a textura borrada (mip mais alto): sem manchas onde a textura tem ruído
 uniform float weight_blur = 0.0;
-uniform bool no_gold = false;   // o dourado/amarelo da textura vira a mesma cor do tecido (sem manchas entre laranja e amarelo)
+uniform bool no_gold = false;
+uniform float colored_mult = 1.0;   // escurece o tecido colorido (roupa clara que deve ficar escura)   // o dourado/amarelo da textura vira a mesma cor do tecido (sem manchas entre laranja e amarelo)
 uniform vec2 sat_range = vec2(0.1, 0.26);   // a partir de quanta cor o tecido pega a cor da classe
 uniform vec3 emblem_glow_color : source_color = vec3(0.55, 0.85, 1.0);   // tecido bege/creme não conta como pele (robes do Magician)
 uniform vec3 ember_color : source_color = vec3(1.0, 0.35, 0.1);
@@ -152,6 +153,7 @@ void fragment() {
 		vec3 sc = clamp(ps * (0.1 + 0.62 * pow(lum, 1.3)) / max(max(ps.r, max(ps.g, ps.b)), 0.05), 0.0, 1.0);
 		neutral = mix(neutral, sc, second_amt * (1.0 - skin));
 	}
+	colored *= colored_mult;
 	vec3 col = mix(neutral, colored, satw);
 	// com neutral (Fighter): o acabamento claro também puxa para o carmesim escuro, só os brilhos ficam metálicos
 	if (neutral_amt > 0.0) {
