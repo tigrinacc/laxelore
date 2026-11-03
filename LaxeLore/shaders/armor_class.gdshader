@@ -35,6 +35,11 @@ uniform float wear = 0.0;
 uniform float tech = 0.0;
 uniform vec3 tech_color : source_color = vec3(0.35, 1.0, 0.7);
 uniform float alpha_cut = 0.5;
+// classes sem cor própria (Ranger, Atalanta, Magician): só o tom do nível, multiplicado na armadura; a pele fica como
+// no original (antes o tom pintava o corpo todo e a pele ficava amarela, verde, vermelha...)
+uniform bool tint_only = false;
+uniform vec3 tint_col : source_color = vec3(1.0);
+uniform float tint_glow = 0.15;
 // máscara de pele calculada da textura (CharacterView.SkinMask): só áreas grandes de pele; listras e filetes finos da
 // mesma cor (tecido laranja/pêssego) ficam de fora e recebem a cor da classe
 uniform sampler2D skin_mask : filter_linear, repeat_enable;
@@ -186,6 +191,13 @@ void fragment() {
 		float pulse = 0.55 + 0.45 * sin(TIME * 2.0 - (UV.x + UV.y) * 20.0);
 		techGlow = pad * pulse * tech;
 	}
+	if (tint_only) {
+		vec3 tl = to_srgb(tint_col);
+		// pele de verdade tem cor (o creme/bege das roupas tem pouca cor ou puxa para o amarelo e é tingido)
+		float tskin = skin * smoothstep(0.07, 0.13, s) * (1.0 - smoothstep(33.0, 37.0, h));
+		col = mix(src * tl, src, tskin);
+		skin = tskin;
+	}
 	ALBEDO = to_lin(col) * level_tint;
 	ALPHA = tx.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
@@ -196,5 +208,6 @@ void fragment() {
 	float rim = pow(1.0 - facing, 3.0) * (1.0 - skin);
 	float gem = gem_glow * smoothstep(0.7, 0.9, s) * smoothstep(0.75, 0.95, v) * (1.0 - goldw) * (1.0 - skin);
 	float breath = 0.6 + 0.4 * sin(TIME * 2.1);
-	EMISSION = rim_color * rim * rim_strength + to_lin(col) * gem * breath + to_lin(tech_color) * techGlow * 0.6;
+	if (tint_only) { EMISSION = to_lin(col) * min(tint_col * 0.7, vec3(1.0)) * tint_glow * (1.0 - skin); }
+	else EMISSION = rim_color * rim * rim_strength + to_lin(col) * gem * breath + to_lin(tech_color) * techGlow * 0.6;
 }

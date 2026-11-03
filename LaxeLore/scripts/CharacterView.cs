@@ -94,7 +94,7 @@ namespace LaxeLore
                     if (!IsInstanceValid(mi) || mi.Mesh == null) continue;
                     for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++) mi.SetSurfaceOverrideMaterial(i, null);
                     if (pal != null) ApplyClassColor(mi, pal, tint, PartStyle(c.Class(db)?.BaseClass ?? 0, c.Equip.TryGetValue(slot, out var pid) ? db.Item(pid)?.PartCode : null, slot));
-                    else if (tint != null) ModelKit.Tint(mi, tint, 0.15f);
+                    else if (tint != null) ApplyLevelTint(mi, tint);
                 }
             }
             // peças extras da classe (PROJETO, ClassGear): com armadura no corpo
@@ -310,6 +310,23 @@ namespace LaxeLore
                     o[y * W + x] = v;
                 }
             return o;
+        }
+
+        /// <summary>Classe sem cor própria: o tom do nível só na armadura, a pele fica como no original.</summary>
+        static void ApplyLevelTint(MeshInstance3D mi, float[] tint)
+        {
+            armorShader ??= GD.Load<Shader>("res://shaders/armor_class.gdshader");
+            for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+            {
+                if (mi.Mesh.SurfaceGetMaterial(i) is not BaseMaterial3D bm || bm.AlbedoTexture == null) continue;
+                var m = new ShaderMaterial { Shader = armorShader };
+                m.SetShaderParameter("albedo_tex", bm.AlbedoTexture);
+                m.SetShaderParameter("alpha_cut", bm.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? bm.AlphaScissorThreshold : 0.5f);
+                if (SkinMask(bm.AlbedoTexture) is ImageTexture sm) { m.SetShaderParameter("skin_mask", sm); m.SetShaderParameter("has_skin_mask", true); }
+                m.SetShaderParameter("tint_only", true);
+                m.SetShaderParameter("tint_col", new Color(tint[0], tint[1], tint[2]));
+                mi.SetSurfaceOverrideMaterial(i, m);
+            }
         }
 
         static void ApplyClassColor(MeshInstance3D mi, Color[] pal, float[] tint, Dictionary<string, object> style = null)
