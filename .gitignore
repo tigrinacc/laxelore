@@ -17,3 +17,7 @@ LaxeLore/assets/maps/*.png.import
 LaxeLore/assets/monsters/*.png.import
 LaxeLore/assets/npcs/*.png.import
 LaxeLore/assets/sky/*.png.import
+# gerados pelo editor do Godot em cada máquina: enviar trava o pull de quem já tem as próprias cópias
+# (os .uid que já estavam no repositório continuam nele)
+*.uid
+LaxeLore/assets/sound/ambient/*.wav.import
