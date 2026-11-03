@@ -31,6 +31,9 @@ uniform float neutral_dark = 0.6;     // escurece a armadura toda (Blade Runner:
 uniform float skin_mail = 0.0;      // a pele pintada na armadura vira cota de malha cinza escura (Blade Runner)
 // desgaste (PROJETO): granulado fino do metal, arranhões finos e bordas mais gastas/escuras nas cavidades
 uniform float wear = 0.0;
+// tecnológico (Mechanician): trilhas de circuito gravadas na textura, com um brilho fraco que pulsa
+uniform float tech = 0.0;
+uniform vec3 tech_color : source_color = vec3(0.35, 1.0, 0.7);
 uniform float alpha_cut = 0.5;
 // máscara de pele calculada da textura (CharacterView.SkinMask): só áreas grandes de pele; listras e filetes finos da
 // mesma cor (tecido laranja/pêssego) ficam de fora e recebem a cor da classe
@@ -160,6 +163,29 @@ void fragment() {
 		float edge = clamp(fwidth(v) * 12.0, 0.0, 1.0);
 		col = mix(col, col * 0.45, edge * 0.6 * wear * nskin);
 	}
+	float techGlow = 0.0;
+	if (tech > 0.0) {
+		float nskin = 1.0 - skin;
+		vec2 g = UV * 14.0;
+		vec2 cell = floor(g), f = fract(g);
+		float r1 = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+		float r2 = fract(sin(dot(cell, vec2(269.5, 183.3))) * 43758.5453);
+		float aa = max(fwidth(g.x), fwidth(g.y));
+		float w = 0.03 + aa;
+		// cada célula ativa tem uma trilha reta (horizontal ou vertical) ou um canto em L, e às vezes um nó redondo
+		float lineH = 1.0 - smoothstep(w * 0.5, w, abs(f.y - 0.5));
+		float lineV = 1.0 - smoothstep(w * 0.5, w, abs(f.x - 0.5));
+		float tr = r1 < 0.12 ? lineH : r1 < 0.22 ? lineV : r1 < 0.28 ? max(lineH * step(0.5, f.x), lineV * step(f.y, 0.5)) : 0.0;
+		float node = (r2 < 0.3 && r1 < 0.28) ? 1.0 - smoothstep(0.09, 0.14 + aa, length(f - 0.5)) : 0.0;
+		float pad = max(tr, node);
+		// só nas partes de metal/escuras (não no tecido muito claro nem na pele) e some de longe
+		float where = nskin * (1.0 - smoothstep(0.75, 0.95, v)) * (1.0 - smoothstep(0.35, 0.9, aa));
+		pad *= where;
+		col = mix(col, col * 0.35, pad * 0.7 * tech);                        // sulco gravado
+		col = mix(col, tech_color * 0.7, (tr * 0.35 + node * 0.6) * where * tech);   // trilha e nó acesos
+		float pulse = 0.55 + 0.45 * sin(TIME * 2.0 - (UV.x + UV.y) * 20.0);
+		techGlow = pad * pulse * tech;
+	}
 	ALBEDO = to_lin(col) * level_tint;
 	ALPHA = tx.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
@@ -170,5 +196,5 @@ void fragment() {
 	float rim = pow(1.0 - facing, 3.0) * (1.0 - skin);
 	float gem = gem_glow * smoothstep(0.7, 0.9, s) * smoothstep(0.75, 0.95, v) * (1.0 - goldw) * (1.0 - skin);
 	float breath = 0.6 + 0.4 * sin(TIME * 2.1);
-	EMISSION = rim_color * rim * rim_strength + to_lin(col) * gem * breath;
+	EMISSION = rim_color * rim * rim_strength + to_lin(col) * gem * breath + to_lin(tech_color) * techGlow * 0.6;
 }

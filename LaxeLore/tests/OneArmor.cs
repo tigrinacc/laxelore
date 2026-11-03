@@ -22,6 +22,7 @@ namespace LaxeLore.Tests
                 var c = Character.Create(db, "A", gender, cls, g.Faces[0], g.Hairs[0]);
                 var body = db.Item(ids[k]);
                 c.Equip["body"] = body.Id;
+                if (System.Environment.GetEnvironmentVariable("LX_NOWEAPON") == "1") c.Equip.Remove("weapon");
                 string set = body.PartCode.Length >= 3 ? body.PartCode.Substring(body.PartCode.Length - 2) : "";
                 foreach (var slot in new[] { "arms", "feet" })
                 {
@@ -30,11 +31,13 @@ namespace LaxeLore.Tests
                 }
                 var cv = new CharacterView(); root.AddChild(cv); cv.Build(db, c);
                 cv.Position = new Vector3(k * 0.9f, 0, 0);
+                if (System.Environment.GetEnvironmentVariable("LX_YAW") is string yw && yw != "") cv.RotationDegrees = new Vector3(0, float.Parse(yw), 0);
                 cv.Ap?.Play("81100012");
             }
             var cam = new Camera3D { Current = true, Projection = Camera3D.ProjectionType.Orthogonal, Size = 2.0f };
             root.AddChild(cam);
             cam.Position = new Vector3((ids.Length - 1) * 0.45f, 0.95f, 6);
+            if (System.Environment.GetEnvironmentVariable("LX_ZOOM") is string zm && zm != "") { cam.Size = 0.6f; cam.Position = new Vector3(0, 1.2f, 6); }
             for (int i = 0; i < 30; i++) await ToSignal(this, SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             Root.GetViewport().GetTexture().GetImage().SavePng("res://screenshots/one_armor.png");

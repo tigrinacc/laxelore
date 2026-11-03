@@ -341,6 +341,8 @@ namespace LaxeLore
                     if (style.ContainsKey("shade")) m.SetShaderParameter("shade_mult", F("shade"));
                     m.SetShaderParameter("detail", F("detail"));
                     m.SetShaderParameter("wear", F("wear"));
+                    m.SetShaderParameter("tech", F("tech"));
+                    if (style.TryGetValue("tech_color", out var tcv) && tcv is string tcs) m.SetShaderParameter("tech_color", new Color(tcs));
                     m.SetShaderParameter("neutral_amt", F("neutral"));
                     if (style.ContainsKey("neutral_dark")) m.SetShaderParameter("neutral_dark", F("neutral_dark"));
                 }

@@ -196,6 +196,7 @@ namespace LaxeLore
             switch (baseClass)
             {
                 case 1: Fighter(rig, pal, grow, tier, look, made); break;
+                case 2: Mechanician(rig, pal, grow, tier, look, made); break;
                 case 3: BladeRunner(rig, pal, grow, tier, look, made); break;
                 case 5: Knight(rig, pal, grow, Variant(armorId), tier, made); break;
                 case 8: Priest(rig, pal, grow, tier, made); break;
@@ -604,6 +605,94 @@ namespace LaxeLore
                 if (pt != null) ReshapeShoulder(r, sd, pt, grow: growS, lift: 0.006f * tier, outw: 0.005f * tier, back: look == 1 ? 0.02f : 0, peak: peakS);
                 var kpt = KneePatch(r, sd);
                 if (kpt != null) ReshapeKnee(r, sd, kpt, push: 0.008f * tier, point: 0.006f * tier, grow: 0.05f * tier);
+            }
+        }
+
+        // ------------------------------------------------------------------ Mechanician: tecnológico
+        /// <summary>
+        /// Peças de máquina encaixadas na superfície da armadura (medida pelos vértices): núcleo de energia no peito,
+        /// gerador nas costas com aletas acesas (exaustores no nível médio para cima) e medidor aceso no antebraço.
+        /// Aço fosco pintado com rebites; a luz é verde-ciano. Nada preso na ombreira: ela deforma na animação e a peça soltaria.
+        /// </summary>
+        static void Mechanician(Rig r, Color[] pal, float g, int tier, int look, List<Node> made)
+        {
+            if (tier == 0) return;
+            var techC = new Color("4dffb8");
+            var steel = Painted(pal[2].Lightened(0.1f), pal[2].Darkened(0.6f), pal[2].Lightened(0.2f), pal[2], Pat.Rivets, 0, 1);
+            var plate = Painted(pal[1].Lightened(0.3f), pal[1].Darkened(0.2f), pal[2], techC.Darkened(0.3f), Pat.Trim | Pat.Rivets, 0, 1);
+            var glow = Glow(techC, 1.3f);
+            var pipeM = Painted(pal[2].Darkened(0.2f), pal[1].Darkened(0.1f), pal[2], pal[2], Pat.Rivets, 0, 1);
+            var glowDim = Glow(techC.Darkened(0.25f), 0.7f);
+            float k = 1f + 0.12f * (tier - 1);
+            var sp = r.Pos("Bip01 Spine1"); var nk = r.Pos("Bip01 Neck");
+            var chestC = sp.Lerp(nk, 0.45f);
+            var coreC = sp.Lerp(nk, 0.75f);
+
+            // peito: superfície da couraça no meio do peito
+            var front = Measure(r, q => { var d = (q - coreC) / r.M; return Mathf.Abs(d.Dot(r.Side)) < 0.12f && Mathf.Abs(d.Dot(r.Up)) < 0.05f && d.Dot(r.Fwd) > 0; }, coreC);
+            float fz = front != null ? front.Z1 : 0.13f;
+            var core = new Node3D();
+            float cr = 0.022f * k;
+            core.AddChild(Mi(new CylinderMesh { TopRadius = cr * 1.25f, BottomRadius = cr * 1.4f, Height = 0.008f, RadialSegments = 20 }, plate, new Vector3(0, 0.002f, 0)));
+            core.AddChild(Mi(Ring(cr * 0.85f, cr * 1.2f), steel, new Vector3(0, 0.007f, 0), new Vector3(1, 0.6f, 1)));
+            core.AddChild(Mi(Dome(cr * 0.8f, cr * 0.5f, 18), glow, new Vector3(0, 0.006f, 0)));
+            if (tier >= 2)   // parafusos em volta do aro
+                for (int i = 0; i < 6; i++)
+                {
+                    float a = i * Mathf.Tau / 6 + 0.26f;
+                    core.AddChild(Mi(new SphereMesh { Radius = 0.0028f, Height = 0.0035f, RadialSegments = 8, Rings = 4 }, steel, new Vector3(Mathf.Cos(a) * cr * 1.35f, 0.008f, Mathf.Sin(a) * cr * 1.35f)));
+                }
+            r.Attach("Bip01 Spine1", core, coreC + r.Fwd * (fz - 0.002f) * r.M, r.Toward(r.Fwd), made);
+
+            // costas: gerador (caixa com aletas acesas); exaustores no nível médio para cima
+            var back = Measure(r, q => { var d = (q - chestC) / r.M; return Mathf.Abs(d.Dot(r.Side)) < 0.12f && Mathf.Abs(d.Dot(r.Up)) < 0.1f && d.Dot(r.Fwd) < 0; }, chestC);
+            float bz = back != null ? back.Z0 : -0.09f;
+            var gen = new Node3D();
+            float bw = 0.13f * k, bh = 0.15f * k, bd = 0.04f;
+            gen.AddChild(Mi(new BoxMesh { Size = new Vector3(bw, bd, bh) }, plate, new Vector3(0, bd / 2, 0)));
+            // moldura de aço em volta da tampa
+            foreach (var sx in new[] { -1, 1 })
+            {
+                gen.AddChild(Mi(new BoxMesh { Size = new Vector3(0.008f, bd + 0.006f, bh + 0.008f) }, steel, new Vector3(sx * bw / 2, bd / 2 + 0.002f, 0)));
+                gen.AddChild(Mi(new BoxMesh { Size = new Vector3(bw + 0.008f, bd + 0.006f, 0.008f) }, steel, new Vector3(0, bd / 2 + 0.002f, sx * bh / 2)));
+            }
+            for (int i = 0; i < 4; i++)   // aletas de ventilação acesas
+                gen.AddChild(Mi(new BoxMesh { Size = new Vector3(bw * 0.6f, 0.004f, 0.007f) }, glow, new Vector3(0, bd + 0.001f, (i - 1.5f) * bh * 0.15f - bh * 0.08f)));
+            // visor redondo embaixo
+            gen.AddChild(Mi(Ring(0.009f, 0.015f), steel, new Vector3(0, bd + 0.001f, bh * 0.3f), new Vector3(1, 0.6f, 1)));
+            gen.AddChild(Mi(Dome(0.009f, 0.006f, 12), glow, new Vector3(0, bd, bh * 0.3f)));
+            if (tier >= 2)
+                foreach (var sx in new[] { -1, 1 })
+                {
+                    // exaustor: cano de aço com a boca acesa, saindo da borda de cima do gerador
+                    // para cima e um pouco para fora das costas, abrindo para os lados
+                    var pipe = new Node3D { Position = new Vector3(sx * bw * 0.32f, bd * 0.5f, -bh * 0.36f), RotationDegrees = new Vector3(-80, 0, sx * 10) };
+                    float ph = (tier >= 3 ? 0.1f : 0.075f) * k;
+                    pipe.AddChild(Mi(new CylinderMesh { TopRadius = 0.014f, BottomRadius = 0.016f, Height = ph, RadialSegments = 12 }, pipeM, new Vector3(0, ph / 2, 0)));
+                    pipe.AddChild(Mi(Ring(0.009f, 0.016f), steel, new Vector3(0, ph * 0.55f, 0), new Vector3(1, 0.8f, 1)));
+                    pipe.AddChild(Mi(Ring(0.01f, 0.0165f), steel, new Vector3(0, ph, 0), new Vector3(1, 1.1f, 1)));
+                    pipe.AddChild(Mi(new CylinderMesh { TopRadius = 0.0095f, BottomRadius = 0.0095f, Height = 0.002f, RadialSegments = 12 }, glow, new Vector3(0, ph - 0.002f, 0)));
+                    gen.AddChild(pipe);
+                }
+            // eixos do gerador: Y para trás (para fora das costas), Z para baixo (X do outro lado para a base não espelhar)
+            var gb = new Basis(-r.Side, -r.Fwd, -r.Up);
+            r.Attach("Bip01 Spine1", gen, chestC + (r.Fwd * (bz - 0.004f) - r.Up * 0.04f) * r.M, gb, made);
+
+            foreach (var sd in new[] { 1, -1 })
+            {
+                string L = sd > 0 ? "L" : "R";
+                // antebraço: medidor (placa com tela acesa) do lado de fora
+                var fa = r.Pos($"Bip01 {L} Forearm"); var hd = r.Pos($"Bip01 {L} Hand");
+                var arm = hd - fa;
+                var (frad, _) = ForearmFit(r, sd);
+                float br = frad > 0 ? Mathf.Clamp(frad, 0.03f, 0.075f) : 0.045f;
+                var o = r.OutOf(arm, sd);
+                var az = arm.Normalized(); var ay = (o - az * az.Dot(o)).Normalized(); var ax = ay.Cross(az).Normalized();
+                var gauge = new Node3D();
+                gauge.AddChild(Mi(new BoxMesh { Size = new Vector3(0.028f, 0.007f, 0.05f) }, plate, new Vector3(0, 0.0035f, 0)));
+                gauge.AddChild(Mi(new BoxMesh { Size = new Vector3(0.016f, 0.002f, 0.03f) }, tier >= 2 ? glow : glowDim, new Vector3(0, 0.0075f, 0)));
+                r.Attach($"Bip01 {L} Forearm", gauge, fa.Lerp(hd, 0.5f) + o * (br - 0.002f) * r.M, new Basis(ax, ay, az), made);
+
             }
         }
 
