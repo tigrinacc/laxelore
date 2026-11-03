@@ -49,6 +49,13 @@ uniform bool strict_skin = false;
 uniform sampler2D emblem_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D emblem_glow : filter_linear_mipmap, repeat_enable;
 uniform bool has_emblem = false;
+// onde a textura tem pele de verdade (retângulos de UV x0,y0,x1,y1); fora deles nada é pele (tecido cor de pele vira roupa)
+uniform vec4 skin_rects[3];
+uniform int skin_rect_n = 0;
+// a decisão "tecido colorido x neutro" olha a textura borrada (mip mais alto): sem manchas onde a textura tem ruído
+uniform float weight_blur = 0.0;
+uniform bool no_gold = false;   // o dourado/amarelo da textura vira a mesma cor do tecido (sem manchas entre laranja e amarelo)
+uniform vec2 sat_range = vec2(0.1, 0.26);   // a partir de quanta cor o tecido pega a cor da classe
 uniform vec3 emblem_glow_color : source_color = vec3(0.55, 0.85, 1.0);   // tecido bege/creme não conta como pele (robes do Magician)
 uniform vec3 ember_color : source_color = vec3(1.0, 0.35, 0.1);
 uniform vec3 tint_col : source_color = vec3(1.0);
@@ -96,11 +103,23 @@ void fragment() {
 	float skin = band(h, 8.0, 13.0, 29.0, 32.0) * band(s, 0.14, 0.22, 0.56, 0.62) * smoothstep(0.3, 0.45, v) * band(rgd, 0.0, 0.03, 0.17, 0.2);
 	// com a máscara da textura, ela decide (áreas grandes de pele, sem buracos); só a cor bem fora do tom de pele escapa
 	if (has_skin_mask) skin = smoothstep(0.25, 0.6, texture(skin_mask, uv_rect.xy + UV * uv_rect.zw).r) * (1.0 - smoothstep(0.7, 0.8, s)) * step(h, 50.0);
+	if (skin_rect_n > 0) {
+		float inr = 0.0;
+		for (int i = 0; i < 3; i++) {
+			if (i >= skin_rect_n) break;
+			vec4 r = skin_rects[i];
+			inr = max(inr, step(r.x, UV.x) * step(UV.x, r.z) * step(r.y, UV.y) * step(UV.y, r.w));
+		}
+		skin *= inr;
+	}
 	if (strict_skin) skin *= smoothstep(0.07, 0.13, s) * (1.0 - smoothstep(33.0, 37.0, h));
 	// dourado/amarelo (inclusive o amarelo apagado das saias) vira acabamento; laranja acima do tom de pele também
 	float goldw = band(h, 30.0, 33.0, 60.0, 68.0) * smoothstep(0.2, 0.36, s) * (1.0 - skin);
+	if (no_gold) goldw = 0.0;
 	// cor só no que é colorido de verdade: tecido creme/branco (pouca cor e claro) fica neutro, sem manchas
-	float satw = smoothstep(0.1, 0.26, s) * (1.0 - smoothstep(0.62, 0.85, v) * (1.0 - smoothstep(0.2, 0.34, s)));
+	float sw = s;
+	if (weight_blur > 0.0) sw = rgb2hsv(to_srgb(texture(albedo_tex, uv_rect.xy + UV * uv_rect.zw, weight_blur).rgb)).y;
+	float satw = smoothstep(sat_range.x, sat_range.y, sw) * (1.0 - smoothstep(0.62, 0.85, v) * (1.0 - smoothstep(0.2, 0.34, s)));
 	// cor: escura nas partes escuras, principal no resto, com a claridade do pixel original
 	vec3 t = mix(pd, pm, smoothstep(0.22, 0.42, v));
 	// claridade um pouco comprimida: as partes claras não viram cor neon chapada

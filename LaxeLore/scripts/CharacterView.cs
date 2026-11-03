@@ -365,12 +365,26 @@ namespace LaxeLore
                     m.SetShaderParameter("neutral_amt", F("neutral"));
                     m.SetShaderParameter("second_amt", F("second"));
                     m.SetShaderParameter("scales", F("scales"));
+                    m.SetShaderParameter("weight_blur", F("weight_blur"));
+                    m.SetShaderParameter("no_gold", F("no_gold") > 0);
+                    if (style.TryGetValue("sat_range", out var srg) && srg is List<object> sl && sl.Count == 2) m.SetShaderParameter("sat_range", new Vector2(Convert.ToSingle(sl[0]), Convert.ToSingle(sl[1])));
                     m.SetShaderParameter("strict_skin", F("strict_skin") > 0);
                     if (style.TryGetValue("ember", out var ecv) && ecv is string ecs) m.SetShaderParameter("ember_color", new Color(ecs));
                     if (style.TryGetValue("second_color", out var scv) && scv is string scs) m.SetShaderParameter("c_second", new Color(scs));
                     if (style.ContainsKey("neutral_dark")) m.SetShaderParameter("neutral_dark", F("neutral_dark"));
                 }
                 // armaduras acima do nível 40: o tom do nível entra de leve por cima da cor da classe
+                // retângulos de pele por peça (o tecido laranja/cor de pele de alguns roupões passava por pele)
+                if (style != null && partId != null && style.TryGetValue("skin_rects", out var srv) && srv is Dictionary<string, object> srd
+                    && srd.TryGetValue(partId, out var rl) && rl is List<object> rects)
+                {
+                    var arr = new Godot.Collections.Array<Vector4>();
+                    foreach (var r in rects.Take(3))
+                        if (r is List<object> q && q.Count == 4) arr.Add(new Vector4(Convert.ToSingle(q[0]), Convert.ToSingle(q[1]), Convert.ToSingle(q[2]), Convert.ToSingle(q[3])));
+                    while (arr.Count < 3) arr.Add(Vector4.Zero);
+                    m.SetShaderParameter("skin_rects", arr);
+                    m.SetShaderParameter("skin_rect_n", Math.Min(3, rects.Count));
+                }
                 // emblema pintado por cima (assets/parts/emblems/{nome}_{peça}.png + _glow.png): desenho próprio de uma armadura
                 if (style != null && style.TryGetValue("emblem", out var emv) && emv is string emn && partId != null
                     && ResourceLoader.Exists($"res://assets/parts/emblems/{emn}_{partId}.png"))
