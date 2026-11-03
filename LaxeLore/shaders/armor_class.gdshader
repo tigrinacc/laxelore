@@ -29,6 +29,8 @@ uniform float detail = 0.0;
 uniform float neutral_amt = 0.0;
 uniform float neutral_dark = 0.6;     // escurece a armadura toda (Blade Runner: mais fechado, gótico)
 uniform float skin_mail = 0.0;      // a pele pintada na armadura vira cota de malha cinza escura (Blade Runner)
+// desgaste (PROJETO): granulado fino do metal, arranhões finos e bordas mais gastas/escuras nas cavidades
+uniform float wear = 0.0;
 uniform float alpha_cut = 0.5;
 // máscara de pele calculada da textura (CharacterView.SkinMask): só áreas grandes de pele; listras e filetes finos da
 // mesma cor (tecido laranja/pêssego) ficam de fora e recebem a cor da classe
@@ -141,6 +143,22 @@ void fragment() {
 		col = mix(col, pa * (0.45 + 0.7 * v), smoothstep(0.55, 0.85, s) * smoothstep(0.35, 0.6, v) * (1.0 - goldw) * 0.4 * detail * nskin);
 		// leve variação de tom pela altura da textura (degradê suave entre a cor principal e a escura)
 		col = mix(col, col * mix(vec3(1.0), pm * 1.4, 0.25), (0.5 + 0.5 * sin(UV.y * 18.0 + UV.x * 6.0)) * 0.15 * detail * nskin);
+	}
+	if (wear > 0.0) {
+		float nskin = 1.0 - skin;
+		vec2 uv = UV * 512.0;
+		// granulado do metal (ruído de 2 escalas)
+		float g1 = fract(sin(dot(floor(uv), vec2(12.9898, 78.233))) * 43758.5453);
+		float g2 = fract(sin(dot(floor(uv * 0.25), vec2(39.346, 11.135))) * 24634.6345);
+		// de longe (um pixel da tela cobre vários da textura) o granulado some, para não cintilar
+		float nearw = 1.0 - smoothstep(0.6, 2.0, max(fwidth(uv.x), fwidth(uv.y)));
+		col *= 1.0 + ((g1 - 0.5) * 0.10 * nearw + (g2 - 0.5) * 0.07) * wear * nskin;
+		// arranhões finos na diagonal, só nas partes claras (metal)
+		float sc = smoothstep(0.985, 1.0, sin((UV.x * 0.8 + UV.y) * 900.0 + g2 * 6.0)) * step(0.55, g2);
+		col = mix(col, col * 1.6 + vec3(0.04), sc * nearw * smoothstep(0.3, 0.6, v) * 0.5 * wear * nskin);
+		// sombra de contorno: onde o desenho muda rápido (bordas de placa, costuras) escurece
+		float edge = clamp(fwidth(v) * 12.0, 0.0, 1.0);
+		col = mix(col, col * 0.45, edge * 0.6 * wear * nskin);
 	}
 	ALBEDO = to_lin(col) * level_tint;
 	ALPHA = tx.a;

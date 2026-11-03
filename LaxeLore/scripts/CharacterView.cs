@@ -93,7 +93,7 @@ namespace LaxeLore
                 {
                     if (!IsInstanceValid(mi) || mi.Mesh == null) continue;
                     for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++) mi.SetSurfaceOverrideMaterial(i, null);
-                    if (pal != null) ApplyClassColor(mi, pal, tint, PartStyle(c.Class(db)?.BaseClass ?? 0, c.Equip.TryGetValue(slot, out var pid) ? db.Item(pid)?.PartCode : null));
+                    if (pal != null) ApplyClassColor(mi, pal, tint, PartStyle(c.Class(db)?.BaseClass ?? 0, c.Equip.TryGetValue(slot, out var pid) ? db.Item(pid)?.PartCode : null, slot));
                     else if (tint != null) ModelKit.Tint(mi, tint, 0.15f);
                 }
             }
@@ -227,14 +227,22 @@ namespace LaxeLore
         }
 
         /// <summary>Estilo da classe, com o ajuste próprio da peça quando existe ("parts": {"código da peça": {...}}).</summary>
-        static Dictionary<string, object> PartStyle(int baseClass, string partCode)
+        /// <summary>Estilo da classe com os ajustes do tipo de peça ("slots": arms, feet...) e da peça ("parts": código).</summary>
+        static Dictionary<string, object> PartStyle(int baseClass, string partCode, string slot = null)
         {
             var st = styles.GetValueOrDefault(baseClass);
-            if (st == null || string.IsNullOrEmpty(partCode) || !st.TryGetValue("parts", out var po) || po is not Dictionary<string, object> parts
-                || !parts.TryGetValue(partCode, out var o) || o is not Dictionary<string, object> ov) return st;
-            var m = new Dictionary<string, object>(st);
-            foreach (var kv in ov) m[kv.Key] = kv.Value;
-            return m;
+            if (st == null) return null;
+            Dictionary<string, object> m = null;
+            void Merge(string group, string key)
+            {
+                if (string.IsNullOrEmpty(key) || !st.TryGetValue(group, out var go) || go is not Dictionary<string, object> gd
+                    || !gd.TryGetValue(key, out var o) || o is not Dictionary<string, object> ov) return;
+                m ??= new Dictionary<string, object>(st);
+                foreach (var kv in ov) m[kv.Key] = kv.Value;
+            }
+            Merge("slots", slot);
+            Merge("parts", partCode);
+            return m ?? st;
         }
 
         static readonly Dictionary<Texture2D, ImageTexture> skinMasks = new Dictionary<Texture2D, ImageTexture>();
@@ -312,8 +320,10 @@ namespace LaxeLore
                 if (mi.Mesh.SurfaceGetMaterial(i) is not BaseMaterial3D bm || bm.AlbedoTexture == null) continue;
                 var m = new ShaderMaterial { Shader = armorShader };
                 m.SetShaderParameter("albedo_tex", bm.AlbedoTexture);
-                m.SetShaderParameter("c_main", pal[0]); m.SetShaderParameter("c_dark", pal[1]);
-                m.SetShaderParameter("c_trim", pal[2]); m.SetShaderParameter("c_accent", pal[3]);
+                // o estilo da peça pode trocar as cores da classe (ex.: luvas e botas mais escuras)
+                Color P(string k, Color d) => style != null && style.TryGetValue(k, out var v) && v is string sv ? new Color(sv) : d;
+                m.SetShaderParameter("c_main", P("main", pal[0])); m.SetShaderParameter("c_dark", P("dark", pal[1]));
+                m.SetShaderParameter("c_trim", P("trim", pal[2])); m.SetShaderParameter("c_accent", P("accent", pal[3]));
                 m.SetShaderParameter("alpha_cut", bm.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? bm.AlphaScissorThreshold : 0.5f);
                 m.SetShaderParameter("gold_is_main", MostlyGold(bm.AlbedoTexture));
                 if (SkinMask(bm.AlbedoTexture) is ImageTexture sm) { m.SetShaderParameter("skin_mask", sm); m.SetShaderParameter("has_skin_mask", true); }
@@ -330,6 +340,7 @@ namespace LaxeLore
                     m.SetShaderParameter("skin_mail", F("mail"));
                     if (style.ContainsKey("shade")) m.SetShaderParameter("shade_mult", F("shade"));
                     m.SetShaderParameter("detail", F("detail"));
+                    m.SetShaderParameter("wear", F("wear"));
                     m.SetShaderParameter("neutral_amt", F("neutral"));
                     if (style.ContainsKey("neutral_dark")) m.SetShaderParameter("neutral_dark", F("neutral_dark"));
                 }
