@@ -711,6 +711,8 @@ namespace LaxeLore
             W.Bubble(Sim.Player.Id, text);
         }
 
+        public bool ChatFocused => chatEdit != null && chatEdit.HasFocus();
+
         public void Log(string text)
         {
             string kind = text.Contains("EXP") || text.Contains("dano") || text.Contains("Derrotou") || text.Contains("derrot") || text.Contains("errou") ? "combat" : "sys";

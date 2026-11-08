@@ -17,7 +17,10 @@ namespace LaxeLore.Core.World
     {
         public static readonly (string cmd, string args, string help)[] GmHelp =
         {
-            ("/ajuda", "", "esta lista (também /gm)"),
+            ("/gm", "", "liga/desliga o modo GM (libera estes comandos; CTRL segurado corre 4× mais rápido; ' liga/desliga o voo)"),
+            ("/ajuda", "", "esta lista"),
+            ("/taxaexp", "[x]", "multiplica a EXP recebida dos monstros (1 = normal, até 1000; sem número mostra a taxa atual)"),
+            ("/voar", "", "liga/desliga o voo (o mesmo que a tecla ')"),
             ("/mapas", "", "todos os mapas, com o id (os marcados [GM] não têm entrada no jogo)"),
             ("/ir", "<mapa> [x y]", "vai para um mapa (id ou parte do nome), opcionalmente numa célula"),
             ("/tp", "<x> <y>", "vai para a célula (x, y) do mapa atual"),
@@ -54,6 +57,25 @@ namespace LaxeLore.Core.World
         };
 
         public bool GmInvisible;
+
+        /// <summary>Modo GM: liga/desliga o voo. Ao pousar num lugar sem chão, desce na casa livre mais perto.</summary>
+        public string SetFlying(bool on)
+        {
+            var p = Player;
+            if (p == null) return "";
+            if (on && !p.C.GmOn) return "Voar é do modo GM (/gm).";
+            p.Flying = on;
+            if (on) { p.Path.Clear(); p.Target = null; p.PendingSkill = 0; return "Voando: anda por cima de tudo (tecla ' para pousar)."; }
+            if (!Grid.Walkable(p.X, p.Z))
+            {
+                var cell = Grid.CellOf(p.X, p.Z);
+                var n = Grid.NearestWalkable(cell.x, cell.y, 30);
+                if (n.x < 0) n = Grid.NearestWalkableAnywhere(cell.x, cell.y);
+                if (n.x >= 0) { var cc = Grid.CellCenter(n.x, n.y); p.X = cc.x; p.Z = cc.z; }
+            }
+            p.Y = Grid.HeightAt(p.X, p.Z);
+            return "Pousou.";
+        }
 
         static string Norm(string s)
         {
@@ -100,9 +122,43 @@ namespace LaxeLore.Core.World
             var a = parts.Skip(1).ToArray();
             string rest = string.Join(" ", a);
             var c = p.C;
+            if (cmd == "/gm")
+            {
+                c.GmOn = !c.GmOn;
+                if (c.GmOn)
+                {
+                    o.Add("Modo GM ligado. CTRL segurado: corre 4× mais rápido. Tecla ': voar. Comandos:");
+                    foreach (var (k, args, help) in GmHelp) o.Add($"{k} {args} — {help}".Replace("  ", " "));
+                }
+                else
+                {
+                    p.God = false; p.GmSpeed = 1f; p.GmBoost = false; GmInvisible = false; if (p.HiddenT > 1e6f) p.HiddenT = 0;
+                    if (p.Flying) SetFlying(false);
+                    o.Add("Modo GM desligado.");
+                }
+                Emit(EvType.Stats, p.Id);
+                return o;
+            }
+            if (!c.GmOn)
+            {
+                o.Add("Comandos de GM: digite /gm para entrar no modo GM.");
+                return o;
+            }
             switch (cmd)
             {
-                case "/ajuda": case "/gm": case "/help":
+                case "/voar":
+                    o.Add(SetFlying(!p.Flying));
+                    break;
+
+                case "/taxaexp":
+                {
+                    if (a.Length > 0 && float.TryParse(a[0].Replace(',', '.').TrimStart('x', 'X'), NumberStyles.Float, CultureInfo.InvariantCulture, out var em))
+                        c.ExpMult = Math.Max(0.1f, Math.Min(1000f, em));
+                    o.Add($"EXP dos monstros ×{c.ExpMult:0.##} (por cima da taxa do jogo, ×{Db.ExpRate(c.Level):0.#} no nível {c.Level}).");
+                    break;
+                }
+
+                case "/ajuda": case "/help":
                     o.Add("Comandos de GM:");
                     foreach (var (k, args, help) in GmHelp) o.Add($"{k} {args} — {help}".Replace("  ", " "));
                     break;

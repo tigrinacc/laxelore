@@ -80,6 +80,9 @@ namespace LaxeLore.Core.World
         /// <summary>Comandos de GM: modo deus (sem dano, MP e recarga) e multiplicador de velocidade.</summary>
         public bool God;
         public float GmSpeed = 1f;
+        /// <summary>Modo GM: CTRL segurado (corre 4× mais rápido) e voando (passa por cima de tudo).</summary>
+        public bool GmBoost, Flying;
+        public const float FlyHeight = 6f, BoostMult = 4f;
         public bool Running = true;
         public List<(float x, float z)> Path = new List<(float, float)>();
         /// <summary>Quantas vezes o caminho atual já foi refeito por ter empacado (FollowPath).</summary>
@@ -632,7 +635,7 @@ namespace LaxeLore.Core.World
         // =============================================================== loop
         public void Tick(float dt)
         {
-            if (Player != null && NetRole != SimRole.Server) TickPlayer(Player, dt);
+            if (Player != null && NetRole != SimRole.Server) { TickPlayer(Player, dt); if (Player.Flying) Player.Y = Grid.HeightAt(Player.X, Player.Z) + PlayerEntity.FlyHeight; }
             if (NetRole != SimRole.Server) { TickQuests(dt); TickCollectRespawn(dt); TickDisguise(dt); }
             foreach (var e in Entities.Values.ToList())
             {
@@ -755,6 +758,9 @@ namespace LaxeLore.Core.World
                 float reach = (ps != null && (ps.Type == "magic" || ps.Type == "debuff") ? Math.Max(p.Sheet.Range, 9f) : p.Sheet.Range) + mon.Radius;
                 // skill "ao redor de si" (Arrow Shower, Tornado...): chega perto o bastante para o alvo ficar dentro da área
                 if (ps != null && ps.Area > 0) reach = Math.Min(reach, AreaRadius(ps) + mon.Radius - 0.3f);
+                // monstro parado num lugar sem caminho (encosta, beira de objeto) mas quase ao alcance: bate assim mesmo
+                // (antes o personagem ficava parado do lado dele, sem andar nem atacar)
+                if (p.Dist(mon) > reach && p.Dist(mon) <= reach + 2.2f && p.Path.Count == 0 && Grid.FindPath(p.X, p.Z, mon.X, mon.Z).Count == 0) reach += 2.2f;
                 if (p.Dist(mon) <= reach)
                 {
                     p.Path.Clear();
@@ -767,9 +773,9 @@ namespace LaxeLore.Core.World
                     StartAttack(p, mon);
                     return;
                 }
-                if (p.Path.Count == 0 || Dist2(p.Path[p.Path.Count - 1], mon.X, mon.Z) > 1f)
+                if (p.Path.Count == 0 || Dist2(p.Path[p.Path.Count - 1], mon.X, mon.Z) > 1f + reach)
                 {
-                    p.Path = Grid.FindPath(p.X, p.Z, mon.X, mon.Z);
+                    p.Path = PathNear(p, mon.X, mon.Z);
                     if (p.Path.Count == 0) p.Target = null;
                 }
             }
@@ -787,6 +793,19 @@ namespace LaxeLore.Core.World
             FollowPath(p, dt, st);
         }
 
+        /// <summary>Caminho até (x, z); se o ponto não tem caminho (monstro em cima de pedra, beira de parede), até a
+        /// casa livre mais perto dele.</summary>
+        List<(float x, float z)> PathNear(PlayerEntity p, float x, float z)
+        {
+            var path = Grid.FindPath(p.X, p.Z, x, z);
+            if (path.Count > 0) return path;
+            var cell = Grid.CellOf(x, z);
+            var n = Grid.NearestWalkable(cell.x, cell.y, 4);
+            if (n.x < 0) return path;
+            var cc = Grid.CellCenter(n.x, n.y);
+            return Grid.FindPath(p.X, p.Z, cc.x, cc.z);
+        }
+
         static float Dist2((float x, float z) a, float x, float z) => (float)Math.Sqrt((a.x - x) * (a.x - x) + (a.z - z) * (a.z - z));
 
         void FollowPath(PlayerEntity p, float dt, Stance st)
@@ -796,7 +815,7 @@ namespace LaxeLore.Core.World
             float dx = goal.x - p.X, dz = goal.z - p.Z;
             float d = (float)Math.Sqrt(dx * dx + dz * dz);
             if (d < 0.08f) { p.Path.RemoveAt(0); return; }
-            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f) * p.GmSpeed;
+            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f) * p.GmSpeed * (p.GmBoost ? PlayerEntity.BoostMult : 1f) * (p.Flying ? 1.5f : 1f);
             float step = Math.Min(d, spd * dt);
             float nx = p.X + dx / d * step, nz = p.Z + dz / d * step;
             if (!Grid.Walkable(nx, nz))
@@ -820,11 +839,17 @@ namespace LaxeLore.Core.World
 
         void DirectMove(PlayerEntity p, float dt, Stance st)
         {
-            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f) * p.GmSpeed;
+            float spd = (p.Running ? RunSpeed : WalkSpeed) * (1f + p.Sheet.MoveBonusPct / 100f) * p.GmSpeed * (p.GmBoost ? PlayerEntity.BoostMult : 1f) * (p.Flying ? 1.5f : 1f);
             float sx = p.DirX * spd * dt, sz = p.DirZ * spd * dt;
             float nx = p.X + sx, nz = p.Z + sz;
+            // voando: passa por cima de tudo (só não sai do mapa)
+            if (p.Flying)
+            {
+                var cc = Grid.CellOf(nx, nz);
+                if (!Grid.Inside(cc.x, cc.y)) { nx = p.X; nz = p.Z; }
+            }
             // desliza na parede: tenta o movimento inteiro, depois só X, depois só Z
-            if (!Grid.Walkable(nx, nz))
+            else if (!Grid.Walkable(nx, nz))
             {
                 if (Grid.Walkable(p.X + sx, p.Z)) { nx = p.X + sx; nz = p.Z; }
                 else if (Grid.Walkable(p.X, p.Z + sz)) { nx = p.X; nz = p.Z + sz; }
@@ -847,7 +872,7 @@ namespace LaxeLore.Core.World
         {
             var p = Player;
             if (p == null || p.Dead) return "";
-            if (p.Jumping) return "";
+            if (p.Jumping || p.Flying) return "";
             if (p.Action == "skill" || p.Action == "pickup" || p.Action == "collect") return "Agora não dá para pular.";
             float dx = p.DirX, dz = p.DirZ;
             if (dx == 0 && dz == 0 && p.Action == "move" && p.Path.Count > 0)
@@ -1195,7 +1220,7 @@ namespace LaxeLore.Core.World
         public void GiveReward(PlayerEntity p, MonsterEntity m, int exp, int gold, bool own)
         {
             // PROJETO: taxa de EXP de monstros pelo nível do personagem (data/balance.json)
-            exp = (int)Math.Round(exp * Db.ExpRate(p.C.Level) * (1f + BuffSum(p, StateExpPct) / 100f));
+            exp = (int)Math.Round(exp * Db.ExpRate(p.C.Level) * (1f + BuffSum(p, StateExpPct) / 100f) * p.C.ExpMult);
             gold = (int)Math.Round(gold * (1f + BuffSum(p, StateGoldPct) / 100f));
             if (own && m != null) GaugeKill(p, m);
             p.C.Gold += gold;

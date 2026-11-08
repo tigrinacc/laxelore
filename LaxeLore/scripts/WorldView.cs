@@ -419,6 +419,8 @@ namespace LaxeLore
         {
             float dt = Mathf.Min((float)delta, 0.1f);
             ReadMovementKeys();
+            // modo GM: CTRL segurado corre 4× mais rápido (não vale com o chat aberto)
+            if (Sim.Player != null) Sim.Player.GmBoost = Sim.Player.C.GmOn && Input.IsKeyPressed(Key.Ctrl) && !Hud.ChatFocused;
             if (Sim.NetRole == SimRole.Client) Game.I.Net?.Update(dt);
             Sim.Tick(dt);
             DrainEvents();
@@ -1106,6 +1108,10 @@ namespace LaxeLore
                     case Key.C: Hud.Toggle(Hud.CharWin); break;
                     case Key.K: Hud.ToggleSkillTree(); break;
                     case Key.V: Hud.ToggleWarp(); break;
+                    // modo GM: ' liga/desliga o voo (no teclado ABNT2 o ' fica na tecla à esquerda do 1)
+                    case Key.Apostrophe: case Key.Quoteleft:
+                        if (Sim.Player.C.GmOn) Hud.Log(Sim.SetFlying(!Sim.Player.Flying));
+                        break;
                     case Key.Escape: Hud.Escape(); break;
                     case Key.F10: Save(); Game.I.BackToMenu(); break;
                     case Key.O: Hud.Toggle(Hud.SettingsWin); break;

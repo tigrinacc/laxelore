@@ -49,7 +49,7 @@ static class KillTime
     public static double Measure(GameDb db, Func<MapDef, TerrainGrid> G, int baseCls, int L)
     {
         var reasons = new Dictionary<string, int>();
-        float rest = 0; int hits = 0, skillsUsed = 0; long dmgSum = 0, dmgTaken = 0;
+        float rest = 0; int swings = 0; int hits = 0, skillsUsed = 0; long dmgSum = 0, dmgTaken = 0;
         var g = db.Genders["man"];
         var c = Character.Create(db, "T", "man", baseCls, g.Faces[0], g.Hairs[0]);
         int tier = L >= 80 ? 5 : L >= 60 ? 4 : L >= 40 ? 3 : L >= 20 ? 2 : 1;
@@ -83,7 +83,7 @@ static class KillTime
             if (target != null && t - tStart > 45) { target = null; p.Target = null; p.Path.Clear(); }
             float hp0 = p.Hp;
             sim.Tick(dt); t += dt;
-            foreach (var ev in sim.Events) if (ev.Type == EvType.Hit && ev.Entity == p.Id && ev.Hit.Hit) { hits++; dmgSum += ev.Hit.Damage; }
+            foreach (var ev in sim.Events) { if (ev.Type == EvType.Hit && ev.Entity == p.Id) swings++; if (ev.Type == EvType.Hit && ev.Entity == p.Id && ev.Hit.Hit) { hits++; dmgSum += ev.Hit.Damage; } }
             if (p.Hp < hp0) dmgTaken += (long)(hp0 - p.Hp);
             sim.Events.Clear();
             if (p.Dead || p.Hp <= 0) { deaths++; t += 30; p.Dead = false; p.Hp = p.Sheet.MaxHp; p.Mp = p.Sheet.MaxMp; p.Action = "idle"; target = null; continue; }
@@ -103,6 +103,7 @@ static class KillTime
                 if (target == null) continue;
                 tStart = t;
                 sim.CmdAttack(target.Id);
+                if (Debug && kills < 4) Console.WriteLine($"    alvo {target.Def.Name} a {p.Dist(target):0.0} m, caminho {sim.Grid.FindPath(p.X, p.Z, target.X, target.Z).Count} (sem limite {sim.Grid.FindPath(p.X, p.Z, target.X, target.Z, 2000000).Count}), livre no alvo {sim.Grid.Walkable(target.X, target.Z)}, livre no jogador {sim.Grid.Walkable(p.X, p.Z)}");
             }
             if (p.Action != "skill" && target != null && p.Dist(target) < 6)
             {
@@ -110,13 +111,13 @@ static class KillTime
                 foreach (var sk in dmgSkills.Where(s => c.Skills.ContainsKey(s.Id) && (!p.Cooldowns.TryGetValue(s.Id, out var cdv) || cdv <= 0) && p.Mp >= s.At(c.Skills[s.Id]).Mp))
                 {
                     var why = sim.CmdSkill(sk.Id, target.Id);
-                    if (why == "") { skillsUsed++; cast = true; break; }
+                    if (why == "") { skillsUsed++; cast = true; if (Debug && skillsUsed < 6) Console.WriteLine($"    cast {sk.Name}: ação {p.Action} pend {p.PendingSkill} dist {p.Dist(target):0.0} arma {c.Weapon(db)?.Kind}/{(c.Equip.TryGetValue("shield", out var sh) ? db.Item(sh)?.Kind : "-")} alcance {p.Sheet.Range}"); break; }
                     if (Debug) { reasons[$"{sk.Name}: {why}"] = reasons.TryGetValue($"{sk.Name}: {why}", out var rc) ? rc + 1 : 1; }
                 }
                 if (!cast && p.Target != target) sim.CmdAttack(target.Id);
             }
         }
-        if (Debug) Console.WriteLine($"  {db.Classes[cls.Id].Name} nv{L} em {spot.m.Name} vs {name} (nv {spot.d.Level}, HP {spot.d.Id}): abates {kills} em {t:0}s, descanso {rest:0}s, mortes {deaths}, acertos {hits} dano médio {(hits > 0 ? dmgSum / hits : 0)} ({(kills > 0 ? (double)hits / kills : 0):0.0}/abate), skills {skillsUsed}, dano levado {dmgTaken}, HP {p.Sheet.MaxHp:0} MP {p.Sheet.MaxMp:0} dano {p.Sheet.DmgMin}-{p.Sheet.DmgMax} magia {p.Sheet.MagicPower:0} vel {p.Sheet.Speed}");
+        if (Debug) Console.WriteLine($"  {db.Classes[cls.Id].Name} nv{L} em {spot.m.Name} vs {name} (nv {spot.d.Level}, HP {spot.d.Id}): abates {kills} em {t:0}s, descanso {rest:0}s, mortes {deaths}, golpes {swings} acertos {hits} AR {p.Sheet.AttackRating:0} defMon {target?.Sheet.Defense ?? 0:0} ação {p.Action} t {p.ActionT:0.00}/{p.ActionLen:0.00} hits [{string.Join(",", p.HitTimes.Select(h => h.ToString("0.00")))}] idx {p.HitIndex} anim {p.Anim} alvo {(p.Target as MonsterEntity)?.Def.Name}@{(p.Target != null ? p.Dist(p.Target) : -1):0.0} dano médio {(hits > 0 ? dmgSum / hits : 0)} ({(kills > 0 ? (double)hits / kills : 0):0.0}/abate), skills {skillsUsed}, dano levado {dmgTaken}, HP {p.Sheet.MaxHp:0} MP {p.Sheet.MaxMp:0} dano {p.Sheet.DmgMin}-{p.Sheet.DmgMax} magia {p.Sheet.MagicPower:0} vel {p.Sheet.Speed}");
         if (Debug) Console.WriteLine("    recusas: " + string.Join("; ", reasons.OrderByDescending(r => r.Value).Take(6).Select(r => $"{r.Key} ×{r.Value}")) + " | skills de dano: " + string.Join(", ", dmgSkills.Select(d => $"{d.Name}({d.Type},nv{(c.Skills.TryGetValue(d.Id, out var sl) ? sl : 0)},mp{(c.Skills.ContainsKey(d.Id) ? d.At(c.Skills[d.Id]).Mp : 0)})")));
         if (per.Count == 0) return double.NaN;
         per.Sort();

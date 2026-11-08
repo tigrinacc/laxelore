@@ -377,7 +377,24 @@ static class Program
             var gs = new Simulation(db, db.Maps[40001], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpiritIsland.grid"))), 5);
             gs.AddPlayer(gc);
             var gp = gs.Player;
+            Check(gs.CmdGm("/nivel 50").Count == 1 && gc.Level == 1, "sem /gm os comandos não funcionam");
+            Check(gs.CmdGm("/gm").Count == Simulation.GmHelp.Length + 1 && gc.GmOn, "/gm liga o modo GM e lista os comandos");
             Check(gs.CmdGm("/ajuda").Count == Simulation.GmHelp.Length + 1, "/ajuda lista os comandos");
+            // CTRL: corre 4× mais rápido; voo: passa por cima do que não é chão
+            gp.DirX = 1; gp.DirZ = 0; float gx0 = gp.X; gs.Tick(0.1f); float d1 = gp.X - gx0; gp.X = gx0;
+            gp.GmBoost = true; gs.Tick(0.1f); float d4 = gp.X - gx0; gp.X = gx0; gp.GmBoost = false; gp.DirX = 0;
+            Check(d4 > d1 * 3.5f, $"CTRL: {d1:0.00} m → {d4:0.00} m por passo");
+            gs.SetFlying(true); float fy = gp.Y; gs.Tick(0.05f);
+            Check(gp.Flying && gp.Y > gs.Grid.HeightAt(gp.X, gp.Z) + 5, "voando a 6 m do chão");
+            gs.SetFlying(false);
+            Check(!gp.Flying && gs.Grid.Walkable(gp.X, gp.Z), "pousou no chão");
+            var gm0 = gs.Entities.Values.OfType<MonsterEntity>().First();
+            gc.Level = 60; gc.Exp = 0;
+            long ge0 = gc.Exp; gs.GiveReward(gp, gm0, 100, 0, false); long g1 = gc.Exp - ge0;
+            gs.CmdGm("/taxaexp 5");
+            ge0 = gc.Exp; gs.GiveReward(gp, gm0, 100, 0, false); long g5 = gc.Exp - ge0;
+            Check(gc.ExpMult == 5 && Math.Abs(g5 - g1 * 5) <= 5, $"/taxaexp 5: {g1} → {g5} de EXP");
+            gs.CmdGm("/taxaexp 1"); gc.Level = 1; gc.Exp = 0;
             Check(gs.CmdGm("/mapas").Count == db.Maps.Count, $"/mapas lista os {db.Maps.Count} mapas");
             gs.CmdGm("/nivel 50");
             Check(gc.Level == 50 && gc.Points > 0, "/nivel 50");

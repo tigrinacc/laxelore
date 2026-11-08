@@ -130,7 +130,7 @@ namespace LaxeLore.Core.World
         }
 
         /// <summary>A* em 8 direções, com o caminho suavizado. Devolve pontos (x, z) sem o inicial.</summary>
-        public List<(float x, float z)> FindPath(float fx, float fz, float tx, float tz, int maxNodes = 8000)
+        public List<(float x, float z)> FindPath(float fx, float fz, float tx, float tz, int maxNodes = 80000)
         {
             var outp = new List<(float, float)>();
             var s = CellOf(fx, fz);

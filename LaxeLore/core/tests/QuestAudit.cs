@@ -413,7 +413,7 @@ static class QuestAudit
             if (tested.Add(key) && !KillOne(w, cand.d.Id)) { Bad($"upar: {cand.d.Name} não foi encontrado em {cand.m.Name}"); return null; }
             if (c.Level != L) continue;   // o abate de teste já subiu de nível
             long need = db.ExpNeeded(L) - c.Exp;
-            int per = Math.Max(1, w.Sim.Reward(cand.d.Level).exp);
+            int per = Math.Max(1, (int)Math.Round(w.Sim.Reward(cand.d.Level).exp * db.ExpRate(L)));   // como no jogo (GiveReward)
             long n = (need + per - 1) / per;
             c.AddExp(db, n * per);
             total += n; kills += (int)Math.Min(int.MaxValue, n);

@@ -65,6 +65,10 @@ namespace LaxeLore.Core.Model
         public const int PkMax = 10;
         /// <summary>Durante a sessão (não vai para o save): transformação e mascote passam de um mapa para o outro.</summary>
         public string DisguiseId = "", PetId = "";
+        /// <summary>Modo GM (/gm): libera os comandos, CTRL corre e ' voa. Vale até sair do jogo.</summary>
+        public bool GmOn;
+        /// <summary>PROJETO (comando /taxaexp): multiplicador da EXP recebida (vai para o save).</summary>
+        public float ExpMult = 1f;
         public float DisguiseLeft;
 
         // --------------------------------------------------------------- criação
@@ -512,6 +516,7 @@ namespace LaxeLore.Core.Model
                 ["warp_slots"] = WarpSlots,
                 ["memorized"] = Memorized.Select(x => (object)x).ToList(),
                 ["duel"] = new List<object> { DuelWins, DuelLosses, PkPoints },
+                ["exp_mult"] = ExpMult,
             };
         }
 
@@ -547,6 +552,7 @@ namespace LaxeLore.Core.Model
                 c.WarpMarks.Add(new WarpMark { Slot = J.Int(w, "slot"), Name = J.Str(w, "name"), Map = J.Int(w, "map"), X = (float)J.Num(w, "x"), Z = (float)J.Num(w, "z") });
             c.WarpSlots = Math.Max(3, Math.Min(WarpMax, J.Int(o, "warp_slots", 3)));
             c.Memorized = J.Strs(o, "memorized");
+            c.ExpMult = Math.Max(0.1f, Math.Min(1000f, (float)J.Num(o, "exp_mult", 1)));
             var du = J.Ints(o, "duel");
             if (du.Count >= 3) { c.DuelWins = du[0]; c.DuelLosses = du[1]; c.PkPoints = du[2]; }
             var hb = J.Strs(o, "hotbar");

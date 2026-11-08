@@ -4,9 +4,18 @@ Digite no chat do jogo (Enter abre o chat). Todo comando começa com `/`. As res
 Nomes podem ser parciais e sem acento (`/ir catacumbas`, `/item espada do aprendiz`, `/monstro bring 3`).
 Código: `core/src/World/GmCommands.cs`. Não há senha nem conta de GM: é um protótipo de um jogador só.
 
+**Modo GM:** os comandos só funcionam depois de digitar `/gm` (de novo `/gm` desliga e desfaz deus, invisível,
+velocidade e voo). No modo GM:
+- **CTRL segurado:** corre 4× mais rápido;
+- **tecla `'`** (no teclado ABNT2, a tecla à esquerda do 1): liga/desliga o voo, a 6 m do chão, passando por
+  cima de muros, água e pedras. Ao pousar onde não há chão, desce no lugar livre mais perto.
+
 | Comando | O que faz |
 |---|---|
-| `/ajuda` (ou `/gm`) | lista os comandos |
+| `/gm` | liga/desliga o modo GM (e lista os comandos) |
+| `/ajuda` | lista os comandos |
+| `/taxaexp [x]` | multiplica a EXP dos monstros (1 = normal, até 1000; fica salvo no personagem). Sem número mostra a taxa |
+| `/voar` | liga/desliga o voo (o mesmo que a tecla `'`) |
 | `/mapas` | todos os mapas com o id; `[GM]` = sem entrada no jogo |
 | `/ir <mapa> [x y]` | vai para o mapa (id ou parte do nome), opcionalmente numa célula |
 | `/tp <x> <y>` | vai para a célula do mapa atual (procura chão andável perto) |
