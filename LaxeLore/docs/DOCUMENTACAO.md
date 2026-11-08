@@ -1144,6 +1144,42 @@ EXP por nível (necessária para o próximo nível e o multiplicador dos monstro
 | Grama viva, luzes à noite, clima, dia e noite | 🟧 NOSSO |  |
 | Dano flutuante, golpe recebido em vermelho | 🟧 NOSSO |  |
 
+### Antes e depois das armaduras
+
+Em cima, cada armadura como vem no cliente (🟦 ORIGINAL: textura original, sem cor de classe, sem peças de classe, sem o tom do nível); embaixo, a versão final do projeto (🟧 NOSSO). Do nível 40 em diante o modelo de cada degrau já é a escolha nossa (o cliente só tinha cópias do nível 39), então o "antes" ali mostra a textura sem retoque desse modelo.
+
+![antes e depois atalanta man](img/antes_depois/atalanta_man.jpg)
+
+![antes e depois atalanta woman](img/antes_depois/atalanta_woman.jpg)
+
+![antes e depois bladerunner man](img/antes_depois/bladerunner_man.jpg)
+
+![antes e depois bladerunner woman](img/antes_depois/bladerunner_woman.jpg)
+
+![antes e depois fighter man](img/antes_depois/fighter_man.jpg)
+
+![antes e depois fighter woman](img/antes_depois/fighter_woman.jpg)
+
+![antes e depois knight man](img/antes_depois/knight_man.jpg)
+
+![antes e depois knight woman](img/antes_depois/knight_woman.jpg)
+
+![antes e depois magician man](img/antes_depois/magician_man.jpg)
+
+![antes e depois magician woman](img/antes_depois/magician_woman.jpg)
+
+![antes e depois mechanician man](img/antes_depois/mechanician_man.jpg)
+
+![antes e depois mechanician woman](img/antes_depois/mechanician_woman.jpg)
+
+![antes e depois priest man](img/antes_depois/priest_man.jpg)
+
+![antes e depois priest woman](img/antes_depois/priest_woman.jpg)
+
+![antes e depois ranger man](img/antes_depois/ranger_man.jpg)
+
+![antes e depois ranger woman](img/antes_depois/ranger_woman.jpg)
+
 ### Skills em movimento
 
 Todas as skills ativas de cada classe no último estágio (🟦 ORIGINAL animação e efeito do cliente; 🟧 NOSSO o efeito da barra de combate e as skills de 2007 nas classes de 2008).

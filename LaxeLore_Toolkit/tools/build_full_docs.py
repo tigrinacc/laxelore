@@ -283,6 +283,17 @@ table(["O quê", "Origem", "Detalhe"], [
     ["Grama viva, luzes à noite, clima, dia e noite", N, ""],
     ["Dano flutuante, golpe recebido em vermelho", N, ""],
 ])
+ba_dir = os.path.join(root, "docs/img/antes_depois")
+if os.path.isdir(ba_dir):
+    w("### Antes e depois das armaduras")
+    w("")
+    w(f"Em cima, cada armadura como vem no cliente ({O}: textura original, sem cor de classe, sem peças de classe, sem o tom "
+      f"do nível); embaixo, a versão final do projeto ({N}). Do nível 40 em diante o modelo de cada degrau já é a escolha nossa "
+      "(o cliente só tinha cópias do nível 39), então o \"antes\" ali mostra a textura sem retoque desse modelo.")
+    w("")
+    for f in sorted(os.listdir(ba_dir)):
+        if f.endswith(".jpg"):
+            img(f"img/antes_depois/{f}", "antes e depois " + f[:-4].replace("_", " "))
 gif_dir = os.path.join(root, "docs/img/gifs")
 caps = json.load(open(os.path.join(gif_dir, "legendas.json"), encoding="utf-8")) if os.path.exists(os.path.join(gif_dir, "legendas.json")) else {}
 if caps:

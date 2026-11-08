@@ -71,7 +71,7 @@ namespace LaxeLore
                 {
                     // Blade Runner (PROJETO): a armadura leve continua leve (status), mas usa o modelo da armadura pesada
                     // do mesmo nível, como as das outras classes
-                    string code = HeavyLook(db, c.Class(db)?.BaseClass ?? 0, it) ?? it.PartCode;
+                    string code = (OriginalLook ? null : HeavyLook(db, c.Class(db)?.BaseClass ?? 0, it)) ?? it.PartCode;
                     if (code != "")
                     {
                         id = g.PartFor(code);
@@ -94,7 +94,7 @@ namespace LaxeLore
                     if (!IsInstanceValid(mi) || mi.Mesh == null) continue;
                     for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++) mi.SetSurfaceOverrideMaterial(i, null);
                     if (pal != null) ApplyClassColor(mi, pal, tint, PartStyle(c.Class(db)?.BaseClass ?? 0, c.Equip.TryGetValue(slot, out var pid) ? db.Item(pid)?.PartCode : null, slot, pid), id);
-                    else if (tint != null) ApplyLevelTint(mi, tint);
+                    else if (tint != null && !OriginalLook) ApplyLevelTint(mi, tint);
                 }
             }
             // peças extras da classe (PROJETO, ClassGear): com armadura no corpo
@@ -157,8 +157,13 @@ namespace LaxeLore
         static Shader armorShader;
 
         /// <summary>Paleta da classe (main, dark, trim, accent) ou null se a classe não tiver.</summary>
+        /// <summary>Documentação (antes e depois): LX_ORIGINAL=1 desenha as armaduras como no cliente, sem cor de classe,
+        /// sem peças de classe e sem o tom do nível.</summary>
+        public static readonly bool OriginalLook = System.Environment.GetEnvironmentVariable("LX_ORIGINAL") == "1";
+
         public static Color[] ClassPalette(int baseClass)
         {
+            if (OriginalLook) return null;
             if (palettes == null)
             {
                 palettes = new Dictionary<int, Color[]>();
