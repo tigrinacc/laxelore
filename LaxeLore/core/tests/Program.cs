@@ -716,7 +716,7 @@ static class Program
             // missões novas da Rachel e drops próprios
             Check(new[] { 19010, 19050, 19090 }.All(q => db.Quests.TryGetValue(q, out var qd) && qd.Giver == 41311 && qd.Steps.Any(s => s.Type == "collect")), "9 missões de coleta da Rachel");
             Check(db.ExtraDrops.Count >= 30 && db.ExtraDrops.All(d => d.Icon != "" && d.DropChance > 0), $"{db.ExtraDrops.Count} itens com drop raro próprio");
-            Check(db.Item("1129901").ReqLevel == 45 && db.Item("1199901").ReqLevel == 45, "armas inéditas no nível 45 (início da repetição)");
+            Check(db.Item("1129901").ReqLevel == 100 && db.Item("1129902").ReqLevel == 100 && db.Item("1199901").ReqLevel == 100, "armas inéditas são os últimos itens (nível 100)");
             Check(db.Item("5133018").Icon == "25133018" && db.Item("6100031").Icon != "", "chás e itens de missão com o ícone certo");
             // Poção da Identidade devolve os pontos; Poção da Forja conserta; Saco do Tesouro dá um item
             var start = db.Classes[1].Attrs; xc.Attrs = start.Select(v => v + 4).ToArray(); xc.Points = 0;

@@ -101,7 +101,6 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 36 | Espadão do Luar | dano 99-134 |
 | 40 | Espada que Racha a Terra | dano 121-163 |
 | 45 | Espadão Rúnico | dano 160-214 |
-| 45 | Lâmina do Crepúsculo | dano 170-227 |
 | 50 | Espadão Celeste | dano 198-264 |
 | 55 | Espadão Dracônico | dano 236-315 |
 | 60 | Espadão Lendário | dano 275-366 |
@@ -113,6 +112,7 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 90 | Espadão Primordial | dano 506-670 |
 | 95 | Espadão Imortal | dano 544-721 |
 | 100 | Espadão Supremo | dano 583-772 |
+| 100 | Lâmina do Crepúsculo | dano 618-818 |
 
 ### Machados de duas mãos
 
@@ -127,7 +127,6 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 36 | Machado Duplo Asa de Borboleta | dano 97-137 |
 | 40 | Machado Duplo da Terra | dano 119-167 |
 | 45 | Machado Duplo Rúnico | dano 158-220 |
-| 45 | Machado Áureo | dano 168-233 |
 | 50 | Machado Duplo Celeste | dano 196-272 |
 | 55 | Machado Duplo Dracônico | dano 234-324 |
 | 60 | Machado Duplo Lendário | dano 273-377 |
@@ -139,6 +138,7 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 90 | Machado Duplo Primordial | dano 504-692 |
 | 95 | Machado Duplo Imortal | dano 542-744 |
 | 100 | Machado Duplo Supremo | dano 581-797 |
+| 100 | Machado Áureo | dano 616-845 |
 
 ### Martelos
 
@@ -178,7 +178,6 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 31 | Escudo Quadrado | bloqueio 15% |
 | 36 | Asa do Dragão | bloqueio 18% |
 | 41 | Escudo Rúnico | bloqueio 21% |
-| 45 | Escudo do Sol Nascente | bloqueio 25% |
 | 46 | Escudo Celeste | bloqueio 24% |
 | 51 | Escudo Dracônico | bloqueio 27% |
 | 56 | Escudo Lendário | bloqueio 30% |
@@ -190,6 +189,7 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 86 | Escudo Primordial | bloqueio 40% |
 | 91 | Escudo Imortal | bloqueio 40% |
 | 96 | Escudo Supremo | bloqueio 40% |
+| 100 | Escudo do Sol Nascente | bloqueio 58% |
 
 ![Armaduras Fighter (homem)](img/armaduras/fighter_man.jpg)
 
@@ -448,7 +448,6 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 36 | Machado Duplo Asa de Borboleta | dano 97-137 |
 | 40 | Machado Duplo da Terra | dano 119-167 |
 | 45 | Machado Duplo Rúnico | dano 158-220 |
-| 45 | Machado Áureo | dano 168-233 |
 | 50 | Machado Duplo Celeste | dano 196-272 |
 | 55 | Machado Duplo Dracônico | dano 234-324 |
 | 60 | Machado Duplo Lendário | dano 273-377 |
@@ -460,6 +459,7 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 90 | Machado Duplo Primordial | dano 504-692 |
 | 95 | Machado Duplo Imortal | dano 542-744 |
 | 100 | Machado Duplo Supremo | dano 581-797 |
+| 100 | Machado Áureo | dano 616-845 |
 
 ### Martelos
 
@@ -499,7 +499,6 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 31 | Escudo Quadrado | bloqueio 15% |
 | 36 | Asa do Dragão | bloqueio 18% |
 | 41 | Escudo Rúnico | bloqueio 21% |
-| 45 | Escudo do Sol Nascente | bloqueio 25% |
 | 46 | Escudo Celeste | bloqueio 24% |
 | 51 | Escudo Dracônico | bloqueio 27% |
 | 56 | Escudo Lendário | bloqueio 30% |
@@ -511,6 +510,7 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 86 | Escudo Primordial | bloqueio 40% |
 | 91 | Escudo Imortal | bloqueio 40% |
 | 96 | Escudo Supremo | bloqueio 40% |
+| 100 | Escudo do Sol Nascente | bloqueio 58% |
 
 ![Armaduras Mechanician (homem)](img/armaduras/mechanician_man.jpg)
 
@@ -1039,7 +1039,6 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 36 | Espadão do Luar | dano 99-134 |
 | 40 | Espada que Racha a Terra | dano 121-163 |
 | 45 | Espadão Rúnico | dano 160-214 |
-| 45 | Lâmina do Crepúsculo | dano 170-227 |
 | 50 | Espadão Celeste | dano 198-264 |
 | 55 | Espadão Dracônico | dano 236-315 |
 | 60 | Espadão Lendário | dano 275-366 |
@@ -1051,6 +1050,7 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 90 | Espadão Primordial | dano 506-670 |
 | 95 | Espadão Imortal | dano 544-721 |
 | 100 | Espadão Supremo | dano 583-772 |
+| 100 | Lâmina do Crepúsculo | dano 618-818 |
 
 ### Maças
 
@@ -1090,7 +1090,6 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 31 | Escudo Quadrado | bloqueio 15% |
 | 36 | Asa do Dragão | bloqueio 18% |
 | 41 | Escudo Rúnico | bloqueio 21% |
-| 45 | Escudo do Sol Nascente | bloqueio 25% |
 | 46 | Escudo Celeste | bloqueio 24% |
 | 51 | Escudo Dracônico | bloqueio 27% |
 | 56 | Escudo Lendário | bloqueio 30% |
@@ -1102,6 +1101,7 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 86 | Escudo Primordial | bloqueio 40% |
 | 91 | Escudo Imortal | bloqueio 40% |
 | 96 | Escudo Supremo | bloqueio 40% |
+| 100 | Escudo do Sol Nascente | bloqueio 58% |
 
 ![Armaduras Knight (homem)](img/armaduras/knight_man.jpg)
 
@@ -1335,7 +1335,6 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 31 | Escudo Quadrado | bloqueio 15% |
 | 36 | Asa do Dragão | bloqueio 18% |
 | 41 | Escudo Rúnico | bloqueio 21% |
-| 45 | Escudo do Sol Nascente | bloqueio 25% |
 | 46 | Escudo Celeste | bloqueio 24% |
 | 51 | Escudo Dracônico | bloqueio 27% |
 | 56 | Escudo Lendário | bloqueio 30% |
@@ -1347,6 +1346,7 @@ Acima do nível 40 cada degrau tem modelo e cor próprios (`diversify_highlevel.
 | 86 | Escudo Primordial | bloqueio 40% |
 | 91 | Escudo Imortal | bloqueio 40% |
 | 96 | Escudo Supremo | bloqueio 40% |
+| 100 | Escudo do Sol Nascente | bloqueio 58% |
 
 ![Armaduras Atalanta (homem)](img/armaduras/atalanta_man.jpg)
 

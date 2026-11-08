@@ -185,7 +185,6 @@ Total: **1507 equipamentos** e 36 consumíveis especiais (elixires, pergaminhos,
 | 45 | `1121109` | Espadão Rúnico | 168-228 | 8.5 | - | Crítico +11% | todas | 242500 | nível alto (tingido) |
 | 45 | `1121209` | Espadão Rúnico | 181-244 | 8.5 | - | Crítico +11% | todas | 250250 | nível alto (tingido) |
 | 45 | `1121309` | Espadão Rúnico | 194-261 | 8.5 | - | Crítico +13%, Dano extra +20% | todas | 186250 | nível alto (tingido) |
-| 45 | `1129901` | Lâmina do Crepúsculo | 170-227 | 8.5 | - | Crítico +5% | todas | 84000 | modelo 2008 sem item (raro) |
 | 50 | `1121010` | Espadão Celeste | 198-264 | 8.5 | - | - | todas | 93150 | nível alto (tingido) |
 | 50 | `1121110` | Espadão Celeste | 207-281 | 8.5 | - | Crítico +12% | todas | 346000 | nível alto (tingido) |
 | 50 | `1121210` | Espadão Celeste | 222-298 | 8.5 | - | Crítico +12% | todas | 356500 | nível alto (tingido) |
@@ -237,6 +236,7 @@ Total: **1507 equipamentos** e 36 consumíveis especiais (elixires, pergaminhos,
 | 100 | `1121220` | Espadão Supremo | 624-841 | 8.5 | - | Crítico +25% | todas | 1419000 | nível alto (tingido) |
 | 100 | `1121320` | Espadão Supremo | 656-877 | 8.5 | - | Crítico +25%, Dano extra +48% | todas | 475000 | nível alto (tingido) |
 | 100 | `1121408` | Espadão Supremo Imperial | 735-982 | 8.5 | - | Crítico +28%, Dano extra +54% | todas | 1068750 | variante 2008 |
+| 100 | `1129901` | Lâmina do Crepúsculo | 618-818 | 8.5 | - | Crítico +5% | todas | 260000 | modelo 2008 sem item (raro) |
 
 ## Machados de uma mão
 
@@ -377,7 +377,6 @@ Total: **1507 equipamentos** e 36 consumíveis especiais (elixires, pergaminhos,
 | 45 | `1122109` | Machado Duplo Rúnico | 166-234 | 8.0 | - | Bloqueio +5% | todas | 242500 | nível alto (tingido) |
 | 45 | `1122209` | Machado Duplo Rúnico | 178-248 | 8.0 | - | Bloqueio +5% | todas | 250250 | nível alto (tingido) |
 | 45 | `1122309` | Machado Duplo Rúnico | 189-265 | 8.0 | - | Bloqueio +8%, Evasão +22% | todas | 186250 | nível alto (tingido) |
-| 45 | `1129902` | Machado Áureo | 168-233 | 8.0 | - | Crítico +6% | todas | 84000 | modelo 2008 sem item (raro) |
 | 50 | `1122010` | Machado Duplo Celeste | 196-272 | 8.0 | - | - | todas | 93150 | nível alto (tingido) |
 | 50 | `1122110` | Machado Duplo Celeste | 205-288 | 8.0 | - | Bloqueio +5% | todas | 346000 | nível alto (tingido) |
 | 50 | `1122210` | Machado Duplo Celeste | 218-302 | 8.0 | - | Bloqueio +5% | todas | 356500 | nível alto (tingido) |
@@ -429,6 +428,7 @@ Total: **1507 equipamentos** e 36 consumíveis especiais (elixires, pergaminhos,
 | 100 | `1122220` | Machado Duplo Supremo | 621-845 | 8.0 | - | Bloqueio +5% | todas | 1419000 | nível alto (tingido) |
 | 100 | `1122320` | Machado Duplo Supremo | 632-881 | 8.0 | - | Bloqueio +8%, Evasão +49% | todas | 475000 | nível alto (tingido) |
 | 100 | `1122408` | Machado Duplo Supremo Imperial | 708-987 | 8.0 | - | Bloqueio +9%, Evasão +55% | todas | 1068750 | variante 2008 |
+| 100 | `1129902` | Machado Áureo | 616-845 | 8.0 | - | Crítico +6% | todas | 260000 | modelo 2008 sem item (raro) |
 
 ## Maças
 
@@ -1148,7 +1148,6 @@ Total: **1507 equipamentos** e 36 consumíveis especiais (elixires, pergaminhos,
 | 36 | `1191308` | Asa do Dragão | - | 28 | Bloqueio +28, Defesa +16%, HP máximo +24% | todas | 76000 | 2008 |
 | 36 | `1191408` | Asa do Dragão Imperial | 2 | 29 | Bloqueio +33, Defesa +19%, HP máximo +28% | todas | 171000 | variante 2008 |
 | 41 | `1191009` | Escudo Rúnico | - | 21 | Bloqueio +21 | todas | 35800 | nível alto (tingido) |
-| 45 | `1199901` | Escudo do Sol Nascente | - | 25 | Bloqueio +25, Defesa +10% | todas | 48000 | modelo 2008 sem item (raro) |
 | 46 | `1191010` | Escudo Celeste | - | 24 | Bloqueio +24 | todas | 42000 | nível alto (tingido) |
 | 51 | `1191011` | Escudo Dracônico | - | 27 | Bloqueio +27 | todas | 48200 | nível alto (tingido) |
 | 56 | `1191012` | Escudo Lendário | - | 30 | Bloqueio +30 | todas | 54400 | nível alto (tingido) |
@@ -1160,6 +1159,7 @@ Total: **1507 equipamentos** e 36 consumíveis especiais (elixires, pergaminhos,
 | 86 | `1191018` | Escudo Primordial | - | 40 | Bloqueio +48 | todas | 91600 | nível alto (tingido) |
 | 91 | `1191019` | Escudo Imortal | - | 40 | Bloqueio +51 | todas | 97800 | nível alto (tingido) |
 | 96 | `1191020` | Escudo Supremo | - | 40 | Bloqueio +54 | todas | 104000 | nível alto (tingido) |
+| 100 | `1199901` | Escudo do Sol Nascente | - | 58 | Bloqueio +58, Defesa +10% | todas | 120000 | modelo 2008 sem item (raro) |
 
 ## Armaduras (pesadas e normais)
 
