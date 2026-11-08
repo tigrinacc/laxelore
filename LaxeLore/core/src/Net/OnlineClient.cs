@@ -17,7 +17,7 @@ namespace LaxeLore.Core.Net
     public sealed class OnlineClient : IDisposable
     {
         public sealed class Member { public int Id, Level, Cls, Map; public string Name = ""; public float Hp, MaxHp; public bool Online; public string MapName = ""; }
-        public sealed class Ask { public string Kind = "", From = "", Text = ""; }
+        public sealed class Ask { public string Kind = "", From = "", Text = ""; public Simulation.DuelRules Rules; }
         public sealed class TradeState
         {
             public string With = "";
@@ -45,6 +45,11 @@ namespace LaxeLore.Core.Net
         public readonly Queue<Ask> Asks = new Queue<Ask>();
         public TradeState Trade;
         public string DuelName = "";
+        /// <summary>Duelo de 2008: regras, placar e quando o tempo acaba (segundos do relógio do jogo; 0 = sem limite).</summary>
+        public Simulation.DuelRules DuelRules;
+        public int DuelMine, DuelTheirs;
+        public double DuelEnds;
+        public double Clock;
         public readonly List<(string ch, string from, string text)> Chat = new List<(string, string, string)>();
         public List<Member> Who = new List<Member>();
 
@@ -100,6 +105,7 @@ namespace LaxeLore.Core.Net
 
         public void Update(float dt)
         {
+            Clock += dt;
             if (Link == null) return;
             if (!Link.Connected) { if (Status != "desconectado") { Status = "desconectado"; Sim?.NetMessage("Conexão com o servidor perdida."); Rev++; } return; }
             var p = Sim?.Player;
@@ -183,7 +189,7 @@ namespace LaxeLore.Core.Net
                     Rev++;
                     break;
                 }
-                case "ask": Asks.Enqueue(new Ask { Kind = J.Str(m, "kind"), From = J.Str(m, "from"), Text = J.Str(m, "text") }); Rev++; break;
+                case "ask": Asks.Enqueue(new Ask { Kind = J.Str(m, "kind"), From = J.Str(m, "from"), Text = J.Str(m, "text"), Rules = J.Str(m, "kind") == "duel" ? RulesOf(m) : null }); Rev++; break;
                 case "party":
                     PartyLeader = J.Str(m, "leader");
                     Party = (J.Arr(m, "members") ?? new List<object>()).Select(ToMember).ToList();
@@ -205,14 +211,30 @@ namespace LaxeLore.Core.Net
                     Trade = null; Rev++;
                     break;
                 case "trade_close": Trade = null; sim.NetMessage(J.Str(m, "why")); Rev++; break;
+                case "duel_pending":
+                    DuelName = J.Str(m, "name"); DuelRules = RulesOf(m); DuelMine = DuelTheirs = 0;
+                    sim.DuelWith = J.Int(m, "with"); sim.DuelPaused = true;
+                    sim.NetMessage($"4 segundos para o duelo contra {DuelName} começar ({DuelRules.Text}).");
+                    Rev++;
+                    break;
                 case "duel_start":
-                    sim.DuelWith = J.Int(m, "with"); DuelName = J.Str(m, "name");
-                    sim.NetMessage($"Duelo contra {DuelName}! Ataque-o para começar (quem chega a 0 de vida perde).");
+                    sim.DuelWith = J.Int(m, "with"); DuelName = J.Str(m, "name"); sim.DuelPaused = false;
+                    DuelRules ??= RulesOf(m);
+                    DuelEnds = DuelRules.Time > 0 ? Clock + DuelRules.Time : 0;
+                    sim.NetMessage($"O duelo começou! Fique a até 30 m de onde começou: quem sai do campo perde a rodada.");
+                    Rev++;
+                    break;
+                case "duel_round":
+                    DuelMine = J.Int(m, "mine"); DuelTheirs = J.Int(m, "theirs");
+                    sim.DuelPaused = true;
+                    sim.NetDuelRound(DuelMine, DuelTheirs, DuelName);
+                    if (J.Str(m, "why") is string rw && rw != "") sim.NetMessage(rw);
                     Rev++;
                     break;
                 case "duel_end":
-                    sim.NetMessage(J.Bool(m, "won") ? $"Você venceu o duelo contra {J.Str(m, "name")}!" : $"{J.Str(m, "name")} venceu o duelo.");
-                    sim.DuelWith = 0; DuelName = ""; Rev++;
+                    if (J.Str(m, "why") is string ew && ew != "") sim.NetMessage(ew);
+                    sim.NetDuelEnd(J.Int(m, "result", J.Bool(m, "won") ? 1 : -1), J.Str(m, "mode", "normal"), (long)J.Num(m, "bet"), J.Str(m, "name"));
+                    sim.DuelPaused = false; DuelName = ""; DuelRules = null; DuelEnds = 0; Rev++;
                     break;
                 case "bye": Status = J.Str(m, "why"); sim.NetMessage("Servidor: " + Status); Link.Dispose(); Rev++; break;
             }
@@ -245,7 +267,14 @@ namespace LaxeLore.Core.Net
         public void ClanLeave() => Link?.Send("clan_leave");
         public void FriendAdd(string name) => Link?.Send("friend_add", "name", name);
         public void FriendDel(string name) => Link?.Send("friend_del", "name", name);
-        public void DuelRequest(string name) => Link?.Send("duel_req", "to", name);
+        public void DuelRequest(string name, Simulation.DuelRules r = null)
+        {
+            r ??= new Simulation.DuelRules();
+            Link?.Send("duel_req", "to", name, "time", r.Time, "wins", r.Wins, "mode", r.Mode, "bet", r.Bet);
+        }
+        public void DuelGiveUp() => Link?.Send("duel_giveup");
+        static Simulation.DuelRules RulesOf(object m) => new Simulation.DuelRules
+            { Time = J.Int(m, "time", 180), Wins = J.Int(m, "wins", 1), Mode = J.Str(m, "mode", "normal"), Bet = (long)J.Num(m, "bet") };
         public void RequestWho() => Link?.Send("who");
 
         /// <summary>Responde ao pedido da vez (grupo, troca, clã, duelo).</summary>

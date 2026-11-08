@@ -142,7 +142,9 @@ namespace LaxeLore.Core.World
         public PlayerEntity Owner;
         public float SummonLeft;
         public Entity Target;
-        public override string Name => Owner != null ? $"{Def.Name} (aliado)" : Def.Name;
+        /// <summary>PROJETO (Pet Control): mascote; não some com o tempo.</summary>
+        public bool IsPet;
+        public override string Name => Owner != null ? $"{Def.Name} ({(IsPet ? "mascote" : "aliado")})" : Def.Name;
     }
 
     public sealed class NpcEntity : Entity
@@ -233,6 +235,9 @@ namespace LaxeLore.Core.World
             p.Hp = c.Hp > 0 ? Math.Min(c.Hp, p.Sheet.MaxHp) : p.Sheet.MaxHp;
             p.Mp = c.Mp >= 0 ? Math.Min(c.Mp, p.Sheet.MaxMp) : p.Sheet.MaxMp;
             p.Play(StanceOf(p).Idle, true);
+            // transformação e mascote continuam depois de trocar de mapa
+            if (c.DisguiseId != "" && Db.Monsters.TryGetValue(c.DisguiseId, out var dg) && c.DisguiseLeft > 0) { Disguise = dg; DisguiseT = c.DisguiseLeft; }
+            if (c.PetId != "" && NetRole != SimRole.Server) { var pet = c.PetId; c.PetId = ""; CmdCallPet(pet, quiet: true); }
             return p;
         }
 
@@ -300,6 +305,7 @@ namespace LaxeLore.Core.World
             if (p == null || p.Dead) return "";
             if (!Db.Skills.TryGetValue(skillId, out var s)) return "Skill desconhecida.";
             if (s.IsGauge) return CmdGauge(skillId, targetId);
+            if (Disguise != null && s.Type != "passive") { Emit(EvType.Message, p.Id, text: "Transformado, você não usa as próprias skills."); return "transformado"; }
             if (!p.C.Skills.TryGetValue(skillId, out int lv) || lv <= 0) return $"{s.Name}: ainda não aprendida.";
             if (s.IsPassive) return $"{s.Name} é passiva (sempre ativa).";
             if (s.Is2008 && !Formulas.WeaponOk(s.WeaponMask, p.C.Weapon(Db), p.C.Shield(Db)))
@@ -362,6 +368,11 @@ namespace LaxeLore.Core.World
                 Recalc(p);
                 return "";
             }
+            if (id == ItemLifeOrb) return OpenLifeOrb(p, index);
+            if (id == ItemMemOrb || id == ItemMemOrbHigh) return UseMemoryOrb(p, index, id == ItemMemOrbHigh);
+            if (id == ItemWarpExpand) return UseWarpExpand(p, index);
+            if (id == ItemWarpGo) { Emit(EvType.Message, p.Id, text: "Abra a memória de teleporte (tecla V) e escolha o lugar."); return "janela"; }
+            if (id == ItemDisguise) { Emit(EvType.Message, p.Id, text: "Escolha o monstro na janela de skills, aba Transformação."); return "janela"; }
             if (it.SummonMonster != "" || it.SummonPool.Count > 0) return UseSummonCrystal(p, index, it);
             if (it.Effects.FirstOrDefault(e => e.Length > 2 && e[0] >= StateRepairAll && e[0] <= StateTreasure) is int[] sp) return UseSpecial(p, index, it, sp[0]);
             if (UseFood(p, index, it)) return "";
@@ -622,7 +633,7 @@ namespace LaxeLore.Core.World
         public void Tick(float dt)
         {
             if (Player != null && NetRole != SimRole.Server) TickPlayer(Player, dt);
-            if (NetRole != SimRole.Server) { TickQuests(dt); TickCollectRespawn(dt); }
+            if (NetRole != SimRole.Server) { TickQuests(dt); TickCollectRespawn(dt); TickDisguise(dt); }
             foreach (var e in Entities.Values.ToList())
             {
                 switch (e)
@@ -1389,7 +1400,7 @@ namespace LaxeLore.Core.World
             switch (m.State)
             {
                 case "wander":
-                    if (!m.Passive && !pdead && p.HiddenT <= 0 && m.Def.Level >= 6 && m.Dist(p) < AggroRange && !NearBoss(m)) { m.State = "chase"; m.Aggro = p; }
+                    if (!m.Passive && !pdead && p.HiddenT <= 0 && !DisguisedAs(p, m) && m.Def.Level >= 6 && m.Dist(p) < AggroRange && !NearBoss(m)) { m.State = "chase"; m.Aggro = p; }
                     if (m.Fixed) m.Play(Role(m, "idle"), true); else Wander(m, dt);
                     break;
                 case "chase":

@@ -190,10 +190,13 @@ namespace LaxeLore
             if (askCur == null && net.Asks.Count > 0 && askWin != null)
             {
                 askCur = net.Asks.Dequeue();
-                askView.SetText("INTER_HANDSHAKE_RESPONSE_TEXT", askCur.Text);
-                askView.SetText("INTER_HANDSHAKE_RESPONSE_WAITTIME_TEXT", "");
-                askWin.Visible = true;
-                askWin.MoveToFront();
+                if (!ShowDuelAsk(askCur))
+                {
+                    askView.SetText("INTER_HANDSHAKE_RESPONSE_TEXT", askCur.Text);
+                    askView.SetText("INTER_HANDSHAKE_RESPONSE_WAITTIME_TEXT", "");
+                    askWin.Visible = true;
+                    askWin.MoveToFront();
+                }
                 askT = 15f;
                 Sfx.I?.Ui("click", 1f);
             }
@@ -219,6 +222,7 @@ namespace LaxeLore
             Net?.Answer(askCur, yes);
             askCur = null;
             if (askWin != null) askWin.Visible = false;
+            if (pvpRespWin != null) pvpRespWin.Visible = false;
         }
 
         void RefreshPartyQuick()
@@ -315,7 +319,7 @@ namespace LaxeLore
             Opt("Cochichar", () => Whisper(rp.Name));
             Opt("Convidar para o grupo", () => Net.PartyInvite(rp.Name));
             Opt("Trocar itens", () => Net.TradeRequest(rp.Name));
-            Opt("Desafiar para duelo", () => Net.DuelRequest(rp.Name));
+            Opt("Desafiar para duelo", () => OpenDuelRequest(rp.Name));
             Opt("Adicionar amigo", () => Net.FriendAdd(rp.Name));
             if (Net.ClanName != "" && Net.ClanLeader == C.Name && rp.Clan == "") Opt("Convidar para o clã", () => Net.ClanInvite(rp.Name));
             playerMenu.Visible = true;

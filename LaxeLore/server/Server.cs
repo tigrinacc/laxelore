@@ -35,6 +35,9 @@ namespace LaxeLore.Server
         public Session PartyAsk, TradeAsk, DuelAsk, ClanAsk;
         public Trade Trade;
         public Session Duel;
+        public DuelMatch Match;
+        /// <summary>Regras do pedido de duelo que este jogador recebeu.</summary>
+        public Simulation.DuelRules AskRules;
         /// <summary>O que este cliente já sabe de cada entidade (assinatura do último envio).</summary>
         public readonly Dictionary<int, string> Known = new Dictionary<int, string>();
         public bool InGame => C != null && World != null;
@@ -48,6 +51,18 @@ namespace LaxeLore.Server
         public MapDef Map;
         public Simulation Sim;
         public readonly List<Session> Players = new List<Session>();
+    }
+
+    /// <summary>Duelo de 2008: regras, placar, contagem, tempo e o centro do campo (30 m).</summary>
+    sealed class DuelMatch
+    {
+        public Session A, B;
+        public Simulation.DuelRules Rules;
+        public int WinsA, WinsB, Rounds;
+        public float Countdown = 4f, Left, Pause;
+        public float Cx, Cz;
+        public bool Started;
+        public const float Field = 30f;
     }
 
     sealed class Party
@@ -149,6 +164,7 @@ namespace LaxeLore.Server
                 }
                 if (!s.Link.Connected) Drop(s);
             }
+            TickDuels(dt);
             foreach (var w in worlds.Values.Where(w => w.Players.Count > 0).ToList())
             {
                 w.Sim.Tick(dt);
@@ -345,7 +361,15 @@ namespace LaxeLore.Server
                 case "clan_kick": if (ClanOf(s.Name) is string cn && clans[cn].leader == s.Name) ClanLeave(J.Str(m, "name")); break;
                 case "friend_add": FriendAdd(s, J.Str(m, "name").Trim()); break;
                 case "friend_del": FriendDel(s, J.Str(m, "name")); break;
-                case "duel_req": DuelRequest(s, Find(J.Str(m, "to"))); break;
+                case "duel_req":
+                    DuelRequest(s, Find(J.Str(m, "to")), new Simulation.DuelRules
+                    {
+                        Time = J.Int(m, "time", 180) > 0 ? 180 : 0, Wins = J.Int(m, "wins", 1) > 1 ? 2 : 1,
+                        Mode = J.Str(m, "mode", "normal") is var md && (md == "test" || md == "bet") ? md : "normal",
+                        Bet = Math.Max(0, Math.Min(100_000_000, (long)J.Num(m, "bet"))),
+                    });
+                    break;
+                case "duel_giveup": if (s.Match != null) RoundLost(s.Match, s, $"{s.Name} desistiu do duelo.", giveUp: true); break;
                 case "duel_accept": DuelAccept(s); break;
                 case "pvp":
                 {
@@ -354,7 +378,7 @@ namespace LaxeLore.Server
                         o.Send("pvp_hurt", "from", s.Id, "h", J.Bool(m, "h"), "b", J.Bool(m, "b"), "c", J.Bool(m, "c"), "d", J.Int(m, "d"));
                     break;
                 }
-                case "duel_lost": if (s.Duel != null) EndDuel(s.Duel, s.Duel, s); break;
+                case "duel_lost": if (s.Match != null && s.Match.Started && s.Match.Pause <= 0) RoundLost(s.Match, s, ""); break;
                 case "who":
                     s.Send("who", "list", sessions.Where(x => x.InGame).Select(x => (object)new Dictionary<string, object>
                     { ["name"] = x.Name, ["level"] = (double)x.C.Level, ["map"] = x.World.Map.Name }).ToList());
@@ -539,31 +563,111 @@ namespace LaxeLore.Server
         }
 
         // ================================================================== duelo
-        void DuelRequest(Session s, Session o)
+        void DuelRequest(Session s, Session o, Simulation.DuelRules r)
         {
-            if (o == null || o == s) { s.Msg("Jogador não encontrado."); return; }
+            if (o == null || o == s) { s.Msg("Você não pode desafiar a si mesmo."); return; }
             if (o.World != s.World) { s.Msg($"{o.Name} está em outro mapa."); return; }
-            if (o.Duel != null || s.Duel != null) { s.Msg("Alguém já está em duelo."); return; }
-            o.DuelAsk = s;
-            o.Send("ask", "kind", "duel", "from", s.Name, "text", $"{s.Name} desafiou você para um duelo.");
+            if (s.Duel != null) { s.Msg("Durante o duelo não dá para desafiar outro jogador."); return; }
+            if (o.Duel != null) { s.Msg($"{o.Name} já está em duelo."); return; }
+            if (o.Proxy != null && s.Proxy != null && o.Proxy.Dist(s.Proxy) > DuelMatch.Field) { s.Msg($"{o.Name} não está perto o bastante para o duelo."); return; }
+            if (r.Mode == "bet" && r.Bet <= 0) { s.Msg("Diga quanto ouro vale a aposta."); return; }
+            o.DuelAsk = s; o.AskRules = r;
+            o.Send("ask", "kind", "duel", "from", s.Name, "text", $"{s.Name} desafiou você para um duelo: {r.Text}.",
+                   "time", r.Time, "wins", r.Wins, "mode", r.Mode, "bet", r.Bet);
+            s.Msg($"Você desafiou {o.Name} para um duelo ({r.Text}).");
         }
 
         void DuelAccept(Session s)
         {
-            var from = s.DuelAsk;
-            s.DuelAsk = null;
-            if (from == null || !from.InGame || from.Duel != null || s.Duel != null || from.World != s.World) return;
-            from.Duel = s; s.Duel = from;
-            from.Send("duel_start", "with", s.Id, "name", s.Name);
-            s.Send("duel_start", "with", from.Id, "name", from.Name);
+            var from = s.DuelAsk; var r = s.AskRules ?? new Simulation.DuelRules();
+            s.DuelAsk = null; s.AskRules = null;
+            if (from == null || !from.InGame || from.Duel != null || s.Duel != null || from.World != s.World) { s.Msg("O duelo não pôde começar."); return; }
+            var d = new DuelMatch { A = from, B = s, Rules = r };
+            if (from.Proxy != null && s.Proxy != null) { d.Cx = (from.Proxy.X + s.Proxy.X) / 2; d.Cz = (from.Proxy.Z + s.Proxy.Z) / 2; }
+            from.Duel = s; s.Duel = from; from.Match = s.Match = d;
+            duels.Add(d);
+            foreach (var (me, them) in new[] { (from, s), (s, from) })
+                me.Send("duel_pending", "with", them.Id, "name", them.Name, "time", r.Time, "wins", r.Wins, "mode", r.Mode, "bet", r.Bet);
+        }
+
+        readonly List<DuelMatch> duels = new List<DuelMatch>();
+
+        /// <summary>Contagem, tempo, campo e pausa entre rodadas de cada duelo.</summary>
+        void TickDuels(float dt)
+        {
+            foreach (var d in duels.ToList())
+            {
+                if (d.Pause > 0) { d.Pause -= dt; if (d.Pause <= 0) StartRound(d); continue; }
+                if (!d.Started)
+                {
+                    d.Countdown -= dt;
+                    if (d.Countdown <= 0) { d.Started = true; StartRound(d); }
+                    continue;
+                }
+                if (d.Rules.Time > 0)
+                {
+                    d.Left -= dt;
+                    if (d.Left <= 0) { RoundDraw(d); continue; }
+                }
+                foreach (var x in new[] { d.A, d.B })
+                    if (x.Proxy != null && d.Cx != 0 && Math.Sqrt((x.Proxy.X - d.Cx) * (x.Proxy.X - d.Cx) + (x.Proxy.Z - d.Cz) * (x.Proxy.Z - d.Cz)) > DuelMatch.Field)
+                    {
+                        RoundLost(d, x, $"{x.Name} saiu do campo do duelo e perdeu a rodada.");
+                        break;
+                    }
+            }
+        }
+
+        void StartRound(DuelMatch d)
+        {
+            d.Left = d.Rules.Time;
+            d.Rounds++;
+            foreach (var (me, them) in new[] { (d.A, d.B), (d.B, d.A) })
+                if (me.Link.Connected) me.Send("duel_start", "with", them.Id, "name", them.Name, "time", d.Rules.Time, "wins", d.Rules.Wins, "mode", d.Rules.Mode, "bet", d.Rules.Bet);
+        }
+
+        void RoundLost(DuelMatch d, Session loser, string why, bool giveUp = false)
+        {
+            var winner = loser == d.A ? d.B : d.A;
+            if (winner == d.A) d.WinsA++; else d.WinsB++;
+            int ww = winner == d.A ? d.WinsA : d.WinsB;
+            if (giveUp || ww >= d.Rules.Wins) { FinishDuel(d, winner, loser, why); return; }
+            NextRound(d, why);
+        }
+
+        void RoundDraw(DuelMatch d)
+        {
+            if (d.Rules.Wins == 1 || d.Rounds >= 5) { FinishDuel(d, null, null, "O tempo acabou: o duelo terminou empatado."); return; }
+            NextRound(d, "O tempo acabou: rodada empatada.");
+        }
+
+        void NextRound(DuelMatch d, string why)
+        {
+            d.Pause = 4f;
+            foreach (var me in new[] { d.A, d.B })
+                if (me.Link.Connected) me.Send("duel_round", "mine", me == d.A ? d.WinsA : d.WinsB, "theirs", me == d.A ? d.WinsB : d.WinsA, "why", why + " Próxima rodada em 4 segundos.");
+        }
+
+        void FinishDuel(DuelMatch d, Session winner, Session loser, string why)
+        {
+            duels.Remove(d);
+            foreach (var me in new[] { d.A, d.B })
+            {
+                me.Duel = null; me.Match = null;
+                if (!me.Link.Connected) continue;
+                var them = me == d.A ? d.B : d.A;
+                int res = winner == null ? 0 : me == winner ? 1 : -1;
+                me.Send("duel_end", "result", res, "won", res > 0, "mode", d.Rules.Mode, "bet", d.Rules.Bet, "name", them.Name, "why", why);
+            }
+            string all = winner != null ? $"{winner.Name} venceu o duelo contra {loser.Name}!" : $"O duelo entre {d.A.Name} e {d.B.Name} terminou empatado.";
+            foreach (var o in (d.A.World ?? d.B.World)?.Players ?? new List<Session>()) o.Msg(all);
         }
 
         void EndDuel(Session a, Session winner, Session loser)
         {
-            if (winner != null) { winner.Duel = null; if (winner.Link.Connected) winner.Send("duel_end", "won", true, "name", loser?.Name ?? ""); }
-            if (loser != null) { loser.Duel = null; if (loser.Link.Connected) loser.Send("duel_end", "won", false, "name", winner?.Name ?? ""); }
-            foreach (var o in (winner?.World ?? loser?.World)?.Players ?? new List<Session>())
-                o.Msg($"{winner?.Name} venceu o duelo contra {loser?.Name}!");
+            // saiu do jogo no meio do duelo: o outro vence
+            var d = loser?.Match ?? winner?.Match;
+            if (d != null) FinishDuel(d, winner, loser, $"{loser?.Name} saiu do jogo; vitória de {winner?.Name}.");
         }
 
         // ================================================================== clã e amigos

@@ -38457,7 +38457,7 @@
   "name": "Viagem da Memória",
   "name_ko": "기억 이동",
   "desc_ko": "기억된 장소로 이동합니다.",
-  "desc_pt": "Leva ao lugar memorizado.",
+  "desc_pt": "Leva a um lugar guardado na memória de teleporte (tecla V).",
   "req_level": 0,
   "durability": 10000,
   "stack": 5,
@@ -39835,7 +39835,7 @@
   "name": "Fragmento do Orbe da Memória",
   "name_ko": "기억의구슬조각",
   "desc_ko": "3개를 모아 하나의 구슬로 만듭니다.",
-  "desc_pt": "Junte 3 para formar um orbe.",
+  "desc_pt": "Junte 3 para formar um Orbe da Memória (skill Basic Combination).",
   "req_level": 0,
   "durability": 10000,
   "stack": 50,
@@ -39863,17 +39863,22 @@
    ]
   ],
   "icon": "23379002",
-  "ground": "42108623"
+  "ground": "42108623",
+  "drop": {
+   "min": 5,
+   "max": 100,
+   "chance": 0.02
+  }
  },
  "5161002": {
   "name": "Orbe da Memória",
   "name_ko": "기억의구슬",
   "desc_ko": "몬스터 기억에 필요한 구슬입니다.",
-  "desc_pt": "Orbe usado para memorizar um monstro.",
+  "desc_pt": "Use com um monstro como alvo para memorizá-lo (transformação e mascote).",
   "req_level": 0,
   "durability": 10000,
   "stack": 10,
-  "price": 10,
+  "price": 300,
   "weight": 3,
   "category": 70101,
   "group": 2,
@@ -39890,7 +39895,12 @@
   ],
   "effects": [],
   "icon": "23379001",
-  "ground": "42108623"
+  "ground": "42108623",
+  "drop": {
+   "min": 5,
+   "max": 100,
+   "chance": 0.004
+  }
  },
  "5161003": {
   "name": "Chá de Pomba-azul (receita)",
@@ -112806,6 +112816,65 @@
    "min": 5,
    "max": 200,
    "chance": 0.003
+  }
+ },
+ "5141006": {
+  "name": "Pergaminho de Expansão da Memória",
+  "name_ko": "기억장소확장 주문서",
+  "desc_ko": "기억장소를 확장합니다.",
+  "desc_pt": "Abre mais um lugar na memória de teleporte (até 9). Uso permanente.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 5,
+  "price": 20000,
+  "weight": 1,
+  "category": 70102,
+  "group": 2,
+  "class_code": 11,
+  "type_code": 89,
+  "kind": "misc",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "25141006",
+  "ground": "42108623"
+ },
+ "5161018": {
+  "name": "Orbe da Memória Superior",
+  "name_ko": "상급기억의구슬",
+  "desc_ko": "보스및 네임드 몬스터 기억에 필요한 구슬입니다.",
+  "desc_pt": "Orbe para memorizar chefes e monstros nomeados.",
+  "req_level": 0,
+  "durability": 10000,
+  "stack": 10,
+  "price": 5000,
+  "weight": 3,
+  "category": 70101,
+  "group": 2,
+  "class_code": 98,
+  "type_code": 94,
+  "kind": "misc",
+  "slot": "",
+  "two_handed": false,
+  "ring": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "effects": [],
+  "icon": "23379018",
+  "ground": "42108623",
+  "drop": {
+   "min": 30,
+   "max": 100,
+   "chance": 0.0015
   }
  }
 }

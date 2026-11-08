@@ -440,6 +440,7 @@ namespace LaxeLore
                 if (v is CharacterView cv)
                 {
                     cv.Sync(e.Anim, e.AnimSpeed, e.AnimLoop, e.AnimSerial);
+                    if (cv == playerView) SyncDisguise(cv, (PlayerEntity)e);
                     if (cv.Jump != null)
                     {
                         cv.Jump.Progress = e is PlayerEntity jp && jp.Jumping ? 1 - jp.JumpT / Simulation.JumpTime : -1;
@@ -530,7 +531,7 @@ namespace LaxeLore
                         break;
                 }
             }
-            if (inv && Hud != null) Hud.RefreshInventory();
+            if (inv && Hud != null) { Hud.RefreshInventory(); Hud.RefreshWarp(); Hud.RefreshDisguise(); Hud.RefreshCombination(); }
             if ((questsDirty || inv) && Hud != null) { Hud.RefreshQuests(); RefreshQuestMarks(); }
         }
 
@@ -645,6 +646,45 @@ namespace LaxeLore
             views[id] = v;
             if (!(e is GroundItem) && !(e is CollectNode))
                 AddBlob(id, v, e is MonsterEntity mm ? Mathf.Clamp(mm.Radius * 1.1f, 0.45f, 2.5f) : 0.42f);
+        }
+
+        // ================================================================ transformação (2008)
+        ActorView disguiseView;
+        string disguiseId = "";
+        string disguiseAnim = "";
+        int disguiseSerial;
+
+        /// <summary>Transformado: o boneco do personagem some e o modelo do monstro anda e bate no lugar dele.</summary>
+        void SyncDisguise(CharacterView cv, PlayerEntity p)
+        {
+            var d = Sim.Disguise;
+            string want = d?.Id ?? "";
+            if (want != disguiseId)
+            {
+                disguiseId = want;
+                if (disguiseView != null && IsInstanceValid(disguiseView)) disguiseView.QueueFree();
+                disguiseView = null;
+                if (d != null)
+                {
+                    disguiseView = new ActorView { Name = "Disguise" };
+                    cv.AddChild(disguiseView);
+                    disguiseView.Load($"res://assets/monsters/{d.Model}.glb", d.Scale, d.Ground);
+                    disguiseAnim = "";
+                }
+                if (cv.Model != null) cv.Model.Visible = d == null;
+                foreach (var g in cv.GetChildren().OfType<Node3D>()) if (g != cv.Model && g != disguiseView && g is not Label3D) g.Visible = d == null;
+            }
+            if (d == null || disguiseView == null) return;
+            if (cv.Model != null && cv.Model.Visible) cv.Model.Visible = false;   // o boneco é refeito ao trocar de equipamento
+            string role = p.Dead ? "die" : p.Action == "attack" || p.Action == "skill" ? "attack"
+                        : (p.Action == "move" || p.DirectMoving || p.Path.Count > 0) ? (p.Running && d.Roles.ContainsKey("run") ? "run" : "walk") : "idle";
+            if (!d.Roles.TryGetValue(role, out var anim) && !d.Roles.TryGetValue("idle", out anim)) return;
+            bool restart = role == "attack" && p.AnimSerial != disguiseSerial;
+            if (anim != disguiseAnim || restart)
+            {
+                disguiseAnim = anim; disguiseSerial = p.AnimSerial;
+                disguiseView.Sync(anim, 1, role != "attack" && role != "die", disguiseView.GetHashCode() + p.AnimSerial + anim.GetHashCode());
+            }
         }
 
         // ================================================================ marcas de quest nos NPCs
@@ -1065,6 +1105,7 @@ namespace LaxeLore
                     case Key.I: Hud.Toggle(Hud.InvWin); break;
                     case Key.C: Hud.Toggle(Hud.CharWin); break;
                     case Key.K: Hud.ToggleSkillTree(); break;
+                    case Key.V: Hud.ToggleWarp(); break;
                     case Key.Escape: Hud.Escape(); break;
                     case Key.F10: Save(); Game.I.BackToMenu(); break;
                     case Key.O: Hud.Toggle(Hud.SettingsWin); break;

@@ -113,10 +113,13 @@ namespace LaxeLore
             BuildZones();
             BuildAdviser();
             BuildOnline();
+            BuildPvp();
             BuildWear();
             BuildGauge();
             BuildBuffs();
             BuildSkillTree();
+            BuildWarpMemory();
+            BuildDisguiseTab();
             CallDeferred(nameof(DraggableWindows));
             BuildSettings();
             BuildHelp();
@@ -285,7 +288,7 @@ namespace LaxeLore
         {
             if (Msg.IsOpen) { Msg.Close(); return; }
             CloseNpcWindows();
-            foreach (var w in new[] { InvWin, CharWin, SettingsWin, MapWin, SystemWin, HelpWin, QuestWin, TreeWin }) if (w != null) w.Visible = false;
+            foreach (var w in new[] { InvWin, CharWin, SettingsWin, MapWin, SystemWin, HelpWin, QuestWin, TreeWin, WarpWin, combWin, pvpReqWin, pkItemWin }) if (w != null) w.Visible = false;
         }
 
         // ================================================================ retrato (HP/MP)
@@ -773,7 +776,7 @@ namespace LaxeLore
             if (chatEdit != null && chatEdit.HasFocus()) { chatEdit.ReleaseFocus(); return; }
             bool any = NpcWin.Visible || ShopWin.Visible || WarehouseWin.Visible || MasterWin.Visible || TravelWin.Visible
                        || InvWin.Visible || CharWin.Visible || MapWin.Visible || SettingsWin.Visible || HelpWin.Visible || SystemWin.Visible
-                       || (QuestWin?.Visible ?? false) || CraftOpen || AgingOpen;
+                       || (QuestWin?.Visible ?? false) || CraftOpen || AgingOpen || (WarpWin?.Visible ?? false) || (combWin?.Visible ?? false);
             if (any) CloseAll();
             else { SystemWin.Visible = true; SystemWin.MoveToFront(); }
         }
@@ -1817,6 +1820,8 @@ namespace LaxeLore
         // ================================================================ loop
         public override void _Process(double delta)
         {
+            SpinDisguise(delta);
+            if (W?.Sim?.Player != null) TickPvp(askT);
             if (W?.Sim?.Player == null) return;
             float dt = (float)delta;
             t += dt;

@@ -52,6 +52,20 @@ namespace LaxeLore.Core.Model
         /// <summary>Conselheiro (tabela Advise): dicas já mostradas e se o jogador desligou as dicas.</summary>
         public HashSet<int> AdviseSeen = new HashSet<int>();
         public bool AdviseOff;
+        /// <summary>2008: memória de teleporte (INTER_WARP_MEMORY_WINDOW): lugares guardados e quantos espaços estão
+        /// abertos (3 de começo; o Pergaminho de Expansão da Memória abre mais, até 9).</summary>
+        public List<WarpMark> WarpMarks = new List<WarpMark>();
+        public int WarpSlots = 3;
+        public const int WarpMax = 9;
+        /// <summary>2008: monstros memorizados com o Orbe da Memória (transformação e, PROJETO, mascote). Até 20.</summary>
+        public List<string> Memorized = new List<string>();
+        public const int MemorizedMax = 20;
+        /// <summary>2008: duelos (vitórias, derrotas) e pontos PK (vitórias valendo; cheio vira Orbe da Vida).</summary>
+        public int DuelWins, DuelLosses, PkPoints;
+        public const int PkMax = 10;
+        /// <summary>Durante a sessão (não vai para o save): transformação e mascote passam de um mapa para o outro.</summary>
+        public string DisguiseId = "", PetId = "";
+        public float DisguiseLeft;
 
         // --------------------------------------------------------------- criação
         public static Character Create(GameDb db, string name, string gender, int classId, string face, string hair,
@@ -494,6 +508,10 @@ namespace LaxeLore.Core.Model
                 ["craft_techs"] = CraftTechs.OrderBy(x => x).Select(x => (object)x).ToList(),
                 ["advise_seen"] = AdviseSeen.OrderBy(x => x).Select(x => (object)x).ToList(),
                 ["advise_off"] = AdviseOff,
+                ["warp"] = WarpMarks.Select(w => (object)new Dictionary<string, object> { ["slot"] = w.Slot, ["name"] = w.Name, ["map"] = w.Map, ["x"] = w.X, ["z"] = w.Z }).ToList(),
+                ["warp_slots"] = WarpSlots,
+                ["memorized"] = Memorized.Select(x => (object)x).ToList(),
+                ["duel"] = new List<object> { DuelWins, DuelLosses, PkPoints },
             };
         }
 
@@ -525,6 +543,12 @@ namespace LaxeLore.Core.Model
             foreach (var t in J.Ints(o, "craft_techs")) c.CraftTechs.Add(t);
             foreach (var t in J.Ints(o, "advise_seen")) c.AdviseSeen.Add(t);
             c.AdviseOff = J.Bool(o, "advise_off");
+            foreach (var w in J.Arr(o, "warp") ?? new List<object>())
+                c.WarpMarks.Add(new WarpMark { Slot = J.Int(w, "slot"), Name = J.Str(w, "name"), Map = J.Int(w, "map"), X = (float)J.Num(w, "x"), Z = (float)J.Num(w, "z") });
+            c.WarpSlots = Math.Max(3, Math.Min(WarpMax, J.Int(o, "warp_slots", 3)));
+            c.Memorized = J.Strs(o, "memorized");
+            var du = J.Ints(o, "duel");
+            if (du.Count >= 3) { c.DuelWins = du[0]; c.DuelLosses = du[1]; c.PkPoints = du[2]; }
             var hb = J.Strs(o, "hotbar");
             for (int i = 0; i < Math.Min(HotbarSize, hb.Count); i++) c.Hotbar[i] = hb[i];
             return c;
@@ -567,9 +591,19 @@ namespace LaxeLore.Core.Model
                         for (int l = 1; l <= Skills[k]; l++) Gold += s.At(l).Price;
                         Skills.Remove(k); ch = true;
                     }
+            if (Memorized.RemoveAll(m => !db.Monsters.ContainsKey(m)) > 0) ch = true;
+            if (WarpMarks.RemoveAll(w => !db.Maps.ContainsKey(w.Map)) > 0) ch = true;
             for (int i = 0; i < HotbarSize; i++)
                 if (Hotbar[i] != null && Hotbar[i].StartsWith("skill:") && !Skills.ContainsKey(int.Parse(Hotbar[i].Substring(6)))) { Hotbar[i] = ""; ch = true; }
             return ch;
         }
+    }
+
+    /// <summary>Lugar guardado na memória de teleporte.</summary>
+    public sealed class WarpMark
+    {
+        public int Slot, Map;
+        public string Name = "";
+        public float X, Z;
     }
 }

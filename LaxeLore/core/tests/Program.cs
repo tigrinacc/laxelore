@@ -704,6 +704,50 @@ static class Program
             Check(!xs.Entities.Values.OfType<MonsterEntity>().Where(Simulation.Foe).Contains(ally), "aliado não é alvo do jogador");
             ally.SummonLeft = 0.01f; xs.Tick(0.05f);
             Check(!xs.Entities.ContainsKey(ally.Id), "o aliado some no fim do tempo");
+            // memória de teleporte: guarda, anda, volta gastando a Viagem da Memória; expansão abre mais um lugar
+            xc.Inventory.Clear(); xp.Action = "idle"; xp.Target = null;
+            float wx = xp.X, wz = xp.Z;
+            Check(xs.CmdWarpSave(0) == "" && xc.WarpMarks.Count == 1, $"memória: guardou {xc.WarpMarks[0].Name}");
+            Check(xs.CmdWarpSave(5) != "", "memória: espaço 6 fechado no começo");
+            Check(xs.CmdWarpGo(0) != "", "memória: sem Viagem da Memória não vai");
+            xp.X += 20; xc.Inventory.Add(Simulation.ItemWarpGo);
+            Check(xs.CmdWarpGo(0) == "" && Math.Abs(xp.X - wx) < 0.5f && xc.Inventory.Count == 0, "memória: voltou ao lugar guardado");
+            xc.Inventory.Add(Simulation.ItemWarpExpand); xs.CmdUseItem(0);
+            Check(xc.WarpSlots == 4 && xc.Inventory.Count == 0, "memória: expandida para 4 lugares");
+            var rt = Character.FromJson(Json.Parse(Json.Write(xc.ToJson())));
+            Check(rt.WarpMarks.Count == 1 && rt.WarpSlots == 4, "memória: salva no personagem");
+            // memorizar monstro e se transformar nele: monstros iguais não atacam
+            var mfoe = xs.Entities.Values.OfType<MonsterEntity>().Where(m => Simulation.Foe(m) && !m.Def.IsBoss && m.Def.Level <= xc.Level).OrderBy(m => m.Dist(xp)).First();
+            xp.X = mfoe.X + 2; xp.Z = mfoe.Z; xp.Y = mfoe.Y; xp.Action = "idle";
+            xp.Target = mfoe; xc.Inventory.Add(Simulation.ItemMemOrb);
+            xs.CmdUseItem(0);
+            Check(xc.Memorized.Count == 1 && xc.Inventory.Count == 0, $"memorizou {mfoe.Def.Name}");
+            string mid = xc.Memorized.FirstOrDefault() ?? mfoe.Def.Id; if (!xc.Memorized.Contains(mid)) xc.Memorized.Add(mid);
+            Check(xs.CmdDisguise(mid) != "", "transformação pede o pergaminho");
+            xc.Inventory.Add(Simulation.ItemDisguise);
+            Check(xs.CmdDisguise(mid) == "" && xs.Disguise != null, $"transformou-se em {xs.Disguise?.Name}");
+            int anySkill = xc.Skills.Keys.FirstOrDefault(k => !db.Skills[k].IsPassive);
+            if (anySkill != 0) Check(xs.CmdSkill(anySkill, 0) == "transformado", "transformado não usa as próprias skills");
+            xp.Target = null; xp.Action = "idle"; mfoe.State = "wander"; mfoe.Aggro = null; xp.X = mfoe.X + 2; xp.Z = mfoe.Z; xp.Y = mfoe.Y;
+            for (int i = 0; i < 60; i++) xs.Tick(1 / 30f);
+            Check(mfoe.State != "chase", "monstro igual não ataca quem está transformado");
+            xs.CmdUndisguise();
+            Check(xs.Disguise == null && xc.DisguiseId == "", "desfez a transformação");
+            // Pet Control: o monstro memorizado vira mascote (nível limitado pela skill)
+            Check(xs.CmdCallPet(mid) != "", "sem Pet Control não há mascote");
+            xc.Skills[Simulation.SkillPetControl] = 10;
+            Check(xs.CmdCallPet(mid) == "" && xs.Pet != null && xs.Pet.IsPet, $"mascote: {xs.Pet?.Name}");
+            xs.Tick(100f);
+            Check(xs.Pet != null, "mascote não some com o tempo");
+            xs.CmdDismissPet();
+            Check(xs.Pet == null && xc.PetId == "", "mascote dispensado");
+            // Basic Combination: 3 fragmentos viram um Orbe da Memória
+            xc.Inventory.Clear(); for (int i = 0; i < 3; i++) xc.Inventory.Add("5161001");
+            Check(xs.CmdCombine(0) != "", "combinação pede a skill");
+            xc.Skills[Simulation.SkillCombination] = 1;
+            Check(xs.CmdCombine(0) == "" && xc.Inventory.SequenceEqual(new[] { Simulation.ItemMemOrb }), "Basic Combination: 3 fragmentos → Orbe da Memória");
+            Check(db.Combinations.Count >= 15 && db.Combinations.All(r => db.Item(r.In) != null && db.Item(r.Out) != null), $"{db.Combinations.Count} receitas de combinação válidas");
+            xc.Skills.Remove(Simulation.SkillCombination); xc.Skills.Remove(Simulation.SkillPetControl);
             // gema: Safira Perfeita não deixa perder nível na falha; Topázio aumenta a chance
             var sword = db.Items.Values.First(i => i.Slot == "weapon" && i.Kind == "one-hand sword" && i.ReqLevel >= 15 && i.ReqLevel <= 25);
             xc.Inventory.Clear(); xc.Inventory.Add(sword.Id + "+6.1");

@@ -193,12 +193,34 @@ static class Program
         Pump(1f, () => b.Net.Asks.Count > 0);
         b.Net.Answer(b.Net.Asks.Dequeue(), true);
         Pump(1f, () => a.Sim.DuelWith != 0 && b.Sim.DuelWith != 0);
-        Check(a.Sim.DuelWith == b.Net.MyId && b.Sim.DuelWith == a.Net.MyId, "duelo começou");
+        Check(a.Sim.DuelWith == b.Net.MyId && b.Sim.DuelWith == a.Net.MyId && a.Sim.DuelPaused, "duelo marcado: 4 segundos de contagem");
+        Pump(30f, () => !a.Sim.DuelPaused && !b.Sim.DuelPaused);
+        Check(!a.Sim.DuelPaused && a.Net.DuelEnds > 0, "duelo começou (3 minutos)");
         b.Sim.Player.Hp = Math.Min(b.Sim.Player.Hp, 30);
         var foe = a.Sim.Entities.Values.OfType<PlayerEntity>().First(p => p.Remote);
         a.Sim.CmdAttack(foe.Id);
         Pump(45f, () => a.Sim.DuelWith == 0);
         Check(a.Sim.DuelWith == 0 && b.Sim.DuelWith == 0 && b.Sim.Player.Hp >= 1 && !b.Sim.Player.Dead, $"Alfa venceu o duelo; Beta ficou com {b.Sim.Player.Hp:0} de vida");
+        Check(a.Sim.Player.C.DuelWins == 1 && b.Sim.Player.C.DuelLosses == 1 && a.Sim.Player.C.PkPoints == 1, "vitória, derrota e ponto PK contados");
+
+        Console.WriteLine("== duelo com aposta, melhor de 3, desistência");
+        a.Sim.Player.C.Gold = 5000; b.Sim.Player.C.Gold = 5000;
+        a.Net.DuelRequest("Beta", new Simulation.DuelRules { Time = 0, Wins = 2, Mode = "bet", Bet = 1000 });
+        Pump(1f, () => b.Net.Asks.Count > 0);
+        var ask = b.Net.Asks.Dequeue();
+        Check(ask.Rules != null && ask.Rules.Mode == "bet" && ask.Rules.Bet == 1000 && ask.Rules.Wins == 2, $"pedido com regras: {ask.Rules?.Text}");
+        b.Net.Answer(ask, true);
+        Pump(30f, () => !b.Sim.DuelPaused && b.Sim.DuelWith != 0);
+        b.Sim.Player.Hp = 5;
+        var foe2 = a.Sim.Entities.Values.OfType<PlayerEntity>().First(p => p.Remote);
+        a.Sim.CmdAttack(foe2.Id);
+        Pump(30f, () => a.Net.DuelMine == 1);
+        Check(a.Net.DuelMine == 1 && a.Net.DuelTheirs == 0 && a.Sim.DuelWith != 0, "rodada 1 para Alfa; duelo continua");
+        Check(b.Sim.Player.Hp >= b.Sim.Player.Sheet.MaxHp - 1, "Beta volta com a vida cheia na rodada seguinte");
+        b.Net.DuelGiveUp();
+        Pump(10f, () => a.Sim.DuelWith == 0 && b.Sim.DuelWith == 0);
+        Check(a.Sim.Player.C.Gold == 6000 && b.Sim.Player.C.Gold == 4000, $"aposta: Alfa {a.Sim.Player.C.Gold}, Beta {b.Sim.Player.C.Gold}");
+        Check(a.Sim.Player.C.DuelWins == 2 && a.Sim.Player.C.PkPoints == 2, "Beta desistiu: vitória de Alfa");
 
         Console.WriteLine("== saída");
         b.Net.Dispose();

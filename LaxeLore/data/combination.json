@@ -1,0 +1,119 @@
+{
+ "_doc": "PROJETO: receitas da skill Basic Combination (count × in → out, a partir do nível da skill). Gerado por LaxeLore_Toolkit/tools/add_memory_systems.py.",
+ "recipes": [
+  {
+   "in": "5161001",
+   "count": 3,
+   "out": "5161002",
+   "level": 1
+  },
+  {
+   "in": "5111011",
+   "count": 3,
+   "out": "5111012",
+   "level": 1
+  },
+  {
+   "in": "5112011",
+   "count": 3,
+   "out": "5112012",
+   "level": 1
+  },
+  {
+   "in": "5111001",
+   "count": 3,
+   "out": "5111002",
+   "level": 2
+  },
+  {
+   "in": "5112001",
+   "count": 3,
+   "out": "5112002",
+   "level": 2
+  },
+  {
+   "in": "5111012",
+   "count": 3,
+   "out": "5111013",
+   "level": 3
+  },
+  {
+   "in": "5112012",
+   "count": 3,
+   "out": "5112013",
+   "level": 3
+  },
+  {
+   "in": "5111002",
+   "count": 3,
+   "out": "5111003",
+   "level": 4
+  },
+  {
+   "in": "5112002",
+   "count": 3,
+   "out": "5112003",
+   "level": 4
+  },
+  {
+   "in": "5113011",
+   "count": 3,
+   "out": "5113012",
+   "level": 5
+  },
+  {
+   "in": "5113012",
+   "count": 3,
+   "out": "5113013",
+   "level": 6
+  },
+  {
+   "in": "5113001",
+   "count": 3,
+   "out": "5113002",
+   "level": 5
+  },
+  {
+   "in": "5113002",
+   "count": 3,
+   "out": "5113003",
+   "level": 6
+  },
+  {
+   "in": "5113021",
+   "count": 3,
+   "out": "5113022",
+   "level": 5
+  },
+  {
+   "in": "5113022",
+   "count": 3,
+   "out": "5113023",
+   "level": 6
+  },
+  {
+   "in": "5113031",
+   "count": 3,
+   "out": "5113032",
+   "level": 5
+  },
+  {
+   "in": "5113032",
+   "count": 3,
+   "out": "5113033",
+   "level": 6
+  },
+  {
+   "in": "5199302",
+   "count": 3,
+   "out": "5199301",
+   "level": 8
+  },
+  {
+   "in": "5161002",
+   "count": 5,
+   "out": "5161018",
+   "level": 10
+  }
+ ]
+}

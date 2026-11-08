@@ -39,6 +39,8 @@ namespace LaxeLore.Core.World
         public readonly List<PlayerEntity> Proxies = new List<PlayerEntity>();
         /// <summary>Cliente: id (no servidor) do jogador com quem está em duelo (0 = nenhum).</summary>
         public int DuelWith;
+        /// <summary>Cliente: entre rodadas (ou na contagem) ninguém bate.</summary>
+        public bool DuelPaused;
 
         public void NetSend(string type, params object[] kv)
         {
@@ -278,7 +280,7 @@ namespace LaxeLore.Core.World
         }
 
         // ------------------------------------------------------------------ duelo (PvP)
-        public bool CanPvp(PlayerEntity foe) => foe != null && foe.Remote && DuelWith != 0 && foe.NetId == DuelWith && !foe.Dead;
+        public bool CanPvp(PlayerEntity foe) => foe != null && foe.Remote && DuelWith != 0 && !DuelPaused && foe.NetId == DuelWith && !foe.Dead;
 
         void PvpHit(PlayerEntity p, PlayerEntity foe, HitResult r)
         {
@@ -294,16 +296,16 @@ namespace LaxeLore.Core.World
             if (p == null || p.Dead) return;
             var from = NetPlayerEntity(fromNetId);
             Events.Add(new SimEvent { Type = EvType.Hit, Entity = from?.Id ?? 0, Target = p.Id, Hit = r, Fx = "42103202" });
-            if (!r.Hit || r.Block || DuelWith == 0) return;
+            if (!r.Hit || r.Block || DuelWith == 0 || DuelPaused) return;
             if (p.InvincibleT > 0 || p.God) r.Damage = 0;
             WearArmor(p);
             p.Hp -= r.Damage;
             if (p.Hp <= 0)
             {
                 p.Hp = 1;
-                NetSend("duel_lost");
-                DuelWith = 0;
-                Emit(EvType.Message, p.Id, text: "Você perdeu o duelo.");
+                DuelPaused = true;
+                NetSend("duel_lost");   // o servidor decide: próxima rodada ou fim (duel_round / duel_end)
+                Emit(EvType.Message, p.Id, text: "Você perdeu a rodada.");
             }
             else if (p.Action == "idle" && p.Path.Count == 0)
             {

@@ -73,6 +73,13 @@ namespace LaxeLore.Core.Data
         public static int PromoteLevel(int tier) => tier <= 1 ? 1 : (tier - 1) * 20;
     }
 
+    /// <summary>Receita de combinação: Count × In viram 1 Out (skill Basic Combination no nível Level).</summary>
+    public sealed class CombineDef
+    {
+        public string In = "", Out = "";
+        public int Count = 3, Level = 1;
+    }
+
     public sealed class MonsterDef
     {
         public string Id, Name, Model;
@@ -266,6 +273,9 @@ namespace LaxeLore.Core.Data
                     List<(int, int)> L(string k) => (J.Arr(kv.Value, k) ?? new List<object>()).Select(x => { var a = J.IntsOf(x); return (a[0], a[1]); }).ToList();
                     db.SkillTree[cls] = (L("passive"), L("active"));
                 }
+            if (fs.Exists("data/combination.json"))
+                foreach (var o in J.Arr(Json.Parse(fs.ReadText("data/combination.json")), "recipes") ?? new List<object>())
+                    db.Combinations.Add(new CombineDef { In = J.Str(o, "in"), Count = J.Int(o, "count", 3), Out = J.Str(o, "out"), Level = J.Int(o, "level", 1) });
             if (fs.Exists("data/stat_names.json"))
                 foreach (var kv in (Dictionary<string, object>)Json.Parse(fs.ReadText("data/stat_names.json")))
                     if (int.TryParse(kv.Key, out int code)) db.StatNames[code] = (string)kv.Value;
@@ -519,6 +529,8 @@ namespace LaxeLore.Core.Data
 
         /// <summary>PROJETO: itens com drop raro próprio (gemas, cristais, elixires, pergaminhos).</summary>
         public List<ItemDef> ExtraDrops = new List<ItemDef>();
+        /// <summary>PROJETO: receitas da skill Basic Combination (data/combination.json).</summary>
+        public List<CombineDef> Combinations = new List<CombineDef>();
 
         void LoadItems(object root)
         {
