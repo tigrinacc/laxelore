@@ -27,6 +27,7 @@ static class Program
         var fs = new Disk(root);
         var db = GameDb.Load(fs);
         if (args.Contains("--audit")) return Audit.Run(root, db);
+        if (args.Contains("--docdump")) return DocDump.Run(root, db, args[Array.IndexOf(args, "--docdump") + 1]);
         if (args.Contains("--killtime")) { int i = Array.IndexOf(args, "--killtime"); return KillTime.Run(root, db, i + 2 < args.Length ? new[] { args[i + 1], args[i + 2] } : null); }
         if (args.Contains("--buffs")) return BuffAudit.Run(root, db);
         if (args.Contains("--quests")) { int i = Array.IndexOf(args, "--quests"); return QuestAudit.Run(root, db, i + 1 < args.Length ? args[i + 1] : null); }
@@ -46,6 +47,25 @@ static class Program
             }).ToList();
             System.IO.File.WriteAllText(outp, LaxeLore.Core.Data.Json.Write(rows.Cast<object>().ToList()));
             Console.WriteLine($"{rows.Count} itens em {outp}");
+            return 0;
+        }
+        if (args.Contains("--progressao"))
+        {
+            // tabela da progressão para a documentação: onde caçar, estágio das classes e equipamento por nível
+            Console.WriteLine("| Nível | Onde caçar (monstros do nível) | Estágio | Arma (Fighter) | Armadura (Fighter) | Arma (Magician) | Robe (Magician) |");
+            Console.WriteLine("|---|---|---|---|---|---|---|");
+            foreach (int L in new[] { 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100 })
+            {
+                var spots = db.Maps.Values.Where(m => !m.GmOnly && (!m.HighZone || m.MinLevel <= L) && (L < 40 ? !m.HighZone : m.HighZone))
+                    .SelectMany(m => m.Spawns.Where(sp => db.Monsters.ContainsKey(sp.MonsterId)).Select(sp => (m, d: db.Monsters[sp.MonsterId])))
+                    .Where(x => (L < 40 ? !x.d.Elite : x.d.Elite) && Math.Abs(x.d.Level - L) <= 3)
+                    .GroupBy(x => x.m.Name).OrderByDescending(gq => gq.Count()).Take(2)
+                    .Select(gq => $"{gq.Key} ({string.Join(", ", gq.Select(x => x.d.Name).Distinct().Take(3))})");
+                int tier = L >= 80 ? 5 : L >= 60 ? 4 : L >= 40 ? 3 : L >= 20 ? 2 : 1;
+                string stage = $"{tier}º ({db.Classes[1 + 8 * (tier - 1)].Name}, {db.Classes[7 + 8 * (tier - 1)].Name}…)";
+                string G(int cls, string slot) { var g = FullCharacter.BestGear(db, db.Classes[cls], L).Select(db.Item).FirstOrDefault(i => i.Slot == slot); return g != null ? $"{g.Name} ({g.ReqLevel})" : "-"; }
+                Console.WriteLine($"| {L} | {string.Join("; ", spots)} | {stage} | {G(1, "weapon")} | {G(1, "body")} | {G(7, "weapon")} | {G(7, "body")} |");
+            }
             return 0;
         }
         if (args.Contains("--topbody"))

@@ -1,0 +1,694 @@
+{
+ "rf_1111208_03.gif": [
+  "9. Brilho do refino",
+  "Espada +3 — efeito 42510103"
+ ],
+ "rf_1111208_07.gif": [
+  "9. Brilho do refino",
+  "Espada +7 — efeito 42510107"
+ ],
+ "rf_1111208_11.gif": [
+  "9. Brilho do refino",
+  "Espada +11 — efeito 42510111"
+ ],
+ "rf_1121208_03.gif": [
+  "9. Brilho do refino",
+  "Espadão (e foice, lança) +3 — efeito 42510203"
+ ],
+ "rf_1121208_07.gif": [
+  "9. Brilho do refino",
+  "Espadão (e foice, lança) +7 — efeito 42510207"
+ ],
+ "rf_1121208_11.gif": [
+  "9. Brilho do refino",
+  "Espadão (e foice, lança) +11 — efeito 42510211"
+ ],
+ "rf_1112208_03.gif": [
+  "9. Brilho do refino",
+  "Machado e maça de uma mão +3 — efeito 42510503"
+ ],
+ "rf_1112208_07.gif": [
+  "9. Brilho do refino",
+  "Machado e maça de uma mão +7 — efeito 42510507"
+ ],
+ "rf_1112208_11.gif": [
+  "9. Brilho do refino",
+  "Machado e maça de uma mão +11 — efeito 42510511"
+ ],
+ "rf_1122208_03.gif": [
+  "9. Brilho do refino",
+  "Duas mãos e cajado +3 — efeito 42510603"
+ ],
+ "rf_1122208_07.gif": [
+  "9. Brilho do refino",
+  "Duas mãos e cajado +7 — efeito 42510607"
+ ],
+ "rf_1122208_11.gif": [
+  "9. Brilho do refino",
+  "Duas mãos e cajado +11 — efeito 42510611"
+ ],
+ "rf_1142208_03.gif": [
+  "9. Brilho do refino",
+  "Arco +3 — efeito 42510903"
+ ],
+ "rf_1142208_07.gif": [
+  "9. Brilho do refino",
+  "Arco +7 — efeito 42510907"
+ ],
+ "rf_1142208_11.gif": [
+  "9. Brilho do refino",
+  "Arco +11 — efeito 42510911"
+ ],
+ "sk_1_10200.gif": [
+  "1. Fighter",
+  "Smash — 1º estágio (2008)"
+ ],
+ "sk_1_10201.gif": [
+  "1. Fighter",
+  "Double Crash — 1º estágio (2008)"
+ ],
+ "sk_1_10202.gif": [
+  "1. Fighter",
+  "Stun Mace — 1º estágio (2008)"
+ ],
+ "sk_1_10203.gif": [
+  "1. Fighter",
+  "Bloody Shock — 1º estágio (2008)"
+ ],
+ "sk_1_10204.gif": [
+  "1. Fighter",
+  "Solid Armor — 1º estágio (2008)"
+ ],
+ "sk_1_10205.gif": [
+  "1. Fighter",
+  "Body Check — 2º estágio (2008)"
+ ],
+ "sk_1_10206.gif": [
+  "1. Fighter",
+  "Triple Slash — 2º estágio (2008)"
+ ],
+ "sk_1_10207.gif": [
+  "1. Fighter",
+  "Battle Cry — 2º estágio (2008)"
+ ],
+ "sk_1_10208.gif": [
+  "1. Fighter",
+  "Encouragement — 2º estágio (2008)"
+ ],
+ "sk_1_10209.gif": [
+  "1. Fighter",
+  "Rage Burn — 2º estágio (2008)"
+ ],
+ "sk_1_131.gif": [
+  "1. Fighter",
+  "Berserk — 3º estágio (2007, mestre)"
+ ],
+ "sk_1_132.gif": [
+  "1. Fighter",
+  "Raving — 3º estágio (2007, mestre)"
+ ],
+ "sk_1_133.gif": [
+  "1. Fighter",
+  "Blood Rage — 3º estágio (2007, mestre)"
+ ],
+ "sk_1_134.gif": [
+  "1. Fighter",
+  "Scare — 3º estágio (2007, mestre)"
+ ],
+ "sk_1_141.gif": [
+  "1. Fighter",
+  "Sand Splash — 4º estágio (2007, mestre)"
+ ],
+ "sk_1_142.gif": [
+  "1. Fighter",
+  "Shock — 4º estágio (2007, mestre)"
+ ],
+ "sk_1_143.gif": [
+  "1. Fighter",
+  "Crash Armor — 4º estágio (2007, mestre)"
+ ],
+ "sk_1_144.gif": [
+  "1. Fighter",
+  "Crash Weapon — 4º estágio (2007, mestre)"
+ ],
+ "sk_1_151.gif": [
+  "1. Fighter",
+  "Giant Swing — 5º estágio (2007, mestre)"
+ ],
+ "sk_1_152.gif": [
+  "1. Fighter",
+  "Dread Power — 5º estágio (2007, mestre)"
+ ],
+ "sk_1_153.gif": [
+  "1. Fighter",
+  "Massacre — 5º estágio (2007, mestre)"
+ ],
+ "sk_2_211.gif": [
+  "2. Mechanician",
+  "Break — 1º estágio (2007, mestre)"
+ ],
+ "sk_2_212.gif": [
+  "2. Mechanician",
+  "Guard Form — 1º estágio (2007, mestre)"
+ ],
+ "sk_2_213.gif": [
+  "2. Mechanician",
+  "Grenade — 1º estágio (2007, mestre)"
+ ],
+ "sk_2_221.gif": [
+  "2. Mechanician",
+  "Flash — 2º estágio (2007, mestre)"
+ ],
+ "sk_2_222.gif": [
+  "2. Mechanician",
+  "Shield Punch — 2º estágio (2007, mestre)"
+ ],
+ "sk_2_223.gif": [
+  "2. Mechanician",
+  "Physical Armor — 2º estágio (2007, mestre)"
+ ],
+ "sk_2_224.gif": [
+  "2. Mechanician",
+  "Jet — 2º estágio (2007, mestre)"
+ ],
+ "sk_2_231.gif": [
+  "2. Mechanician",
+  "Gas — 3º estágio (2007, mestre)"
+ ],
+ "sk_2_232.gif": [
+  "2. Mechanician",
+  "Napalm — 3º estágio (2007, mestre)"
+ ],
+ "sk_2_233.gif": [
+  "2. Mechanician",
+  "Nitrogen — 3º estágio (2007, mestre)"
+ ],
+ "sk_2_234.gif": [
+  "2. Mechanician",
+  "Tear — 3º estágio (2007, mestre)"
+ ],
+ "sk_2_241.gif": [
+  "2. Mechanician",
+  "Spiral — 4º estágio (2007, mestre)"
+ ],
+ "sk_2_242.gif": [
+  "2. Mechanician",
+  "Homing Missile — 4º estágio (2007, mestre)"
+ ],
+ "sk_2_243.gif": [
+  "2. Mechanician",
+  "Iron Body — 4º estágio (2007, mestre)"
+ ],
+ "sk_2_244.gif": [
+  "2. Mechanician",
+  "Mechanic Dummy — 5º estágio (2007, mestre)"
+ ],
+ "sk_2_251.gif": [
+  "2. Mechanician",
+  "Laser — 5º estágio (2007, mestre)"
+ ],
+ "sk_2_252.gif": [
+  "2. Mechanician",
+  "Iron Wall — 5º estágio (2007, mestre)"
+ ],
+ "sk_2_253.gif": [
+  "2. Mechanician",
+  "Shared Pain — 5º estágio (2007, mestre)"
+ ],
+ "sk_3_10400.gif": [
+  "3. Blade Runner",
+  "Dark Strike — 1º estágio (2008)"
+ ],
+ "sk_3_10401.gif": [
+  "3. Blade Runner",
+  "Backstep — 1º estágio (2008)"
+ ],
+ "sk_3_10402.gif": [
+  "3. Blade Runner",
+  "Dust Blind — 1º estágio (2008)"
+ ],
+ "sk_3_10403.gif": [
+  "3. Blade Runner",
+  "Avoidance Expert — 1º estágio (2008)"
+ ],
+ "sk_3_10404.gif": [
+  "3. Blade Runner",
+  "Shadow Hide — 1º estágio (2008)"
+ ],
+ "sk_3_10405.gif": [
+  "3. Blade Runner",
+  "Poison Blade — 2º estágio (2008)"
+ ],
+ "sk_3_10406.gif": [
+  "3. Blade Runner",
+  "Bloody Blade — 2º estágio (2008)"
+ ],
+ "sk_3_10407.gif": [
+  "3. Blade Runner",
+  "Tornado — 2º estágio (2008)"
+ ],
+ "sk_3_10408.gif": [
+  "3. Blade Runner",
+  "Sand Storm — 2º estágio (2008)"
+ ],
+ "sk_3_10409.gif": [
+  "3. Blade Runner",
+  "Quick Move — 2º estágio (2008)"
+ ],
+ "sk_3_331.gif": [
+  "3. Blade Runner",
+  "Stealth — 3º estágio (2007, mestre)"
+ ],
+ "sk_3_332.gif": [
+  "3. Blade Runner",
+  "Sprint — 3º estágio (2007, mestre)"
+ ],
+ "sk_3_333.gif": [
+  "3. Blade Runner",
+  "Evasion — 3º estágio (2007, mestre)"
+ ],
+ "sk_3_334.gif": [
+  "3. Blade Runner",
+  "Curse — 3º estágio (2007, mestre)"
+ ],
+ "sk_3_341.gif": [
+  "3. Blade Runner",
+  "Clover King — 4º estágio (2007, mestre)"
+ ],
+ "sk_3_342.gif": [
+  "3. Blade Runner",
+  "Spade Ace — 4º estágio (2007, mestre)"
+ ],
+ "sk_3_343.gif": [
+  "3. Blade Runner",
+  "Heart Queen — 4º estágio (2007, mestre)"
+ ],
+ "sk_3_344.gif": [
+  "3. Blade Runner",
+  "Diamond Jack — 4º estágio (2007, mestre)"
+ ],
+ "sk_3_351.gif": [
+  "3. Blade Runner",
+  "Full House — 5º estágio (2007, mestre)"
+ ],
+ "sk_3_352.gif": [
+  "3. Blade Runner",
+  "Bakara — 5º estágio (2007, mestre)"
+ ],
+ "sk_3_353.gif": [
+  "3. Blade Runner",
+  "Joker — 5º estágio (2007, mestre)"
+ ],
+ "sk_4_10500.gif": [
+  "4. Ranger",
+  "Aimed Shot — 1º estágio (2008)"
+ ],
+ "sk_4_10501.gif": [
+  "4. Ranger",
+  "Pierce Shot — 1º estágio (2008)"
+ ],
+ "sk_4_10502.gif": [
+  "4. Ranger",
+  "Fatal Shot — 1º estágio (2008)"
+ ],
+ "sk_4_10503.gif": [
+  "4. Ranger",
+  "Oblivion — 1º estágio (2008)"
+ ],
+ "sk_4_10504.gif": [
+  "4. Ranger",
+  "Defect Aiming — 1º estágio (2008)"
+ ],
+ "sk_4_10505.gif": [
+  "4. Ranger",
+  "Flame Shot — 2º estágio (2008)"
+ ],
+ "sk_4_10506.gif": [
+  "4. Ranger",
+  "Arrow Shower — 2º estágio (2008)"
+ ],
+ "sk_4_10507.gif": [
+  "4. Ranger",
+  "Wind Arrow — 2º estágio (2008)"
+ ],
+ "sk_4_10508.gif": [
+  "4. Ranger",
+  "Battle Song — 2º estágio (2008)"
+ ],
+ "sk_4_10509.gif": [
+  "4. Ranger",
+  "Mountain Aria — 2º estágio (2008)"
+ ],
+ "sk_4_431.gif": [
+  "4. Ranger",
+  "Clocking — 3º estágio (2007, mestre)"
+ ],
+ "sk_4_432.gif": [
+  "4. Ranger",
+  "Gatling Shot — 3º estágio (2007, mestre)"
+ ],
+ "sk_4_433.gif": [
+  "4. Ranger",
+  "Piercing Shot — 3º estágio (2007, mestre)"
+ ],
+ "sk_4_434.gif": [
+  "4. Ranger",
+  "Quick Load — 3º estágio (2007, mestre)"
+ ],
+ "sk_4_441.gif": [
+  "4. Ranger",
+  "Sky Hawk — 4º estágio (2007, mestre)"
+ ],
+ "sk_4_442.gif": [
+  "4. Ranger",
+  "Howling Wolf — 4º estágio (2007, mestre)"
+ ],
+ "sk_4_443.gif": [
+  "4. Ranger",
+  "Roaring Reo — 4º estágio (2007, mestre)"
+ ],
+ "sk_4_444.gif": [
+  "4. Ranger",
+  "Pure Pegasus — 4º estágio (2007, mestre)"
+ ],
+ "sk_4_451.gif": [
+  "4. Ranger",
+  "Arrow Shower — 5º estágio (2007, mestre)"
+ ],
+ "sk_4_452.gif": [
+  "4. Ranger",
+  "War Symphony — 5º estágio (2007, mestre)"
+ ],
+ "sk_4_453.gif": [
+  "4. Ranger",
+  "Calling Friends — 5º estágio (2007, mestre)"
+ ],
+ "sk_5_511.gif": [
+  "5. Knight",
+  "Holly Shield — 1º estágio (2007, mestre)"
+ ],
+ "sk_5_512.gif": [
+  "5. Knight",
+  "Aura Bird — 1º estágio (2007, mestre)"
+ ],
+ "sk_5_513.gif": [
+  "5. Knight",
+  "Shine — 1º estágio (2007, mestre)"
+ ],
+ "sk_5_521.gif": [
+  "5. Knight",
+  "Lesser Heal — 2º estágio (2007, mestre)"
+ ],
+ "sk_5_522.gif": [
+  "5. Knight",
+  "Sacrifice — 2º estágio (2007, mestre)"
+ ],
+ "sk_5_523.gif": [
+  "5. Knight",
+  "Holly Suspension — 2º estágio (2007, mestre)"
+ ],
+ "sk_5_524.gif": [
+  "5. Knight",
+  "Lesser Striking — 2º estágio (2007, mestre)"
+ ],
+ "sk_5_531.gif": [
+  "5. Knight",
+  "Healing Aura — 3º estágio (2007, mestre)"
+ ],
+ "sk_5_532.gif": [
+  "5. Knight",
+  "Meditation — 3º estágio (2007, mestre)"
+ ],
+ "sk_5_533.gif": [
+  "5. Knight",
+  "Holly Aura — 3º estágio (2007, mestre)"
+ ],
+ "sk_5_534.gif": [
+  "5. Knight",
+  "Thorns Aura — 3º estágio (2007, mestre)"
+ ],
+ "sk_5_541.gif": [
+  "5. Knight",
+  "Shining Cross — 4º estágio (2007, mestre)"
+ ],
+ "sk_5_542.gif": [
+  "5. Knight",
+  "Sacred Weapon — 4º estágio (2007, mestre)"
+ ],
+ "sk_5_543.gif": [
+  "5. Knight",
+  "Blade Barrier — 4º estágio (2007, mestre)"
+ ],
+ "sk_5_544.gif": [
+  "5. Knight",
+  "Purification — 4º estágio (2007, mestre)"
+ ],
+ "sk_5_551.gif": [
+  "5. Knight",
+  "Aura Blade — 5º estágio (2007, mestre)"
+ ],
+ "sk_5_552.gif": [
+  "5. Knight",
+  "Holly Armor — 5º estágio (2007, mestre)"
+ ],
+ "sk_5_553.gif": [
+  "5. Knight",
+  "Sacred Avatar — 5º estágio (2007, mestre)"
+ ],
+ "sk_6_612.gif": [
+  "6. Atalanta",
+  "Blast Shot — 1º estágio (2007, mestre)"
+ ],
+ "sk_6_613.gif": [
+  "6. Atalanta",
+  "Spike Body — 1º estágio (2007, mestre)"
+ ],
+ "sk_6_621.gif": [
+  "6. Atalanta",
+  "Flying Shield — 2º estágio (2007, mestre)"
+ ],
+ "sk_6_622.gif": [
+  "6. Atalanta",
+  "Spiral Shot — 2º estágio (2007, mestre)"
+ ],
+ "sk_6_623.gif": [
+  "6. Atalanta",
+  "Chain Shot — 2º estágio (2007, mestre)"
+ ],
+ "sk_6_624.gif": [
+  "6. Atalanta",
+  "Entangle — 2º estágio (2007, mestre)"
+ ],
+ "sk_6_631.gif": [
+  "6. Atalanta",
+  "Hawk Form — 3º estágio (2007, mestre)"
+ ],
+ "sk_6_632.gif": [
+  "6. Atalanta",
+  "Wolf Form — 3º estágio (2007, mestre)"
+ ],
+ "sk_6_633.gif": [
+  "6. Atalanta",
+  "Leo Form — 3º estágio (2007, mestre)"
+ ],
+ "sk_6_634.gif": [
+  "6. Atalanta",
+  "Pegasus Form — 3º estágio (2007, mestre)"
+ ],
+ "sk_6_641.gif": [
+  "6. Atalanta",
+  "Sleeping Pollen — 4º estágio (2007, mestre)"
+ ],
+ "sk_6_642.gif": [
+  "6. Atalanta",
+  "Charming Fog — 4º estágio (2007, mestre)"
+ ],
+ "sk_6_643.gif": [
+  "6. Atalanta",
+  "Poison Swamp — 4º estágio (2007, mestre)"
+ ],
+ "sk_6_644.gif": [
+  "6. Atalanta",
+  "Curse Of Earth — 4º estágio (2007, mestre)"
+ ],
+ "sk_6_651.gif": [
+  "6. Atalanta",
+  "Summon Valkyrie — 5º estágio (2007, mestre)"
+ ],
+ "sk_6_652.gif": [
+  "6. Atalanta",
+  "Javelin Shower — 5º estágio (2007, mestre)"
+ ],
+ "sk_6_653.gif": [
+  "6. Atalanta",
+  "Lighting Road — 5º estágio (2007, mestre)"
+ ],
+ "sk_7_10800.gif": [
+  "7. Magician",
+  "Magic Bolt — 1º estágio (2008)"
+ ],
+ "sk_7_10801.gif": [
+  "7. Magician",
+  "Fire Ball — 1º estágio (2008)"
+ ],
+ "sk_7_10802.gif": [
+  "7. Magician",
+  "Ice Arrow — 1º estágio (2008)"
+ ],
+ "sk_7_10803.gif": [
+  "7. Magician",
+  "Frozen Armor — 1º estágio (2008)"
+ ],
+ "sk_7_10804.gif": [
+  "7. Magician",
+  "Magic Power Enhance — 1º estágio (2008)"
+ ],
+ "sk_7_10805.gif": [
+  "7. Magician",
+  "Magic Arrow — 2º estágio (2008)"
+ ],
+ "sk_7_10806.gif": [
+  "7. Magician",
+  "Lightning Shock — 2º estágio (2008)"
+ ],
+ "sk_7_10807.gif": [
+  "7. Magician",
+  "Nightmare — 2º estágio (2008)"
+ ],
+ "sk_7_10808.gif": [
+  "7. Magician",
+  "Flame Shield — 2º estágio (2008)"
+ ],
+ "sk_7_10809.gif": [
+  "7. Magician",
+  "Bloody Mana — 2º estágio (2008)"
+ ],
+ "sk_7_731.gif": [
+  "7. Magician",
+  "Vampiric Touch — 3º estágio (2007, mestre)"
+ ],
+ "sk_7_732.gif": [
+  "7. Magician",
+  "Blaze Weapon — 3º estágio (2007, mestre)"
+ ],
+ "sk_7_733.gif": [
+  "7. Magician",
+  "Frost Weapon — 3º estágio (2007, mestre)"
+ ],
+ "sk_7_734.gif": [
+  "7. Magician",
+  "Lightnning Weapon — 3º estágio (2007, mestre)"
+ ],
+ "sk_7_741.gif": [
+  "7. Magician",
+  "Mana Shield — 4º estágio (2007, mestre)"
+ ],
+ "sk_7_742.gif": [
+  "7. Magician",
+  "Meteor Swarm — 4º estágio (2007, mestre)"
+ ],
+ "sk_7_743.gif": [
+  "7. Magician",
+  "Blizzard — 4º estágio (2007, mestre)"
+ ],
+ "sk_7_744.gif": [
+  "7. Magician",
+  "Lightning Nova — 4º estágio (2007, mestre)"
+ ],
+ "sk_7_751.gif": [
+  "7. Magician",
+  "Hellfire — 5º estágio (2007, mestre)"
+ ],
+ "sk_7_752.gif": [
+  "7. Magician",
+  "Hurricane — 5º estágio (2007, mestre)"
+ ],
+ "sk_7_753.gif": [
+  "7. Magician",
+  "Chaos Blade — 5º estágio (2007, mestre)"
+ ],
+ "sk_8_10900.gif": [
+  "8. Priest",
+  "Shining Force — 1º estágio (2008)"
+ ],
+ "sk_8_10901.gif": [
+  "8. Priest",
+  "Holy Bolt — 1º estágio (2008)"
+ ],
+ "sk_8_10902.gif": [
+  "8. Priest",
+  "Heal — 1º estágio (2008)"
+ ],
+ "sk_8_10903.gif": [
+  "8. Priest",
+  "Bless Power — 1º estágio (2008)"
+ ],
+ "sk_8_10904.gif": [
+  "8. Priest",
+  "Bless Guard — 1º estágio (2008)"
+ ],
+ "sk_8_10905.gif": [
+  "8. Priest",
+  "Cure — 2º estágio (2008)"
+ ],
+ "sk_8_10906.gif": [
+  "8. Priest",
+  "Recovery — 2º estágio (2008)"
+ ],
+ "sk_8_10907.gif": [
+  "8. Priest",
+  "Resurrection — 2º estágio (2008)"
+ ],
+ "sk_8_10908.gif": [
+  "8. Priest",
+  "Grand Heal — 2º estágio (2008)"
+ ],
+ "sk_8_10909.gif": [
+  "8. Priest",
+  "Virtue Life — 2º estágio (2008)"
+ ],
+ "sk_8_831.gif": [
+  "8. Priest",
+  "Turn Undead — 3º estágio (2007, mestre)"
+ ],
+ "sk_8_832.gif": [
+  "8. Priest",
+  "Grand Recovery — 3º estágio (2007, mestre)"
+ ],
+ "sk_8_833.gif": [
+  "8. Priest",
+  "Salvation — 3º estágio (2007, mestre)"
+ ],
+ "sk_8_834.gif": [
+  "8. Priest",
+  "Bless — 3º estágio (2007, mestre)"
+ ],
+ "sk_8_841.gif": [
+  "8. Priest",
+  "Striking — 4º estágio (2007, mestre)"
+ ],
+ "sk_8_842.gif": [
+  "8. Priest",
+  "Judgment — 4º estágio (2007, mestre)"
+ ],
+ "sk_8_843.gif": [
+  "8. Priest",
+  "Holly Influence — 4º estágio (2007, mestre)"
+ ],
+ "sk_8_844.gif": [
+  "8. Priest",
+  "Divine Shield — 4º estágio (2007, mestre)"
+ ],
+ "sk_8_851.gif": [
+  "8. Priest",
+  "Sacred Land — 5º estágio (2007, mestre)"
+ ],
+ "sk_8_852.gif": [
+  "8. Priest",
+  "Saint's Bless — 5º estágio (2007, mestre)"
+ ],
+ "sk_8_853.gif": [
+  "8. Priest",
+  "Jihad — 5º estágio (2007, mestre)"
+ ]
+}
