@@ -29,7 +29,7 @@ como fonte principal. Ele é bem mais completo que o instalador de 2007 (382 MB)
 
 | Parte | Situação |
 |---|---|
-| Cor da armadura por classe | **Feito.** `data/class_colors.json` + `shaders/armor_class.gdshader`: Fighter, Mechanician, Blade Runner, Knight e Priest. Ranger, Atalanta e Magician ainda com a cor original |
+| Cor da armadura por classe | **Feito.** `data/class_colors.json` + `shaders/armor_class.gdshader`: as 8 classes (Ranger vermelho/dourado, Atalanta oliva/dourado/roxo, Magician cinza escuro). Ajustes por armadura (`items`): cruz no peito da última do Knight, Robe Lendário de Elite. Nas armaduras leves simples da Ranger as meias bege continuam bege (mesma cor da pele na textura) |
 | Peças de classe | **Feito.** `scripts/ClassGear.cs`: capa do Knight (4 estilos), véus da Priest, máscaras e casaco/tabardo do Blade Runner, ombreiras remodeladas. Ranger, Atalanta e Magician ainda sem |
 | Luzes à noite | **Feito.** Postes de Mioden, castiçais das ilhas e farol (`data/lamps.json`). A lanterna azul pendurada numa árvore (print do dono) ainda não foi achada |
 | Grama viva | **Feito.** Tufos, juncos, samambaias, flores e trepadeiras. Pode haver plantas com outro nome de textura ainda paradas |
