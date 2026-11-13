@@ -92,6 +92,8 @@ namespace LaxeLore.Core.World
         public bool DirectMoving;
         public Entity Target;               // monstro, item ou NPC
         public int PendingSkill;            // skill esperando chegar ao alcance
+        /// <summary>Skill com avanço (SkillDef.Dash): de onde sai, até onde vai e em quanto tempo.</summary>
+        public float DashX0, DashZ0, DashX1, DashZ1, DashLen;
         public string Action = "idle";      // idle, move, attack, skill, pickup, dead
         public float ActionT, ActionLen;
         public List<float> HitTimes = new List<float>();
@@ -758,6 +760,8 @@ namespace LaxeLore.Core.World
                 float reach = (ps != null && (ps.Type == "magic" || ps.Type == "debuff") ? Math.Max(p.Sheet.Range, 9f) : p.Sheet.Range) + mon.Radius;
                 // skill "ao redor de si" (Arrow Shower, Tornado...): chega perto o bastante para o alvo ficar dentro da área
                 if (ps != null && ps.Area > 0) reach = Math.Min(reach, AreaRadius(ps) + mon.Radius - 0.3f);
+                // skill com avanço (Curse): sai de longe e chega girando
+                if (ps != null && ps.Dash > 0) reach = Math.Max(reach, ps.Dash + mon.Radius);
                 // monstro parado num lugar sem caminho (encosta, beira de objeto) mas quase ao alcance: bate assim mesmo
                 // (antes o personagem ficava parado do lado dele, sem andar nem atacar)
                 if (p.Dist(mon) > reach && p.Dist(mon) <= reach + 2.2f && p.Path.Count == 0 && Grid.FindPath(p.X, p.Z, mon.X, mon.Z).Count == 0) reach += 2.2f;
@@ -1006,6 +1010,20 @@ namespace LaxeLore.Core.World
                 .Select(f => f / 30f / rate).ToList();
             p.HitIndex = 0;
             if (target != null && target != p) p.Facing = (float)Math.Atan2(target.X - p.X, target.Z - p.Z);
+            p.DashLen = 0;
+            if (s.Dash > 0 && target != null && target != p)
+            {
+                // avança até ficar colado no alvo, chegando um pouco antes do primeiro golpe
+                float d = p.Dist(target), stop = target.Radius + 0.9f;
+                if (d > stop)
+                {
+                    float k = Math.Min(d - stop, s.Dash) / d;
+                    p.DashX0 = p.X; p.DashZ0 = p.Z;
+                    p.DashX1 = p.X + (target.X - p.X) * k; p.DashZ1 = p.Z + (target.Z - p.Z) * k;
+                    p.DashLen = Math.Max(0.15f, (p.HitTimes.Count > 0 ? p.HitTimes[0] : p.ActionLen * 0.5f) * 0.9f);
+                    p.Path.Clear();
+                }
+            }
             p.Play(an?.Anim ?? StanceOf(p).Idle, false, rate, true);
             // efeito ao lançar: o do SkillInfo; fortalecimentos não têm, então usam a aura da skill (Skill +64)
             string castFx = an?.FxCast ?? "";
@@ -1025,6 +1043,15 @@ namespace LaxeLore.Core.World
         {
             p.ActionT += dt;
             var s = p.CastSkill;
+            if (p.DashLen > 0)
+            {
+                float u = Math.Min(1f, p.ActionT / p.DashLen);
+                u = 1f - (1f - u) * (1f - u);   // sai rápido e freia perto do alvo
+                float nx = p.DashX0 + (p.DashX1 - p.DashX0) * u, nz = p.DashZ0 + (p.DashZ1 - p.DashZ0) * u;
+                if (Grid.Walkable(nx, nz)) { p.X = nx; p.Z = nz; p.Y = Grid.HeightAt(nx, nz); }
+                else p.DashLen = 0;   // bateu em parede: para onde está
+                if (u >= 1f) p.DashLen = 0;
+            }
             while (p.HitIndex < p.HitTimes.Count && p.ActionT >= p.HitTimes[p.HitIndex])
             {
                 p.HitIndex++;
@@ -1081,6 +1108,27 @@ namespace LaxeLore.Core.World
                         float cx = p.X, cz = p.Z;
                         if (p.Target is MonsterEntity c0) { cx = c0.X; cz = c0.Z; }
                         targets.AddRange(Entities.Values.OfType<MonsterEntity>().Where(x => Foe(x) && x.Dist(cx, cz) < 3.5f));
+                    }
+                    if (s.Dash > 0)
+                    {
+                        // Curse (PROJETO): o giro acerta o alvo e quem estiver colado nele, e rouba MP
+                        foreach (var x in Entities.Values.OfType<MonsterEntity>().Where(x => Foe(x) && x.Dist(p) < 2.6f + x.Radius))
+                            if (!targets.Contains(x)) targets.Add(x);
+                        float stolen = 0, dmult = 1.6f + L.Value / 50f;
+                        foreach (var t in targets)
+                        {
+                            var r = Formulas.Roll(p.Sheet, t.Sheet, Rng, dmult, alwaysHit: false, noBlock: true);
+                            DamageMonster(p, t, r, fxHit);
+                            if (r.Hit) stolen += r.Damage * L.Value / 100f;
+                        }
+                        if (stolen >= 1 && last)
+                        {
+                            float before = p.Mp;
+                            p.Mp = Math.Min(p.Sheet.MaxMp, p.Mp + stolen);
+                            if (p.Mp - before >= 1) Emit(EvType.Message, p.Id, text: $"{s.Name}: +{p.Mp - before:0} MP");
+                            Emit(EvType.Stats, p.Id);
+                        }
+                        break;
                     }
                     foreach (var t in targets)
                     {

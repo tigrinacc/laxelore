@@ -139,6 +139,8 @@ namespace LaxeLore.Core.Data
         public List<int[]> Classes = new List<int[]>();
         public string Target = "enemy";
         public float Area;
+        /// <summary>PROJETO: avança até o alvo durante a animação (metros; 0 = parado). Ex.: Curse do Blade Runner.</summary>
+        public float Dash;
         public bool Is2008 => Era == 2008;
         public bool IsGauge => Type == "gauge";
         public bool AllowedFor(int baseClass, int tier) => Classes.Any(c => c[0] == baseClass && tier >= c[1]);
@@ -658,7 +660,7 @@ namespace LaxeLore.Core.Data
                     TypeRaw = J.Int(o, "type_raw"), Icon = J.Str(o, "icon"), Fx = J.Str(o, "fx"),
                     Desc = J.Str(o, "desc_pt", J.Str(o, "desc")),
                     Era = J.Int(o, "era"), BaseId = J.Int(o, "base_id"), WeaponMask = J.Int(o, "weapon_mask", 8191),
-                    Target = J.Str(o, "target", "enemy"), Area = (float)J.Num(o, "area"),
+                    Target = J.Str(o, "target", "enemy"), Area = (float)J.Num(o, "area"), Dash = (float)J.Num(o, "dash"),
                 };
                 var cl = J.Arr(o, "classes");
                 if (cl != null) foreach (var c in cl) s.Classes.Add(J.IntsOf(c).ToArray());

@@ -390,6 +390,35 @@ static class Program
             Check(fp2.Buffs.Any(b => b.SkillId == 10209) && fp2.Sheet.DmgMax > dmgBefore, $"Rage Burn: dano {dmgBefore} → {fp2.Sheet.DmgMax}, HP {hpB:0} → {fp2.Hp:0}");
         }
 
+        Console.WriteLine("== Curse: avança girando até o alvo");
+        {
+            var bc = Character.Create(db, "Giro", "man", 3, db.Genders["man"].Faces[0], db.Genders["man"].Hairs[0]);
+            bc.Level = 60; bc.Skills[334] = 10; bc.Hp = -1;
+            var ds = new Simulation(db, db.Maps[40001], TerrainGrid.Load(File.ReadAllBytes(Path.Combine(root, "assets/maps/SpiritIsland.grid"))), 12);
+            ds.AddPlayer(bc);
+            var dp = ds.Player;
+            var dm = ds.Entities.Values.OfType<MonsterEntity>().OrderBy(m => m.Dist(dp)).First();
+            dm.StunT = 99;
+            // 6 m de distância, em linha livre
+            float ang = 0; bool placed = false;
+            for (int a = 0; a < 16 && !placed; a++)
+            {
+                ang = a * MathF.PI / 8; float x = dm.X + MathF.Cos(ang) * 6, z = dm.Z + MathF.Sin(ang) * 6;
+                bool free = true;
+                for (int k = 0; k <= 10; k++) free &= ds.Grid.Walkable(dm.X + MathF.Cos(ang) * 6 * k / 10f, dm.Z + MathF.Sin(ang) * 6 * k / 10f);
+                if (free) { dp.X = x; dp.Z = z; dp.Y = ds.Grid.HeightAt(x, z); placed = true; }
+            }
+            dp.Mp = dp.Sheet.MaxMp * 0.2f;
+            float d0 = dp.Dist(dm), hp0 = dm.Hp, mp0 = dp.Mp;
+            string err = ds.CmdSkill(334, dm.Id);
+            Check(placed && err == "", $"Curse lançada a {d0:0.0} m {err}");
+            ds.Tick(0.05f);
+            Check(dp.Action == "skill", "começou a girar de longe, sem andar antes");
+            for (int i = 0; i < 60 && dp.Action == "skill"; i++) ds.Tick(0.05f);
+            Check(dp.Dist(dm) < 2.6f + dm.Radius, $"chegou no alvo girando ({d0:0.0} → {dp.Dist(dm):0.0} m)");
+            Check(dm.Hp < hp0 || dm.Dead, $"Curse causou dano ({hp0} → {dm.Hp})");
+        }
+
         Console.WriteLine("== comandos de GM");
         {
             var g = db.Genders["man"];

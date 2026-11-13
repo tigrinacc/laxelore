@@ -8973,7 +8973,7 @@
   "icon": "151",
   "anim_from": "112",
   "desc": "",
-  "desc_pt": "",
+  "desc_pt": "Aumenta a arma num instante e golpeia com força todos os inimigos em volta.",
   "lines": [
    "Increase average melee attack power by %d%%",
    "",
@@ -20565,7 +20565,7 @@
   "icon": "331",
   "anim_from": "312",
   "desc": "Lower the opponent's attack by becoming invisible for certain period of time.",
-  "desc_pt": "Fica invisível por um tempo e reduz o ataque do inimigo.",
+  "desc_pt": "Fica invisível e mais rápido por um tempo.",
   "lines": [
    "Increase moving speed by %d%%",
    "Hide"
@@ -21415,8 +21415,8 @@
     "price": 6000,
     "mp": 10,
     "extra": 4,
-    "cooldown": 30,
-    "duration": 10,
+    "cooldown": 15,
+    "duration": 0,
     "value": 5,
     "value2": 0,
     "effects": [
@@ -21451,8 +21451,8 @@
     "price": 8000,
     "mp": 10,
     "extra": 4,
-    "cooldown": 30,
-    "duration": 10,
+    "cooldown": 15,
+    "duration": 0,
     "value": 6,
     "value2": 0,
     "effects": [
@@ -21487,8 +21487,8 @@
     "price": 10000,
     "mp": 10,
     "extra": 4,
-    "cooldown": 30,
-    "duration": 10,
+    "cooldown": 15,
+    "duration": 0,
     "value": 7,
     "value2": 0,
     "effects": [
@@ -21523,8 +21523,8 @@
     "price": 12000,
     "mp": 12,
     "extra": 5,
-    "cooldown": 30,
-    "duration": 12,
+    "cooldown": 15,
+    "duration": 0,
     "value": 8,
     "value2": 0,
     "effects": [
@@ -21559,8 +21559,8 @@
     "price": 14000,
     "mp": 12,
     "extra": 5,
-    "cooldown": 30,
-    "duration": 12,
+    "cooldown": 15,
+    "duration": 0,
     "value": 9,
     "value2": 0,
     "effects": [
@@ -21595,8 +21595,8 @@
     "price": 16000,
     "mp": 13,
     "extra": 5,
-    "cooldown": 30,
-    "duration": 12,
+    "cooldown": 15,
+    "duration": 0,
     "value": 10,
     "value2": 0,
     "effects": [
@@ -21631,8 +21631,8 @@
     "price": 18000,
     "mp": 15,
     "extra": 6,
-    "cooldown": 30,
-    "duration": 14,
+    "cooldown": 15,
+    "duration": 0,
     "value": 11,
     "value2": 0,
     "effects": [
@@ -21667,8 +21667,8 @@
     "price": 20000,
     "mp": 15,
     "extra": 6,
-    "cooldown": 30,
-    "duration": 14,
+    "cooldown": 15,
+    "duration": 0,
     "value": 12,
     "value2": 0,
     "effects": [
@@ -21703,8 +21703,8 @@
     "price": 22000,
     "mp": 15,
     "extra": 6,
-    "cooldown": 30,
-    "duration": 14,
+    "cooldown": 15,
+    "duration": 0,
     "value": 13,
     "value2": 0,
     "effects": [
@@ -21739,8 +21739,8 @@
     "price": 24000,
     "mp": 16,
     "extra": 6,
-    "cooldown": 30,
-    "duration": 15,
+    "cooldown": 15,
+    "duration": 0,
     "value": 15,
     "value2": 0,
     "effects": [
@@ -21806,13 +21806,14 @@
   "icon": "334",
   "anim_from": "324",
   "desc": "Continuously decrease enemy's MP.",
-  "desc_pt": "Drena o MP do inimigo continuamente.",
+  "desc_pt": "Avança girando até o inimigo (até 8 m), acerta ele e quem estiver colado nele e rouba MP com o dano.",
   "lines": [
    "Reduce enemy's MP by %d%% of average melee attack power"
   ],
   "lines_pt": [
-   "Tira MP do inimigo: %d%% do ataque corpo a corpo médio"
-  ]
+   "Recupera MP: %d%% do dano causado"
+  ],
+  "dash": 8
  },
  "341": {
   "id": 341,
@@ -37055,7 +37056,7 @@
   "icon": "541",
   "anim_from": "522",
   "desc": "Shoots strong sword force to the enemy. (Additional effect: Undead additional damage)",
-  "desc_pt": "Lança uma forte energia de espada no inimigo. (Efeito extra: dano extra em mortos-vivos)",
+  "desc_pt": "Lança uma cruz de luz sagrada no inimigo. (Efeito extra: dano extra em mortos-vivos)",
   "lines": [
    "Increase average melee attack power by %d%% of its own",
    "Increase land resistance attack power(%d%% of average melee attack power)",
@@ -45743,7 +45744,7 @@
   "icon": "644",
   "anim_from": "613",
   "desc": "Immobilize opponent by spawning twisty root underneath their feet. (Additional effect: Silence)",
-  "desc_pt": "Raízes retorcidas prendem o inimigo. (Efeito extra: silêncio)",
+  "desc_pt": "Raízes amaldiçoadas prendem o inimigo e o calam. (Efeito extra: silêncio)",
   "lines": [
    "Silence for %d seconds",
    "Unable to move for %d seconds"
@@ -59030,7 +59031,7 @@
   "icon": "833",
   "anim_from": "821",
   "desc": "Increase the defense against bad effect by casting god bless spell.",
-  "desc_pt": "Bênção divina que aumenta a defesa contra efeitos negativos.",
+  "desc_pt": "Bênção divina: aumenta a resistência elemental do alvo.",
   "lines": [
    "Improve target's elemental resistance by %d%% of caster"
   ],
@@ -59443,7 +59444,7 @@
   "icon": "834",
   "anim_from": "822",
   "desc": "Increase the defense against bad effect by casting god bless spell.",
-  "desc_pt": "Bênção divina que aumenta a defesa contra efeitos negativos.",
+  "desc_pt": "Bênção divina: aumenta a defesa do alvo.",
   "lines": [
    "Increase his/her defense power by %d%% of average force attack power"
   ],
